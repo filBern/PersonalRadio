@@ -2,6 +2,8 @@
 
 Instructions pour Claude, qui garnit le site chaque vendredi. Le site lit seulement `data.json` ; tout le reste est statique.
 
+**Langue : le site est en anglais.** Tout le texte de `data.json` (`motDuDj`, `pourquoi`, `nom`, `humeur`, `dire`) s'écrit en anglais, sur un ton chaleureux et familier qui s'adresse directement à Felix (« you »). Les titres d'albums et de chansons restent dans leur langue d'origine.
+
 ## Étapes
 
 1. Lire `gouts.md` (goûts de Felix) et le `data.json` actuel.
@@ -15,7 +17,7 @@ Instructions pour Claude, qui garnit le site chaque vendredi. Le site lit seulem
    - Chercher avec WebSearch (ex. `youtube.com <artiste> <titre> official`).
    - **Vérifier chaque ID** avec WebFetch sur `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<ID>&format=json` (playlist : `...playlist?list=<ID>`). Garder l'ID seulement si le titre et l'auteur correspondent. Sinon, laisser `yt` absent : le site affichera un lien de recherche YouTube Music.
    - Ne jamais inventer un ID.
-6. **motDuDj** : une phrase espiègle de la bestiole (en français québécois, tutoiement), en lien avec la semaine.
+6. **motDuDj** : une phrase espiègle de la bestiole (en anglais, ton familier), en lien avec la semaine.
 7. Mettre `maj` à la date du jour. Ajouter les titres suggérés à `historique` (garder 4 semaines).
 8. Faire un `git pull --rebase` juste avant de pousser (Felix peut avoir envoyé des votes entre-temps). Valider le JSON (`python3 -m json.tool data.json`), puis commit (« Cabane : garniture du AAAA-MM-JJ ») et push sur `main`.
 
