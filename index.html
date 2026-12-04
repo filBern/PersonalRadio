@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3ead8">
 <title>La Cabane à Bestiole — Radio in the Woods</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -306,7 +306,21 @@ h2{font-size:clamp(29px,3.6vw,39px);letter-spacing:-.045em}
  .creature{width:260px}
  .section{margin:29px 0 48px}
 }
-
+.miniplayer{position:fixed;left:0;right:0;bottom:0;z-index:8;background:#1b3028f2;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f5ebd8;box-shadow:0 -10px 30px #0b211a40;border-top:1px solid #ffffff1c;padding-bottom:env(safe-area-inset-bottom)}
+.mini-prog{height:3px;background:#ffffff1f;cursor:pointer}
+.mini-prog i{display:block;height:100%;width:0;background:var(--sun)}
+.mini-in{width:min(1160px,calc(100% - 24px));margin:auto;display:flex;align-items:center;gap:10px;padding:9px 0}
+.mini-art{flex:none;width:44px;height:44px;border-radius:7px;border:0;padding:0;background:#304b38 center/cover;color:var(--sun);font:700 18px var(--serif);display:grid;place-items:center;overflow:hidden}
+.mini-txt{flex:1;border:0;background:none;color:inherit;text-align:left;padding:0;overflow:hidden}
+.mini-txt strong{display:block;font:700 15px/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-txt span{display:block;font-size:12px;color:#c9d3bb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-btn{flex:none;border:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;color:#f5ebd8}
+.mini-btn svg{width:17px;height:17px;fill:currentColor}
+.mini-btn.main{width:46px;height:46px;background:var(--rust);color:#fff}
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+.sendbar{bottom:calc(80px + env(safe-area-inset-bottom))}
+.toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+@media(max-width:420px){.mini-btn{width:36px;height:36px}.mini-btn.main{width:42px;height:42px}.mini-in{gap:7px}}
 </style>
 </head>
 <body>
@@ -369,6 +383,16 @@ h2{font-size:clamp(29px,3.6vw,39px);letter-spacing:-.045em}
 </main>
 <footer class="footer"><div class="wrap footer-inner"><strong>La Cabane à Bestiole ♡</strong><span>Restocked every Friday · Playback powered by YouTube · One record at a time.</span></div></footer>
 <div class="toast" id="toast" role="status"></div>
+<div class="miniplayer" id="mini" role="region" aria-label="Mini player">
+ <div class="mini-prog" id="mBarre" role="slider" aria-label="Track position"><i id="mProg"></i></div>
+ <div class="mini-in">
+  <button class="mini-art" id="mArt" aria-label="Go to the radio">♫</button>
+  <button class="mini-txt" id="mTxt" aria-label="Go to the radio"><strong id="mTitre">Nothing playing yet</strong><span id="mArtiste">Pick a record below.</span></button>
+  <button class="mini-btn" id="mPrec" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+  <button class="mini-btn main" id="mJoue" aria-label="Play"><svg viewBox="0 0 24 24" id="icoMini"><path d="M7 4v16l13-8z"/></svg></button>
+  <button class="mini-btn" id="mSuiv" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+ </div>
+</div>
 <div class="sendbar" id="sendbar"><span id="sendTxt"></span><a id="sendLien" target="_blank" rel="noopener">Send to the critter</a><button id="sendFait">Sent it</button></div>
 <script>
 {
@@ -420,19 +444,22 @@ function rendre(){
 window.onYouTubeIframeAPIReady=()=>{
  player=new YT.Player('yt',{playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
   onReady:()=>{pret=true;if(attente){const a=attente;attente=null;a()}},
-  onStateChange:e=>{const j=e.data===1;document.body.classList.toggle('playing',j);$('#icoJoue').innerHTML=j?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';$('#bJoue').setAttribute('aria-label',j?'Pause':'Play');if(e.data===0&&!file[pos]?.ytListe)suivant()},
+  onStateChange:e=>{const j=e.data===1;document.body.classList.toggle('playing',j);{const ic=j?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';$('#icoJoue').innerHTML=ic;$('#icoMini').innerHTML=ic;$('#bJoue').setAttribute('aria-label',j?'Pause':'Play');$('#mJoue').setAttribute('aria-label',j?'Pause':'Play')}if(e.data===0&&!file[pos]?.ytListe)suivant()},
   onError:()=>{toast('This record is a bit scratched… skipping to the next one.');setTimeout(suivant,800)}
  }});
 };
 {const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.body.appendChild(s)}
 function jouerFile(items,i=0){file=items.filter(t=>t.yt||t.ytListe);if(!file.length){toast('Nothing playable in this selection.');return}pos=Math.min(i,file.length-1);lancer()}
-function lancer(){const it=file[pos];if(!it)return;const go=()=>{$('#repos').hidden=true;if(it.ytListe)player.loadPlaylist({listType:'playlist',list:it.ytListe});else player.loadVideoById(it.yt)};pret?go():(attente=go);$('#tTitre').textContent=it.titre||'YouTube video';$('#tArtiste').textContent=it.artiste||'To discover';dire(it.dire||`And now: ${it.titre||'a mystery'}${it.artiste?' by '+it.artiste:''}!`);majPiste()}
+function lancer(){const it=file[pos];if(!it)return;const go=()=>{$('#repos').hidden=true;if(it.ytListe)player.loadPlaylist({listType:'playlist',list:it.ytListe});else player.loadVideoById(it.yt)};pret?go():(attente=go);$('#tTitre').textContent=it.titre||'YouTube video';$('#tArtiste').textContent=it.artiste||'To discover';$('#mTitre').textContent=it.titre||'YouTube video';$('#mArtiste').textContent=it.artiste||'To discover';{const a=$('#mArt');a.style.backgroundImage=it.yt?`url(https://i.ytimg.com/vi/${encodeURIComponent(it.yt)}/mqdefault.jpg)`:'';a.textContent=it.yt?'':'♫'}dire(it.dire||`And now: ${it.titre||'a mystery'}${it.artiste?' by '+it.artiste:''}!`);majPiste()}
 function suivant(){if(file[pos]?.ytListe&&pret){player.nextVideo();return}if(pos<file.length-1){pos++;lancer()}else dire('End of the record! Pick another one from the collection.')}
 function precedent(){if(file[pos]?.ytListe&&pret){player.previousVideo();return}if(pos>0){pos--;lancer()}}
-$('#bSuiv').onclick=suivant;$('#bPrec').onclick=precedent;
+$('#bSuiv').onclick=suivant;$('#bPrec').onclick=precedent;$('#mSuiv').onclick=suivant;$('#mPrec').onclick=precedent;
+const versRadio=()=>$('.player-shell').scrollIntoView({behavior:'smooth',block:'center'});$('#mArt').onclick=versRadio;$('#mTxt').onclick=versRadio;
+$('#mJoue').onclick=()=>$('#bJoue').click();
 $('#bJoue').onclick=()=>{if(!pret||pos<0){toast('Pick a record first.');return}player.getPlayerState()===1?player.pauseVideo():player.playVideo()};
+$('#mBarre').onclick=e=>$('#barre').onclick(e);
 $('#barre').onclick=e=>{if(!pret)return;const r=e.currentTarget.getBoundingClientRect(),d=player.getDuration?.()||0;if(d)player.seekTo((e.clientX-r.left)/r.width*d,true)};
-setInterval(()=>{if(!pret||!player.getDuration)return;const d=player.getDuration(),t=player.getCurrentTime();$('#prog').style.width=d?(t/d*100)+'%':'0'},500);
+setInterval(()=>{if(!pret||!player.getDuration)return;const d=player.getDuration(),t=player.getCurrentTime();$('#prog').style.width=$('#mProg').style.width=d?(t/d*100)+'%':'0'},500);
 $('#fColler').addEventListener('submit',e=>{e.preventDefault();const u=$('#lien').value.trim();if(!u)return;let v=null,l=null;try{const x=new URL(u);l=x.searchParams.get('list');v=x.searchParams.get('v')||(x.hostname.includes('youtu.be')?x.pathname.slice(1):null)}catch{if(/^[\w-]{11}$/.test(u))v=u}if(!v&&!l){toast('I don’t recognize that YouTube link.');return}jouerFile([l?{ytListe:l,titre:'Added playlist',artiste:'Your pick'}:{yt:v,titre:'Added record',artiste:'Your pick'}]);$('#lien').value=''});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.vote){const src=b.dataset.src==='coeurs'?coeurs:data[b.dataset.src];voter(src[+b.dataset.i],+b.dataset.vote);return}
