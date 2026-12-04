@@ -280,6 +280,7 @@ h2{font-size:clamp(29px,3.6vw,39px);letter-spacing:-.045em}
 .vote.on{opacity:1;border-color:var(--rust);background:#f6dccf}
 .vote.down.on{border-color:#5b6e58;background:#dfe5d0}
 .track-votes{display:flex;gap:5px}
+.track-votes[hidden]{display:none}
 .track-votes .vote{width:34px;height:34px}
 .sendbar{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140px);transition:transform .3s;z-index:9;display:flex;align-items:center;gap:12px;background:var(--forest);color:#f5ebd8;padding:8px 8px 8px 16px;border-radius:12px;box-shadow:0 14px 34px #0b211a55;font-size:13px;max-width:calc(100% - 24px)}
 .sendbar.on{transform:translate(-50%,0)}
@@ -289,8 +290,18 @@ h2{font-size:clamp(29px,3.6vw,39px);letter-spacing:-.045em}
 @media(max-width:760px){
  .intro{padding:45px 0 30px}
  h1{font-size:clamp(48px,12vw,68px)}
- .scene{gap:28px}
- .player-shell{transform:rotate(-.5deg)}
+ .scene{grid-template-columns:1fr;gap:28px}
+ .player-shell{transform:rotate(-.5deg);padding:14px 12px 11px}
+ .player-top{gap:10px}
+ .player-controls{flex-wrap:wrap;gap:8px}
+ .track{flex:1 1 140px}
+ .track-votes{margin-left:auto}
+ .paste button{white-space:nowrap}
+ .speech{max-width:100%}
+ .sendbar{width:calc(100% - 24px);gap:8px;font-size:12px;padding:8px 8px 8px 12px}
+ .sendbar span{flex:1}
+ .sendbar a{white-space:normal;text-align:center;line-height:1.2;padding:8px 10px}
+ .sendbar button{flex:none;white-space:nowrap}
  .dj-area{padding-top:2px}
  .creature{width:260px}
  .section{margin:29px 0 48px}
