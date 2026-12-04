@@ -5,6 +5,9 @@ Instructions pour Claude, qui garnit le site chaque vendredi. Le site lit seulem
 ## Étapes
 
 1. Lire `gouts.md` (goûts de Felix) et le `data.json` actuel.
+   - **Votes** : lire tous les fichiers du dossier `votes/` (envoyés par Felix depuis le site). Chaque ligne est `+1 | Artiste | Titre` ou `-1 | Artiste | Titre`. Ajouter les +1 à la section « Votes 👍 » de `gouts.md` et les -1 à « N'a pas aimé », sans doublons (un vote plus récent remplace un ancien pour le même titre). Puis supprimer les fichiers de `votes/` traités (`git rm`).
+   - Se servir des votes pour ajuster la sélection : plus de ce qui ressemble aux 👍, éviter ce qui ressemble aux 👎. Dans `pourquoi`, mentionner un 👍 récent quand c'est pertinent (ex. « Puisque t'as aimé X… »).
+   - S'appuyer aussi sur la section « Repères tirés de sa roue « Prochain 33 tours » » de `gouts.md`.
 2. **Nouveautés** (`nouveautes`, 6 à 10 albums) : chercher sur le web les albums et EP sortis dans les 7 derniers jours (ou annoncés pour ce vendredi) qui collent aux goûts. Sources utiles : Pitchfork, Stereogum, Paste, Exclaim!, Ici Musique, Le Devoir, Bandcamp Daily, pages « new releases this week ». Préférer des sorties réellement parues ; mettre la date `sortie` (AAAA-MM-JJ).
 3. **Suggestions** (`suggestions`, 6 à 10) : albums plus anciens proches des goûts. Ne pas répéter les suggestions des 4 dernières semaines (voir `historique`) ni les artistes de la section « N'a pas aimé ».
 4. **Playlists** (`playlists`, 3 à 4) : garder au plus 1 playlist de la semaine précédente, en créer 2-3 nouvelles par humeur ou moment (ex. « Café du dimanche », « Retour du trail », « Souper avec Deb », saison en cours). 8 à 12 pistes chacune.
@@ -14,7 +17,7 @@ Instructions pour Claude, qui garnit le site chaque vendredi. Le site lit seulem
    - Ne jamais inventer un ID.
 6. **motDuDj** : une phrase espiègle de la bestiole (en français québécois, tutoiement), en lien avec la semaine.
 7. Mettre `maj` à la date du jour. Ajouter les titres suggérés à `historique` (garder 4 semaines).
-8. Valider le JSON (`python3 -m json.tool data.json`), puis commit (« Cabane : garniture du AAAA-MM-JJ ») et push sur `main`.
+8. Faire un `git pull --rebase` juste avant de pousser (Felix peut avoir envoyé des votes entre-temps). Valider le JSON (`python3 -m json.tool data.json`), puis commit (« Cabane : garniture du AAAA-MM-JJ ») et push sur `main`.
 
 ## Format de `data.json`
 

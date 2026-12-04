@@ -7,12 +7,22 @@ Ce fichier guide les recommandations de la bestiole. Felix peut le modifier dire
 - Small Forward (indie folk-pop douce des années 70, Los Angeles)
 - Noah Kahan (folk, chansons de saison, Vermont)
 - Musique de Charlie Brown (Vince Guaraldi) et soundtracks de Disney
+- Jungle et L'Impératrice (disco-funk groovy)
+
+## Repères tirés de sa roue « Prochain 33 tours »
+Felix a une roue d'albums pour ses sorties de course (trail). Les albums qu'elle propose donnent le ton de ce qu'il aime : disco-funk groovy, indie pop lumineuse, folk pop entraînante, artistes québécois. Albums de cette roue (déjà connus : ne pas les re-suggérer, mais s'en servir comme repères) :
+- Vulfpeck – The Beautiful Game · Franc Moody – Into the Ether · Men I Trust – Oncle Jazz · Mt. Joy – Orange Blood · Poolside – Low Season · Phoenix – Wolfgang Amadeus Phoenix · FKJ – French Kiwi Juice · Polo & Pan – Caravelle · The Lumineers – Cleopatra
+- Daft Punk – Random Access Memories · Breakbot – By Your Side · Roosevelt – Young Romance · Khruangbin – Mordechai · Tame Impala – Currents · Glass Animals – Dreamland · Vampire Weekend – Modern Vampires of the City · Two Door Cinema Club – Tourist History · Half Moon Run – Dark Eyes · Caamp – By and By · Lord Huron – Strange Trails · The Head and the Heart – Living Mirage · Milky Chance – Sadnecessary · Charlotte Cardin – Phoenix · Toro y Moi – Outer Peace · Chromeo – White Women
+- Une playlist « pour courir » (tempo régulier, énergique) est toujours bienvenue.
+
+## Votes 👍 (vient des votes sur le site)
+- (aucun encore)
 
 ## Contexte
 - Habite à Québec : la scène québécoise est bienvenue quand elle colle aux goûts
 - Collectionne les vinyles (33 tours)
 
-## N'a pas aimé
+## N'a pas aimé (votes 👎 et notes)
 - (rien encore)
 
 ## Notes de Felix
