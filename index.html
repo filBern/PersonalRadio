@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Cabane à Bestiole</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap">
+<style>
+/* VOICE: espiègle, chaleureux, nocturne — une radio de forêt tenue par une petite bestiole
+   IDEA: une cabane en bois au fond des bois où la bestiole fait jouer des disques
+   PICTURE: la cabane encadre la télé (lecteur YouTube), la bestiole DJ et sa platine à côté
+   COLOUR+TYPE: ciel prune, sapins mousse, bois miel, accent rose bonbon; Baloo 2 + Nunito
+   LAYOUT: scène + lecteur en haut, puis nouveautés, suggestions, playlists, coups de cœur */
+:root{--ciel:#2b1846;--ciel2:#4a2a6b;--sapin:#1f4a3a;--mousse:#8fd16a;--bois:#c9824a;--bois2:#8a4f27;--rose:#ff7aa8;--creme:#fff4e2;--ink:#fff4e2;--doux:#d9c8ec;--carte:#3a2258}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ciel);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.scene{position:relative;background:linear-gradient(180deg,var(--ciel) 0%,var(--ciel2) 70%,#6b3a6e 100%);overflow:hidden;padding-bottom:0}
+#etoiles{position:absolute;inset:0;pointer-events:none}
+#etoiles i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.5;animation:scint 3s ease-in-out infinite}
+body.joue #etoiles i{animation-duration:.9s}
+@keyframes scint{50%{opacity:1;transform:scale(1.8)}}
+.lune{position:absolute;right:8%;top:28px;width:70px;height:70px;border-radius:50%;background:#ffe9b8;box-shadow:0 0 60px #ffe9b866}
+.tete{position:relative;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:86px;padding-right:90px}
+.tete h1{font-size:clamp(34px,6vw,52px);color:var(--creme)}
+.tete p{margin:4px 0 0;color:var(--doux)}
+.maj{font-size:14px;color:var(--doux);background:#ffffff14;padding:6px 12px;border-radius:99px}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:end}
+.cabane{position:relative;background:var(--bois);border-radius:10px 10px 4px 4px;padding:22px 22px 18px;box-shadow:inset 0 -10px 0 var(--bois2),0 20px 40px #0006;background-image:repeating-linear-gradient(0deg,#0000 0 26px,#0000001f 26px 28px)}
+.cabane::before{content:"";position:absolute;left:-6%;right:-6%;top:-58px;height:64px;background:#7a2f3f;clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 4px 0 #5a1f2c)}
+.enseigne{position:absolute;top:-28px;left:50%;transform:translateX(-50%) rotate(-3deg);background:var(--creme);color:var(--bois2);font:800 15px "Baloo 2",Nunito,sans-serif;padding:2px 14px;border-radius:6px;white-space:nowrap;z-index:2}
+.tele{position:relative;width:100%;aspect-ratio:16/9;background:#140c22;border:8px solid #5b3418;border-radius:14px;overflow:hidden;min-height:200px}
+.tele iframe,#yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.repos{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--doux);padding:16px;font-size:15px}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.ctrl button{width:48px;height:48px;border-radius:50%;border:0;background:var(--creme);color:var(--bois2);display:grid;place-items:center;box-shadow:0 4px 0 var(--bois2)}
+.ctrl button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--bois2)}
+.ctrl #bJoue{width:58px;height:58px;background:var(--rose);color:#fff}
+.ctrl svg{width:22px;height:22px;fill:currentColor}
+.titre{flex:1;min-width:160px;color:#2a1405}
+.titre b{display:block;font:800 18px/1.2 "Baloo 2",Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titre span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.barre{height:10px;border-radius:9px;background:#00000030;margin-top:12px;cursor:pointer;position:relative}
+.barre i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--rose);border-radius:9px}
+.dj{position:relative;align-self:end}
+.dj svg{width:100%;height:auto;display:block;overflow:visible}
+.disque{transform-origin:150px 238px;animation:tourne 1.8s linear infinite;animation-play-state:paused}
+body.joue .disque{animation-play-state:running}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.bestiole{transform-origin:150px 200px;animation:danse .5s ease-in-out infinite alternate;animation-play-state:paused}
+body.joue .bestiole{animation-play-state:running}
+@keyframes danse{to{transform:translateY(-6px) rotate(2deg)}}
+.bulle{position:absolute;left:0;right:0;top:-6px;background:var(--creme);color:#3a1c4e;border-radius:18px;padding:10px 14px;font-size:15px;box-shadow:0 6px 0 #0003}
+.bulle::after{content:"";position:absolute;bottom:-12px;left:55%;border:12px solid transparent;border-top-color:var(--creme);border-bottom:0}
+.sol{height:46px;background:var(--sapin);border-radius:50% 50% 0 0/40px 40px 0 0;margin:0 calc(-1*max(5vw,16px))}
+.coller{display:flex;gap:8px;margin-top:12px}
+.coller input{flex:1;font:16px Nunito,system-ui,sans-serif;padding:10px 14px;border-radius:12px;border:0;background:#ffffffd9;color:#2a1405}
+.coller button{border:0;border-radius:12px;padding:0 16px;background:var(--sapin);color:var(--creme);font-weight:700;min-height:44px}
+@media(max-width:760px){.lune{width:44px;height:44px;top:18px;right:5%}.tete{padding-right:50px}.cabane{padding:16px 14px 14px}.stage{grid-template-columns:1fr}.dj{max-width:340px;margin:30px auto 0}}
+</style>
+<header class="band scene">
+  <div id="etoiles"></div><div class="lune"></div>
+  <div class="wrap">
+    <div class="tete">
+      <div><h1>La Cabane à Bestiole</h1><p>La radio des bois de Felix, garnie chaque vendredi.</p></div>
+      <span class="maj" id="maj">Chargement…</span>
+    </div>
+    <div class="stage">
+      <div class="cabane">
+        <span class="enseigne">ON AIR · presque</span>
+        <div class="tele"><div id="yt"></div><div class="repos" id="repos">Choisis un disque plus bas,<br>la bestiole s'occupe du reste.</div></div>
+        <div class="ctrl">
+          <button id="bPrec" aria-label="Précédent"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+          <button id="bJoue" aria-label="Lecture"><svg viewBox="0 0 24 24" id="icoJoue"><path d="M7 4v16l13-8z"/></svg></button>
+          <button id="bSuiv" aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+          <div class="titre"><b id="tTitre">Rien ne joue</b><span id="tArtiste">—</span></div>
+        </div>
+        <div class="barre" id="barre"><i id="prog"></i></div>
+        <form class="coller" id="fColler"><input id="lien" placeholder="Colle un lien YouTube ou une playlist" aria-label="Lien YouTube"><button>Jouer</button></form>
+      </div>
+      <div class="dj">
+        <div class="bulle" id="bulle">Salut Felix! J'époussette les disques…</div>
+        <svg viewBox="0 0 300 300" aria-hidden="true">
+          <ellipse cx="150" cy="292" rx="120" ry="10" fill="#0003"/>
+          <g class="bestiole">
+            <path d="M118 92 Q105 50 92 40" stroke="#6fb04f" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M182 92 Q195 50 210 42" stroke="#6fb04f" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <circle cx="92" cy="40" r="9" fill="#ffe27a"/><circle cx="210" cy="42" r="9" fill="#ff9ac0"/>
+            <path d="M80 200 Q70 100 150 88 Q230 100 220 200 Z" fill="#8fd16a"/>
+            <path d="M92 190 Q88 120 150 108 Q122 140 120 196 Z" fill="#a9e283" opacity=".7"/>
+            <ellipse cx="128" cy="148" rx="20" ry="23" fill="#fff"/><ellipse cx="174" cy="148" rx="20" ry="23" fill="#fff"/>
+            <circle cx="132" cy="152" r="10" fill="#2a1446"/><circle cx="170" cy="152" r="10" fill="#2a1446"/>
+            <circle cx="136" cy="147" r="3.5" fill="#fff"/><circle cx="174" cy="147" r="3.5" fill="#fff"/>
+            <path d="M138 182 Q151 192 164 182" stroke="#2a1446" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <circle cx="110" cy="178" r="7" fill="#ff9ac0" opacity=".6"/><circle cx="192" cy="178" r="7" fill="#ff9ac0" opacity=".6"/>
+            <path d="M84 140 Q86 84 150 82 Q214 84 216 140" stroke="#3a2258" stroke-width="9" fill="none"/>
+            <rect x="70" y="128" width="24" height="38" rx="10" fill="#ff7aa8"/><rect x="206" y="128" width="24" height="38" rx="10" fill="#ff7aa8"/>
+            <path d="M96 200 Q100 222 112 226" stroke="#6fb04f" stroke-width="11" fill="none" stroke-linecap="round"/>
+            <path d="M204 200 Q200 222 188 226" stroke="#6fb04f" stroke-width="11" fill="none" stroke-linecap="round"/>
+          </g>
+          <rect x="44" y="222" width="212" height="58" rx="10" fill="#8a4f27"/>
+          <rect x="44" y="222" width="212" height="12" rx="6" fill="#c9824a"/>
+          <g class="disque">
+            <ellipse cx="150" cy="238" rx="74" ry="14" fill="#1b1026"/>
+            <ellipse cx="150" cy="238" rx="54" ry="10" fill="none" stroke="#3b2a4f" stroke-width="2"/>
+            <ellipse cx="150" cy="238" rx="18" ry="5" fill="#ff7aa8"/>
+            <rect x="120" y="236" width="14" height="3" fill="#ffffff55"/>
+          </g>
+          <circle cx="230" cy="262" r="7" fill="#ffe27a"/><circle cx="70" cy="262" r="5" fill="#8fd16a"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="sol"></div>
+</header>
+
+<style>
+.foret{background:var(--sapin)}
+.sect+.sect{margin-top:clamp(36px,5vw,64px)}
+.sect h2{font-size:clamp(28px,4vw,40px);color:var(--creme)}
+.sect>p{margin:6px 0 18px;color:#cfe8c4;max-width:70ch}
+.rang{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px}
+.carte{flex:0 0 clamp(200px,24vw,240px);scroll-snap-align:start;background:#163a2d;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 0 #0e2a20}
+.pochette{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;display:grid;place-items:center;font:800 40px "Baloo 2",Nunito,sans-serif;color:#fff8}
+.pochette img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.carte h3{font-size:19px;color:var(--creme)}
+.carte .art{font-size:15px;color:#cfe8c4;margin-top:-4px}
+.carte .pq{font-size:14px;color:#b9d6ad;flex:1}
+.carte .date{font-size:13px;color:var(--mousse)}
+.act{display:flex;gap:8px}
+.act button,.act a{flex:1;min-height:44px;border-radius:12px;border:0;background:var(--mousse);color:#14301f;font-weight:700;display:grid;place-items:center;text-decoration:none;font-size:15px}
+.act .coeur{flex:0 0 44px;background:#ffffff18;color:var(--creme);font-size:20px}
+.act .coeur.on{background:var(--rose);color:#fff}
+.vide{color:#b9d6ad;font-style:italic}
+.pls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.pl{border-radius:20px;padding:18px;color:#24102f;box-shadow:0 6px 0 #0003;display:flex;flex-direction:column;gap:8px}
+.pl h3{font-size:24px}
+.pl p{margin:0;font-size:15px}
+.pl ol{margin:4px 0 0;padding-left:20px;font-size:14px;max-height:9.5em;overflow:auto}
+.pl button{min-height:44px;border:0;border-radius:12px;background:#24102f;color:#fff;font-weight:700;margin-top:auto}
+.pied{text-align:center;color:#9fc493;font-size:14px;padding:28px 16px 40px;background:var(--sapin)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));visibility:hidden;background:var(--creme);color:#3a1c4e;padding:10px 18px;border-radius:14px;box-shadow:0 6px 0 #0003;transition:transform .3s;z-index:9;max-width:90vw}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+</style>
+<main class="band foret"><div class="wrap">
+  <section class="sect"><h2>Fraîchement sortis</h2><p>Les albums parus cette semaine ou presque, triés pour toi par la bestiole.</p><div class="rang" id="nouveautes"></div></section>
+  <section class="sect"><h2>La bestiole te suggère</h2><p>Des disques qui devraient te plaire, à partir de ce que tu aimes déjà.</p><div class="rang" id="suggestions"></div></section>
+  <section class="sect"><h2>Playlists de la cabane</h2><p>Préparées à la main pour une humeur ou un moment.</p><div class="pls" id="playlists"></div></section>
+  <section class="sect"><h2>Mes coups de cœur</h2><p>Ce que tu as marqué d'un cœur. Gardé dans ce navigateur seulement.</p><div class="rang" id="coeurs"></div></section>
+</div></main>
+<footer class="pied">Mise à jour chaque vendredi par Claude · Lecture via YouTube (ton Premium enlève les pubs si tu es connecté dans ce navigateur)</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COUL=['#ff7aa8','#ffb86b','#8fd16a','#7ac8ff','#c79bff','#ffe27a','#6ee0c4'];
+const coul=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return COUL[Math.abs(h)%COUL.length]};
+const cherche=it=>'https://music.youtube.com/search?q='+encodeURIComponent(`${it.artiste} ${it.titre}`);
+let data={nouveautes:[],suggestions:[],playlists:[]},file=[],pos=-1,player=null,pret=false,attente=null;
+
+const lire=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}};
+const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let coeurs=lire('cabane-coeurs');
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function dire(t){$('#bulle').textContent=t}
+
+// étoiles
+{const e=$('#etoiles');let h='';for(let i=0;i<60;i++)h+=`<i style="left:${Math.random()*100}%;top:${Math.random()*70}%;animation-delay:${(Math.random()*3).toFixed(2)}s"></i>`;e.innerHTML=h}
+
+function carte(it,src,i){
+  const id=`${it.artiste}|${it.titre}`, on=coeurs.some(c=>`${c.artiste}|${c.titre}`===id);
+  const img=it.yt?`<img loading="lazy" alt="" onerror="this.remove()" src="https://i.ytimg.com/vi/${encodeURIComponent(it.yt)}/hqdefault.jpg">`:'';
+  const jouable=it.yt||it.ytListe;
+  return `<article class="carte">
+    <div class="pochette" style="background:${coul(it.artiste)}">${esc((it.artiste||'?').slice(0,1))}${img}</div>
+    <h3>${esc(it.titre)}</h3><div class="art">${esc(it.artiste)}</div>
+    ${it.sortie?`<div class="date">Sorti le ${esc(it.sortie)}</div>`:''}
+    <div class="pq">${esc(it.pourquoi)}</div>
+    <div class="act">${jouable?`<button data-jouer="${src}" data-i="${i}">Écouter</button>`:`<a href="${esc(cherche(it))}" target="_blank" rel="noopener">Sur YT Music</a>`}
+    <button class="coeur${on?' on':''}" data-coeur="${src}" data-i="${i}" aria-label="Coup de cœur">♥</button></div></article>`;
+}
+function rang(sel,arr,src,videTxt){$(sel).innerHTML=arr.length?arr.map((it,i)=>carte(it,src,i)).join(''):`<p class="vide">${videTxt}</p>`}
+function rendre(){
+  rang('#nouveautes',data.nouveautes||[],'nouveautes','La bestiole cherche encore les sorties de la semaine.');
+  rang('#suggestions',data.suggestions||[],'suggestions','Pas encore de suggestions.');
+  rang('#coeurs',coeurs,'coeurs','Touche le cœur sur un disque pour le garder ici.');
+  $('#playlists').innerHTML=(data.playlists||[]).map((p,i)=>`<article class="pl" style="background:${esc(p.couleur||coul(p.nom))}">
+    <h3>${esc(p.nom)}</h3><p>${esc(p.humeur)}</p>
+    <ol>${(p.pistes||[]).map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}</li>`).join('')}</ol>
+    <button data-pl="${i}">Faire jouer (${(p.pistes||[]).filter(t=>t.yt).length} pistes)</button></article>`).join('')||'<p class="vide">Aucune playlist pour l\'instant.</p>';
+}
+
+// YouTube
+window.onYouTubeIframeAPIReady=()=>{
+  player=new YT.Player('yt',{playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
+    onReady:()=>{pret=true;if(attente){const a=attente;attente=null;a()}},
+    onStateChange:e=>{
+      const j=e.data===1;document.body.classList.toggle('joue',j);
+      $('#icoJoue').innerHTML=j?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';
+      $('#bJoue').setAttribute('aria-label',j?'Pause':'Lecture');
+      if(e.data===0&&!file[pos]?.ytListe)suivant();
+    },
+    onError:()=>{toast('Ce disque est coincé, on passe au suivant.');setTimeout(suivant,800)}
+  }});
+};
+{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.body.appendChild(s)}
+
+function jouerFile(items,i=0){
+  file=items.filter(t=>t.yt||t.ytListe);
+  if(!file.length){toast('Rien de jouable ici pour l\'instant.');return}
+  pos=Math.min(i,file.length-1);lancer();
+}
+function lancer(){
+  const it=file[pos];if(!it)return;
+  const go=()=>{
+    $('#repos').hidden=true;
+    if(it.ytListe)player.loadPlaylist({listType:'playlist',list:it.ytListe});
+    else player.loadVideoById(it.yt);
+  };
+  pret?go():(attente=go);
+  $('#tTitre').textContent=it.titre||'Vidéo YouTube';$('#tArtiste').textContent=it.artiste||'';
+  dire(it.dire||`Et maintenant : ${it.titre||'un mystère'}${it.artiste?' de '+it.artiste:''}!`);
+}
+function suivant(){
+  if(file[pos]?.ytListe&&pret){player.nextVideo();return}
+  if(pos<file.length-1){pos++;lancer()}else dire('Fin du disque! Choisis-en un autre.');
+}
+function precedent(){
+  if(file[pos]?.ytListe&&pret){player.previousVideo();return}
+  if(pos>0){pos--;lancer()}
+}
+$('#bSuiv').onclick=suivant;$('#bPrec').onclick=precedent;
+$('#bJoue').onclick=()=>{if(!pret||pos<0){toast('Choisis d\'abord un disque.');return}player.getPlayerState()===1?player.pauseVideo():player.playVideo()};
+$('#barre').onclick=e=>{if(!pret)return;const r=e.currentTarget.getBoundingClientRect(),d=player.getDuration?.()||0;if(d)player.seekTo((e.clientX-r.left)/r.width*d,true)};
+const prog=setInterval(()=>{if(!pret||!player.getDuration)return;const d=player.getDuration(),t=player.getCurrentTime();$('#prog').style.width=d?(t/d*100)+'%':'0'},500);
+
+$('#fColler').addEventListener('submit',e=>{
+  e.preventDefault();const u=$('#lien').value.trim();if(!u)return;
+  let v=null,l=null;
+  try{const x=new URL(u);l=x.searchParams.get('list');v=x.searchParams.get('v')||(x.hostname.includes('youtu.be')?x.pathname.slice(1):null)}catch{if(/^[\w-]{11}$/.test(u))v=u}
+  if(!v&&!l){toast('Je ne reconnais pas ce lien.');return}
+  jouerFile([l?{ytListe:l,titre:'Playlist collée',artiste:''}:{yt:v,titre:'Vidéo collée',artiste:''}]);$('#lien').value='';
+});
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.jouer){const src=b.dataset.jouer==='coeurs'?coeurs:data[b.dataset.jouer];jouerFile(src,+b.dataset.i)}
+  else if(b.dataset.pl){const p=data.playlists[+b.dataset.pl];jouerFile(p.pistes);dire(p.dire||`Playlist « ${p.nom} » en route!`)}
+  else if(b.dataset.coeur){
+    const src=b.dataset.coeur==='coeurs'?coeurs:data[b.dataset.coeur],it=src[+b.dataset.i],id=`${it.artiste}|${it.titre}`;
+    const k=coeurs.findIndex(c=>`${c.artiste}|${c.titre}`===id);
+    if(k>=0){coeurs.splice(k,1);toast('Retiré des coups de cœur.')}else{coeurs.push({...it});toast('Ajouté aux coups de cœur!')}
+    ecrire('cabane-coeurs',coeurs);rendre();
+  }
+});
+
+fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{
+  data=d;rendre();
+  $('#maj').textContent=d.maj?`Garnie le ${d.maj}`:'Nouvelle cabane';
+  if(d.motDuDj)dire(d.motDuDj);
+}).catch(()=>{rendre();$('#maj').textContent='Hors ligne';dire('Oups, je ne trouve pas mes disques (data.json).')});
+}
+</script>
+</body>
+</html>
