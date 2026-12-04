@@ -321,6 +321,11 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 .sendbar{bottom:calc(80px + env(safe-area-inset-bottom))}
 .toast{bottom:calc(150px + env(safe-area-inset-bottom))}
 @media(max-width:420px){.mini-btn{width:36px;height:36px}.mini-btn.main{width:42px;height:42px}.mini-in{gap:7px}}
+.refresh{flex:none;border:1px solid #d6c4a1;background:#fbf5e8;color:var(--forest);border-radius:99px;padding:9px 15px;font-size:12px;font-weight:700;min-height:40px;box-shadow:0 3px 0 #e4d8c1;transition:transform .2s}
+.refresh:hover{transform:translateY(-2px)}
+.refresh[hidden]{display:none}
+.refresh.spin{animation:wob .5s}
+@keyframes wob{30%{transform:rotate(-6deg)}60%{transform:rotate(5deg)}}
 </style>
 </head>
 <body>
@@ -377,7 +382,7 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 </header>
 <main class="wrap">
  <section class="section" id="nouveautes"><div class="section-head"><div><div class="section-kicker">Freshly picked</div><h2>New sprouts</h2><p>New releases that deserve a spot by the fire.</p></div></div><div class="shelf" id="nouveautes-liste"></div></section>
- <section class="section" id="suggestions"><div class="section-head"><div><div class="section-kicker">Critter’s picks</div><h2>For your curious ears</h2><p>Finds chosen with your taste in mind.</p></div></div><div class="shelf" id="suggestions-liste"></div></section>
+ <section class="section" id="suggestions"><div class="section-head"><div><div class="section-kicker">Critter’s picks</div><h2>For your curious ears</h2><p>Finds chosen with your taste in mind.</p></div><button class="refresh" id="bRefresh" hidden>🔄 New picks</button></div><div class="shelf" id="suggestions-liste"></div></section>
  <section class="section" id="playlists"><div class="section-head"><div><div class="section-kicker">Mood of the day</div><h2>Sound trails</h2><p>Little collections for every moment.</p></div></div><div class="playlists" id="playlists-liste"></div></section>
  <section class="section" id="coeurs"><div class="section-head"><div><div class="section-kicker">Keep close</div><h2>My little treasures</h2><p>Records you’ve hearted — saved in this browser.</p></div></div><div class="shelf" id="coeurs-liste"></div></section>
 </main>
@@ -425,6 +430,18 @@ function majPiste(){
  const it=file[pos],box=$('#tVotes');const ok=it&&it.titre&&it.artiste&&it.artiste!=='Your pick';box.hidden=!ok;if(!ok)return;
  const v=votes[cle(it)]?.v;box.querySelector('[data-tvote="1"]').classList.toggle('on',v===1);box.querySelector('[data-tvote="-1"]').classList.toggle('on',v===-1);
 }
+function nouvelles(){
+ const vus=new Set((data.vue||data.suggestions||[]).map(cle));
+ const pool=[...(data.suggestions||[]),...(data.reserve||[])].filter(it=>votes[cle(it)]?.v!==-1);
+ if(!pool.length){toast('No other picks in the basket this week.');return}
+ const mel=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ let pick=mel(pool.filter(it=>!vus.has(cle(it)))).slice(0,8);
+ if(pick.length<8)pick=pick.concat(mel(pool.filter(it=>vus.has(cle(it)))).slice(0,8-pick.length));
+ data.vue=pick;rendre();$('#suggestions-liste').scrollTo({left:0,behavior:'smooth'});
+ const b=$('#bRefresh');b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');
+ dire(['Shook the tree: fresh picks fell out!','Dug a little deeper in the crate for you.','New batch from the cabin shelves!'][Math.floor(Math.random()*3)]);
+}
+$('#bRefresh').onclick=nouvelles;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2500)}
 function dire(t){$('#bulle').textContent=t}
 function carte(it,src,i){
@@ -437,7 +454,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function rang(sel,arr,src,msg){$(sel).innerHTML=arr.length?arr.map((it,i)=>carte(it,src,i)).join(''):`<p class="empty">${msg}</p>`}
 function rendre(){
  rang('#nouveautes-liste',data.nouveautes||[],'nouveautes','The critter is still picking this week’s releases. Check back soon!');
- rang('#suggestions-liste',data.suggestions||[],'suggestions','The critter is preparing its next finds.');
+ rang('#suggestions-liste',data.vue||data.suggestions||[],data.vue?'vue':'suggestions','The critter is preparing its next finds.');
  rang('#coeurs-liste',coeurs,'coeurs','Heart a record and it’ll be kept here.');
  $('#playlists-liste').innerHTML=(data.playlists||[]).map((p,i)=>`<article class="playlist" style="background:${esc(p.couleur||'#d8dfbd')}"><span class="tag">Playlist · The cabin</span><h3>${esc(p.nom)}</h3><p>${esc(p.humeur||'A mood to discover.')}</p><ol>${(p.pistes||[]).map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}</li>`).join('')}</ol><button data-pl="${i}">▶ Play · ${(p.pistes||[]).filter(t=>t.yt||t.ytListe).length} tracks</button></article>`).join('')||'<p class="empty">The playlists are still simmering in the cabin.</p>';
 }
@@ -471,7 +488,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 });
 majSend();
 $('#sendLien').addEventListener('click',()=>setTimeout(()=>toast('Tap “Commit changes” on GitHub, then “Sent it” here.'),400));
-fetch('data.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error('data');return r.json()}).then(d=>{data=d;rendre();$('#maj').textContent=d.maj?`Harvest of ${d.maj}`:'New harvest';if(d.motDuDj)dire(d.motDuDj)}).catch(()=>{rendre();$('#maj').textContent='Quiet mode';dire('Oops, I can’t find data.json. The records will be back soon.')});
+fetch('data.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error('data');return r.json()}).then(d=>{data=d;$('#bRefresh').hidden=!(d.reserve&&d.reserve.length);rendre();$('#maj').textContent=d.maj?`Harvest of ${d.maj}`:'New harvest';if(d.motDuDj)dire(d.motDuDj)}).catch(()=>{rendre();$('#maj').textContent='Quiet mode';dire('Oops, I can’t find data.json. The records will be back soon.')});
 }
 </script>
 </body>
