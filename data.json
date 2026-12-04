@@ -1,14 +1,296 @@
 {
   "maj": "2026-12-04",
-  "motDuDj": "Salut Felix! La cabane ouvre ses portes. Les vraies nouveautés arrivent vendredi.",
-  "nouveautes": [],
-  "suggestions": [
+  "motDuDj": "Premier vrai vendredi de la cabane, Felix! Ferme la porte, y a du frette qui rentre, pis mets un 33 tours sur la table tournante : j'ai rempli les tablettes.",
+  "nouveautes": [
     {
-      "artiste": "Noah Kahan",
-      "titre": "Stick Season",
-      "pourquoi": "Pour commencer en terrain connu : le folk de saison froide parfait pour décembre.",
-      "yt": "JKrDdsgXuso"
+      "artiste": "SOAK",
+      "titre": "decembers",
+      "sortie": "2026-12-04",
+      "pourquoi": "De la folk-pop douce et hivernale de l'Irlandaise Bridie Monds-Watson, parue chez Rough Trade. Un titre parfait pour décembre, pis le genre de disque qui se place à côté de ton Noah Kahan.",
+      "yt": "2vYfSUGA63c"
+    },
+    {
+      "artiste": "Ghost Funk Orchestra",
+      "titre": "Yours In The Ranks Of Death",
+      "sortie": "2026-12-04",
+      "pourquoi": "Du soul-funk aux couleurs des années 70, avec des cuivres qui se dandinent. Si t'aimes le groove de Parcels, « King Of The Lower East Side » va te faire bouger les épaules.",
+      "yt": "zLjLiNjw6RQ"
+    },
+    {
+      "artiste": "Rockie Rode",
+      "titre": "Babylon",
+      "sortie": "2026-12-04",
+      "pourquoi": "Un album de route aux saveurs country-Americana, sorti chez Mutual. Des chansons de pickup pis de grands espaces, cousines du folk de Noah Kahan.",
+      "yt": "S8bJSNje1Dk"
+    },
+    {
+      "artiste": "Junior Mesa",
+      "titre": "eye/spy/skinwalker",
+      "sortie": "2026-12-04",
+      "pourquoi": "Premier album d'un multi-instrumentiste californien : une base auteur-compositeur avec une touche de soul à la Prince. Pour le côté soleil de L.A. que t'aimes chez Small Forward.",
+      "yt": "AAdF9E2XqW0"
+    },
+    {
+      "artiste": "Andrew Bird",
+      "titre": "I Play Rocky (Music From The Original Motion Picture)",
+      "sortie": "2026-11-20",
+      "pourquoi": "Un rattrapage : la trame sonore du film par le violoniste-siffleur Andrew Bird, avec une version clochettes de « Magical Thinking ». Toi qui aimes les soundtracks, c'est pour toi.",
+      "yt": "hsLGTczuYw8"
+    },
+    {
+      "artiste": "Joshua Redman",
+      "titre": "If Ever You Would Leave Us (we play for Rollins)",
+      "sortie": "2026-11-20",
+      "pourquoi": "Un autre rattrapage : du jazz chaleureux chez Blue Note, en hommage à Sonny Rollins. Même famille de swing feutré que Vince Guaraldi, idéal pour un souper au chaud.",
+      "yt": "NzH1v1fSfvA"
     }
   ],
-  "playlists": []
+  "suggestions": [
+    {
+      "artiste": "Harmonium",
+      "titre": "Si on avait besoin d'une cinquième saison",
+      "pourquoi": "LE classique folk québécois de 1975. Un incontournable pour un collectionneur de vinyles à Québec, pis la cinquième saison, c'est un peu la stick season de Noah Kahan.",
+      "yt": "2Yu0ZXXamdI"
+    },
+    {
+      "artiste": "Les Louanges",
+      "titre": "La nuit est une panthère",
+      "pourquoi": "Du groove québécois qui swingue, entre jazz et R&B, gagnant du Polaris. Le Parcels de chez nous, en plus nonchalant.",
+      "yt": "McdtpmzuBi4"
+    },
+    {
+      "artiste": "Bon Enfant",
+      "titre": "Bon Enfant",
+      "pourquoi": "Un band montréalais qui sonne comme un rock doux des années 70 retrouvé dans le sous-sol d'un oncle. Ça devrait t'accrocher si t'aimes Small Forward.",
+      "yt": "H-w2z-qc_ww"
+    },
+    {
+      "artiste": "Andy Shauf",
+      "titre": "The Party",
+      "pourquoi": "Un Saskatchewanais qui raconte une soirée chanson par chanson, avec des cordes et des clarinettes douces d'allure 70s. Pile dans l'esprit de Small Forward.",
+      "yt": "fufRlJ_IoWM"
+    },
+    {
+      "artiste": "L'Impératrice",
+      "titre": "Tako Tsubo",
+      "pourquoi": "De la disco-pop française soyeuse, basse ronde et synthés brillants. Si t'aimes Parcels, c'est un voisin de palier.",
+      "yt": "XNO2v33K4ts"
+    },
+    {
+      "artiste": "Breakbot",
+      "titre": "By Your Side",
+      "pourquoi": "Du funk filtré à la française, ensoleillé de bout en bout. « Baby I'm Yours » est un remède garanti contre la grisaille de décembre.",
+      "yt": "6okxuiiHx2w"
+    },
+    {
+      "artiste": "Gregory Alan Isakov",
+      "titre": "Evening Machines",
+      "pourquoi": "Du folk intime enregistré par un fermier-chanteur du Colorado. Pour les soirs de neige, dans la même veine que Noah Kahan mais plus feutré.",
+      "yt": "ZoucJ5K1Pb4"
+    },
+    {
+      "artiste": "Whitney",
+      "titre": "Light Upon the Lake",
+      "pourquoi": "Un folk-rock doux de Chicago, avec falsetto et cuivres, qui sonne comme un vieux disque des années 70. Très proche de l'univers de Small Forward.",
+      "yt": "CGKN6qiDqnk"
+    },
+    {
+      "artiste": "Vince Guaraldi Trio",
+      "titre": "Jazz Impressions of Black Orpheus",
+      "pourquoi": "T'aimes déjà Charlie Brown : voici le disque de Guaraldi d'avant les Peanuts, avec « Cast Your Fate to the Wind ». Un beau 33 tours à chasser.",
+      "yt": "49NHKNZvWLc"
+    }
+  ],
+  "playlists": [
+    {
+      "nom": "Premier verglas",
+      "humeur": "Folk au chaud pendant que le trottoir se change en patinoire.",
+      "couleur": "#7ac8ff",
+      "dire": "Mets tes bas de laine, j'allume le poêle à bois.",
+      "pistes": [
+        {
+          "artiste": "Noah Kahan",
+          "titre": "Northern Attitude",
+          "yt": "0dw-rBTQ_P8"
+        },
+        {
+          "artiste": "Fleet Foxes",
+          "titre": "White Winter Hymnal",
+          "yt": "DrQRS40OKNE"
+        },
+        {
+          "artiste": "Bon Iver",
+          "titre": "Holocene",
+          "yt": "8T0cHQb39GY"
+        },
+        {
+          "artiste": "Gregory Alan Isakov",
+          "titre": "Big Black Car",
+          "yt": "JgumMOMHpns"
+        },
+        {
+          "artiste": "Harmonium",
+          "titre": "Pour un instant",
+          "yt": "GI0vKFg0HB4"
+        },
+        {
+          "artiste": "Small Forward",
+          "titre": "Most of You",
+          "yt": "JRnpRR9rOfU"
+        },
+        {
+          "artiste": "Patrick Watson",
+          "titre": "Lighthouse",
+          "yt": "pPlHTjBffbk"
+        },
+        {
+          "artiste": "Sufjan Stevens",
+          "titre": "Chicago",
+          "yt": "edpLqHYp4XY"
+        },
+        {
+          "artiste": "Joni Mitchell",
+          "titre": "River",
+          "yt": "F8MqF7xEGhs"
+        },
+        {
+          "artiste": "The Lumineers",
+          "titre": "Ho Hey",
+          "yt": "zvCBSSwgtg4"
+        }
+      ]
+    },
+    {
+      "nom": "Souper qui groove",
+      "humeur": "Pour brasser la sauce en dansant dans la cuisine.",
+      "couleur": "#ffb86b",
+      "dire": "Monte le son, la bestiole a sorti sa boule disco!",
+      "pistes": [
+        {
+          "artiste": "Parcels",
+          "titre": "Tieduprightnow",
+          "yt": "_2qsU8FGU_E"
+        },
+        {
+          "artiste": "Breakbot",
+          "titre": "Baby I'm Yours",
+          "yt": "6okxuiiHx2w"
+        },
+        {
+          "artiste": "L'Impératrice",
+          "titre": "Agitations tropicales",
+          "yt": "jda_k6r9R1A"
+        },
+        {
+          "artiste": "Les Louanges",
+          "titre": "Pitou",
+          "yt": "McdtpmzuBi4"
+        },
+        {
+          "artiste": "Jungle",
+          "titre": "Back On 74",
+          "yt": "q3lX2p_Uy9I"
+        },
+        {
+          "artiste": "Bon Enfant",
+          "titre": "Magie",
+          "yt": "H-w2z-qc_ww"
+        },
+        {
+          "artiste": "Vulfpeck",
+          "titre": "Dean Town",
+          "yt": "le0BLAEO93g"
+        },
+        {
+          "artiste": "Chromeo",
+          "titre": "Night by Night",
+          "yt": "6XCcWlgVqHA"
+        },
+        {
+          "artiste": "Daft Punk",
+          "titre": "Get Lucky",
+          "yt": "5NV6Rdv1a3I"
+        },
+        {
+          "artiste": "Parcels",
+          "titre": "Overnight",
+          "yt": "BTdBc2Ba8ts"
+        }
+      ]
+    },
+    {
+      "nom": "Sapin au salon",
+      "humeur": "Guaraldi, Disney pis classiques des Fêtes pour décorer le sapin.",
+      "couleur": "#8fd16a",
+      "dire": "Passe-moi les guirlandes, Charlie Brown s'en vient!",
+      "pistes": [
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Christmas Time Is Here",
+          "yt": "u6UlfmqZnN4"
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "O Tannenbaum",
+          "yt": "YLdTU25vsVo"
+        },
+        {
+          "artiste": "Nat King Cole",
+          "titre": "The Christmas Song",
+          "yt": "wKhRnZZ0cJI"
+        },
+        {
+          "artiste": "Ella Fitzgerald",
+          "titre": "Sleigh Ride",
+          "yt": "zSutqv5pfpw"
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Skating",
+          "yt": "7qnUm2RthCE"
+        },
+        {
+          "artiste": "Randy Newman",
+          "titre": "You've Got a Friend in Me",
+          "yt": "BA4gW7NrHD4"
+        },
+        {
+          "artiste": "Darlene Love",
+          "titre": "Christmas (Baby Please Come Home)",
+          "yt": "4EvZOXEoJ84"
+        },
+        {
+          "artiste": "Phil Harris",
+          "titre": "The Bare Necessities",
+          "yt": "22QvxD0hotI"
+        },
+        {
+          "artiste": "Cliff Edwards",
+          "titre": "When You Wish Upon a Star",
+          "yt": "57PQfc-mtZw"
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Linus and Lucy",
+          "yt": "zy62WZCVdfg"
+        }
+      ]
+    }
+  ],
+  "historique": [
+    {
+      "semaine": "2026-12-04",
+      "titres": [
+        "Harmonium — Si on avait besoin d'une cinquième saison",
+        "Les Louanges — La nuit est une panthère",
+        "Bon Enfant — Bon Enfant",
+        "Andy Shauf — The Party",
+        "L'Impératrice — Tako Tsubo",
+        "Breakbot — By Your Side",
+        "Gregory Alan Isakov — Evening Machines",
+        "Whitney — Light Upon the Lake",
+        "Vince Guaraldi Trio — Jazz Impressions of Black Orpheus"
+      ]
+    }
+  ]
 }
