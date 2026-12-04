@@ -158,6 +158,8 @@ h2:after{content:"";display:block;width:92px;height:9px;margin-top:10px;backgrou
 .listen:hover{background:var(--walnut2)}
 .heart{width:40px;background:#efdfc2;color:var(--rust);font-size:18px!important}
 .heart.on{background:#f6cdb6;color:var(--rust)}
+.sticker.single{background:var(--cream);color:var(--rust);border:1.5px solid var(--rust)}
+.full{font:500 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--rust);text-align:center;padding:4px 0 0}
 .empty{color:var(--muted);font-size:13px;font-style:italic;padding:12px 0}
 
 /* cassettes */
@@ -372,8 +374,8 @@ $('#bRefresh').onclick=nouvelles;
 function carte(it,src,i){
  const on=coeurs.some(c=>cle(c)===cle(it));
  const img=it.yt?`<img loading="lazy" alt="" onerror="this.remove()" src="${thumb(it.yt)}">`:'';
- const jouable=it.yt||it.ytListe,v=votes[cle(it)]?.v;
- return `<article class="album"><div class="sleeve" style="--disc:${disc(it.artiste)}"><div class="cover" style="--cover:${coul(it.artiste)}">${esc((it.artiste||'?').slice(0,1))}${img}</div><span class="sticker">${it.sortie?'NEW<br>PRESS':'33⅓<br>RPM'}</span></div><h3>${esc(it.titre)}</h3><div class="artist">${esc(it.artiste)}</div>${it.sortie?`<div class="date">Released ${esc(it.sortie)}</div>`:''}<p class="reason">${esc(it.pourquoi||'A find to enjoy at your own pace.')}</p><div class="vote-row"><span>Your verdict?</span><button class="vote${v===1?' on':''}" data-vote="1" data-src="${src}" data-i="${i}" aria-label="Like">👍</button><button class="vote down${v===-1?' on':''}" data-vote="-1" data-src="${src}" data-i="${i}" aria-label="Dislike">👎</button></div><div class="album-actions">${jouable?`<button class="listen" data-jouer="${src}" data-i="${i}">▶ Spin it</button>`:`<a class="listen" href="${esc(cherche(it))}" target="_blank" rel="noopener">Find it ↗</a>`}<button class="heart${on?' on':''}" data-coeur="${src}" data-i="${i}" aria-label="${on?'Remove from':'Add to'} your shelf">${on?'♥':'♡'}</button></div></article>`;
+ const jouable=it.yt||it.ytListe,complet=it.ytListe||it.albumComplet,v=votes[cle(it)]?.v;
+ return `<article class="album"><div class="sleeve" style="--disc:${disc(it.artiste)}"><div class="cover" style="--cover:${coul(it.artiste)}">${esc((it.artiste||'?').slice(0,1))}${img}</div><span class="sticker${complet?'':' single'}">${complet?'FULL<br>LP':'45<br>SINGLE'}</span></div><h3>${esc(it.titre)}</h3><div class="artist">${esc(it.artiste)}</div>${it.sortie?`<div class="date">Released ${esc(it.sortie)}</div>`:''}<p class="reason">${esc(it.pourquoi||'A find to enjoy at your own pace.')}</p><div class="vote-row"><span>Your verdict?</span><button class="vote${v===1?' on':''}" data-vote="1" data-src="${src}" data-i="${i}" aria-label="Like">👍</button><button class="vote down${v===-1?' on':''}" data-vote="-1" data-src="${src}" data-i="${i}" aria-label="Dislike">👎</button></div><div class="album-actions">${jouable?`<button class="listen" data-jouer="${src}" data-i="${i}">${complet?'▶ Spin the album':'▶ Spin a track'}</button>`:`<a class="listen" href="${esc(cherche(it))}" target="_blank" rel="noopener">Find it ↗</a>`}<button class="heart${on?' on':''}" data-coeur="${src}" data-i="${i}" aria-label="${on?'Remove from':'Add to'} your shelf">${on?'♥':'♡'}</button></div>${jouable&&!complet?`<a class="full" href="${esc(cherche(it))}" target="_blank" rel="noopener">Full album on YouTube Music ↗</a>`:''}</article>`;
 }
 function rang(sel,arr,src,msg){$(sel).innerHTML=arr.length?arr.map((it,i)=>carte(it,src,i)).join(''):`<p class="empty">${msg}</p>`}
 function rendre(){
@@ -401,7 +403,7 @@ function lancer(){
  const it=file[pos];if(!it)return;
  document.body.classList.add('cued');$('#repos').hidden=true;
  const go=()=>{if(it.ytListe)player.loadPlaylist({listType:'playlist',list:it.ytListe});else player.loadVideoById(it.yt)};pret?go():(attente=go);
- const titre=it.titre||'YouTube record',art=it.artiste||'To discover';
+ const titre=it.titre||'YouTube record',art=(it.artiste||'To discover')+(it.ytListe||it.albumComplet?' · full album':'');
  $('#tTitre').textContent=titre;$('#tArtiste').textContent=art;$('#mTitre').textContent=titre;$('#mArtiste').textContent=art;
  const lab=$('#etiquette'),bg=it.yt?`url(${thumb(it.yt)})`:'';
  lab.style.backgroundImage=bg;lab.classList.toggle('img',!!it.yt);lab.style.backgroundColor=disc(it.artiste||'');
