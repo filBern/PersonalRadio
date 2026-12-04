@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f3ead8">
-<title>La Cabane à Bestiole — Radio des bois</title>
+<title>La Cabane à Bestiole — Radio in the Woods</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;700;800&display=swap" rel="stylesheet">
@@ -314,29 +314,29 @@ h2{font-size:clamp(29px,3.6vw,39px);letter-spacing:-.045em}
  <div class="wrap hero-inner">
   <nav class="topbar">
    <div class="brand"><span class="brand-mark">♫</span><span>LA CABANE À BESTIOLE</span></div>
-   <div class="topnav"><a href="#nouveautes">Les disques</a><a href="#playlists">Les ambiances</a><a href="#coeurs">Mes favoris</a></div>
+   <div class="topnav"><a href="#nouveautes">Records</a><a href="#playlists">Moods</a><a href="#coeurs">Favorites</a></div>
   </nav>
   <div class="intro">
-   <div><div class="eyebrow">Petite radio · Grande forêt · Depuis la clairière</div><h1>La musique pousse<br>mieux dans les bois.</h1><p>Une radio curieuse, garnie chaque vendredi par la bestiole.</p></div>
-   <span class="update" id="maj">La cabane ouvre bientôt…</span>
+   <div><div class="eyebrow">Little radio · Big forest · Live from the clearing</div><h1>Music grows<br>better in the woods.</h1><p>A curious little radio, restocked every Friday by the critter.</p></div>
+   <span class="update" id="maj">The cabin opens soon…</span>
   </div>
   <div class="scene">
-   <section class="player-shell" aria-label="Lecteur musical">
-    <div class="player-top"><span>La vieille radio de la cabane</span><span class="live"><i></i> À L'ANTENNE</span></div>
-    <div class="screen"><div id="yt"></div><div class="resting" id="repos"><div><span class="note">♫</span><span>Choisis un disque dans la collection.<br>Je m'occupe de l'aiguille.</span></div></div></div>
+   <section class="player-shell" aria-label="Music player">
+    <div class="player-top"><span>The old cabin radio</span><span class="live"><i></i> ON AIR</span></div>
+    <div class="screen"><div id="yt"></div><div class="resting" id="repos"><div><span class="note">♫</span><span>Pick a record from the collection.<br>I'll handle the needle.</span></div></div></div>
     <div class="player-controls">
-     <button class="control" id="bPrec" aria-label="Précédent"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-     <button class="control main" id="bJoue" aria-label="Lecture"><svg viewBox="0 0 24 24" id="icoJoue"><path d="M7 4v16l13-8z"/></svg></button>
-     <button class="control" id="bSuiv" aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
-     <div class="track"><strong id="tTitre">Rien ne joue pour l'instant</strong><span id="tArtiste">Le silence a aussi son charme.</span></div>
-     <div class="track-votes" id="tVotes" hidden><button class="vote" data-tvote="1" aria-label="J'aime ce morceau">👍</button><button class="vote down" data-tvote="-1" aria-label="Je n'aime pas ce morceau">👎</button></div>
+     <button class="control" id="bPrec" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+     <button class="control main" id="bJoue" aria-label="Play"><svg viewBox="0 0 24 24" id="icoJoue"><path d="M7 4v16l13-8z"/></svg></button>
+     <button class="control" id="bSuiv" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+     <div class="track"><strong id="tTitre">Nothing playing yet</strong><span id="tArtiste">Silence has its charm too.</span></div>
+     <div class="track-votes" id="tVotes" hidden><button class="vote" data-tvote="1" aria-label="I like this track">👍</button><button class="vote down" data-tvote="-1" aria-label="Not for me">👎</button></div>
     </div>
-    <div class="progress" id="barre" role="slider" aria-label="Position dans la piste"><i id="prog"></i></div>
-    <form class="paste" id="fColler"><input id="lien" placeholder="Un lien YouTube à faire tourner…" aria-label="Lien YouTube"><button>Accorder</button></form>
+    <div class="progress" id="barre" role="slider" aria-label="Track position"><i id="prog"></i></div>
+    <form class="paste" id="fColler"><input id="lien" placeholder="A YouTube link to spin…" aria-label="YouTube link"><button>Tune in</button></form>
    </section>
    <aside class="dj-area">
-    <div class="speech" id="bulle">Psst… approche. J'ai trouvé quelque chose pour tes oreilles.</div>
-    <svg class="creature" viewBox="0 0 300 320" role="img" aria-label="La petite bestiole DJ">
+    <div class="speech" id="bulle">Psst… come closer. I found something for your ears.</div>
+    <svg class="creature" viewBox="0 0 300 320" role="img" aria-label="The little DJ critter">
      <ellipse cx="150" cy="302" rx="104" ry="10" fill="#10271c" opacity=".35"/>
      <g class="body">
       <path d="M112 108Q94 54 75 49" stroke="#a5b77a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M188 108Q207 54 225 49" stroke="#a5b77a" stroke-width="7" fill="none" stroke-linecap="round"/>
@@ -362,14 +362,14 @@ h2{font-size:clamp(29px,3.6vw,39px);letter-spacing:-.045em}
  </div>
 </header>
 <main class="wrap">
- <section class="section" id="nouveautes"><div class="section-head"><div><div class="section-kicker">Fraîchement cueillis</div><h2>Les dernières pousses</h2><p>Les nouveautés qui méritent une place près du feu.</p></div></div><div class="shelf" id="nouveautes-liste"></div></section>
- <section class="section" id="suggestions"><div class="section-head"><div><div class="section-kicker">Un conseil de la bestiole</div><h2>Pour tes oreilles curieuses</h2><p>Des trouvailles choisies en pensant à tes goûts.</p></div></div><div class="shelf" id="suggestions-liste"></div></section>
- <section class="section" id="playlists"><div class="section-head"><div><div class="section-kicker">Selon l'humeur du jour</div><h2>Les sentiers sonores</h2><p>Des petites collections pour accompagner le moment.</p></div></div><div class="playlists" id="playlists-liste"></div></section>
- <section class="section" id="coeurs"><div class="section-head"><div><div class="section-kicker">À garder tout près</div><h2>Mes petits trésors</h2><p>Les disques que tu as marqués d'un cœur — conservés dans ce navigateur.</p></div></div><div class="shelf" id="coeurs-liste"></div></section>
+ <section class="section" id="nouveautes"><div class="section-head"><div><div class="section-kicker">Freshly picked</div><h2>New sprouts</h2><p>New releases that deserve a spot by the fire.</p></div></div><div class="shelf" id="nouveautes-liste"></div></section>
+ <section class="section" id="suggestions"><div class="section-head"><div><div class="section-kicker">Critter’s picks</div><h2>For your curious ears</h2><p>Finds chosen with your taste in mind.</p></div></div><div class="shelf" id="suggestions-liste"></div></section>
+ <section class="section" id="playlists"><div class="section-head"><div><div class="section-kicker">Mood of the day</div><h2>Sound trails</h2><p>Little collections for every moment.</p></div></div><div class="playlists" id="playlists-liste"></div></section>
+ <section class="section" id="coeurs"><div class="section-head"><div><div class="section-kicker">Keep close</div><h2>My little treasures</h2><p>Records you’ve hearted — saved in this browser.</p></div></div><div class="shelf" id="coeurs-liste"></div></section>
 </main>
-<footer class="footer"><div class="wrap footer-inner"><strong>La Cabane à Bestiole ♡</strong><span>Garnie chaque vendredi · Lecture propulsée par YouTube · Un disque à la fois.</span></div></footer>
+<footer class="footer"><div class="wrap footer-inner"><strong>La Cabane à Bestiole ♡</strong><span>Restocked every Friday · Playback powered by YouTube · One record at a time.</span></div></footer>
 <div class="toast" id="toast" role="status"></div>
-<div class="sendbar" id="sendbar"><span id="sendTxt"></span><a id="sendLien" target="_blank" rel="noopener">Envoyer à la bestiole</a><button id="sendFait">C'est envoyé</button></div>
+<div class="sendbar" id="sendbar"><span id="sendTxt"></span><a id="sendLien" target="_blank" rel="noopener">Send to the critter</a><button id="sendFait">Sent it</button></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -384,21 +384,21 @@ let votes=(()=>{try{return JSON.parse(localStorage.getItem('cabane-votes'))||{}}
 const cle=it=>`${it.artiste}|${it.titre}`;
 function voter(it,v){
  if(!it||!it.titre)return;const k=cle(it),old=votes[k];
- if(old&&old.v===v&&!old.envoye){delete votes[k];toast('Vote retiré.')}
- else{votes[k]={artiste:it.artiste||'',titre:it.titre,v,envoye:false};toast(v>0?'Noté : tu aimes! 👍':'Noté : pas pour toi. 👎')}
+ if(old&&old.v===v&&!old.envoye){delete votes[k];toast('Vote removed.')}
+ else{votes[k]={artiste:it.artiste||'',titre:it.titre,v,envoye:false};toast(v>0?'Got it: you like it! 👍':'Got it: not for you. 👎')}
  ecrire('cabane-votes',votes);rendre();majPiste();majSend();
 }
 function majSend(){
  const att=Object.values(votes).filter(x=>!x.envoye),bar=$('#sendbar');
  bar.classList.toggle('on',att.length>0);if(!att.length)return;
- $('#sendTxt').textContent=`${att.length} vote${att.length>1?'s':''} à transmettre`;
+ $('#sendTxt').textContent=`${att.length} vote${att.length>1?'s':''} to send`;
  const d=new Date(),p=n=>String(n).padStart(2,'0'),stamp=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
- const corps=`# Votes du ${stamp}\n\n`+att.map(x=>`${x.v>0?'+1':'-1'} | ${x.artiste} | ${x.titre}`).join('\n')+'\n';
+ const corps=`# Votes from ${stamp}\n\n`+att.map(x=>`${x.v>0?'+1':'-1'} | ${x.artiste} | ${x.titre}`).join('\n')+'\n';
  $('#sendLien').href=`https://github.com/filBern/PersonalRadio/new/main?filename=${encodeURIComponent('votes/'+stamp+'.md')}&value=${encodeURIComponent(corps)}`;
 }
-function marquerEnvoye(){for(const x of Object.values(votes))x.envoye=true;ecrire('cabane-votes',votes);majSend();toast('Merci! La bestiole lira tes votes vendredi.')}
+function marquerEnvoye(){for(const x of Object.values(votes))x.envoye=true;ecrire('cabane-votes',votes);majSend();toast('Thanks! The critter will read your votes on Friday.')}
 function majPiste(){
- const it=file[pos],box=$('#tVotes');const ok=it&&it.titre&&it.artiste&&it.artiste!=='Ta sélection';box.hidden=!ok;if(!ok)return;
+ const it=file[pos],box=$('#tVotes');const ok=it&&it.titre&&it.artiste&&it.artiste!=='Your pick';box.hidden=!ok;if(!ok)return;
  const v=votes[cle(it)]?.v;box.querySelector('[data-tvote="1"]').classList.toggle('on',v===1);box.querySelector('[data-tvote="-1"]').classList.toggle('on',v===-1);
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2500)}
@@ -407,44 +407,44 @@ function carte(it,src,i){
  const id=`${it.artiste}|${it.titre}`,on=coeurs.some(c=>`${c.artiste}|${c.titre}`===id);
  const img=it.yt?`<img loading="lazy" alt="" onerror="this.remove()" src="https://i.ytimg.com/vi/${encodeURIComponent(it.yt)}/hqdefault.jpg">`:'';
  const jouable=it.yt||it.ytListe;
- return `<article class="album"><div class="cover" style="--cover:${coul(it.artiste)}">${esc((it.artiste||'?').slice(0,1))}${img}<span class="cover-label">Collection de la cabane</span></div><h3>${esc(it.titre)}</h3><div class="artist">${esc(it.artiste)}</div>${it.sortie?`<div class="date">Sorti le ${esc(it.sortie)}</div>`:''}<p class="reason">${esc(it.pourquoi||'Une découverte à écouter tranquillement.')}</p><div class="vote-row"><span>Ton verdict?</span><button class="vote${votes[cle(it)]?.v===1?' on':''}" data-vote="1" data-src="${src}" data-i="${i}" aria-label="J'aime">👍</button><button class="vote down${votes[cle(it)]?.v===-1?' on':''}" data-vote="-1" data-src="${src}" data-i="${i}" aria-label="Je n'aime pas">👎</button></div><div class="album-actions">${jouable?`<button class="listen" data-jouer="${src}" data-i="${i}">▶ Écouter</button>`:`<a class="listen" href="${esc(cherche(it))}" target="_blank" rel="noopener">Trouver le disque ↗</a>`}<button class="heart${on?' on':''}" data-coeur="${src}" data-i="${i}" aria-label="${on?'Retirer des':'Ajouter aux'} coups de cœur">${on?'♥':'♡'}</button></div></article>`;
+ return `<article class="album"><div class="cover" style="--cover:${coul(it.artiste)}">${esc((it.artiste||'?').slice(0,1))}${img}<span class="cover-label">Cabin collection</span></div><h3>${esc(it.titre)}</h3><div class="artist">${esc(it.artiste)}</div>${it.sortie?`<div class="date">Released ${esc(it.sortie)}</div>`:''}<p class="reason">${esc(it.pourquoi||'A find to enjoy at your own pace.')}</p><div class="vote-row"><span>Your verdict?</span><button class="vote${votes[cle(it)]?.v===1?' on':''}" data-vote="1" data-src="${src}" data-i="${i}" aria-label="Like">👍</button><button class="vote down${votes[cle(it)]?.v===-1?' on':''}" data-vote="-1" data-src="${src}" data-i="${i}" aria-label="Dislike">👎</button></div><div class="album-actions">${jouable?`<button class="listen" data-jouer="${src}" data-i="${i}">▶ Listen</button>`:`<a class="listen" href="${esc(cherche(it))}" target="_blank" rel="noopener">Find the record ↗</a>`}<button class="heart${on?' on':''}" data-coeur="${src}" data-i="${i}" aria-label="${on?'Remove from':'Add to'} favorites">${on?'♥':'♡'}</button></div></article>`;
 }
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rang(sel,arr,src,msg){$(sel).innerHTML=arr.length?arr.map((it,i)=>carte(it,src,i)).join(''):`<p class="empty">${msg}</p>`}
 function rendre(){
- rang('#nouveautes-liste',data.nouveautes||[],'nouveautes','La bestiole cueille encore les sorties de la semaine. Reviens bientôt !');
- rang('#suggestions-liste',data.suggestions||[],'suggestions','La bestiole prépare ses prochaines trouvailles.');
- rang('#coeurs-liste',coeurs,'coeurs','Un petit cœur sur un disque, et il sera gardé ici.');
- $('#playlists-liste').innerHTML=(data.playlists||[]).map((p,i)=>`<article class="playlist" style="background:${esc(p.couleur||'#d8dfbd')}"><span class="tag">Playlist · La cabane</span><h3>${esc(p.nom)}</h3><p>${esc(p.humeur||'Une ambiance à découvrir.')}</p><ol>${(p.pistes||[]).map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}</li>`).join('')}</ol><button data-pl="${i}">▶ Faire jouer · ${(p.pistes||[]).filter(t=>t.yt||t.ytListe).length} pistes</button></article>`).join('')||'<p class="empty">Les playlists mijotent encore dans la cabane.</p>';
+ rang('#nouveautes-liste',data.nouveautes||[],'nouveautes','The critter is still picking this week’s releases. Check back soon!');
+ rang('#suggestions-liste',data.suggestions||[],'suggestions','The critter is preparing its next finds.');
+ rang('#coeurs-liste',coeurs,'coeurs','Heart a record and it’ll be kept here.');
+ $('#playlists-liste').innerHTML=(data.playlists||[]).map((p,i)=>`<article class="playlist" style="background:${esc(p.couleur||'#d8dfbd')}"><span class="tag">Playlist · The cabin</span><h3>${esc(p.nom)}</h3><p>${esc(p.humeur||'A mood to discover.')}</p><ol>${(p.pistes||[]).map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}</li>`).join('')}</ol><button data-pl="${i}">▶ Play · ${(p.pistes||[]).filter(t=>t.yt||t.ytListe).length} tracks</button></article>`).join('')||'<p class="empty">The playlists are still simmering in the cabin.</p>';
 }
 window.onYouTubeIframeAPIReady=()=>{
  player=new YT.Player('yt',{playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
   onReady:()=>{pret=true;if(attente){const a=attente;attente=null;a()}},
-  onStateChange:e=>{const j=e.data===1;document.body.classList.toggle('playing',j);$('#icoJoue').innerHTML=j?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';$('#bJoue').setAttribute('aria-label',j?'Pause':'Lecture');if(e.data===0&&!file[pos]?.ytListe)suivant()},
-  onError:()=>{toast('Ce disque est un peu rayé… on passe au suivant.');setTimeout(suivant,800)}
+  onStateChange:e=>{const j=e.data===1;document.body.classList.toggle('playing',j);$('#icoJoue').innerHTML=j?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>';$('#bJoue').setAttribute('aria-label',j?'Pause':'Play');if(e.data===0&&!file[pos]?.ytListe)suivant()},
+  onError:()=>{toast('This record is a bit scratched… skipping to the next one.');setTimeout(suivant,800)}
  }});
 };
 {const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.body.appendChild(s)}
-function jouerFile(items,i=0){file=items.filter(t=>t.yt||t.ytListe);if(!file.length){toast('Rien de jouable dans cette sélection.');return}pos=Math.min(i,file.length-1);lancer()}
-function lancer(){const it=file[pos];if(!it)return;const go=()=>{$('#repos').hidden=true;if(it.ytListe)player.loadPlaylist({listType:'playlist',list:it.ytListe});else player.loadVideoById(it.yt)};pret?go():(attente=go);$('#tTitre').textContent=it.titre||'Vidéo YouTube';$('#tArtiste').textContent=it.artiste||'À découvrir';dire(it.dire||`Et maintenant : ${it.titre||'un mystère'}${it.artiste?' de '+it.artiste:''} !`);majPiste()}
-function suivant(){if(file[pos]?.ytListe&&pret){player.nextVideo();return}if(pos<file.length-1){pos++;lancer()}else dire('Fin du disque ! Choisis-en un autre dans la collection.')}
+function jouerFile(items,i=0){file=items.filter(t=>t.yt||t.ytListe);if(!file.length){toast('Nothing playable in this selection.');return}pos=Math.min(i,file.length-1);lancer()}
+function lancer(){const it=file[pos];if(!it)return;const go=()=>{$('#repos').hidden=true;if(it.ytListe)player.loadPlaylist({listType:'playlist',list:it.ytListe});else player.loadVideoById(it.yt)};pret?go():(attente=go);$('#tTitre').textContent=it.titre||'YouTube video';$('#tArtiste').textContent=it.artiste||'To discover';dire(it.dire||`And now: ${it.titre||'a mystery'}${it.artiste?' by '+it.artiste:''}!`);majPiste()}
+function suivant(){if(file[pos]?.ytListe&&pret){player.nextVideo();return}if(pos<file.length-1){pos++;lancer()}else dire('End of the record! Pick another one from the collection.')}
 function precedent(){if(file[pos]?.ytListe&&pret){player.previousVideo();return}if(pos>0){pos--;lancer()}}
 $('#bSuiv').onclick=suivant;$('#bPrec').onclick=precedent;
-$('#bJoue').onclick=()=>{if(!pret||pos<0){toast('Choisis d’abord un disque.');return}player.getPlayerState()===1?player.pauseVideo():player.playVideo()};
+$('#bJoue').onclick=()=>{if(!pret||pos<0){toast('Pick a record first.');return}player.getPlayerState()===1?player.pauseVideo():player.playVideo()};
 $('#barre').onclick=e=>{if(!pret)return;const r=e.currentTarget.getBoundingClientRect(),d=player.getDuration?.()||0;if(d)player.seekTo((e.clientX-r.left)/r.width*d,true)};
 setInterval(()=>{if(!pret||!player.getDuration)return;const d=player.getDuration(),t=player.getCurrentTime();$('#prog').style.width=d?(t/d*100)+'%':'0'},500);
-$('#fColler').addEventListener('submit',e=>{e.preventDefault();const u=$('#lien').value.trim();if(!u)return;let v=null,l=null;try{const x=new URL(u);l=x.searchParams.get('list');v=x.searchParams.get('v')||(x.hostname.includes('youtu.be')?x.pathname.slice(1):null)}catch{if(/^[\w-]{11}$/.test(u))v=u}if(!v&&!l){toast('Je ne reconnais pas ce lien YouTube.');return}jouerFile([l?{ytListe:l,titre:'Playlist ajoutée',artiste:'Ta sélection'}:{yt:v,titre:'Disque ajouté',artiste:'Ta sélection'}]);$('#lien').value=''});
+$('#fColler').addEventListener('submit',e=>{e.preventDefault();const u=$('#lien').value.trim();if(!u)return;let v=null,l=null;try{const x=new URL(u);l=x.searchParams.get('list');v=x.searchParams.get('v')||(x.hostname.includes('youtu.be')?x.pathname.slice(1):null)}catch{if(/^[\w-]{11}$/.test(u))v=u}if(!v&&!l){toast('I don’t recognize that YouTube link.');return}jouerFile([l?{ytListe:l,titre:'Added playlist',artiste:'Your pick'}:{yt:v,titre:'Added record',artiste:'Your pick'}]);$('#lien').value=''});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.vote){const src=b.dataset.src==='coeurs'?coeurs:data[b.dataset.src];voter(src[+b.dataset.i],+b.dataset.vote);return}
  if(b.dataset.tvote){voter(file[pos],+b.dataset.tvote);return}
  if(b.id==='sendFait'){marquerEnvoye();return}
  if(b.dataset.jouer){const src=b.dataset.jouer==='coeurs'?coeurs:data[b.dataset.jouer];jouerFile(src,+b.dataset.i)}
- else if(b.dataset.pl!==undefined){const p=data.playlists[+b.dataset.pl];jouerFile(p.pistes);dire(p.dire||`La playlist « ${p.nom} » prend le sentier !`)}
- else if(b.dataset.coeur){const src=b.dataset.coeur==='coeurs'?coeurs:data[b.dataset.coeur],it=src[+b.dataset.i],id=`${it.artiste}|${it.titre}`,k=coeurs.findIndex(c=>`${c.artiste}|${c.titre}`===id);if(k>=0){coeurs.splice(k,1);toast('Retiré des petits trésors.')}else{coeurs.push({...it});toast('Ajouté aux petits trésors !')}ecrire('cabane-coeurs',coeurs);rendre()}
+ else if(b.dataset.pl!==undefined){const p=data.playlists[+b.dataset.pl];jouerFile(p.pistes);dire(p.dire||`The “${p.nom}” playlist hits the trail!`)}
+ else if(b.dataset.coeur){const src=b.dataset.coeur==='coeurs'?coeurs:data[b.dataset.coeur],it=src[+b.dataset.i],id=`${it.artiste}|${it.titre}`,k=coeurs.findIndex(c=>`${c.artiste}|${c.titre}`===id);if(k>=0){coeurs.splice(k,1);toast('Removed from your little treasures.')}else{coeurs.push({...it});toast('Added to your little treasures!')}ecrire('cabane-coeurs',coeurs);rendre()}
 });
 majSend();
-$('#sendLien').addEventListener('click',()=>setTimeout(()=>toast('Touche « Commit changes » sur GitHub, puis « C\'est envoyé » ici.'),400));
-fetch('data.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error('data');return r.json()}).then(d=>{data=d;rendre();$('#maj').textContent=d.maj?`Récolte du ${d.maj}`:'Nouvelle récolte';if(d.motDuDj)dire(d.motDuDj)}).catch(()=>{rendre();$('#maj').textContent='Mode tranquille';dire('Oups, je ne trouve pas data.json. Les disques reviendront bientôt.')});
+$('#sendLien').addEventListener('click',()=>setTimeout(()=>toast('Tap “Commit changes” on GitHub, then “Sent it” here.'),400));
+fetch('data.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error('data');return r.json()}).then(d=>{data=d;rendre();$('#maj').textContent=d.maj?`Harvest of ${d.maj}`:'New harvest';if(d.motDuDj)dire(d.motDuDj)}).catch(()=>{rendre();$('#maj').textContent='Quiet mode';dire('Oops, I can’t find data.json. The records will be back soon.')});
 }
 </script>
 </body>
