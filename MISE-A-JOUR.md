@@ -12,6 +12,7 @@ Instructions pour Claude, qui garnit le site chaque vendredi. Le site lit seulem
    - S'appuyer aussi sur la section « Repères tirés de sa roue « Prochain 33 tours » » de `gouts.md`.
 2. **Nouveautés** (`nouveautes`, 6 à 10 albums) : chercher sur le web les albums et EP sortis dans les 7 derniers jours (ou annoncés pour ce vendredi) qui collent aux goûts. Sources utiles : Pitchfork, Stereogum, Paste, Exclaim!, Ici Musique, Le Devoir, Bandcamp Daily, pages « new releases this week ». Préférer des sorties réellement parues ; mettre la date `sortie` (AAAA-MM-JJ).
 3. **Suggestions** (`suggestions`, 6 à 10) : albums plus anciens proches des goûts. Ne pas répéter les suggestions des 4 dernières semaines (voir `historique`) ni les artistes de la section « N'a pas aimé ».
+3b. **Réserve** (`reserve`, 15 à 25 albums) : d'autres suggestions plus anciennes, même format que `suggestions` (avec `pourquoi` et `yt` vérifié), pour le bouton « 🔄 New picks » du site. Renouveler au moins la moitié chaque semaine ; ne pas répéter les albums de `suggestions`, de la roue « Prochain 33 tours », ni les artistes de « N'a pas aimé ».
 4. **Playlists** (`playlists`, 3 à 4) : garder au plus 1 playlist de la semaine précédente, en créer 2-3 nouvelles par humeur ou moment (ex. « Café du dimanche », « Retour du trail », « Souper avec Deb », saison en cours). 8 à 12 pistes chacune.
 5. **IDs YouTube** : pour chaque album, trouver un ID de vidéo (piste phare ou « Full Album ») ou un ID de playlist d'album (`OLAK5uy_…`) ; pour chaque piste de playlist, un ID de vidéo.
    - Chercher avec WebSearch (ex. `youtube.com <artiste> <titre> official`).
@@ -31,6 +32,7 @@ Instructions pour Claude, qui garnit le site chaque vendredi. Le site lit seulem
     {"artiste": "…", "titre": "…", "sortie": "2026-12-11", "pourquoi": "1-2 phrases, pourquoi ça plaira à Felix", "yt": "ID vidéo vérifié (optionnel)", "ytListe": "ID playlist vérifié (optionnel)"}
   ],
   "suggestions": [ {"artiste": "…", "titre": "…", "pourquoi": "…", "yt": "…"} ],
+  "reserve": [ {"artiste": "…", "titre": "…", "pourquoi": "…", "yt": "…"} ],
   "playlists": [
     {"nom": "…", "humeur": "une phrase", "couleur": "#ffb86b", "dire": "phrase de la bestiole au lancement", "pistes": [ {"artiste": "…", "titre": "…", "yt": "…"} ]}
   ],
