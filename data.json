@@ -71,16 +71,16 @@
       "yt": "fufRlJ_IoWM"
     },
     {
-      "artiste": "L'Impératrice",
-      "titre": "Tako Tsubo",
-      "pourquoi": "De la disco-pop française soyeuse, basse ronde et synthés brillants. Si t'aimes Parcels, c'est un voisin de palier.",
-      "yt": "XNO2v33K4ts"
+      "artiste": "Say She She",
+      "titre": "Silver",
+      "pourquoi": "Du « discodelic soul » à trois voix, harmonies sucrées pis groove des années 70. Pour la même humeur que Franc Moody ou Roosevelt dans ta roue.",
+      "yt": "5wQrg2IYrRU"
     },
     {
-      "artiste": "Breakbot",
-      "titre": "By Your Side",
-      "pourquoi": "Du funk filtré à la française, ensoleillé de bout en bout. « Baby I'm Yours » est un remède garanti contre la grisaille de décembre.",
-      "yt": "6okxuiiHx2w"
+      "artiste": "Choses Sauvages",
+      "titre": "Choses Sauvages II",
+      "pourquoi": "De la disco-funk montréalaise chantée en français, avec des synthés et une basse qui roule. Si t'aimes Jungle pis L'Impératrice, c'est leur cousin d'ici.",
+      "yt": "WY7Wtfaf-uc"
     },
     {
       "artiste": "Gregory Alan Isakov",
@@ -275,6 +275,64 @@
           "yt": "zy62WZCVdfg"
         }
       ]
+    },
+    {
+      "nom": "Pas de course dans le sentier",
+      "humeur": "Tempo régulier pis énergie solaire pour ta sortie de trail.",
+      "couleur": "#ff7aa8",
+      "dire": "Lace tes souliers, la bestiole te suit au trot!",
+      "pistes": [
+        {
+          "artiste": "Jungle",
+          "titre": "Busy Earnin'",
+          "yt": "xkujEpoOjJ8"
+        },
+        {
+          "artiste": "Parcels",
+          "titre": "Somethinggreater",
+          "yt": "pU6pdNNJM5M"
+        },
+        {
+          "artiste": "Phoenix",
+          "titre": "Lisztomania",
+          "yt": "4BJDNw7o6so"
+        },
+        {
+          "artiste": "Two Door Cinema Club",
+          "titre": "What You Know",
+          "yt": "YXwYJyrKK5A"
+        },
+        {
+          "artiste": "Roosevelt",
+          "titre": "Fever",
+          "yt": "ToyuZwTO068"
+        },
+        {
+          "artiste": "Vampire Weekend",
+          "titre": "A-Punk",
+          "yt": "_XC2mqcMMGQ"
+        },
+        {
+          "artiste": "Polo & Pan",
+          "titre": "Canopée",
+          "yt": "TkIHG59Q3nY"
+        },
+        {
+          "artiste": "Franc Moody",
+          "titre": "Dance Moves",
+          "yt": "aZC8Nka2kBg"
+        },
+        {
+          "artiste": "Glass Animals",
+          "titre": "Heat Waves",
+          "yt": "mRD0-GxqHVo"
+        },
+        {
+          "artiste": "Daft Punk",
+          "titre": "Lose Yourself to Dance",
+          "yt": "NF-kLy44Hls"
+        }
+      ]
     }
   ],
   "historique": [
@@ -285,8 +343,8 @@
         "Les Louanges — La nuit est une panthère",
         "Bon Enfant — Bon Enfant",
         "Andy Shauf — The Party",
-        "L'Impératrice — Tako Tsubo",
-        "Breakbot — By Your Side",
+        "Say She She — Silver",
+        "Choses Sauvages — Choses Sauvages II",
         "Gregory Alan Isakov — Evening Machines",
         "Whitney — Light Upon the Lake",
         "Vince Guaraldi Trio — Jazz Impressions of Black Orpheus"
