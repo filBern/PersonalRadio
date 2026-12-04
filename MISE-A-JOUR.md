@@ -40,6 +40,6 @@ Instructions pour Claude, qui garnit le site chaque vendredi. Le site lit seulem
 }
 ```
 
-Couleurs de playlist : choisir parmi `#ff7aa8 #ffb86b #8fd16a #7ac8ff #c79bff #ffe27a #6ee0c4` (fond clair, texte foncé).
+Couleurs de playlist (étiquette de cassette, palette rétro années 70) : choisir parmi `#e8a33d #d9622b #9aa84a #7fa8a0 #c97b63 #e7c25b #f2d9a6` (fond clair, texte foncé).
 
 Ne pas modifier `index.html` sauf demande explicite de Felix.
