@@ -14,7 +14,12 @@ Instructions pour Claude, qui garnit le site chaque vendredi. Le site lit seulem
 3. **Suggestions** (`suggestions`, 6 à 10) : albums plus anciens proches des goûts. Ne pas répéter les suggestions des 4 dernières semaines (voir `historique`) ni les artistes de la section « N'a pas aimé ».
 3b. **Réserve** (`reserve`, 15 à 25 albums) : d'autres suggestions plus anciennes, même format que `suggestions` (avec `pourquoi` et `yt` vérifié), pour le bouton « 🔄 New picks » du site. Renouveler au moins la moitié chaque semaine ; ne pas répéter les albums de `suggestions`, de la roue « Prochain 33 tours », ni les artistes de « N'a pas aimé ».
 4. **Playlists** (`playlists`, 3 à 4) : garder au plus 1 playlist de la semaine précédente, en créer 2-3 nouvelles par humeur ou moment (ex. « Café du dimanche », « Retour du trail », « Souper avec Deb », saison en cours). 8 à 12 pistes chacune.
-5. **IDs YouTube** : Felix veut écouter les **albums au complet**. Pour chaque album (nouveautés, suggestions, réserve) : chercher en priorité la playlist d'album officielle (`ytListe`, ID `OLAK5uy_…`, ex. recherche `music.youtube.com playlist OLAK5uy <artiste> <album>`) ; sinon une vidéo « Full Album » sur la chaîne officielle de l'artiste ou du label (`yt` + `"albumComplet": true`). Garder aussi un `yt` de piste phare pour l'image de pochette. Sans album complet vérifiable, mettre seulement la piste phare (`yt`) : le site l'affichera comme « 45 single » avec un lien vers l'album sur YouTube Music. Préférer des albums dont la version complète est disponible. Pour chaque piste de playlist, un ID de vidéo.
+5. **IDs YouTube — albums COMPLETS obligatoires** : Felix veut écouter chaque album au complet directement dans le site. Pour chaque album (nouveautés, suggestions, réserve), dans cet ordre :
+   a. Playlist d'album officielle (`ytListe`, ID `OLAK5uy_…`). Recherches utiles : `music.youtube.com playlist OLAK5uy <artiste> <album>`, `music.youtube.com/watch?list=OLAK5uy <album>`.
+   b. Sinon, une vidéo « Full Album » sur une chaîne officielle (artiste, label, VEVO, « - Topic ») : `yt` + `"albumComplet": true`.
+   c. Sinon, la liste des pistes : `"pistes": [{"titre": "...", "yt": "..."}]` dans l'ordre de l'album, avec les vidéos auto-générées « Provided to YouTube by … » (chaîne « <artiste> - Topic ») ou les vidéos officielles. Il faut au moins 80 % des pistes. Le site les fait jouer à la suite comme un album.
+   d. Si aucune de ces trois options n'est possible, **ne pas mettre l'album** : en choisir un autre. (Exception : une nouveauté qui n'est sortie qu'en simple peut rester avec son `yt`, mais c'est à éviter.)
+   Garder aussi un `yt` de piste phare pour l'image de pochette. Pour chaque piste de playlist d'humeur, un ID de vidéo.
    - Une playlist `OLAK5uy_` vérifiée par oEmbed n'a pas de `author_name` : vérifier le titre (« Album - <titre> ») et l'artiste via la vidéo de sa `thumbnail_url`.
    - Chercher avec WebSearch (ex. `youtube.com <artiste> <titre> official`).
    - **Vérifier chaque ID** avec WebFetch sur `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<ID>&format=json` (playlist : `...playlist?list=<ID>`). Garder l'ID seulement si le titre et l'auteur correspondent. Sinon, laisser `yt` absent : le site affichera un lien de recherche YouTube Music.
@@ -30,7 +35,7 @@ Instructions pour Claude, qui garnit le site chaque vendredi. Le site lit seulem
   "maj": "2026-12-11",
   "motDuDj": "phrase courte",
   "nouveautes": [
-    {"artiste": "…", "titre": "…", "sortie": "2026-12-11", "pourquoi": "1-2 phrases, pourquoi ça plaira à Felix", "yt": "ID vidéo vérifié (optionnel)", "ytListe": "ID playlist vérifié (optionnel)"}
+    {"artiste": "…", "titre": "…", "sortie": "2026-12-11", "pourquoi": "1-2 phrases", "yt": "ID piste phare", "ytListe": "OLAK5uy_… (option a)", "albumComplet": true, "pistes": [{"titre": "…", "yt": "…"}]}
   ],
   "suggestions": [ {"artiste": "…", "titre": "…", "pourquoi": "…", "yt": "…"} ],
   "reserve": [ {"artiste": "…", "titre": "…", "pourquoi": "…", "yt": "…"} ],

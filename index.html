@@ -428,7 +428,7 @@ $('#bRefresh').onclick=nouvelles;
 function carte(it,src,i){
  const on=coeurs.some(c=>cle(c)===cle(it));
  const img=it.yt?`<img loading="lazy" alt="" onerror="this.remove()" src="${thumb(it.yt)}">`:'';
- const jouable=it.yt||it.ytListe,complet=it.ytListe||it.albumComplet,v=votes[cle(it)]?.v;
+ const aPistes=Array.isArray(it.pistes)&&it.pistes.filter(t=>t.yt).length>=3,jouable=it.yt||it.ytListe||aPistes,complet=it.ytListe||it.albumComplet||aPistes,v=votes[cle(it)]?.v;
  return `<article class="album"><div class="sleeve" style="--disc:${disc(it.artiste)}"><div class="cover" style="--cover:${coul(it.artiste)}">${esc((it.artiste||'?').slice(0,1))}${img}</div><span class="sticker${complet?'':' single'}">${complet?'FULL<br>LP':'45<br>SINGLE'}</span></div><h3>${esc(it.titre)}</h3><div class="artist">${esc(it.artiste)}</div>${it.sortie?`<div class="date">Released ${esc(it.sortie)}</div>`:''}<p class="reason">${esc(it.pourquoi||'A find to enjoy at your own pace.')}</p><div class="vote-row"><span>Your verdict?</span><button class="vote${v===1?' on':''}" data-vote="1" data-src="${src}" data-i="${i}" aria-label="Like">👍</button><button class="vote down${v===-1?' on':''}" data-vote="-1" data-src="${src}" data-i="${i}" aria-label="Dislike">👎</button></div><div class="album-actions">${jouable?`<button class="listen" data-jouer="${src}" data-i="${i}">${complet?'▶ Spin the album':'▶ Spin a track'}</button>`:`<a class="listen" href="${esc(cherche(it))}" target="_blank" rel="noopener">Find it ↗</a>`}<button class="heart${on?' on':''}" data-coeur="${src}" data-i="${i}" aria-label="${on?'Remove from':'Add to'} your shelf">${on?'♥':'♡'}</button></div>${jouable&&!complet?`<a class="full" href="${esc(cherche(it))}" target="_blank" rel="noopener">Full album on YouTube Music ↗</a>`:''}</article>`;
 }
 function rang(sel,arr,src,msg){$(sel).innerHTML=arr.length?arr.map((it,i)=>carte(it,src,i)).join(''):`<p class="empty">${msg}</p>`}
@@ -482,7 +482,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.id==='kSave'){testerCle();return}
  if(b.id==='kOff'){cleGH='';try{localStorage.removeItem('cabane-gh')}catch{}majCle();majSend();$('#keypanel').hidden=true;toast('Disconnected. Votes go back to manual send.');return}
  if(b.id==='kClose'){$('#keypanel').hidden=true;return}
- if(b.dataset.jouer){const src=b.dataset.jouer==='coeurs'?coeurs:data[b.dataset.jouer];if(plActive>=0){plActive=-1;rendre()}jouerFile(src,+b.dataset.i)}
+ if(b.dataset.jouer){const src=b.dataset.jouer==='coeurs'?coeurs:data[b.dataset.jouer];if(plActive>=0){plActive=-1;rendre()}const it=src[+b.dataset.i];if(!it.ytListe&&!it.albumComplet&&Array.isArray(it.pistes)&&it.pistes.filter(t=>t.yt).length>=3){jouerFile(it.pistes.map(t=>({...t,artiste:t.artiste||it.artiste,album:it.titre})));dire(`Whole album, side A to side B: ${it.titre} by ${it.artiste}!`)}else jouerFile(src,+b.dataset.i)}
  else if(b.dataset.pl!==undefined){const p=data.playlists[+b.dataset.pl];plActive=+b.dataset.pl;rendre();jouerFile(p.pistes);dire(p.dire||`Popping in the “${p.nom}” tape!`)}
  else if(b.dataset.coeur){const src=b.dataset.coeur==='coeurs'?coeurs:data[b.dataset.coeur],it=src[+b.dataset.i],k=coeurs.findIndex(c=>cle(c)===cle(it));if(k>=0){coeurs.splice(k,1);toast('Taken off your shelf.')}else{coeurs.push({...it});toast('Added to your shelf!')}ecrire('cabane-coeurs',coeurs);rendre()}
 });
