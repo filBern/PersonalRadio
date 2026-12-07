@@ -321,7 +321,7 @@ body.playing .mini-art{animation-play-state:running}
  <section class="section" id="playlists"><div class="section-head"><div><div class="section-kicker">Mixtapes</div><h2>A tape for every mood</h2><p>Little compilations, hand-labelled by the critter.</p></div></div><div class="playlists" id="playlists-liste"></div></section>
  <section class="section" id="coeurs"><div class="section-head"><div><div class="section-kicker">Keep close</div><h2>Your record shelf</h2><p>Records you’ve hearted — saved in this browser.</p></div></div><div class="shelf" id="coeurs-liste"></div></section>
 </main>
-<footer class="footer"><div class="wrap footer-inner"><strong>La Cabane à Bestiole ♡</strong><span>Restocked every Friday · Playback powered by YouTube · <button class="autolink" id="bCle" type="button">Auto-send votes: off</button></span></div></footer>
+<footer class="footer"><div class="wrap footer-inner"><strong>La Cabane à Bestiole ♡</strong><span>Restocked every Friday · Playback powered by YouTube · <button class="autolink" id="bCle" type="button">Auto-send votes: off</button> · <button class="autolink" id="bCaches" type="button" hidden></button></span></div></footer>
 <div class="toast" id="toast" role="status"></div>
 <div class="miniplayer" id="mini" role="region" aria-label="Mini player">
  <div class="mini-prog" id="mBarre" role="slider" aria-label="Track position"><i id="mProg"></i></div>
@@ -364,12 +364,14 @@ let coeurs=lire('cabane-coeurs');
 let votes=(()=>{try{return JSON.parse(localStorage.getItem('cabane-votes'))||{}}catch{return{}}})();
 const cle=it=>`${it.artiste}|${it.titre}`;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let dernierCache=null;
+function toastAnnuler(t){const e=$('#toast');e.innerHTML='';e.append(t+' ');const u=document.createElement('button');u.id='tUndo';u.textContent='Undo';u.className='autolink';u.style.cssText='color:inherit;font-weight:700;pointer-events:auto;margin-left:6px';e.append(u);e.classList.add('on');e.style.pointerEvents='auto';clearTimeout(e._t);e._t=setTimeout(()=>{e.classList.remove('on');e.style.pointerEvents=''},5000)}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2500)}
 function dire(t){$('#bulle').textContent=t}
 function voter(it,v){
  if(!it||!it.titre)return;const k=cle(it),old=votes[k];
  if(old&&old.v===v){if(old.envoye)votes[k]={...old,v:0,envoye:false};else delete votes[k];toast('Vote removed.')}
- else{votes[k]={artiste:it.artiste||'',titre:it.titre,v,envoye:false};toast(v>0?'Got it: you like it! 👍':'Got it: not for you. 👎')}
+ else{votes[k]={artiste:it.artiste||'',titre:it.titre,v,envoye:false};if(v>0)toast('Got it: you like it! 👍');else{dernierCache=it;toastAnnuler('Not for you: hidden. 👎')}}
  ecrire('cabane-votes',votes);rendre();majPiste();majSend();planifierEnvoi();
 }
 let cleGH=(()=>{try{return localStorage.getItem('cabane-gh')||''}catch{return''}})(),minuterie=null,envoiEnCours=false;
@@ -431,7 +433,10 @@ function carte(it,src,i){
  const aPistes=Array.isArray(it.pistes)&&it.pistes.filter(t=>t.yt).length>=3,jouable=it.yt||it.ytListe||aPistes,complet=it.ytListe||it.albumComplet||aPistes,v=votes[cle(it)]?.v;
  return `<article class="album"><div class="sleeve" style="--disc:${disc(it.artiste)}"><div class="cover" style="--cover:${coul(it.artiste)}">${esc((it.artiste||'?').slice(0,1))}${img}</div><span class="sticker${complet?'':' single'}">${complet?'FULL<br>LP':'45<br>SINGLE'}</span></div><h3>${esc(it.titre)}</h3><div class="artist">${esc(it.artiste)}</div>${it.sortie?`<div class="date">Released ${esc(it.sortie)}</div>`:''}<p class="reason">${esc(it.pourquoi||'A find to enjoy at your own pace.')}</p><div class="vote-row"><span>Your verdict?</span><button class="vote${v===1?' on':''}" data-vote="1" data-src="${src}" data-i="${i}" aria-label="Like">👍</button><button class="vote down${v===-1?' on':''}" data-vote="-1" data-src="${src}" data-i="${i}" aria-label="Dislike">👎</button></div><div class="album-actions">${jouable?`<button class="listen" data-jouer="${src}" data-i="${i}">${complet?'▶ Spin the album':'▶ Spin a track'}</button>`:`<a class="listen" href="${esc(cherche(it))}" target="_blank" rel="noopener">Find it ↗</a>`}<button class="heart${on?' on':''}" data-coeur="${src}" data-i="${i}" aria-label="${on?'Remove from':'Add to'} your shelf">${on?'♥':'♡'}</button></div>${jouable&&!complet?`<a class="full" href="${esc(cherche(it))}" target="_blank" rel="noopener">Full album on YouTube Music ↗</a>`:''}</article>`;
 }
-function rang(sel,arr,src,msg){$(sel).innerHTML=arr.length?arr.map((it,i)=>carte(it,src,i)).join(''):`<p class="empty">${msg}</p>`}
+let voirCaches=false;
+const cache=it=>!voirCaches&&votes[cle(it)]?.v===-1;
+function rang(sel,arr,src,msg){const h=arr.map((it,i)=>cache(it)?'':carte(it,src,i)).join('');$(sel).innerHTML=h||`<p class="empty">${msg}</p>`;majCaches()}
+function majCaches(){const n=Object.values(votes).filter(x=>x.v===-1).length,b=$('#bCaches');if(!b)return;b.hidden=!n;b.textContent=voirCaches?`Hide 👎 records again`:`Show ${n} hidden 👎 record${n>1?'s':''}`}
 function rendre(){
  rang('#nouveautes-liste',data.nouveautes||[],'nouveautes','The critter is still digging for this week’s releases. Check back soon!');
  rang('#suggestions-liste',data.vue||data.suggestions||[],data.vue?'vue':'suggestions','The critter is preparing its next finds.');
@@ -452,7 +457,7 @@ window.onYouTubeIframeAPIReady=()=>{
  }});
 };
 {const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.body.appendChild(s)}
-function jouerFile(items,i=0){file=items.filter(t=>t.yt||t.ytListe);if(!file.length){toast('Nothing playable in this selection.');return}pos=Math.min(i,file.length-1);lancer()}
+function jouerFile(items,i=0){const dep=items[i];file=items.filter(t=>(t.yt||t.ytListe)&&(t===dep||votes[cle(t)]?.v!==-1));if(!file.length){toast('Nothing playable in this selection.');return}pos=Math.max(0,file.indexOf(dep));lancer()}
 function lancer(){
  const it=file[pos];if(!it)return;
  document.body.classList.add('cued');$('#repos').hidden=true;
@@ -479,6 +484,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.tvote){voter(file[pos],+b.dataset.tvote);return}
  if(b.id==='sendFait'){marquerEnvoye();return}
  if(b.id==='bCle'){ouvrirCle();return}
+ if(b.id==='bCaches'){voirCaches=!voirCaches;rendre();return}
+ if(b.id==='tUndo'){const it=dernierCache;if(it){voter(it,-1)}return}
  if(b.id==='kSave'){testerCle();return}
  if(b.id==='kOff'){cleGH='';try{localStorage.removeItem('cabane-gh')}catch{}majCle();majSend();$('#keypanel').hidden=true;toast('Disconnected. Votes go back to manual send.');return}
  if(b.id==='kClose'){$('#keypanel').hidden=true;return}
