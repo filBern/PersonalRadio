@@ -7,7 +7,7 @@ Instructions pour Claude, qui garnit le site chaque vendredi. Le site lit seulem
 ## Étapes
 
 1. Lire `gouts.md` (goûts de Felix) et le `data.json` actuel.
-   - **Votes** : lire tous les fichiers du dossier `votes/` (envoyés par Felix depuis le site). Chaque ligne est `+1 | Artiste | Titre` ou `-1 | Artiste | Titre`. Ajouter les +1 à la section « Votes 👍 » de `gouts.md` et les -1 à « N'a pas aimé », sans doublons (un vote plus récent remplace un ancien pour le même titre). Puis supprimer les fichiers de `votes/` traités (`git rm`).
+   - **Votes** : lire tous les fichiers du dossier `votes/` (envoyés par Felix depuis le site). Chaque ligne est `+1 | Artiste | Titre`, `-1 | Artiste | Titre` ou `0 | Artiste | Titre` (vote annulé : retirer ce titre des 👍/👎). Traiter les fichiers dans l'ordre de leur nom (horodatage) : le plus récent l'emporte. Ajouter les +1 à la section « Votes 👍 » de `gouts.md` et les -1 à « N'a pas aimé », sans doublons (un vote plus récent remplace un ancien pour le même titre). Puis supprimer les fichiers de `votes/` traités (`git rm`).
    - Se servir des votes pour ajuster la sélection : plus de ce qui ressemble aux 👍, éviter ce qui ressemble aux 👎. Dans `pourquoi`, mentionner un 👍 récent quand c'est pertinent (ex. « Puisque t'as aimé X… »).
    - S'appuyer aussi sur la section « Repères tirés de sa roue « Prochain 33 tours » » de `gouts.md`.
 2. **Nouveautés** (`nouveautes`, 6 à 10 albums) : chercher sur le web les albums et EP sortis dans les 7 derniers jours (ou annoncés pour ce vendredi) qui collent aux goûts. Sources utiles : Pitchfork, Stereogum, Paste, Exclaim!, Ici Musique, Le Devoir, Bandcamp Daily, pages « new releases this week ». Préférer des sorties réellement parues ; mettre la date `sortie` (AAAA-MM-JJ).
