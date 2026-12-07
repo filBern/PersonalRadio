@@ -87,8 +87,8 @@ body.playing .arm .swing{transform:rotate(19deg)}
 .hint{position:absolute;right:92px;bottom:12px;max-width:150px;font:500 10px/1.35 var(--mono);color:#b9a283;text-align:right}
 .hint[hidden]{display:none}
 .deck-front{display:flex;align-items:center;gap:10px;padding:14px 2px 4px;flex-wrap:wrap}
-.vol{display:none;align-items:center;gap:6px;flex:none}
-@media (hover:hover) and (pointer:fine){.vol{display:flex}}
+.vol{display:flex;align-items:center;gap:6px;flex:none}
+@media(max-width:600px){.mini-in .vol{display:none}}
 .vol-mute{border:0;width:36px;height:36px;border-radius:7px;display:grid;place-items:center;color:#2a1a10;background:linear-gradient(180deg,#f3eee3,#cfc8b8);box-shadow:0 3px 0 #6f6656;cursor:pointer}
 .vol-mute svg{width:18px;height:18px;fill:currentColor}
 .vol.muet .vol-mute .w{display:none}
