@@ -87,6 +87,16 @@ body.playing .arm .swing{transform:rotate(19deg)}
 .hint{position:absolute;right:92px;bottom:12px;max-width:150px;font:500 10px/1.35 var(--mono);color:#b9a283;text-align:right}
 .hint[hidden]{display:none}
 .deck-front{display:flex;align-items:center;gap:10px;padding:14px 2px 4px;flex-wrap:wrap}
+.vol{display:none;align-items:center;gap:6px;flex:none}
+@media (hover:hover) and (pointer:fine){.vol{display:flex}}
+.vol-mute{border:0;width:36px;height:36px;border-radius:7px;display:grid;place-items:center;color:#2a1a10;background:linear-gradient(180deg,#f3eee3,#cfc8b8);box-shadow:0 3px 0 #6f6656;cursor:pointer}
+.vol-mute svg{width:18px;height:18px;fill:currentColor}
+.vol.muet .vol-mute .w{display:none}
+.vol.muet .vol-mute{background:linear-gradient(180deg,#ffb27a,#e0763a)}
+.vol-range{-webkit-appearance:none;appearance:none;width:110px;height:8px;border-radius:9px;background:linear-gradient(90deg,#ff7a2e var(--p,80%),#00000040 var(--p,80%));box-shadow:inset 0 1px 2px #0008;cursor:pointer}
+.vol-range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:24px;border-radius:3px;background:linear-gradient(180deg,#f3eee3,#b9b2a2);box-shadow:0 2px 0 #6f6656,inset 0 -2px #0002;border:1px solid #6f6656}
+.vol-range::-moz-range-thumb{width:14px;height:24px;border-radius:3px;background:linear-gradient(180deg,#f3eee3,#b9b2a2);border:1px solid #6f6656}
+.mini-in .vol-range{width:84px}
 .key{border:0;width:46px;height:42px;border-radius:7px;display:grid;place-items:center;color:#2a1a10;
  background:linear-gradient(180deg,#f3eee3,#cfc8b8);box-shadow:0 4px 0 #6f6656,0 6px 10px #0005;transition:transform .1s,box-shadow .1s}
 .key:active{transform:translateY(3px);box-shadow:0 1px 0 #6f6656}
@@ -278,6 +288,7 @@ body.playing .mini-art{animation-play-state:running}
      <button class="key main" id="bJoue" aria-label="Play"><svg viewBox="0 0 24 24" id="icoJoue"><path d="M7 4v16l13-8z"/></svg></button>
      <button class="key" id="bSuiv" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
      <div class="track"><strong id="tTitre">Nothing spinning yet</strong><span id="tArtiste">Silence has its charm too.</span></div>
+     <div class="vol"><button class="vol-mute" id="dMute" type="button" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><input class="vol-range" id="dVol" type="range" min="0" max="100" step="1" value="80" aria-label="Volume"></div>
      <div class="track-votes" id="tVotes" hidden><button class="vote" data-tvote="1" aria-label="I like this track">👍</button><button class="vote down" data-tvote="-1" aria-label="Not for me">👎</button></div>
     </div>
     <div class="progress" id="barre" role="slider" aria-label="Track position"><i id="prog"></i></div>
@@ -331,6 +342,7 @@ body.playing .mini-art{animation-play-state:running}
   <button class="mini-btn" id="mPrec" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
   <button class="mini-btn main" id="mJoue" aria-label="Play"><svg viewBox="0 0 24 24" id="icoMini"><path d="M7 4v16l13-8z"/></svg></button>
   <button class="mini-btn" id="mSuiv" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  <div class="vol"><button class="vol-mute" id="mMute" type="button" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><input class="vol-range" id="mVol" type="range" min="0" max="100" step="1" value="80" aria-label="Volume"></div>
  </div>
 </div>
 <div class="sendbar" id="sendbar"><span id="sendTxt"></span><a id="sendLien" target="_blank" rel="noopener">Send to the critter</a><button id="sendFait">Sent it</button></div>
@@ -451,7 +463,7 @@ function etat(j){
 }
 window.onYouTubeIframeAPIReady=()=>{
  player=new YT.Player('yt',{width:200,height:200,playerVars:{playsinline:1,rel:0,controls:0,origin:location.origin},events:{
-  onReady:()=>{pret=true;if(attente){const a=attente;attente=null;a()}},
+  onReady:()=>{pret=true;appliquerVol();if(attente){const a=attente;attente=null;a()}},
   onStateChange:e=>{etat(e.data===1);if(e.data===0&&!file[pos]?.ytListe)suivant()},
   onError:()=>{toast('This record is a bit scratched… skipping to the next one.');setTimeout(suivant,800)}
  }});
@@ -494,6 +506,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.dataset.coeur){const src=b.dataset.coeur==='coeurs'?coeurs:data[b.dataset.coeur],it=src[+b.dataset.i],k=coeurs.findIndex(c=>cle(c)===cle(it));if(k>=0){coeurs.splice(k,1);toast('Taken off your shelf.')}else{coeurs.push({...it});toast('Added to your shelf!')}ecrire('cabane-coeurs',coeurs);rendre()}
 });
 majSend();
+let vol=(()=>{try{const v=JSON.parse(localStorage.getItem('cabane-vol'));if(v&&typeof v.n==='number')return v}catch{}return{n:80,muet:false}})();
+function appliquerVol(){
+ for(const pre of['d','m']){const r=$('#'+pre+'Vol');if(!r)continue;r.value=vol.n;r.style.setProperty('--p',(vol.muet?0:vol.n)+'%');r.closest('.vol').classList.toggle('muet',vol.muet||vol.n===0);$('#'+pre+'Mute').setAttribute('aria-label',vol.muet?'Unmute':'Mute')}
+ if(pret&&player.setVolume){player.setVolume(vol.n);vol.muet?player.mute():player.unMute()}
+ try{localStorage.setItem('cabane-vol',JSON.stringify(vol))}catch{}
+}
+for(const pre of['d','m']){
+ $('#'+pre+'Vol').addEventListener('input',e=>{vol.n=+e.target.value;vol.muet=vol.n===0;appliquerVol()});
+ $('#'+pre+'Mute').addEventListener('click',()=>{if(vol.muet&&vol.n===0)vol.n=50;vol.muet=!vol.muet;appliquerVol()});
+}
+appliquerVol();
 majCle();envoyerAuto();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#keypanel').hidden=true});
 $('#sendLien').addEventListener('click',()=>setTimeout(()=>toast('Tap “Commit changes” on GitHub, then “Sent it” here.'),400));
