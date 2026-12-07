@@ -347,6 +347,7 @@ body.playing .mini-art{animation-play-state:running}
  <section class="section" id="nouveautes"><div class="section-head"><div><div class="section-kicker">Fresh pressings</div><h2>New on the shelf</h2><p>This week’s releases that deserve a spin.</p></div></div><div class="shelf" id="nouveautes-liste"></div></section>
  <section class="section" id="suggestions"><div class="section-head"><div><div class="section-kicker">Crate digging</div><h2>For your curious ears</h2><p>Older finds chosen with your taste in mind.</p></div><button class="refresh" id="bRefresh" hidden>🔄 New picks</button></div><div class="shelf" id="suggestions-liste"></div></section>
  <section class="section" id="playlists"><div class="section-head"><div><div class="section-kicker">Mixtapes</div><h2>A tape for every mood</h2><p>Little compilations, hand-labelled by the critter.</p></div></div><div class="playlists" id="playlists-liste"></div></section>
+ <section class="section" id="mesmix"><div class="section-head"><div><div class="section-kicker">My mix</div><h2>Your favourites, sorted by vibe</h2><p>Every song and album you gave a 👍 or a ♥, grouped by category. The critter tidies it up every Friday.</p></div></div><div class="playlists" id="mix-liste"></div></section>
  <section class="section" id="coeurs"><div class="section-head"><div><div class="section-kicker">Keep close</div><h2>Your record shelf</h2><p>Records you’ve hearted — saved in this browser.</p></div></div><div class="shelf" id="coeurs-liste"></div></section>
 </main>
 <footer class="footer"><div class="wrap footer-inner"><strong>La Cabane à Bestiole ♡</strong><span>Restocked every Friday · Playback powered by YouTube · <button class="autolink" id="bCle" type="button">Auto-send votes: off</button> · <button class="autolink" id="bCaches" type="button" hidden></button></span></div></footer>
@@ -400,7 +401,7 @@ function dire(t){$('#bulle').textContent=t}
 function voter(it,v){
  if(!it||!it.titre)return;const k=cle(it),old=votes[k];
  if(old&&old.v===v){if(old.envoye)votes[k]={...old,v:0,envoye:false};else delete votes[k];toast('Vote removed.')}
- else{votes[k]={artiste:it.artiste||'',titre:it.titre,v,envoye:false};if(v>0)toast('Got it: you like it! 👍');else{dernierCache=it;toastAnnuler('Not for you: hidden. 👎')}}
+ else{votes[k]={artiste:it.artiste||'',titre:it.titre,v,envoye:false,yt:it.yt,ytListe:it.ytListe,albumComplet:it.albumComplet,pistes:it.pistes,categorie:it.categorie||trouverCat(it)};if(v>0)toast('Got it: you like it! 👍');else{dernierCache=it;toastAnnuler('Not for you: hidden. 👎')}}
  ecrire('cabane-votes',votes);rendre();majPiste();majSend();planifierEnvoi();
 }
 let cleGH=(()=>{try{return localStorage.getItem('cabane-gh')||''}catch{return''}})(),minuterie=null,envoiEnCours=false;
@@ -413,7 +414,7 @@ async function envoyerAuto(){
  if(!cleGH||envoiEnCours)return;
  const att=Object.entries(votes).filter(([,x])=>!x.envoye);if(!att.length)return;
  envoiEnCours=true;const stamp=horo();
- const corps=`# Votes from ${stamp}\n\n`+att.map(([,x])=>`${x.v>0?'+1':x.v<0?'-1':'0'} | ${x.artiste} | ${x.titre}`).join('\n')+'\n';
+ const corps=`# Votes from ${stamp}\n\n`+att.map(([,x])=>`${x.v>0?'+1':x.v<0?'-1':'0'} | ${x.artiste} | ${x.titre}${x.yt?' | yt:'+x.yt:''}${x.ytListe?' | liste:'+x.ytListe:''}`).join('\n')+'\n';
  try{
   const r=await fetch(`${REPO}/contents/votes/${stamp}-${Math.random().toString(36).slice(2,6)}.md`,{method:'PUT',headers:{Authorization:`Bearer ${cleGH}`,Accept:'application/vnd.github+json'},body:JSON.stringify({message:`Votes ${stamp} (${att.length})`,content:b64(corps)})});
   if(!r.ok)throw new Error(r.status);
@@ -436,7 +437,7 @@ function majSend(){
  bar.classList.toggle('on',att.length>0);if(!att.length)return;
  $('#sendTxt').textContent=`${att.length} vote${att.length>1?'s':''} to send`;
  const d=new Date(),p=n=>String(n).padStart(2,'0'),stamp=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
- const corps=`# Votes from ${stamp}\n\n`+att.map(x=>`${x.v>0?'+1':x.v<0?'-1':'0'} | ${x.artiste} | ${x.titre}`).join('\n')+'\n';
+ const corps=`# Votes from ${stamp}\n\n`+att.map(x=>`${x.v>0?'+1':x.v<0?'-1':'0'} | ${x.artiste} | ${x.titre}${x.yt?' | yt:'+x.yt:''}${x.ytListe?' | liste:'+x.ytListe:''}`).join('\n')+'\n';
  $('#sendLien').href=`https://github.com/filBern/PersonalRadio/new/main?filename=${encodeURIComponent('votes/'+stamp+'.md')}&value=${encodeURIComponent(corps)}`;
 }
 function marquerEnvoye(){for(const[k,x]of Object.entries(votes)){if(x.v===0)delete votes[k];else x.envoye=true}ecrire('cabane-votes',votes);majSend();toast('Thanks! The critter will read your votes on Friday.')}
@@ -466,7 +467,29 @@ let voirCaches=false;
 const cache=it=>!voirCaches&&votes[cle(it)]?.v===-1;
 function rang(sel,arr,src,msg){const h=arr.map((it,i)=>cache(it)?'':carte(it,src,i)).join('');$(sel).innerHTML=h||`<p class="empty">${msg}</p>`;majCaches()}
 function majCaches(){const n=Object.values(votes).filter(x=>x.v===-1).length,b=$('#bCaches');if(!b)return;b.hidden=!n;b.textContent=voirCaches?`Hide 👎 records again`:`Show ${n} hidden 👎 record${n>1?'s':''}`}
-function rendre(){
+const MIXCOUL={'Groove & Disco':'#ffb86b','Indie & Dreamy':'#c79bff','Folk & Fireside':'#e8a33d','Made in Québec':'#7ac8ff','Jazz & Soul':'#6ee0c4','Holidays & Cartoons':'#ff9ac0','Fresh likes':'#f6ead2'};
+function trouverCat(it){
+ const k=cle(it);
+ for(const l of[data.nouveautes,data.suggestions,data.reserve]){for(const x of l||[])if(cle(x)===k&&x.categorie)return x.categorie}
+ for(const p of data.playlists||[])for(const t of p.pistes||[])if(cle(t)===k&&t.categorie)return t.categorie;
+ for(const m of data.mesMix||[])for(const t of m.pistes||[])if(cle(t)===k)return m.nom;
+ return '';
+}
+let mixes=[];
+function calculerMix(){
+ const groupes=new Map(),vus=new Set();
+ const ajouter=(cat,it)=>{const k=cle(it);if(vus.has(k)||votes[k]?.v===-1||votes[k]?.v===0&&!coeurs.some(c=>cle(c)===k))return;if(!(it.yt||it.ytListe))return;vus.add(k);if(!groupes.has(cat))groupes.set(cat,[]);groupes.get(cat).push(it)};
+ for(const m of data.mesMix||[])for(const t of m.pistes||[])ajouter(m.nom,t);
+ const locaux=[...Object.values(votes).filter(x=>x.v===1),...coeurs];
+ for(const x of locaux)ajouter(x.categorie||trouverCat(x)||'Fresh likes',x);
+ const ordre=[...(data.categories||[]),'Fresh likes'];
+ mixes=[...groupes.entries()].map(([nom,pistes])=>({nom,pistes})).sort((a,b)=>{const ia=ordre.indexOf(a.nom),ib=ordre.indexOf(b.nom);return(ia<0?99:ia)-(ib<0?99:ib)});
+}
+function rendreMix(){
+ calculerMix();
+ $('#mix-liste').innerHTML=mixes.length?mixes.map((m,i)=>`<article class="playlist"><div class="tape-label" style="--tape:${esc(MIXCOUL[m.nom]||'#ffb86b')}"><span class="tag">My mix · ${m.pistes.length} ${m.pistes.length>1?'picks':'pick'}</span><h3>${esc(m.nom)}</h3><p>${m.nom==='Fresh likes'?'New 👍 waiting to be sorted on Friday.':'Your 👍 and ♥ in this vibe.'}</p></div><div class="window"><span class="reel"></span><span class="reel"></span></div><ol>${m.pistes.map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}${t.ytListe||t.albumComplet?' (album)':''}</li>`).join('')}</ol><button data-mix="${i}">▶ Play my mix · ${m.pistes.length}</button></article>`).join(''):'<p class="empty">Give a 👍 or a ♥ to songs and albums, and they’ll land here, sorted by vibe.</p>';
+}
+function rendre(){rendreMix();
  rang('#nouveautes-liste',data.nouveautes||[],'nouveautes','The critter is still digging for this week’s releases. Check back soon!');
  rang('#suggestions-liste',data.vue||data.suggestions||[],data.vue?'vue':'suggestions','The critter is preparing its next finds.');
  rang('#coeurs-liste',coeurs,'coeurs','Heart a record and it’ll land on this shelf.');
@@ -532,6 +555,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.vote){const src=b.dataset.src==='coeurs'?coeurs:data[b.dataset.src];voter(src[+b.dataset.i],+b.dataset.vote);return}
  if(b.dataset.tvote){voter(file[pos],+b.dataset.tvote);return}
  if(b.id==='sendFait'){marquerEnvoye();return}
+ if(b.dataset.mix!==undefined){const m=mixes[+b.dataset.mix];if(m){contexte=`My mix · ${m.nom}`;plActive=-1;jouerFile(m.pistes);dire(`Your ${m.nom} mix, coming right up!`)}return}
  if(b.dataset.tlq!==undefined){pos=+b.dataset.tlq;lancer();return}
  if(b.dataset.tlpl!==undefined){if(pret)player.playVideoAt(+b.dataset.tlpl);return}
  if(b.id==='bCle'){ouvrirCle();return}
