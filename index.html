@@ -190,6 +190,17 @@ body:not(.playing) .playlist.on .reel{animation-play-state:paused}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .sendbar{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translate(-50%,160px);transition:transform .3s;z-index:9;display:flex;align-items:center;gap:10px;background:var(--walnut);color:var(--cream);padding:8px 8px 8px 14px;border-radius:10px;box-shadow:0 14px 34px #0006;font-size:12px;max-width:calc(100% - 24px);border:1.5px solid var(--mustard)}
 .sendbar.on{transform:translate(-50%,0)}
+.keypanel{position:fixed;inset:0;z-index:20;background:#0009;display:grid;place-items:center;padding:16px}
+.keypanel[hidden]{display:none}
+.keybox{background:var(--cream,#f6ead2);color:var(--walnut,#2a1a10);border-radius:14px;padding:20px;max-width:440px;width:100%;box-shadow:0 20px 50px #000a;font-size:14px}
+.keybox h3{margin:0 0 8px;font-size:22px}
+.keybox ol{padding-left:20px;margin:8px 0 12px}
+.keybox input{width:100%;font-size:16px;padding:10px 12px;border-radius:8px;border:1px solid #b9a987;background:#fff}
+.keybox .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.keybox button{min-height:44px;border-radius:8px;border:0;padding:0 16px;font-weight:700;background:var(--walnut,#2a1a10);color:#fff}
+.keybox button.ghost{background:none;color:inherit;text-decoration:underline}
+.keybox small{display:block;margin-top:10px;opacity:.75}
+.autolink{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:0;min-height:32px}
 .sendbar span{flex:1}
 .sendbar a{background:var(--mustard);color:var(--walnut);text-decoration:none;font-weight:700;padding:9px 12px;border-radius:7px;min-height:40px;display:grid;place-items:center;text-align:center;line-height:1.2}
 .sendbar button{background:none;border:0;color:#e3cfab;font-size:12px;text-decoration:underline;min-height:40px;white-space:nowrap}
@@ -310,7 +321,7 @@ body.playing .mini-art{animation-play-state:running}
  <section class="section" id="playlists"><div class="section-head"><div><div class="section-kicker">Mixtapes</div><h2>A tape for every mood</h2><p>Little compilations, hand-labelled by the critter.</p></div></div><div class="playlists" id="playlists-liste"></div></section>
  <section class="section" id="coeurs"><div class="section-head"><div><div class="section-kicker">Keep close</div><h2>Your record shelf</h2><p>Records you’ve hearted — saved in this browser.</p></div></div><div class="shelf" id="coeurs-liste"></div></section>
 </main>
-<footer class="footer"><div class="wrap footer-inner"><strong>La Cabane à Bestiole ♡</strong><span>Restocked every Friday · Playback powered by YouTube · One record at a time.</span></div></footer>
+<footer class="footer"><div class="wrap footer-inner"><strong>La Cabane à Bestiole ♡</strong><span>Restocked every Friday · Playback powered by YouTube · <button class="autolink" id="bCle" type="button">Auto-send votes: off</button></span></div></footer>
 <div class="toast" id="toast" role="status"></div>
 <div class="miniplayer" id="mini" role="region" aria-label="Mini player">
  <div class="mini-prog" id="mBarre" role="slider" aria-label="Track position"><i id="mProg"></i></div>
@@ -323,6 +334,20 @@ body.playing .mini-art{animation-play-state:running}
  </div>
 </div>
 <div class="sendbar" id="sendbar"><span id="sendTxt"></span><a id="sendLien" target="_blank" rel="noopener">Send to the critter</a><button id="sendFait">Sent it</button></div>
+<div class="keypanel" id="keypanel" hidden role="dialog" aria-modal="true" aria-labelledby="kTitre"><div class="keybox">
+ <h3 id="kTitre">Auto-send your votes</h3>
+ <p>With a GitHub key, every 👍/👎 goes straight to the critter, no extra tap.</p>
+ <ol>
+  <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → New fine-grained token</a>.</li>
+  <li>Name: <b>Cabane votes</b> · Expiration: up to 1 year.</li>
+  <li>Repository access: <b>Only select repositories → PersonalRadio</b>.</li>
+  <li>Permissions → Repository → <b>Contents: Read and write</b>. Nothing else.</li>
+  <li>Generate, copy the key, paste it here.</li>
+ </ol>
+ <input id="kInput" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub key">
+ <div class="row"><button id="kSave" type="button">Save &amp; test</button><button id="kOff" class="ghost" type="button">Disconnect</button><button id="kClose" class="ghost" type="button">Close</button></div>
+ <small>The key stays in this browser only (not in the site code). It can only touch the PersonalRadio repo. Do this once per device.</small>
+</div></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -343,19 +368,47 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function dire(t){$('#bulle').textContent=t}
 function voter(it,v){
  if(!it||!it.titre)return;const k=cle(it),old=votes[k];
- if(old&&old.v===v&&!old.envoye){delete votes[k];toast('Vote removed.')}
+ if(old&&old.v===v){if(old.envoye)votes[k]={...old,v:0,envoye:false};else delete votes[k];toast('Vote removed.')}
  else{votes[k]={artiste:it.artiste||'',titre:it.titre,v,envoye:false};toast(v>0?'Got it: you like it! 👍':'Got it: not for you. 👎')}
- ecrire('cabane-votes',votes);rendre();majPiste();majSend();
+ ecrire('cabane-votes',votes);rendre();majPiste();majSend();planifierEnvoi();
+}
+let cleGH=(()=>{try{return localStorage.getItem('cabane-gh')||''}catch{return''}})(),minuterie=null,envoiEnCours=false;
+const REPO='https://api.github.com/repos/filBern/PersonalRadio';
+const b64=t=>btoa(unescape(encodeURIComponent(t)));
+const horo=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`};
+function majCle(){$('#bCle').textContent=cleGH?'Auto-send votes: on ✓':'Auto-send votes: off'}
+function planifierEnvoi(){if(!cleGH)return;clearTimeout(minuterie);minuterie=setTimeout(envoyerAuto,1500)}
+async function envoyerAuto(){
+ if(!cleGH||envoiEnCours)return;
+ const att=Object.entries(votes).filter(([,x])=>!x.envoye);if(!att.length)return;
+ envoiEnCours=true;const stamp=horo();
+ const corps=`# Votes from ${stamp}\n\n`+att.map(([,x])=>`${x.v>0?'+1':x.v<0?'-1':'0'} | ${x.artiste} | ${x.titre}`).join('\n')+'\n';
+ try{
+  const r=await fetch(`${REPO}/contents/votes/${stamp}-${Math.random().toString(36).slice(2,6)}.md`,{method:'PUT',headers:{Authorization:`Bearer ${cleGH}`,Accept:'application/vnd.github+json'},body:JSON.stringify({message:`Votes ${stamp} (${att.length})`,content:b64(corps)})});
+  if(!r.ok)throw new Error(r.status);
+  for(const[k,x]of att){if(votes[k]===x){if(x.v===0)delete votes[k];else x.envoye=true}}
+  ecrire('cabane-votes',votes);majSend();toast('Sent to the critter ✓');
+ }catch(e){toast(String(e.message)==='401'?'GitHub key refused. Check it in “Auto-send votes”.':'Couldn’t send yet, will retry on your next vote.')}
+ finally{envoiEnCours=false}
+}
+function ouvrirCle(){$('#kInput').value='';$('#keypanel').hidden=false;$('#kInput').focus()}
+async function testerCle(){
+ const t=$('#kInput').value.trim();if(!t){toast('Paste your key first.');return}
+ try{const r=await fetch(REPO,{headers:{Authorization:`Bearer ${t}`,Accept:'application/vnd.github+json'}});const j=await r.json();
+  if(!r.ok||!j.permissions||!j.permissions.push)throw 0;
+  cleGH=t;try{localStorage.setItem('cabane-gh',t)}catch{}majCle();$('#keypanel').hidden=true;toast('Connected! Votes now send themselves.');envoyerAuto();
+ }catch{toast('That key doesn’t have write access to PersonalRadio.')}
 }
 function majSend(){
- const att=Object.values(votes).filter(x=>!x.envoye),bar=$('#sendbar');
+ const att=Object.values(votes).filter(x=>!x.envoye&&(x.v!==0||!cleGH)),bar=$('#sendbar');
+ if(cleGH){bar.classList.remove('on');return}
  bar.classList.toggle('on',att.length>0);if(!att.length)return;
  $('#sendTxt').textContent=`${att.length} vote${att.length>1?'s':''} to send`;
  const d=new Date(),p=n=>String(n).padStart(2,'0'),stamp=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
- const corps=`# Votes from ${stamp}\n\n`+att.map(x=>`${x.v>0?'+1':'-1'} | ${x.artiste} | ${x.titre}`).join('\n')+'\n';
+ const corps=`# Votes from ${stamp}\n\n`+att.map(x=>`${x.v>0?'+1':x.v<0?'-1':'0'} | ${x.artiste} | ${x.titre}`).join('\n')+'\n';
  $('#sendLien').href=`https://github.com/filBern/PersonalRadio/new/main?filename=${encodeURIComponent('votes/'+stamp+'.md')}&value=${encodeURIComponent(corps)}`;
 }
-function marquerEnvoye(){for(const x of Object.values(votes))x.envoye=true;ecrire('cabane-votes',votes);majSend();toast('Thanks! The critter will read your votes on Friday.')}
+function marquerEnvoye(){for(const[k,x]of Object.entries(votes)){if(x.v===0)delete votes[k];else x.envoye=true}ecrire('cabane-votes',votes);majSend();toast('Thanks! The critter will read your votes on Friday.')}
 function majPiste(){
  const it=file[pos],box=$('#tVotes');const ok=it&&it.titre&&it.artiste&&it.artiste!=='Your pick';box.hidden=!ok;if(!ok)return;
  const v=votes[cle(it)]?.v;box.querySelector('[data-tvote="1"]').classList.toggle('on',v===1);box.querySelector('[data-tvote="-1"]').classList.toggle('on',v===-1);
@@ -425,11 +478,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.vote){const src=b.dataset.src==='coeurs'?coeurs:data[b.dataset.src];voter(src[+b.dataset.i],+b.dataset.vote);return}
  if(b.dataset.tvote){voter(file[pos],+b.dataset.tvote);return}
  if(b.id==='sendFait'){marquerEnvoye();return}
+ if(b.id==='bCle'){ouvrirCle();return}
+ if(b.id==='kSave'){testerCle();return}
+ if(b.id==='kOff'){cleGH='';try{localStorage.removeItem('cabane-gh')}catch{}majCle();majSend();$('#keypanel').hidden=true;toast('Disconnected. Votes go back to manual send.');return}
+ if(b.id==='kClose'){$('#keypanel').hidden=true;return}
  if(b.dataset.jouer){const src=b.dataset.jouer==='coeurs'?coeurs:data[b.dataset.jouer];if(plActive>=0){plActive=-1;rendre()}jouerFile(src,+b.dataset.i)}
  else if(b.dataset.pl!==undefined){const p=data.playlists[+b.dataset.pl];plActive=+b.dataset.pl;rendre();jouerFile(p.pistes);dire(p.dire||`Popping in the “${p.nom}” tape!`)}
  else if(b.dataset.coeur){const src=b.dataset.coeur==='coeurs'?coeurs:data[b.dataset.coeur],it=src[+b.dataset.i],k=coeurs.findIndex(c=>cle(c)===cle(it));if(k>=0){coeurs.splice(k,1);toast('Taken off your shelf.')}else{coeurs.push({...it});toast('Added to your shelf!')}ecrire('cabane-coeurs',coeurs);rendre()}
 });
 majSend();
+majCle();envoyerAuto();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#keypanel').hidden=true});
 $('#sendLien').addEventListener('click',()=>setTimeout(()=>toast('Tap “Commit changes” on GitHub, then “Sent it” here.'),400));
 fetch('data.json?v='+Date.now()).then(r=>{if(!r.ok)throw new Error('data');return r.json()}).then(d=>{data=d;$('#bRefresh').hidden=!(d.reserve&&d.reserve.length);rendre();$('#maj').textContent=d.maj?`Restocked ${d.maj}`:'Fresh stock';if(d.motDuDj)dire(d.motDuDj)}).catch(()=>{rendre();$('#maj').textContent='Quiet mode';dire('Oops, I can’t find data.json. The records will be back soon.')});
 }
