@@ -110,6 +110,22 @@ body.playing .arm .swing{transform:rotate(19deg)}
 .progress{height:8px;margin:10px 2px 2px;border-radius:9px;cursor:pointer;background:#2a1a10;box-shadow:inset 0 1px 3px #000a;overflow:hidden}
 .progress i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--mustard) 0 6px,var(--orange) 6px 12px)}
 .paste{display:flex;gap:8px;padding:11px 2px 2px}
+.tracklist{margin-top:12px;background:linear-gradient(180deg,#f6efe0,#e9dfca);border-radius:8px;box-shadow:inset 0 1px 3px #0004;color:#2a1a10;overflow:hidden}
+.tracklist[hidden]{display:none}
+.tl-head{display:flex;justify-content:space-between;gap:10px;padding:9px 12px 7px;font:500 10px var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase;border-bottom:1px dashed #2a1a1040}
+.tl-head b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tlListe{position:relative;list-style:none;margin:0;padding:4px 0;max-height:236px;overflow-y:auto;counter-reset:n}
+#tlListe li{counter-increment:n}
+#tlListe button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:7px 12px;min-height:40px;color:inherit;font:14px/1.3 inherit;cursor:pointer}
+#tlListe button:hover{background:#2a1a100d}
+#tlListe button:before{content:counter(n,decimal-leading-zero);font:500 11px var(--mono,monospace);opacity:.55;width:22px;flex:none}
+#tlListe .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tlListe .a{font-size:12px;opacity:.6;white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis}
+#tlListe li.now button{background:#ff7a2e22;font-weight:700}
+#tlListe li.now button:before{content:"";width:22px;height:12px;background:linear-gradient(#e0632a,#e0632a) 0 100%/4px 40% no-repeat,linear-gradient(#e0632a,#e0632a) 7px 100%/4px 100% no-repeat,linear-gradient(#e0632a,#e0632a) 14px 100%/4px 65% no-repeat;opacity:1}
+body.playing #tlListe li.now button:before{animation:eq .9s ease-in-out infinite alternate}
+@keyframes eq{to{background-size:4px 100%,4px 35%,4px 90%}}
+#tlListe li.vu button{opacity:.6}
 .paste input{width:100%;border:0;background:#f6ead2;border-radius:6px;padding:10px 12px;color:var(--ink);font-size:12px;box-shadow:inset 0 1px 3px #0004}
 .paste button{border:0;border-radius:6px;background:var(--walnut);color:var(--mustard);padding:0 15px;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
 .yt-cache{position:absolute;left:0;top:0;width:200px;height:200px;opacity:0;pointer-events:none;overflow:hidden;z-index:-1}
@@ -292,6 +308,7 @@ body.playing .mini-art{animation-play-state:running}
      <div class="track-votes" id="tVotes" hidden><button class="vote" data-tvote="1" aria-label="I like this track">👍</button><button class="vote down" data-tvote="-1" aria-label="Not for me">👎</button></div>
     </div>
     <div class="progress" id="barre" role="slider" aria-label="Track position"><i id="prog"></i></div>
+    <div class="tracklist" id="tracklist" hidden><div class="tl-head"><b id="tlTitre">Tracklist</b><span id="tlCount"></span></div><ol id="tlListe"></ol></div>
     <form class="paste" id="fColler"><input id="lien" placeholder="Drop the needle on any YouTube link…" aria-label="YouTube link"><button>Drop</button></form>
     <div class="yt-cache" aria-hidden="true"><div id="yt"></div></div>
    </section>
@@ -464,7 +481,7 @@ function etat(j){
 window.onYouTubeIframeAPIReady=()=>{
  player=new YT.Player('yt',{width:200,height:200,playerVars:{playsinline:1,rel:0,controls:0,origin:location.origin},events:{
   onReady:()=>{pret=true;appliquerVol();if(attente){const a=attente;attente=null;a()}},
-  onStateChange:e=>{etat(e.data===1);if(e.data===0&&!file[pos]?.ytListe)suivant()},
+  onStateChange:e=>{etat(e.data===1);if(e.data===1||e.data===-1)majListe();if(e.data===0&&!file[pos]?.ytListe)suivant()},
   onError:()=>{toast('This record is a bit scratched… skipping to the next one.');setTimeout(suivant,800)}
  }});
 };
@@ -479,7 +496,27 @@ function lancer(){
  const lab=$('#etiquette'),bg=it.yt?`url(${thumb(it.yt)})`:'';
  lab.style.backgroundImage=bg;lab.classList.toggle('img',!!it.yt);lab.style.backgroundColor=disc(it.artiste||'');
  $('#mLabel').style.backgroundImage=it.yt?`url(${thumb(it.yt,'mqdefault')})`:'';
- dire(it.dire||`Needle down: ${titre}${it.artiste?' by '+it.artiste:''}!`);majPiste();
+ dire(it.dire||`Needle down: ${titre}${it.artiste?' by '+it.artiste:''}!`);majPiste();majListe();
+}
+let contexte='',titresYT={};
+function titreYT(id){
+ if(titresYT[id]!==undefined)return titresYT[id];titresYT[id]=null;
+ fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id)).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.title){titresYT[id]=j.title;majListe()}}).catch(()=>{});
+ return null;
+}
+function majListe(){
+ const box=$('#tracklist'),ol=$('#tlListe'),it=file[pos];if(!it){box.hidden=true;return}
+ let rows=[],cur=-1,titre=contexte;
+ if(it.ytListe&&pret&&player.getPlaylist&&(player.getPlaylist()||[]).length){
+  const ids=player.getPlaylist(),idx=player.getPlaylistIndex(),vd=player.getVideoData?.()||{};
+  if(vd.video_id&&vd.title)titresYT[vd.video_id]=vd.title;
+  rows=ids.map((id,i)=>({t:(titresYT[id]||titreYT(id)||`Track ${i+1}`).replace(new RegExp('^'+(it.artiste||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[-–]\\s*','i'),''),a:'',pl:i}));cur=idx;titre=`${it.titre} · ${it.artiste}`;
+ }else if(file.length>1){rows=file.map((x,i)=>({t:x.titre||'Untitled',a:x.album?'':x.artiste||'',q:i}));cur=pos;titre=titre||'Up next';}
+ else if(it.albumComplet){box.hidden=false;$('#tlTitre').textContent=`${it.titre} · ${it.artiste}`;$('#tlCount').textContent='full album';ol.innerHTML='<li class="now"><button type="button" disabled><span class="t">Whole album in one take: use the progress bar to move around</span></button></li>';return}
+ if(rows.length<2){box.hidden=true;return}
+ box.hidden=false;$('#tlTitre').textContent=titre;$('#tlCount').textContent=`${cur+1} / ${rows.length}`;
+ ol.innerHTML=rows.map((r,i)=>`<li class="${i===cur?'now':i<cur?'vu':''}"><button type="button" ${r.pl!==undefined?`data-tlpl="${r.pl}"`:`data-tlq="${r.q}"`}><span class="t">${esc(r.t)}</span>${r.a?`<span class="a">${esc(r.a)}</span>`:''}</button></li>`).join('');
+ const li=ol.children[cur];if(li&&!ol._touche)ol.scrollTop=Math.max(0,li.offsetTop-ol.clientHeight/2+li.offsetHeight/2);
 }
 function suivant(){if(file[pos]?.ytListe&&pret){player.nextVideo();return}if(pos<file.length-1){pos++;lancer()}else{dire('That’s the end of the side! Pick another record from the crates.');document.body.classList.remove('cued')}}
 function precedent(){if(file[pos]?.ytListe&&pret){player.previousVideo();return}if(pos>0){pos--;lancer()}}
@@ -495,14 +532,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.vote){const src=b.dataset.src==='coeurs'?coeurs:data[b.dataset.src];voter(src[+b.dataset.i],+b.dataset.vote);return}
  if(b.dataset.tvote){voter(file[pos],+b.dataset.tvote);return}
  if(b.id==='sendFait'){marquerEnvoye();return}
+ if(b.dataset.tlq!==undefined){pos=+b.dataset.tlq;lancer();return}
+ if(b.dataset.tlpl!==undefined){if(pret)player.playVideoAt(+b.dataset.tlpl);return}
  if(b.id==='bCle'){ouvrirCle();return}
  if(b.id==='bCaches'){voirCaches=!voirCaches;rendre();return}
  if(b.id==='tUndo'){const it=dernierCache;if(it){voter(it,-1)}return}
  if(b.id==='kSave'){testerCle();return}
  if(b.id==='kOff'){cleGH='';try{localStorage.removeItem('cabane-gh')}catch{}majCle();majSend();$('#keypanel').hidden=true;toast('Disconnected. Votes go back to manual send.');return}
  if(b.id==='kClose'){$('#keypanel').hidden=true;return}
- if(b.dataset.jouer){const src=b.dataset.jouer==='coeurs'?coeurs:data[b.dataset.jouer];if(plActive>=0){plActive=-1;rendre()}const it=src[+b.dataset.i];if(!it.ytListe&&!it.albumComplet&&Array.isArray(it.pistes)&&it.pistes.filter(t=>t.yt).length>=3){jouerFile(it.pistes.map(t=>({...t,artiste:t.artiste||it.artiste,album:it.titre})));dire(`Whole album, side A to side B: ${it.titre} by ${it.artiste}!`)}else jouerFile(src,+b.dataset.i)}
- else if(b.dataset.pl!==undefined){const p=data.playlists[+b.dataset.pl];plActive=+b.dataset.pl;rendre();jouerFile(p.pistes);dire(p.dire||`Popping in the “${p.nom}” tape!`)}
+ if(b.dataset.jouer){const src=b.dataset.jouer==='coeurs'?coeurs:data[b.dataset.jouer];if(plActive>=0){plActive=-1;rendre()}const it=src[+b.dataset.i];if(!it.ytListe&&!it.albumComplet&&Array.isArray(it.pistes)&&it.pistes.filter(t=>t.yt).length>=3){contexte=`${it.titre} · ${it.artiste}`;jouerFile(it.pistes.map(t=>({...t,artiste:t.artiste||it.artiste,album:it.titre})));dire(`Whole album, side A to side B: ${it.titre} by ${it.artiste}!`)}else{contexte='Up next on this shelf';jouerFile(src,+b.dataset.i)}}
+ else if(b.dataset.pl!==undefined){const p=data.playlists[+b.dataset.pl];plActive=+b.dataset.pl;rendre();contexte=`Tape · ${p.nom}`;jouerFile(p.pistes);dire(p.dire||`Popping in the “${p.nom}” tape!`)}
  else if(b.dataset.coeur){const src=b.dataset.coeur==='coeurs'?coeurs:data[b.dataset.coeur],it=src[+b.dataset.i],k=coeurs.findIndex(c=>cle(c)===cle(it));if(k>=0){coeurs.splice(k,1);toast('Taken off your shelf.')}else{coeurs.push({...it});toast('Added to your shelf!')}ecrire('cabane-coeurs',coeurs);rendre()}
 });
 majSend();
