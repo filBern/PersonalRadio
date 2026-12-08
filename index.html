@@ -279,7 +279,7 @@ body.playing .mini-art{animation-play-state:running}
    <div class="topnav"><a href="#nouveautes">Crates</a><a href="#playlists">Tapes</a><a href="#coeurs">Shelf</a></div>
   </nav>
   <div class="intro">
-   <div><div class="eyebrow">Cabin Hi-Fi · Spinning from the woods · 33⅓ rpm</div><h1>Music grows<br>better on wax.</h1><p>A cozy little record room, restocked every Friday by the critter.</p></div>
+   <div><div class="eyebrow">Cabin Hi-Fi · Spinning from the woods · 33⅓ rpm</div><h1>Music grows<br>better on wax.</h1><p>A cozy little record room, restocked every morning by the critter.</p></div>
    <span class="update" id="maj">The cabin opens soon…</span>
   </div>
   <div class="scene">
@@ -348,10 +348,10 @@ body.playing .mini-art{animation-play-state:running}
  <section class="section" id="nouveautes"><div class="section-head"><div><div class="section-kicker">Fresh pressings</div><h2>New on the shelf</h2><p>This week’s releases that deserve a spin.</p></div></div><div class="shelf" id="nouveautes-liste"></div></section>
  <section class="section" id="suggestions"><div class="section-head"><div><div class="section-kicker">Crate digging</div><h2>For your curious ears</h2><p>Older finds chosen with your taste in mind.</p></div><button class="refresh" id="bRefresh" hidden>🔄 New picks</button></div><div class="shelf" id="suggestions-liste"></div></section>
  <section class="section" id="playlists"><div class="section-head"><div><div class="section-kicker">Mixtapes</div><h2>A tape for every mood</h2><p>Little compilations, hand-labelled by the critter.</p></div></div><div class="playlists" id="playlists-liste"></div></section>
- <section class="section" id="mesmix"><div class="section-head"><div><div class="section-kicker">My mix</div><h2>Your favourites, sorted by vibe</h2><p>Every song and album you gave a 👍 or a ♥, grouped by category. The critter tidies it up every Friday.</p></div></div><div class="playlists" id="mix-liste"></div></section>
+ <section class="section" id="mesmix"><div class="section-head"><div><div class="section-kicker">My mix</div><h2>Your favourites, sorted by vibe</h2><p>Every song and album you gave a 👍 or a ♥, grouped by category. The critter tidies it up every morning.</p></div></div><div class="playlists" id="mix-liste"></div></section>
  <section class="section" id="coeurs"><div class="section-head"><div><div class="section-kicker">Keep close</div><h2>Your record shelf</h2><p>Records you’ve hearted — saved in this browser.</p></div></div><div class="shelf" id="coeurs-liste"></div></section>
 </main>
-<footer class="footer"><div class="wrap footer-inner"><strong>La Cabane à Bestiole ♡</strong><span>Restocked every Friday · Playback powered by YouTube · <button class="autolink" id="bCle" type="button">Auto-send votes: off</button> · <button class="autolink" id="bCaches" type="button" hidden></button></span></div></footer>
+<footer class="footer"><div class="wrap footer-inner"><strong>La Cabane à Bestiole ♡</strong><span>Restocked every morning · Playback powered by YouTube · <button class="autolink" id="bCle" type="button">Auto-send votes: off</button> · <button class="autolink" id="bCaches" type="button" hidden></button></span></div></footer>
 <div class="toast" id="toast" role="status"></div>
 <div class="miniplayer" id="mini" role="region" aria-label="Mini player">
  <div class="mini-prog" id="mBarre" role="slider" aria-label="Track position"><i id="mProg"></i></div>
@@ -488,7 +488,7 @@ function calculerMix(){
 }
 function rendreMix(){
  calculerMix();
- $('#mix-liste').innerHTML=mixes.length?mixes.map((m,i)=>`<article class="playlist"><div class="tape-label" style="--tape:${esc(MIXCOUL[m.nom]||'#ffb86b')}"><span class="tag">My mix · ${m.pistes.length} ${m.pistes.length>1?'picks':'pick'}</span><h3>${esc(m.nom)}</h3><p>${m.nom==='Fresh likes'?'New 👍 waiting to be sorted on Friday.':'Your 👍 and ♥ in this vibe.'}</p></div><div class="window"><span class="reel"></span><span class="reel"></span></div><ol>${m.pistes.map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}${t.ytListe||t.albumComplet?' (album)':''}</li>`).join('')}</ol><button data-mix="${i}">▶ Play my mix · ${m.pistes.length}</button></article>`).join(''):'<p class="empty">Give a 👍 or a ♥ to songs and albums, and they’ll land here, sorted by vibe.</p>';
+ $('#mix-liste').innerHTML=mixes.length?mixes.map((m,i)=>`<article class="playlist"><div class="tape-label" style="--tape:${esc(MIXCOUL[m.nom]||'#ffb86b')}"><span class="tag">My mix · ${m.pistes.length} ${m.pistes.length>1?'picks':'pick'}</span><h3>${esc(m.nom)}</h3><p>${m.nom==='Fresh likes'?'New 👍 waiting to be sorted tomorrow morning.':'Your 👍 and ♥ in this vibe.'}</p></div><div class="window"><span class="reel"></span><span class="reel"></span></div><ol>${m.pistes.map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}${t.ytListe||t.albumComplet?' (album)':''}</li>`).join('')}</ol><button data-mix="${i}">▶ Play my mix · ${m.pistes.length}</button></article>`).join(''):'<p class="empty">Give a 👍 or a ♥ to songs and albums, and they’ll land here, sorted by vibe.</p>';
 }
 function rendre(){rendreMix();
  rang('#nouveautes-liste',data.nouveautes||[],'nouveautes','The critter is still digging for this week’s releases. Check back soon!');
