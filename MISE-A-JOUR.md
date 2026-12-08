@@ -1,8 +1,18 @@
 # Mise à jour hebdomadaire de La Cabane à Bestiole
 
-Instructions pour Claude, qui garnit le site chaque vendredi. Le site lit seulement `data.json` ; tout le reste est statique.
+Instructions pour Claude, qui garnit le site **chaque jour** (tôt le matin). Le site lit seulement `data.json` ; tout le reste est statique.
 
 **Langue : le site est en anglais.** Tout le texte de `data.json` (`motDuDj`, `pourquoi`, `nom`, `humeur`, `dire`) s'écrit en anglais, sur un ton chaleureux et familier qui s'adresse directement à Felix (« you »). Les titres d'albums et de chansons restent dans leur langue d'origine.
+
+## Rythme quotidien
+
+Le passage roule tous les matins. Pour que chaque jour apporte du neuf sans tout jeter :
+- **Nouveautés** : ajouter les sorties des derniers jours qui ne sont pas déjà là ; garder celles des 7 derniers jours (plus vieilles → retirer). Le vendredi (jour des sorties), faire la grosse cueillette.
+- **Suggestions** : remplacer environ 3 suggestions par jour (les plus anciennes ou celles qui ressemblent à des 👎) ; jamais une suggestion vue dans les 28 derniers jours (`historique`).
+- **Playlists** : en renouveler une par jour (la plus ancienne), garder les autres.
+- **Votes, catégories et My mix** : traiter tous les jours.
+- `historique` : une entrée par jour, garder 28 jours.
+- Si rien de neuf n'est trouvé pour une section, la laisser telle quelle plutôt que de forcer.
 
 ## Étapes
 
