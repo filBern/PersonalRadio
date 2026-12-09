@@ -1,6 +1,6 @@
 {
   "maj": "2026-12-09",
-  "motDuDj": "Midweek at the cabin, Felix! I read all your thumbs: the critter swept out what you didn't dig and filled a crate called My mix with everything you loved.",
+  "motDuDj": "Midweek at the cabin, Felix! I swept out what you didn't dig, filled a My mix crate with everything you loved, and put some snow-day soul on the turntable.",
   "nouveautes": [
     {
       "artiste": "SOAK",
@@ -60,17 +60,12 @@
       "titre": "Soultrane (Remastered 2026)",
       "sortie": "2026-12-04",
       "pourquoi": "A fresh remaster of Coltrane's warmest 1958 record, with Red Garland on piano. Pure vinyl-collector territory, and a cozy cousin to the Guaraldi you already love.",
-      "categorie": "Jazz & Soul"
+      "categorie": "Jazz & Soul",
+      "yt": "g47VzDZDtnw",
+      "ytListe": "OLAK5uy_krhXIZHQXZP2aaOz8ORWF1RFnHVjfuIic"
     }
   ],
   "suggestions": [
-    {
-      "artiste": "Andy Shauf",
-      "titre": "The Party",
-      "pourquoi": "A Saskatchewan songwriter telling the story of one party, song by song, with soft 70s-style strings and clarinets. Right in Small Forward's spirit.",
-      "yt": "fufRlJ_IoWM",
-      "categorie": "Folk & Fireside"
-    },
     {
       "artiste": "Choses Sauvages",
       "titre": "Choses Sauvages II",
@@ -78,13 +73,6 @@
       "yt": "WY7Wtfaf-uc",
       "ytListe": "PLOos3Z1MKvvUz18DFealWTehg9RfQItMG",
       "categorie": "Made in Québec"
-    },
-    {
-      "artiste": "Gregory Alan Isakov",
-      "titre": "Evening Machines",
-      "pourquoi": "Intimate folk recorded by a farmer-songwriter from Colorado. For snowy evenings, in the same vein as Noah Kahan but hushed.",
-      "yt": "ZoucJ5K1Pb4",
-      "categorie": "Folk & Fireside"
     },
     {
       "artiste": "Vince Guaraldi Trio",
@@ -117,6 +105,46 @@
       "yt": "kWCVNyZOfzg",
       "ytListe": "OLAK5uy_lRQ89ovennKBS-kt3NXlpfjRgW-zHHb3U",
       "categorie": "Folk & Fireside"
+    },
+    {
+      "artiste": "Stan Getz & João Gilberto",
+      "titre": "Getz/Gilberto",
+      "pourquoi": "Since you dug Brubeck's Time Out, here's the other 60s jazz LP every shelf needs: soft bossa nova warmth, \"The Girl From Ipanema\" and all. Pure snow-day sunshine.",
+      "yt": "N-TKOh0zsvU",
+      "ytListe": "OLAK5uy_n28yFFbkSgdByyJtdloLL8vAqSbD9Xx9k",
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Steely Dan",
+      "titre": "Aja",
+      "pourquoi": "Silky 1977 jazz-rock with grooves tight enough for Vulfpeck fans. You liked Fleetwood Mac's Rumours: this is its smoother, jazzier cousin from the same era.",
+      "yt": "XRj0Ohg-y1A",
+      "ytListe": "OLAK5uy_ns_zqCLjZ6CXF0cji36OJNwTjH1YRYO_4",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Thee Sacred Souls",
+      "titre": "Got a Story to Tell",
+      "pourquoi": "Since you loved Durand Jones' Private Space: sweet San Diego soul with falsetto and strings, straight out of a 1972 slow dance.",
+      "yt": "2_1vnzS1Y18",
+      "ytListe": "OLAK5uy_k16L-DXdgDED4tD92pqEijWLj1Mg-yQCg",
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Tom Misch & Yussef Dayes",
+      "titre": "What Kinda Music",
+      "pourquoi": "You gave Geography a thumbs up, so here's Tom Misch going jazzier and moodier with drummer Yussef Dayes. Headphones-and-snowfall music.",
+      "yt": "x30wgUCt72k",
+      "ytListe": "OLAK5uy_lxzy3zKmi0jbWs2EDXNU4gm-IVR7544dM",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Bill Withers",
+      "titre": "Just As I Am",
+      "pourquoi": "You liked Jim Croce's storytelling: Bill Withers' 1971 debut has the same warm, plainspoken heart, with \"Ain't No Sunshine\" and \"Grandma's Hands\".",
+      "yt": "Q1gSWK86o-4",
+      "ytListe": "OLAK5uy_lRYRMllp2v7Zh2g9o7nz3DeDFRYbsVTcs",
+      "categorie": "Jazz & Soul"
     }
   ],
   "playlists": [
@@ -183,64 +211,70 @@
       ]
     },
     {
-      "nom": "Groovy Dinner",
-      "humeur": "For stirring the sauce while dancing in the kitchen.",
-      "couleur": "#e8a33d",
-      "dire": "Turn it up, the critter brought out the disco ball!",
+      "nom": "Snow Day Soul",
+      "humeur": "Warm soul and jazz for when the city's buried and you're not going anywhere.",
+      "couleur": "#c97b63",
+      "dire": "Snow day! Kettle's on, slippers on, the critter's got the soul records out.",
       "pistes": [
         {
-          "artiste": "Parcels",
-          "titre": "Tieduprightnow",
-          "yt": "_2qsU8FGU_E",
+          "artiste": "Durand Jones & The Indications",
+          "titre": "Witchoo",
+          "yt": "d7vTtnevlO4",
+          "categorie": "Jazz & Soul"
+        },
+        {
+          "artiste": "Thee Sacred Souls",
+          "titre": "Can I Call You Rose?",
+          "yt": "tpbcbj0bR5o",
+          "categorie": "Jazz & Soul"
+        },
+        {
+          "artiste": "Tom Misch",
+          "titre": "Disco Yes (feat. Poppy Ajudha)",
+          "yt": "EXWOJvlDwbU",
           "categorie": "Groove & Disco"
         },
         {
-          "artiste": "Breakbot",
-          "titre": "Baby I'm Yours",
-          "yt": "6okxuiiHx2w",
-          "categorie": "Groove & Disco"
-        },
-        {
-          "artiste": "L'Impératrice",
-          "titre": "Agitations tropicales",
-          "yt": "jda_k6r9R1A",
-          "categorie": "Groove & Disco"
-        },
-        {
-          "artiste": "Jungle",
-          "titre": "Back On 74",
-          "yt": "q3lX2p_Uy9I",
-          "categorie": "Groove & Disco"
-        },
-        {
-          "artiste": "Bon Enfant",
-          "titre": "Magie",
-          "yt": "H-w2z-qc_ww",
-          "categorie": "Made in Québec"
+          "artiste": "Bill Withers",
+          "titre": "Lovely Day",
+          "yt": "bEeaS6fuUoA",
+          "categorie": "Jazz & Soul"
         },
         {
           "artiste": "Vulfpeck",
-          "titre": "Dean Town",
-          "yt": "le0BLAEO93g",
+          "titre": "Back Pocket",
+          "yt": "yG96RttfZtM",
           "categorie": "Groove & Disco"
         },
         {
-          "artiste": "Chromeo",
-          "titre": "Night by Night",
-          "yt": "6XCcWlgVqHA",
-          "categorie": "Groove & Disco"
+          "artiste": "Leon Bridges",
+          "titre": "Coming Home",
+          "yt": "MTrKkqE9p1o",
+          "categorie": "Jazz & Soul"
         },
         {
-          "artiste": "Daft Punk",
-          "titre": "Get Lucky",
-          "yt": "5NV6Rdv1a3I",
-          "categorie": "Groove & Disco"
+          "artiste": "Khruangbin & Leon Bridges",
+          "titre": "Texas Sun",
+          "yt": "Whe7MURlKLw",
+          "categorie": "Indie & Dreamy"
         },
         {
-          "artiste": "Parcels",
-          "titre": "Overnight",
-          "yt": "BTdBc2Ba8ts",
-          "categorie": "Groove & Disco"
+          "artiste": "The Lemon Twigs",
+          "titre": "In My Head",
+          "yt": "D5XGx5bWttc",
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Stan Getz & João Gilberto",
+          "titre": "The Girl From Ipanema",
+          "yt": "N-TKOh0zsvU",
+          "categorie": "Jazz & Soul"
+        },
+        {
+          "artiste": "The Dave Brubeck Quartet",
+          "titre": "Take Five",
+          "yt": "-DHuW1h1wHw",
+          "categorie": "Jazz & Soul"
         }
       ]
     },
@@ -387,7 +421,12 @@
       "titres": [
         "Kokoroko — Could We Be More",
         "Julie Andrews & cast — Mary Poppins (Original Soundtrack)",
-        "Fleet Foxes — Fleet Foxes"
+        "Fleet Foxes — Fleet Foxes",
+        "Stan Getz & João Gilberto — Getz/Gilberto",
+        "Steely Dan — Aja",
+        "Thee Sacred Souls — Got a Story to Tell",
+        "Tom Misch & Yussef Dayes — What Kinda Music",
+        "Bill Withers — Just As I Am"
       ]
     },
     {
