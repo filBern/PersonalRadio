@@ -16,14 +16,34 @@ Felix a une roue d'albums pour ses sorties de course (trail). Les albums qu'elle
 - Une playlist « pour courir » (tempo régulier, énergique) est toujours bienvenue.
 
 ## Votes 👍 (vient des votes sur le site)
-- (aucun encore)
+- SOAK | decembers
+- Noah Kahan | Northern Attitude
+- Gregory Alan Isakov | Evening Machines
+- The Dave Brubeck Quartet | Time Out
+- Jim Croce | You Don't Mess Around with Jim
+- The Paper Kites | On the Train Ride Home
+- Fleetwood Mac | Rumours
+- Durand Jones & The Indications | Private Space
+- Tom Misch | Geography
+- Harry Nilsson | Nilsson Schmilsson | yt:TsSuueEGQSM | liste:OLAK5uy_k7w1eMAy4dzFiSvkXebAuRTXJXnbA8jKw
+- The Lemon Twigs | Everything Harmony | yt:D5XGx5bWttc
+- Bon Enfant | Magie | yt:H-w2z-qc_ww
+- Vulfpeck | Dean Town | yt:le0BLAEO93g
+- Chromeo | Night by Night | yt:6XCcWlgVqHA
 
 ## Contexte
 - Habite à Québec : la scène québécoise est bienvenue quand elle colle aux goûts
 - Collectionne les vinyles (33 tours)
 
 ## N'a pas aimé (votes 👎 et notes)
-- (rien encore)
+- Harmonium | Si on avait besoin d'une cinquième saison
+- Les Louanges | La nuit est une panthère
+- Les Louanges | Pitou | yt:McdtpmzuBi4
+- Bon Enfant | Bon Enfant (l'album ; la chanson « Magie » a eu un 👍)
+- Say She She | Silver
+- Lysandre | Sans oublier
+- Whitney | Light Upon the Lake
+- Beau Dommage | Beau Dommage | yt:JWKpzJrli9c
 
 ## Notes de Felix
 - (ajoute ce que tu veux ici)

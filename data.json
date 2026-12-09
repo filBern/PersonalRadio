@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-04",
-  "motDuDj": "First real Friday at the cabin, Felix! Shut the door, the cold's creeping in, and put a record on the turntable: I've stocked the shelves.",
+  "maj": "2026-12-09",
+  "motDuDj": "Midweek at the cabin, Felix! I read all your thumbs: the critter swept out what you didn't dig and filled a crate called My mix with everything you loved.",
   "nouveautes": [
     {
       "artiste": "SOAK",
@@ -35,23 +35,6 @@
       "categorie": "Indie & Dreamy"
     },
     {
-      "artiste": "Andrew Bird",
-      "titre": "I Play Rocky (Music From The Original Motion Picture)",
-      "sortie": "2026-11-20",
-      "pourquoi": "A catch-up pick: the film score by violinist-whistler Andrew Bird, including a bell-choir version of \"Magical Thinking.\" You love soundtracks, so this one's for you.",
-      "yt": "hsLGTczuYw8",
-      "categorie": "Folk & Fireside"
-    },
-    {
-      "artiste": "Joshua Redman",
-      "titre": "If Ever You Would Leave Us (we play for Rollins)",
-      "sortie": "2026-11-20",
-      "pourquoi": "Another catch-up: warm Blue Note jazz paying tribute to Sonny Rollins. Same cozy swing family as Vince Guaraldi, perfect for a dinner in from the cold.",
-      "yt": "NzH1v1fSfvA",
-      "ytListe": "OLAK5uy_kBYsNjqrz4PipYXmXxePZok_KXawX8rds",
-      "categorie": "Jazz & Soul"
-    },
-    {
       "artiste": "French 79",
       "titre": "Close To The Giants",
       "sortie": "2026-12-04",
@@ -82,41 +65,11 @@
   ],
   "suggestions": [
     {
-      "artiste": "Harmonium",
-      "titre": "Si on avait besoin d'une cinquième saison",
-      "pourquoi": "THE Québec folk classic from 1975. A must for a vinyl collector in Québec City, and the \"fifth season\" is a bit like Noah Kahan's stick season.",
-      "yt": "2Yu0ZXXamdI",
-      "ytListe": "OLAK5uy_lOGOcLLKa4TrmdiqM64v7iMYQxF34St68",
-      "categorie": "Made in Québec"
-    },
-    {
-      "artiste": "Les Louanges",
-      "titre": "La nuit est une panthère",
-      "pourquoi": "Swinging Québec groove somewhere between jazz and R&B, a Polaris Prize winner. Our homegrown Parcels, just a little more laid-back.",
-      "yt": "McdtpmzuBi4",
-      "categorie": "Made in Québec"
-    },
-    {
-      "artiste": "Bon Enfant",
-      "titre": "Bon Enfant",
-      "pourquoi": "A Montréal band that sounds like 70s soft rock found in your uncle's basement. Should hook you if you love Small Forward.",
-      "yt": "H-w2z-qc_ww",
-      "categorie": "Made in Québec"
-    },
-    {
       "artiste": "Andy Shauf",
       "titre": "The Party",
       "pourquoi": "A Saskatchewan songwriter telling the story of one party, song by song, with soft 70s-style strings and clarinets. Right in Small Forward's spirit.",
       "yt": "fufRlJ_IoWM",
       "categorie": "Folk & Fireside"
-    },
-    {
-      "artiste": "Say She She",
-      "titre": "Silver",
-      "pourquoi": "Three-voice \"discodelic soul\" with sugary harmonies and a 70s groove. Same mood as Franc Moody or Roosevelt on your wheel.",
-      "yt": "5wQrg2IYrRU",
-      "ytListe": "OLAK5uy_mlPoBa7qxv-B2TWMRj6ysK4n8f-68mmkM",
-      "categorie": "Groove & Disco"
     },
     {
       "artiste": "Choses Sauvages",
@@ -134,20 +87,36 @@
       "categorie": "Folk & Fireside"
     },
     {
-      "artiste": "Whitney",
-      "titre": "Light Upon the Lake",
-      "pourquoi": "Gentle Chicago folk-rock with falsetto and horns that sounds like an old 70s record. Very close to Small Forward's world. (This is the 10th-anniversary edition.)",
-      "yt": "4cxYM379e2I",
-      "albumComplet": true,
-      "categorie": "Indie & Dreamy"
-    },
-    {
       "artiste": "Vince Guaraldi Trio",
       "titre": "Jazz Impressions of Black Orpheus",
       "pourquoi": "You already love Charlie Brown: here's Guaraldi's pre-Peanuts record, with \"Cast Your Fate to the Wind.\" A lovely LP to hunt down.",
       "yt": "49NHKNZvWLc",
       "ytListe": "OLAK5uy_nRbduMQ7wn7i-CqZ4RL3hf8KvpUvdWhdg",
       "categorie": "Holidays & Cartoons"
+    },
+    {
+      "artiste": "Kokoroko",
+      "titre": "Could We Be More",
+      "pourquoi": "Sunny London afrobeat with joyful horns. Since you liked Durand Jones' warm soul, this brings the same glow with a running-friendly groove.",
+      "yt": "__ebFZ4HxEk",
+      "albumComplet": true,
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Julie Andrews & cast",
+      "titre": "Mary Poppins (Original Soundtrack)",
+      "pourquoi": "Pure Disney magic from the Sherman Brothers. A classic soundtrack LP for your collection.",
+      "yt": "5C2tomu8Qdc",
+      "ytListe": "OLAK5uy_kaiLXg3WPpRR4T0ban4yXNSoXFumgW2O4",
+      "categorie": "Holidays & Cartoons"
+    },
+    {
+      "artiste": "Fleet Foxes",
+      "titre": "Fleet Foxes",
+      "pourquoi": "Lush harmony-folk with a wintry, woodsy feel. Made for the cabin.",
+      "yt": "kWCVNyZOfzg",
+      "ytListe": "OLAK5uy_lRQ89ovennKBS-kt3NXlpfjRgW-zHHb3U",
+      "categorie": "Folk & Fireside"
     }
   ],
   "playlists": [
@@ -180,12 +149,6 @@
           "titre": "Big Black Car",
           "yt": "JgumMOMHpns",
           "categorie": "Folk & Fireside"
-        },
-        {
-          "artiste": "Harmonium",
-          "titre": "Pour un instant",
-          "yt": "GI0vKFg0HB4",
-          "categorie": "Made in Québec"
         },
         {
           "artiste": "Small Forward",
@@ -242,12 +205,6 @@
           "titre": "Agitations tropicales",
           "yt": "jda_k6r9R1A",
           "categorie": "Groove & Disco"
-        },
-        {
-          "artiste": "Les Louanges",
-          "titre": "Pitou",
-          "yt": "McdtpmzuBi4",
-          "categorie": "Made in Québec"
         },
         {
           "artiste": "Jungle",
@@ -426,6 +383,14 @@
   ],
   "historique": [
     {
+      "semaine": "2026-12-09",
+      "titres": [
+        "Kokoroko — Could We Be More",
+        "Julie Andrews & cast — Mary Poppins (Original Soundtrack)",
+        "Fleet Foxes — Fleet Foxes"
+      ]
+    },
+    {
       "semaine": "2026-12-04",
       "titres": [
         "Harmonium — Si on avait besoin d'une cinquième saison",
@@ -441,20 +406,6 @@
     }
   ],
   "reserve": [
-    {
-      "artiste": "Beau Dommage",
-      "titre": "Beau Dommage",
-      "pourquoi": "The 1974 Québec classic: warm folk-rock harmonies and Montréal stories. A must-have LP for a Québec City collector, and soft-70s in the same spirit as Small Forward.",
-      "yt": "JWKpzJrli9c",
-      "categorie": "Made in Québec"
-    },
-    {
-      "artiste": "Lysandre",
-      "titre": "Sans oublier",
-      "pourquoi": "Québec folk-pop that sounds straight out of 1972, with flutes, soft guitars and a velvet voice. Small Forward's French-speaking cousin.",
-      "yt": "jjv-GehkNAc",
-      "categorie": "Made in Québec"
-    },
     {
       "artiste": "Leif Vollebekk",
       "titre": "Twin Solitude",
@@ -522,14 +473,6 @@
       "categorie": "Groove & Disco"
     },
     {
-      "artiste": "Kokoroko",
-      "titre": "Could We Be More",
-      "pourquoi": "Sunny London afrobeat with joyful horns. A great running groove too.",
-      "yt": "__ebFZ4HxEk",
-      "albumComplet": true,
-      "categorie": "Jazz & Soul"
-    },
-    {
       "artiste": "Kings of Convenience",
       "titre": "Riot on an Empty Street",
       "pourquoi": "Gentle Norwegian folk-pop with whispered harmonies. A perfect coffee-and-snow record.",
@@ -552,22 +495,6 @@
       "categorie": "Jazz & Soul"
     },
     {
-      "artiste": "Julie Andrews & cast",
-      "titre": "Mary Poppins (Original Soundtrack)",
-      "pourquoi": "Pure Disney magic from the Sherman Brothers. A classic soundtrack LP for your collection.",
-      "yt": "5C2tomu8Qdc",
-      "ytListe": "OLAK5uy_kaiLXg3WPpRR4T0ban4yXNSoXFumgW2O4",
-      "categorie": "Holidays & Cartoons"
-    },
-    {
-      "artiste": "Fleet Foxes",
-      "titre": "Fleet Foxes",
-      "pourquoi": "Lush harmony-folk with a wintry, woodsy feel. Made for the cabin.",
-      "yt": "kWCVNyZOfzg",
-      "ytListe": "OLAK5uy_lRQ89ovennKBS-kt3NXlpfjRgW-zHHb3U",
-      "categorie": "Folk & Fireside"
-    },
-    {
       "artiste": "Jim Croce",
       "titre": "You Don't Mess Around with Jim",
       "pourquoi": "Warm 70s singer-songwriter storytelling. \"Time in a Bottle\" is a quiet little gem.",
@@ -583,5 +510,121 @@
     "Made in Québec",
     "Jazz & Soul",
     "Holidays & Cartoons"
+  ],
+  "mesMix": [
+    {
+      "nom": "Groove & Disco",
+      "pistes": [
+        {
+          "artiste": "Tom Misch",
+          "titre": "Geography",
+          "yt": "Ot2LYgmanR0",
+          "ytListe": "OLAK5uy_mBPO9QDXKWKQI8DvljT-zfwiS-1nsfM7Q",
+          "categorie": "Groove & Disco"
+        },
+        {
+          "artiste": "Vulfpeck",
+          "titre": "Dean Town",
+          "yt": "le0BLAEO93g",
+          "categorie": "Groove & Disco"
+        },
+        {
+          "artiste": "Chromeo",
+          "titre": "Night by Night",
+          "yt": "6XCcWlgVqHA",
+          "categorie": "Groove & Disco"
+        }
+      ]
+    },
+    {
+      "nom": "Indie & Dreamy",
+      "pistes": [
+        {
+          "artiste": "SOAK",
+          "titre": "decembers",
+          "yt": "2vYfSUGA63c",
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Rumours",
+          "yt": "Y3ywicffOj4",
+          "ytListe": "OLAK5uy_lOWvxbyxSakNJBr3T4taG96SuTihpHGn4",
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Harry Nilsson",
+          "titre": "Nilsson Schmilsson",
+          "yt": "TsSuueEGQSM",
+          "ytListe": "OLAK5uy_k7w1eMAy4dzFiSvkXebAuRTXJXnbA8jKw",
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "The Lemon Twigs",
+          "titre": "Everything Harmony",
+          "yt": "D5XGx5bWttc",
+          "categorie": "Indie & Dreamy"
+        }
+      ]
+    },
+    {
+      "nom": "Folk & Fireside",
+      "pistes": [
+        {
+          "artiste": "Noah Kahan",
+          "titre": "Northern Attitude",
+          "yt": "0dw-rBTQ_P8",
+          "categorie": "Folk & Fireside"
+        },
+        {
+          "artiste": "Gregory Alan Isakov",
+          "titre": "Evening Machines",
+          "yt": "ZoucJ5K1Pb4",
+          "categorie": "Folk & Fireside"
+        },
+        {
+          "artiste": "Jim Croce",
+          "titre": "You Don't Mess Around with Jim",
+          "yt": "wNBiH-H5kTw",
+          "ytListe": "OLAK5uy_ns9KCBX423MZ-5Kv3uKbE5tH7jt884XlA",
+          "categorie": "Folk & Fireside"
+        },
+        {
+          "artiste": "The Paper Kites",
+          "titre": "On the Train Ride Home",
+          "yt": "gkQFP1rG7wg",
+          "categorie": "Folk & Fireside"
+        }
+      ]
+    },
+    {
+      "nom": "Made in Québec",
+      "pistes": [
+        {
+          "artiste": "Bon Enfant",
+          "titre": "Magie",
+          "yt": "H-w2z-qc_ww",
+          "categorie": "Made in Québec"
+        }
+      ]
+    },
+    {
+      "nom": "Jazz & Soul",
+      "pistes": [
+        {
+          "artiste": "The Dave Brubeck Quartet",
+          "titre": "Time Out",
+          "yt": "-DHuW1h1wHw",
+          "ytListe": "OLAK5uy_kT4WsarfRaytnvA8aSj-Wq-JtcFN8JQyc",
+          "categorie": "Jazz & Soul"
+        },
+        {
+          "artiste": "Durand Jones & The Indications",
+          "titre": "Private Space",
+          "yt": "2AnXiScwWj4",
+          "categorie": "Jazz & Soul"
+        }
+      ]
+    }
   ]
 }
