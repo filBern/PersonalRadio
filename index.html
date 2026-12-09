@@ -181,8 +181,6 @@ h2:after{content:"";display:block;width:92px;height:9px;margin-top:10px;backgrou
 .album-actions button,.album-actions a{border:0;border-radius:5px;min-height:38px;display:grid;place-items:center;text-decoration:none;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .listen{flex:1;background:var(--walnut);color:var(--mustard)}
 .listen:hover{background:var(--walnut2)}
-.heart{width:40px;background:#efdfc2;color:var(--rust);font-size:18px!important}
-.heart.on{background:#f6cdb6;color:var(--rust)}
 .sticker.single{background:var(--cream);color:var(--rust);border:1.5px solid var(--rust)}
 .full{font:500 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--rust);text-align:center;padding:4px 0 0}
 .empty{color:var(--muted);font-size:13px;font-style:italic;padding:12px 0}
@@ -271,7 +269,7 @@ body.playing .mini-art{animation-play-state:running}
  <div class="wrap hero-inner">
   <nav class="topbar">
    <div class="brand"><span class="brand-mark"></span><span>Personal Radio</span></div>
-   <div class="topnav"><a href="#nouveautes">Crates</a><a href="#coeurs">Shelf</a></div>
+   <div class="topnav"><a href="#nouveautes">Crates</a><a href="#suggestions">Picks</a><a href="#mesmix">My mix</a></div>
   </nav>
   <div class="intro">
    <div><div class="eyebrow">Personal Radio · Curated daily · 33⅓ rpm</div><h1>Music grows<br>better on wax.</h1><p>A personal record room, restocked every morning.</p></div>
@@ -317,8 +315,7 @@ body.playing .mini-art{animation-play-state:running}
 <main class="wrap">
  <section class="section" id="nouveautes"><div class="section-head"><div><div class="section-kicker">Fresh pressings</div><h2>New on the shelf</h2><p>This week’s releases that deserve a spin.</p></div></div><div class="shelf" id="nouveautes-liste"></div></section>
  <section class="section" id="suggestions"><div class="section-head"><div><div class="section-kicker">Crate digging</div><h2>For your curious ears</h2><p>Older finds chosen with your taste in mind.</p></div><button class="refresh" id="bRefresh" hidden>🔄 New picks</button></div><div class="shelf" id="suggestions-liste"></div></section>
- <section class="section" id="mesmix"><div class="section-head"><div><div class="section-kicker">My mix</div><h2>Your favourites, sorted by vibe</h2><p>Every song and album you gave a 👍 or a ♥, grouped by category. Updated every morning.</p></div></div><div class="playlists" id="mix-liste"></div></section>
- <section class="section" id="coeurs"><div class="section-head"><div><div class="section-kicker">Keep close</div><h2>Your record shelf</h2><p>Records you’ve hearted — saved in this browser.</p></div></div><div class="shelf" id="coeurs-liste"></div></section>
+ <section class="section" id="mesmix"><div class="section-head"><div><div class="section-kicker">My mix</div><h2>Your favourites, sorted by vibe</h2><p>Every song and album you gave a 👍, grouped by category. Updated every morning.</p></div></div><div class="playlists" id="mix-liste"></div></section>
 </main>
 <footer class="footer"><div class="wrap footer-inner"><strong>Personal Radio</strong><span>Restocked every morning · Playback powered by YouTube · <button class="autolink" id="bCle" type="button">Auto-send votes: off</button> · <button class="autolink" id="bCaches" type="button" hidden></button></span></div></footer>
 <div class="toast" id="toast" role="status"></div>
@@ -360,7 +357,7 @@ const thumb=(id,q='hqdefault')=>`https://i.ytimg.com/vi/${encodeURIComponent(id)
 let data={nouveautes:[],suggestions:[],playlists:[]},file=[],pos=-1,player=null,pret=false,attente=null,plActive=-1;
 const lire=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}};
 const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let coeurs=lire('cabane-coeurs');
+let coeurs=[];
 let votes=(()=>{try{return JSON.parse(localStorage.getItem('cabane-votes'))||{}}catch{return{}}})();
 const cle=it=>`${it.artiste}|${it.titre}`;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -431,7 +428,7 @@ function carte(it,src,i){
  const on=coeurs.some(c=>cle(c)===cle(it));
  const img=it.yt?`<img loading="lazy" alt="" onerror="this.remove()" src="${thumb(it.yt)}">`:'';
  const aPistes=Array.isArray(it.pistes)&&it.pistes.filter(t=>t.yt).length>=3,jouable=it.yt||it.ytListe||aPistes,complet=it.ytListe||it.albumComplet||aPistes,v=votes[cle(it)]?.v;
- return `<article class="album"><div class="sleeve" style="--disc:${disc(it.artiste)}"><div class="cover" style="--cover:${coul(it.artiste)}">${esc((it.artiste||'?').slice(0,1))}${img}</div><span class="sticker${complet?'':' single'}">${complet?'FULL<br>LP':'45<br>SINGLE'}</span></div><h3>${esc(it.titre)}</h3><div class="artist">${esc(it.artiste)}</div>${it.sortie?`<div class="date">Released ${esc(it.sortie)}</div>`:''}<p class="reason">${esc(it.pourquoi||'A find to enjoy at your own pace.')}</p><div class="vote-row"><span>Your verdict?</span><button class="vote${v===1?' on':''}" data-vote="1" data-src="${src}" data-i="${i}" aria-label="Like">👍</button><button class="vote down${v===-1?' on':''}" data-vote="-1" data-src="${src}" data-i="${i}" aria-label="Dislike">👎</button></div><div class="album-actions">${jouable?`<button class="listen" data-jouer="${src}" data-i="${i}">${complet?'▶ Spin the album':'▶ Spin a track'}</button>`:`<a class="listen" href="${esc(cherche(it))}" target="_blank" rel="noopener">Find it ↗</a>`}<button class="heart${on?' on':''}" data-coeur="${src}" data-i="${i}" aria-label="${on?'Remove from':'Add to'} your shelf">${on?'♥':'♡'}</button></div>${jouable&&!complet?`<a class="full" href="${esc(cherche(it))}" target="_blank" rel="noopener">Full album on YouTube Music ↗</a>`:''}</article>`;
+ return `<article class="album"><div class="sleeve" style="--disc:${disc(it.artiste)}"><div class="cover" style="--cover:${coul(it.artiste)}">${esc((it.artiste||'?').slice(0,1))}${img}</div><span class="sticker${complet?'':' single'}">${complet?'FULL<br>LP':'45<br>SINGLE'}</span></div><h3>${esc(it.titre)}</h3><div class="artist">${esc(it.artiste)}</div>${it.sortie?`<div class="date">Released ${esc(it.sortie)}</div>`:''}<p class="reason">${esc(it.pourquoi||'A find to enjoy at your own pace.')}</p><div class="vote-row"><span>Your verdict?</span><button class="vote${v===1?' on':''}" data-vote="1" data-src="${src}" data-i="${i}" aria-label="Like">👍</button><button class="vote down${v===-1?' on':''}" data-vote="-1" data-src="${src}" data-i="${i}" aria-label="Dislike">👎</button></div><div class="album-actions">${jouable?`<button class="listen" data-jouer="${src}" data-i="${i}">${complet?'▶ Spin the album':'▶ Spin a track'}</button>`:`<a class="listen" href="${esc(cherche(it))}" target="_blank" rel="noopener">Find it ↗</a>`}</div>${jouable&&!complet?`<a class="full" href="${esc(cherche(it))}" target="_blank" rel="noopener">Full album on YouTube Music ↗</a>`:''}</article>`;
 }
 let voirCaches=false;
 const cache=it=>!voirCaches&&votes[cle(it)]?.v===-1;
@@ -457,12 +454,12 @@ function calculerMix(){
 }
 function rendreMix(){
  calculerMix();
- $('#mix-liste').innerHTML=mixes.length?mixes.map((m,i)=>`<article class="playlist"><div class="tape-label" style="--tape:${esc(MIXCOUL[m.nom]||'#ffb86b')}"><span class="tag">My mix · ${m.pistes.length} ${m.pistes.length>1?'picks':'pick'}</span><h3>${esc(m.nom)}</h3><p>${m.nom==='Fresh likes'?'New 👍 waiting to be sorted tomorrow morning.':'Your 👍 and ♥ in this vibe.'}</p></div><div class="window"><span class="reel"></span><span class="reel"></span></div><ol>${m.pistes.map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}${t.ytListe||t.albumComplet?' (album)':''}</li>`).join('')}</ol><button data-mix="${i}">▶ Play my mix · ${m.pistes.length}</button></article>`).join(''):'<p class="empty">Give a 👍 or a ♥ to songs and albums, and they’ll land here, sorted by vibe.</p>';
+ $('#mix-liste').innerHTML=mixes.length?mixes.map((m,i)=>`<article class="playlist"><div class="tape-label" style="--tape:${esc(MIXCOUL[m.nom]||'#ffb86b')}"><span class="tag">My mix · ${m.pistes.length} ${m.pistes.length>1?'picks':'pick'}</span><h3>${esc(m.nom)}</h3><p>${m.nom==='Fresh likes'?'New 👍 waiting to be sorted tomorrow morning.':'Your 👍 in this vibe.'}</p></div><div class="window"><span class="reel"></span><span class="reel"></span></div><ol>${m.pistes.map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}${t.ytListe||t.albumComplet?' (album)':''}</li>`).join('')}</ol><button data-mix="${i}">▶ Play my mix · ${m.pistes.length}</button></article>`).join(''):'<p class="empty">Give a 👍 or a ♥ to songs and albums, and they’ll land here, sorted by vibe.</p>';
 }
 function rendre(){rendreMix();
  rang('#nouveautes-liste',data.nouveautes||[],'nouveautes','This week’s releases are on their way. Check back soon!');
  rang('#suggestions-liste',data.vue||data.suggestions||[],data.vue?'vue':'suggestions','New picks are on their way.');
- rang('#coeurs-liste',coeurs,'coeurs','Heart a record and it’ll land on this shelf.');
+
  if($('#playlists-liste'))$('#playlists-liste').innerHTML=(data.playlists||[]).map((p,i)=>`<article class="playlist${i===plActive?' on':''}"><div class="tape-label" style="--tape:${esc(p.couleur||'#ffb86b')}"><span class="tag">Side A · C-60</span><h3>${esc(p.nom)}</h3><p>${esc(p.humeur||'A mood to discover.')}</p></div><div class="window"><span class="reel"></span><span class="reel"></span></div><ol>${(p.pistes||[]).map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}</li>`).join('')}</ol><button data-pl="${i}">▶ Play tape · ${(p.pistes||[]).filter(t=>t.yt||t.ytListe).length} tracks</button></article>`).join('')||'<p class="empty">The mixtapes are still being recorded.</p>';
 }
 function etat(j){
