@@ -454,7 +454,7 @@ function calculerMix(){
 }
 function rendreMix(){
  calculerMix();
- $('#mix-liste').innerHTML=mixes.length?mixes.map((m,i)=>`<article class="playlist"><div class="tape-label" style="--tape:${esc(MIXCOUL[m.nom]||'#ffb86b')}"><span class="tag">My mix · ${m.pistes.length} ${m.pistes.length>1?'picks':'pick'}</span><h3>${esc(m.nom)}</h3><p>${m.nom==='Fresh likes'?'New 👍 waiting to be sorted tomorrow morning.':'Your 👍 in this vibe.'}</p></div><div class="window"><span class="reel"></span><span class="reel"></span></div><ol>${m.pistes.map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}${t.ytListe||t.albumComplet?' (album)':''}</li>`).join('')}</ol><button data-mix="${i}">▶ Play my mix · ${m.pistes.length}</button></article>`).join(''):'<p class="empty">Give a 👍 or a ♥ to songs and albums, and they’ll land here, sorted by vibe.</p>';
+ $('#mix-liste').innerHTML=mixes.length?mixes.map((m,i)=>`<article class="playlist"><div class="tape-label" style="--tape:${esc(MIXCOUL[m.nom]||'#ffb86b')}"><span class="tag">My mix · ${m.pistes.length} ${m.pistes.length>1?'picks':'pick'}</span><h3>${esc(m.nom)}</h3><p>${m.nom==='Fresh likes'?'New 👍 waiting to be sorted tomorrow morning.':'Your 👍 in this vibe.'}</p></div><div class="window"><span class="reel"></span><span class="reel"></span></div><ol>${m.pistes.map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}${t.ytListe||t.albumComplet?' (album)':''}</li>`).join('')}</ol><button data-mix="${i}">▶ Play my mix · ${m.pistes.length}</button></article>`).join(''):'<p class="empty">Give a 👍 to songs and albums, and they’ll land here, sorted by vibe.</p>';
 }
 function rendre(){rendreMix();
  rang('#nouveautes-liste',data.nouveautes||[],'nouveautes','This week’s releases are on their way. Check back soon!');
