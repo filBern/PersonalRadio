@@ -9,7 +9,7 @@ Instructions pour Claude, qui garnit le site **chaque jour** (tôt le matin). Le
 Le passage roule tous les matins. Pour que chaque jour apporte du neuf sans tout jeter :
 - **Nouveautés** : ajouter les sorties des derniers jours qui ne sont pas déjà là ; garder celles des 7 derniers jours (plus vieilles → retirer). Le vendredi (jour des sorties), faire la grosse cueillette.
 - **Suggestions** : remplacer environ 3 suggestions par jour (les plus anciennes ou celles qui ressemblent à des 👎) ; jamais une suggestion vue dans les 28 derniers jours (`historique`).
-- **Playlists** : en renouveler une par jour (la plus ancienne), garder les autres.
+- **Playlists** : la section « A tape for every mood » a été retirée du site à la demande de Felix : ne plus créer ni renouveler de playlists d'humeur (laisser `playlists` tel quel).
 - **Votes, catégories et My mix** : traiter tous les jours.
 - `historique` : une entrée par jour, garder 28 jours.
 - Si rien de neuf n'est trouvé pour une section, la laisser telle quelle plutôt que de forcer.
@@ -23,7 +23,7 @@ Le passage roule tous les matins. Pour que chaque jour apporte du neuf sans tout
 2. **Nouveautés** (`nouveautes`, 6 à 10 albums) : chercher sur le web les albums et EP sortis dans les 7 derniers jours (ou annoncés pour ce vendredi) qui collent aux goûts. Sources utiles : Pitchfork, Stereogum, Paste, Exclaim!, Ici Musique, Le Devoir, Bandcamp Daily, pages « new releases this week ». Préférer des sorties réellement parues ; mettre la date `sortie` (AAAA-MM-JJ).
 3. **Suggestions** (`suggestions`, 6 à 10) : albums plus anciens proches des goûts. Ne pas répéter les suggestions des 4 dernières semaines (voir `historique`) ni les artistes de la section « N'a pas aimé ».
 3b. **Réserve** (`reserve`, 15 à 25 albums) : d'autres suggestions plus anciennes, même format que `suggestions` (avec `pourquoi` et `yt` vérifié), pour le bouton « 🔄 New picks » du site. Renouveler au moins la moitié chaque semaine ; ne pas répéter les albums de `suggestions`, de la roue « Prochain 33 tours », ni les artistes de « N'a pas aimé ».
-4. **Playlists** (`playlists`, 3 à 4) : garder au plus 1 playlist de la semaine précédente, en créer 2-3 nouvelles par humeur ou moment (ex. « Café du dimanche », « Retour du trail », « Souper avec Deb », saison en cours). 8 à 12 pistes chacune.
+4. **Playlists** : étape retirée (la section n'est plus affichée sur le site).
 5. **IDs YouTube — albums COMPLETS obligatoires** : Felix veut écouter chaque album au complet directement dans le site. Pour chaque album (nouveautés, suggestions, réserve), dans cet ordre :
    a. Playlist d'album officielle (`ytListe`, ID `OLAK5uy_…`). Recherches utiles : `music.youtube.com playlist OLAK5uy <artiste> <album>`, `music.youtube.com/watch?list=OLAK5uy <album>`.
    b. Sinon, une vidéo « Full Album » sur une chaîne officielle (artiste, label, VEVO, « - Topic ») : `yt` + `"albumComplet": true`.
