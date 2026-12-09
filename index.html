@@ -271,7 +271,7 @@ body.playing .mini-art{animation-play-state:running}
  <div class="wrap hero-inner">
   <nav class="topbar">
    <div class="brand"><span class="brand-mark"></span><span>Personal Radio</span></div>
-   <div class="topnav"><a href="#nouveautes">Crates</a><a href="#playlists">Tapes</a><a href="#coeurs">Shelf</a></div>
+   <div class="topnav"><a href="#nouveautes">Crates</a><a href="#coeurs">Shelf</a></div>
   </nav>
   <div class="intro">
    <div><div class="eyebrow">Personal Radio · Curated daily · 33⅓ rpm</div><h1>Music grows<br>better on wax.</h1><p>A personal record room, restocked every morning.</p></div>
@@ -317,7 +317,6 @@ body.playing .mini-art{animation-play-state:running}
 <main class="wrap">
  <section class="section" id="nouveautes"><div class="section-head"><div><div class="section-kicker">Fresh pressings</div><h2>New on the shelf</h2><p>This week’s releases that deserve a spin.</p></div></div><div class="shelf" id="nouveautes-liste"></div></section>
  <section class="section" id="suggestions"><div class="section-head"><div><div class="section-kicker">Crate digging</div><h2>For your curious ears</h2><p>Older finds chosen with your taste in mind.</p></div><button class="refresh" id="bRefresh" hidden>🔄 New picks</button></div><div class="shelf" id="suggestions-liste"></div></section>
- <section class="section" id="playlists"><div class="section-head"><div><div class="section-kicker">Mixtapes</div><h2>A tape for every mood</h2><p>Short compilations for every mood.</p></div></div><div class="playlists" id="playlists-liste"></div></section>
  <section class="section" id="mesmix"><div class="section-head"><div><div class="section-kicker">My mix</div><h2>Your favourites, sorted by vibe</h2><p>Every song and album you gave a 👍 or a ♥, grouped by category. Updated every morning.</p></div></div><div class="playlists" id="mix-liste"></div></section>
  <section class="section" id="coeurs"><div class="section-head"><div><div class="section-kicker">Keep close</div><h2>Your record shelf</h2><p>Records you’ve hearted — saved in this browser.</p></div></div><div class="shelf" id="coeurs-liste"></div></section>
 </main>
@@ -464,7 +463,7 @@ function rendre(){rendreMix();
  rang('#nouveautes-liste',data.nouveautes||[],'nouveautes','This week’s releases are on their way. Check back soon!');
  rang('#suggestions-liste',data.vue||data.suggestions||[],data.vue?'vue':'suggestions','New picks are on their way.');
  rang('#coeurs-liste',coeurs,'coeurs','Heart a record and it’ll land on this shelf.');
- $('#playlists-liste').innerHTML=(data.playlists||[]).map((p,i)=>`<article class="playlist${i===plActive?' on':''}"><div class="tape-label" style="--tape:${esc(p.couleur||'#ffb86b')}"><span class="tag">Side A · C-60</span><h3>${esc(p.nom)}</h3><p>${esc(p.humeur||'A mood to discover.')}</p></div><div class="window"><span class="reel"></span><span class="reel"></span></div><ol>${(p.pistes||[]).map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}</li>`).join('')}</ol><button data-pl="${i}">▶ Play tape · ${(p.pistes||[]).filter(t=>t.yt||t.ytListe).length} tracks</button></article>`).join('')||'<p class="empty">The mixtapes are still being recorded.</p>';
+ if($('#playlists-liste'))$('#playlists-liste').innerHTML=(data.playlists||[]).map((p,i)=>`<article class="playlist${i===plActive?' on':''}"><div class="tape-label" style="--tape:${esc(p.couleur||'#ffb86b')}"><span class="tag">Side A · C-60</span><h3>${esc(p.nom)}</h3><p>${esc(p.humeur||'A mood to discover.')}</p></div><div class="window"><span class="reel"></span><span class="reel"></span></div><ol>${(p.pistes||[]).map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}</li>`).join('')}</ol><button data-pl="${i}">▶ Play tape · ${(p.pistes||[]).filter(t=>t.yt||t.ytListe).length} tracks</button></article>`).join('')||'<p class="empty">The mixtapes are still being recorded.</p>';
 }
 function etat(j){
  document.body.classList.toggle('playing',j);majBras();
