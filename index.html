@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2a1a10">
-<title>La Cabane à Bestiole — Cabin Hi-Fi</title>
+<title>Personal Radio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,900;1,9..144,700;1,9..144,900&family=Shrikhand&display=swap" rel="stylesheet">
@@ -133,15 +133,12 @@ body.playing #tlListe li.now button:before{animation:eq .9s ease-in-out infinite
 .yt-cache iframe,#yt{width:200px;height:200px}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ── La bestiole ── */
-.dj-area{position:relative;display:flex;flex-direction:column;align-items:center}
-.speech{position:relative;background:var(--cream);color:var(--ink);border-radius:16px 16px 16px 4px;padding:13px 17px;font:700 15px/1.4 var(--serif);
- box-shadow:5px 5px 0 var(--orange);max-width:280px;align-self:flex-start;margin:0 0 8px;transform:rotate(-1.5deg);z-index:1}
-.speech:after{content:"";position:absolute;bottom:-10px;left:24px;border:10px solid transparent;border-bottom:0;border-top-color:var(--cream)}
-.creature{width:min(100%,300px);filter:drop-shadow(0 16px 14px #0007);overflow:visible}
-.creature .body{transform-origin:150px 170px;animation:bob 2.2s ease-in-out infinite}
-body.playing .creature .body{animation-duration:.6s}
-@keyframes bob{50%{transform:translateY(-5px) rotate(1deg)}}
+/* ── Note du jour ── */
+.dj-area{position:relative;display:flex;flex-direction:column;justify-content:center}
+.note-card{border:1px solid #ffffff2e;border-radius:12px;padding:26px 24px;background:#ffffff0f;backdrop-filter:blur(2px)}
+.note-kicker{font:500 10px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--mustard);margin-bottom:12px}
+.speech{margin:0;color:var(--cream);font:700 19px/1.45 var(--serif)}
+.note-meta{margin-top:18px;padding-top:14px;border-top:1px solid #ffffff22;font:500 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#cdb895}
 
 /* ── Sections ── */
 main{padding:24px 0 60px}
@@ -262,8 +259,6 @@ body.playing .mini-art{animation-play-state:running}
  .hint{display:none}
  .deck-front{gap:8px}
  .key{width:42px}.key.main{width:52px}
- .speech{align-self:center;max-width:100%}
- .creature{width:220px}
  .sendbar{width:calc(100% - 24px);gap:8px;padding:8px 8px 8px 12px}
  .footer-inner{display:block}.footer-inner span{display:block;margin-top:5px}
 }
@@ -275,18 +270,18 @@ body.playing .mini-art{animation-play-state:running}
 <header class="hero">
  <div class="wrap hero-inner">
   <nav class="topbar">
-   <div class="brand"><span class="brand-mark"></span><span>La Cabane à Bestiole</span></div>
+   <div class="brand"><span class="brand-mark"></span><span>Personal Radio</span></div>
    <div class="topnav"><a href="#nouveautes">Crates</a><a href="#playlists">Tapes</a><a href="#coeurs">Shelf</a></div>
   </nav>
   <div class="intro">
-   <div><div class="eyebrow">Cabin Hi-Fi · Spinning from the woods · 33⅓ rpm</div><h1>Music grows<br>better on wax.</h1><p>A cozy little record room, restocked every morning by the critter.</p></div>
-   <span class="update" id="maj">The cabin opens soon…</span>
+   <div><div class="eyebrow">Personal Radio · Curated daily · 33⅓ rpm</div><h1>Music grows<br>better on wax.</h1><p>A personal record room, restocked every morning.</p></div>
+   <span class="update" id="maj">Loading…</span>
   </div>
   <div class="scene">
    <section class="deck player-shell" aria-label="Turntable">
-    <div class="deck-top"><span class="plate">Cabin Hi-Fi · Model 33</span><span class="live"><i></i> ON AIR</span></div>
+    <div class="deck-top"><span class="plate">Personal Radio · Model 33</span><span class="live"><i></i> ON AIR</span></div>
     <div class="plinth">
-     <div class="platter"><div class="record"><div class="label" id="etiquette"><span>LA CABANE<br>33⅓</span></div></div><div class="shine"></div></div>
+     <div class="platter"><div class="record"><div class="label" id="etiquette"><span>PERSONAL<br>RADIO</span></div></div><div class="shine"></div></div>
      <div class="arm"><svg viewBox="0 0 80 300" aria-hidden="true">
       <circle cx="52" cy="34" r="22" fill="#3a3a3a"/><circle cx="52" cy="34" r="16" fill="#cfcab9"/>
       <g class="swing">
@@ -314,32 +309,7 @@ body.playing .mini-art{animation-play-state:running}
     <div class="yt-cache" aria-hidden="true"><div id="yt"></div></div>
    </section>
    <aside class="dj-area">
-    <div class="speech" id="bulle">Psst… come closer. I found something for your ears.</div>
-    <svg class="creature" viewBox="0 0 300 320" role="img" aria-label="The little DJ critter">
-     <ellipse cx="150" cy="306" rx="110" ry="9" fill="#000" opacity=".35"/>
-     <g class="body">
-      <path d="M112 108Q94 54 75 49" stroke="#a5b77a" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M188 108Q207 54 225 49" stroke="#a5b77a" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <circle cx="74" cy="47" r="12" fill="#e8a33d"/><circle cx="226" cy="47" r="12" fill="#d9622b"/>
-      <path d="M76 207Q65 111 150 94Q235 111 224 207Q216 257 150 260Q84 257 76 207Z" fill="#9bb777"/>
-      <path d="M91 201Q82 132 137 111Q115 154 121 242Q97 232 91 201Z" fill="#bfd09a" opacity=".7"/>
-      <path d="M76 148Q77 91 150 89Q223 91 224 148" fill="none" stroke="#3b2619" stroke-width="12" stroke-linecap="round"/>
-      <rect x="61" y="137" width="27" height="43" rx="12" fill="#d9622b"/><rect x="212" y="137" width="27" height="43" rx="12" fill="#d9622b"/>
-      <ellipse cx="124" cy="164" rx="19" ry="23" fill="#fff9e9"/><ellipse cx="176" cy="164" rx="19" ry="23" fill="#fff9e9"/>
-      <circle cx="129" cy="168" r="9" fill="#2a1a10"/><circle cx="171" cy="168" r="9" fill="#2a1a10"/>
-      <circle cx="132" cy="164" r="3.5" fill="white"/><circle cx="174" cy="164" r="3.5" fill="white"/>
-      <path d="M137 197Q150 207 163 197" stroke="#3b2619" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <circle cx="105" cy="192" r="8" fill="#e8a33d" opacity=".6"/><circle cx="195" cy="192" r="8" fill="#e8a33d" opacity=".6"/>
-      <path d="M92 235Q79 254 72 262M208 235Q221 254 228 262" stroke="#718b55" stroke-width="13" fill="none" stroke-linecap="round"/>
-     </g>
-     <g>
-      <rect x="58" y="226" width="20" height="56" rx="2" fill="#d9622b" transform="rotate(-8 68 254)"/>
-      <rect x="84" y="222" width="20" height="60" rx="2" fill="#e8a33d" transform="rotate(-3 94 252)"/>
-      <rect x="196" y="222" width="20" height="60" rx="2" fill="#7e8c3a" transform="rotate(4 206 252)"/>
-      <rect x="220" y="228" width="20" height="54" rx="2" fill="#b4431d" transform="rotate(9 230 255)"/>
-      <rect x="40" y="262" width="220" height="40" rx="4" fill="#8b5a32"/><rect x="40" y="262" width="220" height="7" rx="3" fill="#a8703f"/>
-      <rect x="128" y="276" width="44" height="12" rx="3" fill="#f6ead2"/><text x="150" y="285" text-anchor="middle" font-family="DM Mono,monospace" font-size="7" fill="#3b2619">LP CRATE</text>
-     </g>
-    </svg>
+    <div class="note-card"><div class="note-kicker">Today’s note</div><p class="speech" id="bulle">Pick a record from the crates below to get started.</p><div class="note-meta">Curated daily · Playback via YouTube</div></div>
    </aside>
   </div>
  </div>
@@ -347,11 +317,11 @@ body.playing .mini-art{animation-play-state:running}
 <main class="wrap">
  <section class="section" id="nouveautes"><div class="section-head"><div><div class="section-kicker">Fresh pressings</div><h2>New on the shelf</h2><p>This week’s releases that deserve a spin.</p></div></div><div class="shelf" id="nouveautes-liste"></div></section>
  <section class="section" id="suggestions"><div class="section-head"><div><div class="section-kicker">Crate digging</div><h2>For your curious ears</h2><p>Older finds chosen with your taste in mind.</p></div><button class="refresh" id="bRefresh" hidden>🔄 New picks</button></div><div class="shelf" id="suggestions-liste"></div></section>
- <section class="section" id="playlists"><div class="section-head"><div><div class="section-kicker">Mixtapes</div><h2>A tape for every mood</h2><p>Little compilations, hand-labelled by the critter.</p></div></div><div class="playlists" id="playlists-liste"></div></section>
- <section class="section" id="mesmix"><div class="section-head"><div><div class="section-kicker">My mix</div><h2>Your favourites, sorted by vibe</h2><p>Every song and album you gave a 👍 or a ♥, grouped by category. The critter tidies it up every morning.</p></div></div><div class="playlists" id="mix-liste"></div></section>
+ <section class="section" id="playlists"><div class="section-head"><div><div class="section-kicker">Mixtapes</div><h2>A tape for every mood</h2><p>Short compilations for every mood.</p></div></div><div class="playlists" id="playlists-liste"></div></section>
+ <section class="section" id="mesmix"><div class="section-head"><div><div class="section-kicker">My mix</div><h2>Your favourites, sorted by vibe</h2><p>Every song and album you gave a 👍 or a ♥, grouped by category. Updated every morning.</p></div></div><div class="playlists" id="mix-liste"></div></section>
  <section class="section" id="coeurs"><div class="section-head"><div><div class="section-kicker">Keep close</div><h2>Your record shelf</h2><p>Records you’ve hearted — saved in this browser.</p></div></div><div class="shelf" id="coeurs-liste"></div></section>
 </main>
-<footer class="footer"><div class="wrap footer-inner"><strong>La Cabane à Bestiole ♡</strong><span>Restocked every morning · Playback powered by YouTube · <button class="autolink" id="bCle" type="button">Auto-send votes: off</button> · <button class="autolink" id="bCaches" type="button" hidden></button></span></div></footer>
+<footer class="footer"><div class="wrap footer-inner"><strong>Personal Radio</strong><span>Restocked every morning · Playback powered by YouTube · <button class="autolink" id="bCle" type="button">Auto-send votes: off</button> · <button class="autolink" id="bCaches" type="button" hidden></button></span></div></footer>
 <div class="toast" id="toast" role="status"></div>
 <div class="miniplayer" id="mini" role="region" aria-label="Mini player">
  <div class="mini-prog" id="mBarre" role="slider" aria-label="Track position"><i id="mProg"></i></div>
@@ -364,10 +334,10 @@ body.playing .mini-art{animation-play-state:running}
   <div class="vol"><button class="vol-mute" id="mMute" type="button" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><input class="vol-range" id="mVol" type="range" min="0" max="100" step="1" value="80" aria-label="Volume"></div>
  </div>
 </div>
-<div class="sendbar" id="sendbar"><span id="sendTxt"></span><a id="sendLien" target="_blank" rel="noopener">Send to the critter</a><button id="sendFait">Sent it</button></div>
+<div class="sendbar" id="sendbar"><span id="sendTxt"></span><a id="sendLien" target="_blank" rel="noopener">Send votes</a><button id="sendFait">Sent it</button></div>
 <div class="keypanel" id="keypanel" hidden role="dialog" aria-modal="true" aria-labelledby="kTitre"><div class="keybox">
  <h3 id="kTitre">Auto-send your votes</h3>
- <p>With a GitHub key, every 👍/👎 goes straight to the critter, no extra tap.</p>
+ <p>With a GitHub key, every 👍/👎 is sent automatically, no extra tap.</p>
  <ol>
   <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → New fine-grained token</a>.</li>
   <li>Name: <b>Cabane votes</b> · Expiration: up to 1 year.</li>
@@ -420,7 +390,7 @@ async function envoyerAuto(){
   const r=await fetch(`${REPO}/contents/votes/${stamp}-${Math.random().toString(36).slice(2,6)}.md`,{method:'PUT',headers:{Authorization:`Bearer ${cleGH}`,Accept:'application/vnd.github+json'},body:JSON.stringify({message:`Votes ${stamp} (${att.length})`,content:b64(corps)})});
   if(!r.ok)throw new Error(r.status);
   for(const[k,x]of att){if(votes[k]===x){if(x.v===0)delete votes[k];else x.envoye=true}}
-  ecrire('cabane-votes',votes);majSend();toast('Sent to the critter ✓');
+  ecrire('cabane-votes',votes);majSend();toast('Votes sent ✓');
  }catch(e){toast(String(e.message)==='401'?'GitHub key refused. Check it in “Auto-send votes”.':'Couldn’t send yet, will retry on your next vote.')}
  finally{envoiEnCours=false}
 }
@@ -441,7 +411,7 @@ function majSend(){
  const corps=`# Votes from ${stamp}\n\n`+att.map(x=>`${x.v>0?'+1':x.v<0?'-1':'0'} | ${x.artiste} | ${x.titre}${x.yt?' | yt:'+x.yt:''}${x.ytListe?' | liste:'+x.ytListe:''}`).join('\n')+'\n';
  $('#sendLien').href=`https://github.com/filBern/PersonalRadio/new/main?filename=${encodeURIComponent('votes/'+stamp+'.md')}&value=${encodeURIComponent(corps)}`;
 }
-function marquerEnvoye(){for(const[k,x]of Object.entries(votes)){if(x.v===0)delete votes[k];else x.envoye=true}ecrire('cabane-votes',votes);majSend();toast('Thanks! The critter will read your votes on Friday.')}
+function marquerEnvoye(){for(const[k,x]of Object.entries(votes)){if(x.v===0)delete votes[k];else x.envoye=true}ecrire('cabane-votes',votes);majSend();toast('Thanks! Your votes will be read at the next update.')}
 function majPiste(){
  const it=file[pos],box=$('#tVotes');const ok=it&&it.titre&&it.artiste&&it.artiste!=='Your pick';box.hidden=!ok;if(!ok)return;
  const v=votes[cle(it)]?.v;box.querySelector('[data-tvote="1"]').classList.toggle('on',v===1);box.querySelector('[data-tvote="-1"]').classList.toggle('on',v===-1);
@@ -491,8 +461,8 @@ function rendreMix(){
  $('#mix-liste').innerHTML=mixes.length?mixes.map((m,i)=>`<article class="playlist"><div class="tape-label" style="--tape:${esc(MIXCOUL[m.nom]||'#ffb86b')}"><span class="tag">My mix · ${m.pistes.length} ${m.pistes.length>1?'picks':'pick'}</span><h3>${esc(m.nom)}</h3><p>${m.nom==='Fresh likes'?'New 👍 waiting to be sorted tomorrow morning.':'Your 👍 and ♥ in this vibe.'}</p></div><div class="window"><span class="reel"></span><span class="reel"></span></div><ol>${m.pistes.map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}${t.ytListe||t.albumComplet?' (album)':''}</li>`).join('')}</ol><button data-mix="${i}">▶ Play my mix · ${m.pistes.length}</button></article>`).join(''):'<p class="empty">Give a 👍 or a ♥ to songs and albums, and they’ll land here, sorted by vibe.</p>';
 }
 function rendre(){rendreMix();
- rang('#nouveautes-liste',data.nouveautes||[],'nouveautes','The critter is still digging for this week’s releases. Check back soon!');
- rang('#suggestions-liste',data.vue||data.suggestions||[],data.vue?'vue':'suggestions','The critter is preparing its next finds.');
+ rang('#nouveautes-liste',data.nouveautes||[],'nouveautes','This week’s releases are on their way. Check back soon!');
+ rang('#suggestions-liste',data.vue||data.suggestions||[],data.vue?'vue':'suggestions','New picks are on their way.');
  rang('#coeurs-liste',coeurs,'coeurs','Heart a record and it’ll land on this shelf.');
  $('#playlists-liste').innerHTML=(data.playlists||[]).map((p,i)=>`<article class="playlist${i===plActive?' on':''}"><div class="tape-label" style="--tape:${esc(p.couleur||'#ffb86b')}"><span class="tag">Side A · C-60</span><h3>${esc(p.nom)}</h3><p>${esc(p.humeur||'A mood to discover.')}</p></div><div class="window"><span class="reel"></span><span class="reel"></span></div><ol>${(p.pistes||[]).map(t=>`<li>${esc(t.titre)} · ${esc(t.artiste)}</li>`).join('')}</ol><button data-pl="${i}">▶ Play tape · ${(p.pistes||[]).filter(t=>t.yt||t.ytListe).length} tracks</button></article>`).join('')||'<p class="empty">The mixtapes are still being recorded.</p>';
 }

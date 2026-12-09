@@ -1,6 +1,6 @@
 {
   "maj": "2026-12-09",
-  "motDuDj": "Midweek at the cabin, Felix! I swept out what you didn't dig, filled a My mix crate with everything you loved, and put some snow-day soul on the turntable.",
+  "motDuDj": "New this week: fresh soul and jazz picks based on your thumbs-up, plus a My mix section that gathers everything you loved.",
   "nouveautes": [
     {
       "artiste": "SOAK",
@@ -152,7 +152,7 @@
       "nom": "First Freeze",
       "humeur": "Cozy folk while the sidewalk turns into a skating rink.",
       "couleur": "#7fa8a0",
-      "dire": "Put on your wool socks, I'm lighting the wood stove.",
+      "dire": "First Freeze: cozy folk for cold evenings.",
       "pistes": [
         {
           "artiste": "Noah Kahan",
@@ -214,7 +214,7 @@
       "nom": "Snow Day Soul",
       "humeur": "Warm soul and jazz for when the city's buried and you're not going anywhere.",
       "couleur": "#c97b63",
-      "dire": "Snow day! Kettle's on, slippers on, the critter's got the soul records out.",
+      "dire": "Snow Day Soul: warm soul and jazz for staying in.",
       "pistes": [
         {
           "artiste": "Durand Jones & The Indications",
@@ -282,7 +282,7 @@
       "nom": "Tree in the Living Room",
       "humeur": "Guaraldi, Disney and holiday classics for trimming the tree.",
       "couleur": "#9aa84a",
-      "dire": "Pass me the tinsel, Charlie Brown's on his way!",
+      "dire": "Tree in the Living Room: Guaraldi, Disney and holiday classics.",
       "pistes": [
         {
           "artiste": "Vince Guaraldi Trio",
@@ -350,7 +350,7 @@
       "nom": "Trail Run Pace",
       "humeur": "Steady tempo and sunny energy for your trail run.",
       "couleur": "#d9622b",
-      "dire": "Lace up, the critter's trotting right behind you!",
+      "dire": "Trail Run Pace: steady tempo for your run.",
       "pistes": [
         {
           "artiste": "Jungle",

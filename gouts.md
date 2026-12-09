@@ -1,6 +1,6 @@
 # Les goûts de Felix
 
-Ce fichier guide les recommandations de la bestiole. Felix peut le modifier directement sur GitHub (crayon ✏️ en haut à droite du fichier) : ajouter des artistes aimés, en retirer, noter ce qui n'a pas plu.
+Ce fichier guide les recommandations de Personal Radio. Felix peut le modifier directement sur GitHub (crayon ✏️ en haut à droite du fichier) : ajouter des artistes aimés, en retirer, noter ce qui n'a pas plu.
 
 ## Aime
 - Parcels (funk/disco pop solaire, groovy)

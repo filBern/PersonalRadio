@@ -1,8 +1,8 @@
-# Mise à jour hebdomadaire de La Cabane à Bestiole
+# Mise à jour de Personal Radio
 
 Instructions pour Claude, qui garnit le site **chaque jour** (tôt le matin). Le site lit seulement `data.json` ; tout le reste est statique.
 
-**Langue : le site est en anglais.** Tout le texte de `data.json` (`motDuDj`, `pourquoi`, `nom`, `humeur`, `dire`) s'écrit en anglais, sur un ton chaleureux et familier qui s'adresse directement à Felix (« you »). Les titres d'albums et de chansons restent dans leur langue d'origine.
+**Langue : le site est en anglais.** Tout le texte de `data.json` (`motDuDj`, `pourquoi`, `nom`, `humeur`, `dire`) s'écrit en anglais, sur un ton chaleureux mais professionnel, qui s'adresse à Felix (« you »). Les titres d'albums et de chansons restent dans leur langue d'origine.
 
 ## Rythme quotidien
 
@@ -36,7 +36,7 @@ Le passage roule tous les matins. Pour que chaque jour apporte du neuf sans tout
    - Ne jamais inventer un ID.
 5b. **Catégories** : chaque album (nouveautés, suggestions, réserve) et chaque piste de playlist reçoit un champ `"categorie"` choisi dans la liste `categories` de `data.json` : `Groove & Disco`, `Indie & Dreamy`, `Folk & Fireside`, `Made in Québec`, `Jazz & Soul`, `Holidays & Cartoons`. Garder cette liste telle quelle (on peut en ajouter une seulement si beaucoup de 👍 ne rentrent nulle part).
 5c. **My mix** (`mesMix`) : à partir de TOUS les 👍 de Felix (section « Votes 👍 » de `gouts.md`, qui garde l'ID `yt:`/`liste:` reçu avec chaque vote) et de ses ❤️ éventuels, construire `"mesMix": [{"nom": "<catégorie>", "pistes": [{"artiste","titre","yt" ou "ytListe","categorie"}]}]`, une entrée par catégorie qui a au moins un élément. Retirer ce qui a reçu un 👎 ou un vote `0` depuis. Ne PAS ajouter de chansons qu'il n'a pas aimées : c'est sa collection à lui.
-6. **motDuDj** : une phrase espiègle de la bestiole (en anglais, ton familier), en lien avec la semaine.
+6. **motDuDj** : la note du jour (en anglais), une ou deux phrases sobres et professionnelles sur ce qui est nouveau. Le site n'a plus de mascotte : ne jamais parler de « critter », de bestiole ni de cabane.
 7. Mettre `maj` à la date du jour. Ajouter les titres suggérés à `historique` (garder 4 semaines).
 8. Faire un `git pull --rebase` juste avant de pousser (Felix peut avoir envoyé des votes entre-temps). Valider le JSON (`python3 -m json.tool data.json`), puis commit (« Cabane : garniture du AAAA-MM-JJ ») et push sur `main`.
 
@@ -52,7 +52,7 @@ Le passage roule tous les matins. Pour que chaque jour apporte du neuf sans tout
   "suggestions": [ {"artiste": "…", "titre": "…", "pourquoi": "…", "yt": "…"} ],
   "reserve": [ {"artiste": "…", "titre": "…", "pourquoi": "…", "yt": "…"} ],
   "playlists": [
-    {"nom": "…", "humeur": "une phrase", "couleur": "#ffb86b", "dire": "phrase de la bestiole au lancement", "pistes": [ {"artiste": "…", "titre": "…", "yt": "…"} ]}
+    {"nom": "…", "humeur": "une phrase", "couleur": "#ffb86b", "dire": "courte phrase sobre affichée au lancement (ex. « Nom : description »)", "pistes": [ {"artiste": "…", "titre": "…", "yt": "…"} ]}
   ],
   "historique": [ {"semaine": "2026-12-11", "titres": ["Artiste — Album"]} ]
 }
