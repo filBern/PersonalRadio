@@ -1,6 +1,6 @@
-# La Cabane à Bestiole
+# Personal Radio
 
-Radio perso : une petite bestiole DJ fait jouer des albums via YouTube, avec des nouveautés, des suggestions et des playlists garnies chaque vendredi par Claude.
+Radio perso : fait jouer des albums via YouTube, avec des nouveautés, des suggestions et des playlists garnies chaque matin par Claude.
 
 - `index.html` : le site
 - `data.json` : le contenu de la semaine (réécrit par Claude)
