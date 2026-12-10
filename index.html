@@ -480,13 +480,37 @@ function jouerFile(items,i=0){const dep=items[i];file=items.filter(t=>(t.yt||t.y
 function lancer(){
  const it=file[pos];if(!it)return;
  document.body.classList.add('cued');$('#repos').hidden=true;
- const go=()=>{if(it.ytListe)player.loadPlaylist({listType:'playlist',list:it.ytListe});else player.loadVideoById(it.yt)};pret?go():(attente=go);
+ const go=()=>charger(it);pret?go():(attente=go);
  const titre=it.titre||'YouTube record',art=(it.artiste||'To discover')+(it.ytListe||it.albumComplet?' · full album':'');
  $('#tTitre').textContent=titre;$('#tArtiste').textContent=art;$('#mTitre').textContent=titre;$('#mArtiste').textContent=art;
  const lab=$('#etiquette'),bg=it.yt?`url(${thumb(it.yt)})`:'';
  lab.style.backgroundImage=bg;lab.classList.toggle('img',!!it.yt);lab.style.backgroundColor=disc(it.artiste||'');
  $('#mLabel').style.backgroundImage=it.yt?`url(${thumb(it.yt,'mqdefault')})`:'';
  dire(it.dire||`Needle down: ${titre}${it.artiste?' by '+it.artiste:''}!`);majPiste();majListe();
+}
+// Chargement fiable : YouTube garde parfois l'ancienne chanson quand on change de disque.
+// On arrête d'abord le lecteur, puis on vérifie que la bonne vidéo joue ; sinon on recharge (2 essais).
+let jeton=0,dernierCharge=null;
+function envoyer(it){
+ try{player.stopVideo()}catch{}
+ if(it.ytListe)player.loadPlaylist({listType:'playlist',list:it.ytListe,index:0,startSeconds:0});
+ else player.loadVideoById({videoId:it.yt,startSeconds:0});
+}
+function charger(it){
+ const j=++jeton,avant=(player.getVideoData?.()||{}).video_id||null,meme=dernierCharge===it;dernierCharge=it;
+ envoyer(it);
+ let essai=0,tours=0;
+ const verifier=()=>{
+  if(j!==jeton||file[pos]!==it)return;
+  const id=(player.getVideoData?.()||{}).video_id,st=player.getPlayerState?.();
+  let ok;
+  if(it.ytListe){const ids=player.getPlaylist?.()||[];ok=!!id&&ids.includes(id)&&(meme||id!==avant||ids.indexOf(id)===player.getPlaylistIndex?.())}
+  else ok=id===it.yt;
+  if(ok&&st!==-1&&st!==5)return;
+  if(!ok&&id&&st===1&&essai<2){essai++;tours=0;envoyer(it)}
+  if(++tours<12)setTimeout(verifier,600);
+ };
+ setTimeout(verifier,800);
 }
 let contexte='',titresYT={};
 function titreYT(id){
