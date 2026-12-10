@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-09",
-  "motDuDj": "New this week: fresh soul and jazz picks based on your thumbs-up, plus a My mix section that gathers everything you loved.",
+  "maj": "2026-12-10",
+  "motDuDj": "Today's update tidies up your picks: the albums you passed on are gone, and since you liked Jazz Impressions of Black Orpheus, Vince Guaraldi now has a spot in your My mix.",
   "nouveautes": [
     {
       "artiste": "SOAK",
@@ -67,35 +67,11 @@
   ],
   "suggestions": [
     {
-      "artiste": "Choses Sauvages",
-      "titre": "Choses Sauvages II",
-      "pourquoi": "French-sung Montréal disco-funk with synths and a rolling bassline. If you love Jungle and L'Impératrice, these are their local cousins.",
-      "yt": "WY7Wtfaf-uc",
-      "ytListe": "PLOos3Z1MKvvUz18DFealWTehg9RfQItMG",
-      "categorie": "Made in Québec"
-    },
-    {
       "artiste": "Vince Guaraldi Trio",
       "titre": "Jazz Impressions of Black Orpheus",
       "pourquoi": "You already love Charlie Brown: here's Guaraldi's pre-Peanuts record, with \"Cast Your Fate to the Wind.\" A lovely LP to hunt down.",
       "yt": "49NHKNZvWLc",
       "ytListe": "OLAK5uy_nRbduMQ7wn7i-CqZ4RL3hf8KvpUvdWhdg",
-      "categorie": "Holidays & Cartoons"
-    },
-    {
-      "artiste": "Kokoroko",
-      "titre": "Could We Be More",
-      "pourquoi": "Sunny London afrobeat with joyful horns. Since you liked Durand Jones' warm soul, this brings the same glow with a running-friendly groove.",
-      "yt": "__ebFZ4HxEk",
-      "albumComplet": true,
-      "categorie": "Jazz & Soul"
-    },
-    {
-      "artiste": "Julie Andrews & cast",
-      "titre": "Mary Poppins (Original Soundtrack)",
-      "pourquoi": "Pure Disney magic from the Sherman Brothers. A classic soundtrack LP for your collection.",
-      "yt": "5C2tomu8Qdc",
-      "ytListe": "OLAK5uy_kaiLXg3WPpRR4T0ban4yXNSoXFumgW2O4",
       "categorie": "Holidays & Cartoons"
     },
     {
@@ -417,6 +393,18 @@
   ],
   "historique": [
     {
+      "semaine": "2026-12-10",
+      "titres": [
+        "Vince Guaraldi Trio — Jazz Impressions of Black Orpheus",
+        "Fleet Foxes — Fleet Foxes",
+        "Stan Getz & João Gilberto — Getz/Gilberto",
+        "Steely Dan — Aja",
+        "Thee Sacred Souls — Got a Story to Tell",
+        "Tom Misch & Yussef Dayes — What Kinda Music",
+        "Bill Withers — Just As I Am"
+      ]
+    },
+    {
       "semaine": "2026-12-09",
       "titres": [
         "Kokoroko — Could We Be More",
@@ -662,6 +650,18 @@
           "titre": "Private Space",
           "yt": "2AnXiScwWj4",
           "categorie": "Jazz & Soul"
+        }
+      ]
+    },
+    {
+      "nom": "Holidays & Cartoons",
+      "pistes": [
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Jazz Impressions of Black Orpheus",
+          "yt": "49NHKNZvWLc",
+          "ytListe": "OLAK5uy_nRbduMQ7wn7i-CqZ4RL3hf8KvpUvdWhdg",
+          "categorie": "Holidays & Cartoons"
         }
       ]
     }

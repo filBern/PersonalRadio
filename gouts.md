@@ -30,6 +30,7 @@ Felix a une roue d'albums pour ses sorties de course (trail). Les albums qu'elle
 - Bon Enfant | Magie | yt:H-w2z-qc_ww
 - Vulfpeck | Dean Town | yt:le0BLAEO93g
 - Chromeo | Night by Night | yt:6XCcWlgVqHA
+- Vince Guaraldi Trio | Jazz Impressions of Black Orpheus | yt:49NHKNZvWLc | liste:OLAK5uy_nRbduMQ7wn7i-CqZ4RL3hf8KvpUvdWhdg
 
 ## Contexte
 - Habite à Québec : la scène québécoise est bienvenue quand elle colle aux goûts
@@ -44,6 +45,9 @@ Felix a une roue d'albums pour ses sorties de course (trail). Les albums qu'elle
 - Lysandre | Sans oublier
 - Whitney | Light Upon the Lake
 - Beau Dommage | Beau Dommage | yt:JWKpzJrli9c
+- Choses Sauvages | Choses Sauvages II | yt:WY7Wtfaf-uc
+- Kokoroko | Could We Be More | yt:__ebFZ4HxEk
+- Julie Andrews & cast | Mary Poppins (Original Soundtrack) | yt:5C2tomu8Qdc
 
 ## Notes de Felix
 - (ajoute ce que tu veux ici)
