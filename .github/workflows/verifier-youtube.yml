@@ -1,0 +1,31 @@
+name: Vérifier les vidéos YouTube
+
+on:
+  push:
+    branches: [main]
+    paths: [data.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verifier-youtube
+  cancel-in-progress: false
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier chaque ID avec l'oEmbed de YouTube
+        run: python3 outils/verifier_youtube.py
+      - name: Pousser les corrections
+        run: |
+          git config user.name "bestiole-verificatrice"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json outils/yt-verifies.json
+          if git diff --cached --quiet; then echo "Rien à corriger"; exit 0; fi
+          git commit -m "Vérification YouTube automatique"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1

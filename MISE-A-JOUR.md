@@ -14,6 +14,14 @@ Le passage roule tous les matins. Pour que chaque jour apporte du neuf sans tout
 - `historique` : une entrée par jour, garder 28 jours.
 - Si rien de neuf n'est trouvé pour une section, la laisser telle quelle plutôt que de forcer.
 
+## Vérification des vidéos : PAS de WebFetch sur YouTube
+
+Les passages planifiés n'ont pas le droit d'ouvrir youtube.com sans l'accord de Felix, alors **ne fais aucun WebFetch vers YouTube** (ni oEmbed, ni page). À la place :
+- Trouve les ID **uniquement avec WebSearch** : ne garde qu'un ID qui apparaît tel quel dans une URL d'un résultat de recherche (youtube.com/watch?v=…, youtu.be/…, music.youtube.com/playlist?list=OLAK5uy_…), dont le titre du résultat correspond bien à l'artiste et à l'album ou la piste. Jamais d'ID deviné ou reconstitué.
+- Après ton push, l'action GitHub « Vérifier les vidéos YouTube » (`outils/verifier_youtube.py`) teste chaque ID avec l'oEmbed et retire tout seul les ID morts et les albums qui ne jouent plus. Tu n'as rien à faire de plus.
+- Les ID déjà vérifiés sont listés dans `outils/yt-verifies.json` (`v:<id>` vidéo, `l:<id>` liste ; `true` = bon, `false` = mort) : réutilise les bons, n'utilise jamais un `false`.
+- Le passage ne doit jamais être vide pour cause de vérification : publie ce que tu as trouvé par la recherche.
+
 ## Étapes
 
 1. Lire `gouts.md` (goûts de Felix) et le `data.json` actuel.
@@ -32,7 +40,7 @@ Le passage roule tous les matins. Pour que chaque jour apporte du neuf sans tout
    Garder aussi un `yt` de piste phare pour l'image de pochette. Pour chaque piste de playlist d'humeur, un ID de vidéo.
    - Une playlist `OLAK5uy_` vérifiée par oEmbed n'a pas de `author_name` : vérifier le titre (« Album - <titre> ») et l'artiste via la vidéo de sa `thumbnail_url`.
    - Chercher avec WebSearch (ex. `youtube.com <artiste> <titre> official`).
-   - **Vérifier chaque ID** avec WebFetch sur `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<ID>&format=json` (playlist : `...playlist?list=<ID>`). Garder l'ID seulement si le titre et l'auteur correspondent. Sinon, laisser `yt` absent : le site affichera un lien de recherche YouTube Music.
+   - (Ne plus vérifier soi-même : voir « Vérification des vidéos » plus haut.) Ancienne méthode, à NE PLUS utiliser : WebFetch sur `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<ID>&format=json` (playlist : `...playlist?list=<ID>`). Garder l'ID seulement si le titre et l'auteur correspondent. Sinon, laisser `yt` absent : le site affichera un lien de recherche YouTube Music.
    - Ne jamais inventer un ID.
 5b. **Catégories** : chaque album (nouveautés, suggestions, réserve) et chaque piste de playlist reçoit un champ `"categorie"` choisi dans la liste `categories` de `data.json` : `Groove & Disco`, `Indie & Dreamy`, `Folk & Fireside`, `Made in Québec`, `Jazz & Soul`, `Holidays & Cartoons`. Garder cette liste telle quelle (on peut en ajouter une seulement si beaucoup de 👍 ne rentrent nulle part).
 5c. **My mix** (`mesMix`) : à partir de TOUS les 👍 de Felix (section « Votes 👍 » de `gouts.md`, qui garde l'ID `yt:`/`liste:` reçu avec chaque vote), construire `"mesMix": [{"nom": "<catégorie>", "pistes": [{"artiste","titre","yt" ou "ytListe","categorie"}]}]`, une entrée par catégorie qui a au moins un élément. Retirer ce qui a reçu un 👎 ou un vote `0` depuis. Ne PAS ajouter de chansons qu'il n'a pas aimées : c'est sa collection à lui.
