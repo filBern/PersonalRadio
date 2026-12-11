@@ -31,6 +31,10 @@ Felix a une roue d'albums pour ses sorties de course (trail). Les albums qu'elle
 - Vulfpeck | Dean Town | yt:le0BLAEO93g
 - Chromeo | Night by Night | yt:6XCcWlgVqHA
 - Vince Guaraldi Trio | Jazz Impressions of Black Orpheus | yt:49NHKNZvWLc | liste:OLAK5uy_nRbduMQ7wn7i-CqZ4RL3hf8KvpUvdWhdg
+- Steely Dan | Aja | yt:XRj0Ohg-y1A | liste:OLAK5uy_ns_zqCLjZ6CXF0cji36OJNwTjH1YRYO_4
+- Thee Sacred Souls | Got a Story to Tell | yt:2_1vnzS1Y18 | liste:OLAK5uy_k16L-DXdgDED4tD92pqEijWLj1Mg-yQCg
+- Tom Misch & Yussef Dayes | What Kinda Music | yt:x30wgUCt72k | liste:OLAK5uy_lxzy3zKmi0jbWs2EDXNU4gm-IVR7544dM
+- Bill Withers | Just As I Am | yt:Q1gSWK86o-4 | liste:OLAK5uy_lRYRMllp2v7Zh2g9o7nz3DeDFRYbsVTcs
 
 ## Contexte
 - Habite à Québec : la scène québécoise est bienvenue quand elle colle aux goûts
@@ -48,6 +52,7 @@ Felix a une roue d'albums pour ses sorties de course (trail). Les albums qu'elle
 - Choses Sauvages | Choses Sauvages II | yt:WY7Wtfaf-uc
 - Kokoroko | Could We Be More | yt:__ebFZ4HxEk
 - Julie Andrews & cast | Mary Poppins (Original Soundtrack) | yt:5C2tomu8Qdc
+- Stan Getz & João Gilberto | Getz/Gilberto | yt:N-TKOh0zsvU | liste:OLAK5uy_n28yFFbkSgdByyJtdloLL8vAqSbD9Xx9k
 
 ## Notes de Felix
 - (ajoute ce que tu veux ici)

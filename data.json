@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-10",
-  "motDuDj": "Today's update tidies up your picks: the albums you passed on are gone, and since you liked Jazz Impressions of Black Orpheus, Vince Guaraldi now has a spot in your My mix.",
+  "maj": "2026-12-11",
+  "motDuDj": "Your thumbs-up for Aja, Bill Withers, Thee Sacred Souls and Tom Misch & Yussef Dayes are now in My mix, and Getz/Gilberto has been taken off your picks.",
   "nouveautes": [
     {
       "artiste": "SOAK",
@@ -81,14 +81,6 @@
       "yt": "kWCVNyZOfzg",
       "ytListe": "OLAK5uy_lRQ89ovennKBS-kt3NXlpfjRgW-zHHb3U",
       "categorie": "Folk & Fireside"
-    },
-    {
-      "artiste": "Stan Getz & João Gilberto",
-      "titre": "Getz/Gilberto",
-      "pourquoi": "Since you dug Brubeck's Time Out, here's the other 60s jazz LP every shelf needs: soft bossa nova warmth, \"The Girl From Ipanema\" and all. Pure snow-day sunshine.",
-      "yt": "N-TKOh0zsvU",
-      "ytListe": "OLAK5uy_n28yFFbkSgdByyJtdloLL8vAqSbD9Xx9k",
-      "categorie": "Jazz & Soul"
     },
     {
       "artiste": "Steely Dan",
@@ -393,6 +385,17 @@
   ],
   "historique": [
     {
+      "semaine": "2026-12-11",
+      "titres": [
+        "Vince Guaraldi Trio — Jazz Impressions of Black Orpheus",
+        "Fleet Foxes — Fleet Foxes",
+        "Steely Dan — Aja",
+        "Thee Sacred Souls — Got a Story to Tell",
+        "Tom Misch & Yussef Dayes — What Kinda Music",
+        "Bill Withers — Just As I Am"
+      ]
+    },
+    {
       "semaine": "2026-12-10",
       "titres": [
         "Vince Guaraldi Trio — Jazz Impressions of Black Orpheus",
@@ -560,6 +563,20 @@
           "titre": "Night by Night",
           "yt": "6XCcWlgVqHA",
           "categorie": "Groove & Disco"
+        },
+        {
+          "artiste": "Steely Dan",
+          "titre": "Aja",
+          "yt": "XRj0Ohg-y1A",
+          "ytListe": "OLAK5uy_ns_zqCLjZ6CXF0cji36OJNwTjH1YRYO_4",
+          "categorie": "Groove & Disco"
+        },
+        {
+          "artiste": "Tom Misch & Yussef Dayes",
+          "titre": "What Kinda Music",
+          "yt": "x30wgUCt72k",
+          "ytListe": "OLAK5uy_lxzy3zKmi0jbWs2EDXNU4gm-IVR7544dM",
+          "categorie": "Groove & Disco"
         }
       ]
     },
@@ -649,6 +666,20 @@
           "artiste": "Durand Jones & The Indications",
           "titre": "Private Space",
           "yt": "2AnXiScwWj4",
+          "categorie": "Jazz & Soul"
+        },
+        {
+          "artiste": "Thee Sacred Souls",
+          "titre": "Got a Story to Tell",
+          "yt": "2_1vnzS1Y18",
+          "ytListe": "OLAK5uy_k16L-DXdgDED4tD92pqEijWLj1Mg-yQCg",
+          "categorie": "Jazz & Soul"
+        },
+        {
+          "artiste": "Bill Withers",
+          "titre": "Just As I Am",
+          "yt": "Q1gSWK86o-4",
+          "ytListe": "OLAK5uy_lRYRMllp2v7Zh2g9o7nz3DeDFRYbsVTcs",
           "categorie": "Jazz & Soul"
         }
       ]
