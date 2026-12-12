@@ -82,7 +82,7 @@ button:disabled{opacity:.35;cursor:default}
 table{width:100%;border-collapse:collapse;font-size:14px}
 td,th{padding:6px 3px;text-align:left}th{color:var(--mut);font-weight:500;font-size:12px;text-transform:uppercase}
 input,select{font:inherit;color:var(--tx);background:#14171a;border:1px solid var(--line);border-radius:9px;padding:8px;width:100%}
-.ic{background:none;padding:6px;color:var(--mut)}
+.ic{background:none;padding:6px;color:var(--mut);min-width:40px;min-height:40px}
 #log{font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;color:#9aa3ac;max-height:240px;overflow:auto;background:#0b0c0e;border-radius:10px;padding:10px;margin-top:8px}
 .set{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}
 .set label{font-size:13px;color:var(--mut);display:block;margin-bottom:3px}
@@ -90,7 +90,7 @@ input,select{font:inherit;color:var(--tx);background:#14171a;border:1px solid va
 .hint{font-size:13px;color:var(--mut);margin:10px 2px 0}
 details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 .hide{display:none!important}
-.toast{z-index:40;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a2f36;border:1px solid var(--line);padding:10px 14px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
+.toast{pointer-events:none;z-index:40;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a2f36;border:1px solid var(--line);padding:10px 14px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
 
 .noscroll{overflow:hidden}
 #arena{position:fixed;inset:0;z-index:20;background:#000;color:#fff}
@@ -158,7 +158,7 @@ body.focus #tabs,body.focus main>section:not(#live),body.focus #notice{display:n
 body.focus .m .v{font-size:46px}body.focus .segnow .big{font-size:64px}body.focus #segTarget{font-size:20px;color:var(--tx);font-weight:650}
 body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm{font-size:20px}body.focus .next{font-size:15px}body.focus .ctrl button{padding:16px 0;font-size:17px}
 #btnFocus{display:block;margin:10px auto 0;background:none;color:var(--mut);font-size:14px;padding:8px 12px}
-@media (min-width:820px) and (orientation:landscape){
+@media (min-width:640px) and (orientation:landscape){
   body.focus main{max-width:1180px}
   body.focus #live .card{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start}
   body.focus #live .metrics{grid-column:1;grid-row:1/span 6;grid-template-columns:1fr 1fr;gap:14px}
@@ -173,7 +173,17 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
 .segnow .big.soon{color:var(--inc)}
 #edRows input.nm{font-size:14px;padding:6px 8px;color:#cfd5db}
 #edRows tr.nmr td{padding-top:0;border-bottom:1px solid var(--line);padding-bottom:8px}
-.hrow .x{background:none;color:var(--mut);padding:2px 6px;font-size:13px;align-self:center}
+.hrow .x{background:none;color:var(--mut);padding:2px 6px;min-width:40px;min-height:40px;font-size:13px;align-self:center}
+@media (min-width:640px) and (orientation:landscape) and (max-height:540px){
+  body.focus main{padding-top:4px;padding-bottom:8px}body.focus header{margin:0 2px 6px}body.focus h1{font-size:17px}
+  body.focus #live .card{padding:10px}body.focus #live .metrics{gap:8px}
+  body.focus #live .m{padding:8px 12px}body.focus #live .m .v{font-size:42px}
+  body.focus .segnow .big{font-size:44px}body.focus .segnm{font-size:16px}body.focus #segTarget{font-size:17px}
+  body.focus #prof{display:none}body.focus .bar{margin:4px 0}body.focus .next{font-size:13px}
+  body.focus .ctrl{margin-top:6px}body.focus .ctrl button{padding:10px 0}body.focus #pauseRow{margin-top:6px!important}body.focus #pauseRow button{padding:9px}
+  body.focus .stop{padding:12px;margin-top:6px}body.focus #btnFocus{margin-top:0;padding:4px}
+  body.focus .toast{bottom:auto;top:calc(6px + env(safe-area-inset-top))}
+}
 .endBig{font-size:44px;font-weight:800;text-align:center;line-height:1.1;margin:4px 0 2px}
 .endSub{text-align:center;color:var(--mut);font-size:14px;margin-bottom:12px}
 .endNote{font-size:14px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#14171a}
@@ -1210,6 +1220,7 @@ let custom = store.get('workouts', []);
 function pacePresets() {
   const P = settings.p, r1 = v => Math.round(v * 10) / 10, wu = { d: 480, s: r1(P.facile * 0.85), i: 1, n: 'Échauffement' }, cd = { d: 300, s: r1(P.hike * 0.85), i: 0, n: 'Retour au calme' };
   return [
+    { id: 'p-free', name: 'Libre : tu contrôles la vitesse', segs: [{ d: 3 * 3600, s: r1(Math.min(5, P.hike)), i: 0, n: 'Libre' }] },
     { id: 'p-cotes', name: 'Côtes 6 × 2 min', segs: [wu, ...rep(6, [{ d: 120, s: r1(P.facile), i: 6, n: 'Côte' }, { d: 120, s: r1(P.hike * 0.85), i: 0, n: 'Récup en marchant' }]), cd] },
     { id: 'p-tempo', name: 'Tempo 3 × 8 min', segs: [{ ...wu, d: 600 }, ...rep(3, [{ d: 480, s: r1(P.tempo), i: 1, n: 'Tempo' }, { d: 120, s: r1(P.facile * 0.8), i: 1, n: 'Récup' }]), cd] },
     { id: 'p-hike', name: 'Marche rapide en côte 40 min', segs: [{ d: 300, s: r1(P.hike * 0.85), i: 2, n: 'Échauffement' }, ...rep(3, [{ d: 480, s: r1(P.hike), i: 8, n: 'Montée' }, { d: 120, s: r1(P.hike * 0.9), i: 3, n: 'Replat' }]), cd] },
@@ -1771,7 +1782,7 @@ function showPartial() {
   $('pSave').onclick = () => { const h = store.get('history', []); h.unshift(partial); store.set('history', h.slice(0, 300)); partial = null; showPartial(); toast('Séance partielle ajoutée au journal.'); };
   $('pDrop').onclick = () => { partial = null; showPartial(); };
 }
-$('btnStop').onclick = () => { try { partial = run.w && run.total >= 120 && !isDemo() ? { date: new Date().toISOString(), id: run.w.id || null, name: run.w.name + ' (partielle)', sec: Math.round(run.total), km: +run.dist.toFixed(2), dplus: Math.round(run.dplus) } : null; } catch (e) { partial = null; } if (run.w) { run.w = null; run.paused = false; wake(false); toast('Entraînement arrêté.'); } queue.length = 0; queue.push(() => stopBelt(false)); render(); renderAll(); try { showPartial(); } catch (e) {} };
+$('btnStop').onclick = () => { try { partial = run.w && run.total >= 120 && !isDemo() ? { date: new Date().toISOString(), id: run.w.id || null, name: run.w.name + (run.w.id === 'p-free' ? '' : ' (partielle)'), sec: Math.round(run.total), km: +run.dist.toFixed(2), dplus: Math.round(run.dplus) } : null; } catch (e) { partial = null; } if (run.w) { run.w = null; run.paused = false; wake(false); toast('Entraînement arrêté.'); } queue.length = 0; queue.push(() => stopBelt(false)); render(); renderAll(); try { showPartial(); } catch (e) {} };
 $('btnPause').onclick = () => {
   if (!run.w) return;
   if (!run.paused) { run.paused = true; queue.push(() => stopBelt(true)); }
