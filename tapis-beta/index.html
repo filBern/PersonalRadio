@@ -196,7 +196,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
 <section id="live" class="hide">
   <div class="card">
     <div class="metrics">
-      <div class="m sp"><div class="l">Vitesse</div><div class="v"><span id="vSpeed">0.0</span><small class="unitS">km/h</small></div></div>
+      <div class="m sp"><div class="l">Vitesse <span id="vPace" style="text-transform:none;letter-spacing:0"></span></div><div class="v"><span id="vSpeed">0.0</span><small class="unitS">km/h</small></div></div>
       <div class="m in"><div class="l">Inclinaison</div><div class="v"><span id="vInc">0.0</span><small>%</small></div></div>
       <div class="m"><div class="l">Temps</div><div class="v" id="vTime">0:00</div></div>
       <div class="m"><div class="l">Distance · D+</div><div class="v"><span id="vDist">0.00</span><small class="unitD">km</small> <small id="vDplus">0 m</small></div></div>
@@ -1201,7 +1201,17 @@ const PRESETS = [
   { id: 'p-pyr', name: "Pyramide d'inclinaison 30 min", segs: [{ d: 300, s: 6, i: 0 }, ...[2, 4, 6, 8, 10, 8, 6, 4, 2].map(i => ({ d: 120, s: 6.5, i })), { d: 180, s: 5.5, i: 0 }] }
 ];
 let custom = store.get('workouts', []);
-const allWorkouts = () => [...custom, ...PRESETS];
+// modèles calculés sur tes allures (Réglages), avec des noms de segment pour les annonces vocales
+function pacePresets() {
+  const P = settings.p, r1 = v => Math.round(v * 10) / 10, wu = { d: 480, s: r1(P.facile * 0.85), i: 1, n: 'Échauffement' }, cd = { d: 300, s: r1(P.hike * 0.85), i: 0, n: 'Retour au calme' };
+  return [
+    { id: 'p-cotes', name: 'Côtes 6 × 2 min', segs: [wu, ...rep(6, [{ d: 120, s: r1(P.facile), i: 6, n: 'Côte' }, { d: 120, s: r1(P.hike * 0.85), i: 0, n: 'Récup en marchant' }]), cd] },
+    { id: 'p-tempo', name: 'Tempo 3 × 8 min', segs: [{ ...wu, d: 600 }, ...rep(3, [{ d: 480, s: r1(P.tempo), i: 1, n: 'Tempo' }, { d: 120, s: r1(P.facile * 0.8), i: 1, n: 'Récup' }]), cd] },
+    { id: 'p-hike', name: 'Marche rapide en côte 40 min', segs: [{ d: 300, s: r1(P.hike * 0.85), i: 2, n: 'Échauffement' }, ...rep(3, [{ d: 480, s: r1(P.hike), i: 8, n: 'Montée' }, { d: 120, s: r1(P.hike * 0.9), i: 3, n: 'Replat' }]), cd] },
+    { id: 'p-fart', name: 'Fartlek trail 35 min', segs: [wu, ...rep(4, [{ d: 90, s: r1(P.race), i: 4, n: 'Relance en côte' }, { d: 60, s: r1(P.tempo), i: 0, n: 'Plat rapide' }, { d: 150, s: r1(P.facile * 0.9), i: 1, n: 'Récup' }]), { ...cd, d: 420 }] }
+  ];
+}
+const allWorkouts = () => [...custom, ...PRESETS, ...pacePresets()];
 function renderList() {
   const el = $('wlist'); el.innerHTML = '';
   for (const w of allWorkouts()) {
@@ -1709,6 +1719,7 @@ function tick() {
 function render() {
   $('vSpeed').textContent = fmt1(toDisp(ctl.actual || (ctl.mode === 2 ? ctl.target : 0)));
   $('vInc').textContent = fmt1(ctl.incline);
+  { const v = ctl.actual || 0; $('vPace').textContent = v >= 3 ? '· ' + paceTxt(3600, v) : ''; }
   $('vTime').textContent = fmtTime(run.total);
   $('vDist').textContent = toDisp(run.dist).toFixed(2);
   $('vDplus').textContent = Math.round(run.dplus) + ' m';
@@ -1932,7 +1943,7 @@ function raceHUD() {
   $('aClock').textContent = fmtTime(race.t);
   $('aPos').innerHTML = `<b>${ord(pos)}</b><span>/ ${all.length}</span>`;
   const left = Math.max(0, race.course.D - race.d);
-  $('aInfo').innerHTML = `<div><b>${fmt1(toDisp(race.v))}</b> ${uS()}</div><div><b>${fmt1(Race.gradeAt(race.course, race.d))} %</b> pente · tapis ${fmt1(ctl.incline)} %</div><div>${(toDisp(left / 1000)).toFixed(2)} ${uD()} restants · D+ ${Math.round(race.dplus)} m</div>` + (gd != null ? `<div>Record : ${gapTxt(race.d - gd, race.v)}</div>` : '');
+  $('aInfo').innerHTML = `<div><b>${fmt1(toDisp(race.v))}</b> ${uS()}</div><div><b>${fmt1(Race.gradeAt(race.course, race.d))} %</b> pente · tapis ${fmt1(ctl.incline)} %</div><div><b>${(toDisp(left / 1000)).toFixed(2)}</b> ${uD()} restants · D+ ${Math.round(race.dplus)} m</div>` + (gd != null ? `<div>Record : ${gapTxt(race.d - gd, race.v)}</div>` : '');
   const k = pos - 1, near = all.slice(Math.max(0, k - 2), Math.min(all.length, k + 3));
   $('aBoard').innerHTML = near.map(x => `<div class="${x.me ? 'me' : ''}"><span>${all.indexOf(x) + 1}</span><i style="background:${x.color}"></i><span class="nm">${esc(x.name)}${x.arch ? `<small>${esc(x.arch)}</small>` : ''}</span><span class="gp">${x.me ? '' : (x.done ? 'arrivé' : gapTxt(x.d - race.d, race.v))}</span></div>`).join('');
   stripDots([...all.filter(x => !x.me).map(x => ({ d: x.d, color: x.color })), ...(gd != null ? [{ d: gd, color: 'rgba(255,255,255,.6)' }] : []), { d: race.d, color: '#ff8a3d', me: true }]);
