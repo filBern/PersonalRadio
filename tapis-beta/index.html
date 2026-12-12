@@ -166,6 +166,10 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   body.focus #live .card>*:not(.metrics){grid-column:2}
   body.focus #live .seg{margin-top:0}
 }
+.tbox{margin-top:12px;background:#14171a;border-radius:14px;padding:12px}
+.tbox .lb{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.tbox .nm{font-size:19px;font-weight:700;margin:2px 0}.tbox .st{font-size:14px;color:var(--mut)}
+.tbox .sbtn button{padding:13px 6px;font-size:16px}
 .endBig{font-size:44px;font-weight:800;text-align:center;line-height:1.1;margin:4px 0 2px}
 .endSub{text-align:center;color:var(--mut);font-size:14px;margin-bottom:12px}
 .endNote{font-size:14px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#14171a}
@@ -197,6 +201,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
       <div class="m"><div class="l">Temps</div><div class="v" id="vTime">0:00</div></div>
       <div class="m"><div class="l">Distance · D+</div><div class="v"><span id="vDist">0.00</span><small class="unitD">km</small> <small id="vDplus">0 m</small></div></div>
     </div>
+    <div id="todayBox" class="hide"></div>
     <div class="seg">
       <div class="segnow"><div style="min-width:0"><div class="next" id="segName">Aucun entraînement</div><div class="segnm" id="segLabel"></div><div class="big" id="segLeft">–</div></div>
         <div style="text-align:right;flex:none" class="next" id="segTarget"></div></div>
@@ -208,9 +213,10 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
       <button id="spDown">− vit.</button><button id="spUp">+ vit.</button>
       <button id="inDown">− incl.</button><button id="inUp">+ incl.</button>
     </div>
-    <div class="row" style="margin-top:8px"><button id="btnPause" disabled>Pause</button><button id="btnSkip" disabled>Segment suivant</button></div>
+    <div class="row" id="pauseRow" style="margin-top:8px"><button id="btnPause" disabled>Pause</button><button id="btnSkip" disabled>Segment suivant</button></div>
     <button class="danger stop" id="btnStop">STOP</button>
     <button id="btnFocus" class="hide"></button>
+    <div id="partialBox" class="hide"></div>
   </div>
 </section>
 
@@ -1168,7 +1174,7 @@ function renderProgram() {
     el.innerHTML = h;
     el.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
       if (b.dataset.a === 'see') { openSeg[s.id] = !openSeg[s.id]; renderProgram(); }
-      if (b.dataset.a === 'done') { if (done[s.id]) delete done[s.id]; else done[s.id] = new Date().toISOString(); store.set('done', done); renderProgram(); }
+      if (b.dataset.a === 'done') { if (done[s.id]) delete done[s.id]; else done[s.id] = new Date().toISOString(); store.set('done', done); renderProgram(); renderToday(); render(); }
       if (b.dataset.a === 'go') startWorkout({ id: s.id, name: s.name, segs: s.segs });
       if (b.dataset.a === 'go3d') startWorkout3D({ id: s.id, name: s.name, segs: s.segs });
       if (b.dataset.a === 'race') startSessionRace(s);
@@ -1228,7 +1234,7 @@ $('edSave').onclick = () => {
   const k = custom.findIndex(c => c.id === edW.id); if (k >= 0) custom[k] = edW; else custom.unshift(edW);
   store.set('workouts', custom); $('editor').classList.add('hide'); renderList(); toast('Entraînement enregistré.');
 };
-function renderAll() { renderProgram(); renderList(); if (typeof renderRaces === 'function') renderRaces(); }
+function renderAll() { renderProgram(); renderList(); renderToday(); if (typeof renderRaces === 'function') renderRaces(); }
 
 /* ---------------- Annonces vocales (optionnelles) ---------------- */
 const Voice = {
@@ -1369,6 +1375,39 @@ $('fImport').onchange = async e => {
   for (const [k, v] of Object.entries(d.data)) if (typeof v === 'string' && !k.startsWith('g.') && !k.startsWith('p.')) localStorage.setItem(pfx + k, v);
   toast('Sauvegarde importée. Rechargement…'); setTimeout(() => location.reload(), 900);
 };
+
+
+/* ---------------- Séance du jour (carte de départ rapide) ---------------- */
+function nextTapisSession() {
+  if (!PLAN) return null;
+  for (let off = 0; off < 8; off++) {
+    let w = todayWK.w, k = todayWK.k + off; w += Math.floor(k / 7); k %= 7;
+    if (w < 1 || w > PLAN.WEEKS) continue;
+    const s = PLAN.session(w, k);
+    if (s && s.segs && !done[s.id]) return { s, off };
+  }
+  return null;
+}
+function renderToday() {
+  const box = $('todayBox'); if (!ctl.ready) { box.innerHTML = ''; return; }
+  const inPlan = todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS;
+  const today = inPlan ? PLAN.session(todayWK.w, todayWK.k) : null;
+  const nx = nextTapisSession();
+  let pre = '';
+  if (today && done[today.id]) pre = `<div class="st" style="color:var(--acc);margin-bottom:8px">Séance du jour faite ✓ Bravo !</div>`;
+  else if (today && !today.segs) pre = `<div class="st" style="margin-bottom:8px">Aujourd'hui : <b style="color:var(--tx)">${esc(today.title)}</b>${today.detail ? ' · ' + esc(today.detail) : ''}</div>`;
+  if (!nx) { box.innerHTML = `<div class="tbox">${pre}<div class="st">Rien de prévu sur le tapis cette semaine. Choisis une séance dans l'onglet Séances, ou lance une course.</div></div>`; return; }
+  const s = nx.s, when = nx.off === 0 ? 'Aujourd\'hui' : nx.off === 1 ? 'Demain' : PLAN.dateOf(todayWK.w + Math.floor((todayWK.k + nx.off) / 7), (todayWK.k + nx.off) % 7).toLocaleDateString('fr-CA', { weekday: 'long', timeZone: 'UTC' });
+  box.innerHTML = `<div class="tbox">${pre}<div class="lb">${nx.off === 0 ? 'Séance du jour' : 'Prochaine séance · ' + esc(when)}</div><div class="nm">${esc(s.title)}${s.detail ? ' <span class="st">· ' + esc(s.detail) + '</span>' : ''}</div>
+    <div class="st">${fmtDur(s.sec)} · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ ${Math.round(s.dplus / 10) * 10} m${s.route ? ' · ⛰ ' + esc(s.route.name) : ''}</div>
+    <div class="prof">${profileHTML(s.segs)}</div>
+    <div class="sbtn"><button class="primary" data-a="go">Démarrer</button><button data-a="go3d">▶ En 3D</button></div></div>`;
+  box.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
+    if (run.w || race.active) return;
+    if (b.dataset.a === 'go') startWorkout({ id: s.id, name: s.name, segs: s.segs });
+    if (b.dataset.a === 'go3d') startWorkout3D({ id: s.id, name: s.name, segs: s.segs });
+  });
+}
 
 /* ---------------- Bluetooth + contrôleur ---------------- */
 /* ---------------- Transport Bluetooth (réel ou démo) ---------------- */
@@ -1609,7 +1648,7 @@ const segSpeed = s => s.s + run.adjS, segInc = s => s.i + run.adjI;
 async function startWorkout(w) {
   if (!ctl.ready || run.w) return;
   Object.assign(run, { w, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, adjS: 0, adjI: 0, cd: -1, kmSaid: 0, kmT: 0, waterSaid: 0, unfocus: false });
-  Voice.unlock();
+  Voice.unlock(); partial = null; showPartial();
   wake(true); render(); renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
   queue.push(async () => { toast('Démarrage du tapis… tiens-toi prêt.'); await startBelt(); const s = curSeg(); await setTarget(segSpeed(s), segInc(s)); lastT = performance.now(); run.wasRunning = true; Voice.say(segSpeech(s, true)); });
@@ -1680,6 +1719,9 @@ function render() {
     $('btnPause').textContent = 'Pause';
   }
   document.body.classList.toggle('focus', !!run.w && !run.unfocus);
+  const idle = !run.w && ctl.ready && !!$('todayBox').innerHTML;
+  $('todayBox').classList.toggle('hide', !idle); document.querySelector('#live .seg').classList.toggle('hide', idle);
+  document.querySelector('#live .ctrl').classList.toggle('hide', idle); $('pauseRow').classList.toggle('hide', idle);
   $('btnFocus').classList.toggle('hide', !run.w); $('btnFocus').textContent = run.unfocus ? 'Agrandir l\'affichage' : 'Afficher le programme et les onglets';
   $('btnPause').disabled = !run.w || !ctl.ready; $('btnSkip').disabled = !run.w || !ctl.ready || run.paused;
   for (const id of ['spDown', 'spUp', 'inDown', 'inUp']) $(id).disabled = !run.w || run.paused || !ctl.ready;
@@ -1687,7 +1729,14 @@ function render() {
 }
 $('btnConnect').onclick = () => { if (!navigator.bluetooth) { toast("Ce navigateur ne gère pas le Bluetooth. Sur iPhone/iPad, ouvre cette page dans l'app Bluefy.", 8000); return; } connect(false); };
 $('btnDemo').onclick = () => connect(true);
-$('btnStop').onclick = () => { if (run.w) { run.w = null; run.paused = false; wake(false); toast('Entraînement arrêté.'); } queue.length = 0; queue.push(() => stopBelt(false)); render(); renderAll(); };
+let partial = null;
+function showPartial() {
+  const b = $('partialBox'); if (!partial || run.w) { b.classList.add('hide'); return; }
+  b.className = 'endNote'; b.innerHTML = `Séance arrêtée : ${fmtTime(partial.sec)} · ${fmt1(toDisp(partial.km))} ${uD()} · D+ ${partial.dplus} m.<div class="row" style="margin-top:8px"><button id="pSave">Garder au journal</button><button id="pDrop">Non merci</button></div>`;
+  $('pSave').onclick = () => { const h = store.get('history', []); h.unshift(partial); store.set('history', h.slice(0, 300)); partial = null; showPartial(); toast('Séance partielle ajoutée au journal.'); };
+  $('pDrop').onclick = () => { partial = null; showPartial(); };
+}
+$('btnStop').onclick = () => { try { partial = run.w && run.total >= 120 && !isDemo() ? { date: new Date().toISOString(), id: run.w.id || null, name: run.w.name + ' (partielle)', sec: Math.round(run.total), km: +run.dist.toFixed(2), dplus: Math.round(run.dplus) } : null; } catch (e) { partial = null; } if (run.w) { run.w = null; run.paused = false; wake(false); toast('Entraînement arrêté.'); } queue.length = 0; queue.push(() => stopBelt(false)); render(); renderAll(); try { showPartial(); } catch (e) {} };
 $('btnPause').onclick = () => {
   if (!run.w) return;
   if (!run.paused) { run.paused = true; queue.push(() => stopBelt(true)); }
