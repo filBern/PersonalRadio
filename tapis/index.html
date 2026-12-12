@@ -105,6 +105,7 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 .aSide{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 92px);display:flex;flex-direction:column;gap:8px;max-width:62vw}
 #aInfo{font-size:14px;line-height:1.45}#aInfo b{font-size:16px}
 #aInfo .small,.small{font-size:12px;color:#cfd5db}
+#aAuto{color:#fff;text-align:left;font-size:14px;font-weight:650;border:1px solid rgba(255,255,255,.15)}#aAuto.on{border-color:rgba(61,220,132,.6)}#aAuto small{display:block;font-size:11px;font-weight:400;color:#cfd5db}
 #aBoard{font-size:13px}#aBoard:empty{display:none}
 #aBoard div{display:flex;align-items:center;gap:6px;padding:2px 0}
 #aBoard div.me{color:#ffb27a;font-weight:700}
@@ -214,6 +215,8 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
     <div><label>Pas des boutons ± vitesse</label><input id="sStep" type="number" step="0.1" inputmode="decimal"></div>
     <div><label>Machine</label><div id="sLimits" style="font-size:13px;padding-top:8px;color:var(--mut)">–</div></div>
   </div>
+  <h2>Pilote automatique</h2>
+  <div class="card" id="apCard"></div>
   <details><summary>Journal technique (à m'envoyer si ça ne marche pas)</summary>
     <div class="row" style="margin-top:8px"><button id="btnCopyLog">Copier le journal</button></div>
     <div id="log"></div></details>
@@ -222,7 +225,7 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 <div id="arena" class="hide">
   <div id="arenaView"></div>
   <div class="aTop"><div class="glass"><div id="aTitle"></div><div id="aClock">0:00</div></div><div class="glass" id="aPos"></div></div>
-  <div class="aSide"><div class="glass" id="aInfo"></div><div class="glass" id="aBoard"></div></div>
+  <div class="aSide"><div class="glass" id="aInfo"></div><div class="glass" id="aBoard"></div><button class="glass hide" id="aAuto"></button></div>
   <div class="aBottom">
     <div id="aStrip"></div>
     <div class="aCtl" id="aRaceCtl"><button class="big" id="aMinus">−</button><div class="sp"><b id="aSpeed">0.0</b><span class="unitS">km/h</span></div><button class="big" id="aPlus">+</button><button id="aPause">Pause</button><button id="aQuit">Quitter</button></div>
@@ -1261,7 +1264,7 @@ async function openArena(course, runners, focus, mode) {
   arena.open = true; arena.mode = mode; arena.course = course;
   drawStrip(course);
   $('aResults').classList.add('hide'); $('aCount').classList.add('hide');
-  $('aRaceCtl').classList.toggle('hide', mode !== 'race'); $('aWorkCtl').classList.toggle('hide', mode !== 'workout');
+  $('aRaceCtl').classList.toggle('hide', mode !== 'race'); $('aWorkCtl').classList.toggle('hide', mode !== 'workout'); $('aAuto').classList.toggle('hide', mode !== 'race');
   return true;
 }
 function closeArena() {
@@ -1282,6 +1285,32 @@ function stripDots(list) { // [{d,color,me}]
 const ord = n => n === 1 ? '1er' : n + 'e';
 const gapTxt = (dm, v) => { const s = Math.abs(dm) / Math.max(1.2, (v || 8) / 3.6); if (s < 1) return 'à côté'; return (dm > 0 ? '▲ ' : '▼ ') + (s >= 60 ? Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0') : Math.round(s) + ' s'); };
 
+/* ---------- Pilote automatique : vitesse selon la pente, qui apprend de tes corrections ---------- */
+const AP_BUCKETS = [['Descente', -99, -0.5], ['0–2 %', -0.5, 2], ['2–4 %', 2, 4], ['4–6 %', 4, 6], ['6–8 %', 6, 8], ['8–10 %', 8, 10], ['10 % et +', 10, 99]];
+const apDefault = () => ({ on: true, n: 0, race: { f: 1, m: [1, 1, 1, 1, 1, 1, 1] }, easy: { f: 1, m: [1, 1, 1, 1, 1, 1, 1] } });
+let AP = Object.assign(apDefault(), store.get('autopace', {}));
+const apSave = () => store.set('autopace', AP);
+const apBucket = g => AP_BUCKETS.findIndex(([, lo, hi]) => g >= lo && g < hi);
+function apSpeed(mode, g, withLearn = true) {
+  const pr = AP[mode], b = apBucket(g);
+  const pace = mode === 'race' ? settings.p.race * 1.05 : settings.p.facile;
+  const hill = g > 0 ? 1 / (1 + 0.035 * Math.min(g, 15)) : 1 + Math.min(0.08, 0.012 * -g);
+  let v = pace * hill * (withLearn ? pr.f * pr.m[b] : 1);
+  v = Math.max(v, (mode === 'race' ? settings.p.hike : settings.p.hike - 0.3) * (withLearn ? pr.m[b] : 1));
+  const cl = ctl.lim ? clampS(v) : Math.min(settings.maxKmh, Math.max(1, v));
+  return Math.round(cl * 10) / 10;
+}
+// apprend : après une correction tenue quelques secondes, on retient le ratio voulu pour cette pente
+function apLearn(mode, g, wanted) {
+  const pr = AP[mode], b = apBucket(g), model = apSpeed(mode, g);
+  if (!(wanted > 0) || !(model > 0) || isDemo()) return null;
+  const ratio = Math.max(0.75, Math.min(1.3, wanted / model));
+  pr.m[b] = +Math.max(0.7, Math.min(1.45, pr.m[b] * (1 + 0.45 * (ratio - 1)))).toFixed(4);
+  pr.f = +Math.max(0.8, Math.min(1.25, pr.f * (1 + 0.08 * (ratio - 1)))).toFixed(4);
+  AP.n++; apSave(); log('pilote auto : ' + mode + ' ' + AP_BUCKETS[b][0] + ' → x' + pr.m[b] + ' (global x' + pr.f + ')');
+  return b;
+}
+
 /* ---------- État de la course ---------- */
 const race = { active: false };
 function maxI() { return ctl.lim ? Math.min(ctl.lim.maxI, 15) : 10; }
@@ -1289,7 +1318,8 @@ async function startRace(o) {
   if (!ctl.ready) return toast('Connecte d\'abord le tapis (ou lance le mode démo).');
   if (run.w || race.active) return toast('Une séance est déjà en cours.');
   const ghost = o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
-  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0 });
+  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', manual: null, lastSentS: null, lastSendT: -99, learned: 0 });
+  if (AP.on) race.setS = apSpeed(race.apMode, Race.gradeAt(o.course, 8));
   const runners = [{ id: 'me', name: 'Toi', color: '#ff8a3d', player: true }, ...o.cpus.map(c => ({ id: c.id, name: c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: 'Ton record', ghost: true, lane: 0.25 }] : [])];
   if (!await openArena(o.course, runners, 'me', 'race')) { race.active = false; return; }
   $('aTitle').textContent = o.title; wake(true);
@@ -1301,7 +1331,7 @@ function raceTick(dt) {
     race.cd -= dt; $('aCount').textContent = Math.max(1, Math.ceil(race.cd));
     if (race.cd <= 0) {
       race.state = 'start'; $('aCount').textContent = 'GO'; setTimeout(() => $('aCount').classList.add('hide'), 900);
-      queue.push(async () => { await startBelt(); const inc = incAt(0); await setTarget(race.setS, inc); race.lastInc = inc; race.state = 'run'; lastT = performance.now(); });
+      queue.push(async () => { await startBelt(); const inc = incAt(0); await setTarget(race.setS, inc); race.lastInc = inc; race.lastSentS = race.setS; race.lastSendT = 0; race.state = 'run'; lastT = performance.now(); });
     }
   } else if (race.state === 'run') {
     const moving = ctl.mode === 2 && ctl.owned && !race.paused;
@@ -1310,8 +1340,23 @@ function raceTick(dt) {
       race.t += sdt; race.v = v; const dd = v / 3.6 * sdt; race.d += dd; race.dplus += dd * Math.max(0, ctl.incline) / 100;
       Race.stepCPUs(race.cpus, race.course, maxI(), race.t, sdt);
       if (race.track.length < Math.floor(race.t / 5) + 1) race.track.push(Math.round(race.d));
-      const inc = incAt(race.d + 8);
-      if (Math.abs(inc - race.lastInc) >= 0.5 && race.t - race.lastIncT > 4 * XRATE && queue.length === 0) { race.lastInc = inc; race.lastIncT = race.t; queue.push(() => setTarget(null, inc)); }
+      const inc = incAt(race.d + 8), gAhead = Race.gradeAt(race.course, Math.min(race.d + 8, race.course.D - 1)), bNow = apBucket(gAhead);
+      // une vitesse changée sur la console compte comme une correction
+      if (race.lastSentS != null && queue.length === 0 && race.t - race.lastSendT > 4 * XRATE && Math.abs(ctl.target - race.lastSentS) > 0.15 && (!race.manual || Math.abs(ctl.target - race.manual.v) > 0.15)) {
+        race.manual = { b: bNow, g: gAhead, t: race.t, v: ctl.target, learned: false }; race.setS = ctl.target;
+      }
+      if (race.manual) {
+        if (!race.manual.learned && race.t - race.manual.t > 6 * XRATE && AP.on) { if (apLearn(race.apMode, race.manual.g, ctl.target || race.setS) != null) race.learned++; race.manual.learned = true; toast(isDemo() ? 'Pilote auto : en démo, rien n\'est appris.' : 'Pilote auto : préférence retenue pour ' + AP_BUCKETS[race.manual.b][0] + '.', 2500); }
+        if (bNow !== race.manual.b && race.manual.learned) race.manual = null; // nouvelle pente : le pilote reprend
+      }
+      let wantS = null;
+      if (AP.on && !race.manual) { const v = apSpeed(race.apMode, gAhead); if (Math.abs(v - (race.lastSentS || 0)) >= 0.25) wantS = v; }
+      const incChange = Math.abs(inc - race.lastInc) >= 0.5;
+      if ((incChange || wantS != null) && race.t - race.lastIncT > 4 * XRATE && queue.length === 0) {
+        race.lastIncT = race.t; if (incChange) race.lastInc = inc;
+        if (wantS != null) { race.setS = wantS; race.lastSentS = wantS; race.lastSendT = race.t; }
+        queue.push(() => setTarget(wantS, incChange ? inc : null));
+      }
       if (race.d >= race.course.D) finishRace();
     } else if (!race.paused && ctl.mode !== 2 && queue.length === 0) { race.paused = true; toast('Le tapis s\'est arrêté : course en pause.'); }
   }
@@ -1334,11 +1379,14 @@ function raceHUD() {
   $('aBoard').innerHTML = near.map(x => `<div class="${x.me ? 'me' : ''}"><span>${all.indexOf(x) + 1}</span><i style="background:${x.color}"></i><span class="nm">${esc(x.name)}${x.arch ? `<small>${esc(x.arch)}</small>` : ''}</span><span class="gp">${x.me ? '' : (x.done ? 'arrivé' : gapTxt(x.d - race.d, race.v))}</span></div>`).join('');
   stripDots([...all.filter(x => !x.me).map(x => ({ d: x.d, color: x.color })), ...(gd != null ? [{ d: gd, color: 'rgba(255,255,255,.6)' }] : []), { d: race.d, color: '#ff8a3d', me: true }]);
   $('aSpeed').textContent = fmt1(toDisp(ctl.mode === 2 ? ctl.target : race.setS || 0));
+  $('aAuto').classList.toggle('on', AP.on); $('aAuto').innerHTML = AP.on ? (race.manual ? '✋ Manuel<small>le pilote reprend à la prochaine pente</small>' : '🤖 Pilote auto<small>vitesse selon la pente</small>') : 'Pilote auto coupé<small>touche pour l\'activer</small>';
   $('aPause').textContent = race.paused ? 'Reprendre' : 'Pause';
 }
 function raceSpeed(delta) {
   if (!race.active || race.state !== 'run' || race.paused) return;
   const base = ctl.mode === 2 ? ctl.target : race.setS; race.setS = clampS(base + delta);
+  const g = Race.gradeAt(race.course, Math.min(race.d + 8, race.course.D - 1));
+  race.manual = { b: apBucket(g), g, t: race.t, v: race.setS, learned: false }; race.lastSentS = race.setS; race.lastSendT = race.t;
   queue.push(() => setTarget(race.setS, null)); $('aSpeed').textContent = fmt1(toDisp(race.setS));
 }
 function racePause() {
@@ -1391,7 +1439,7 @@ function finishRace() {
     ${prevG ? `<p>${myTime < prevG.time ? 'Nouveau record, ' + fmtTime(prevG.time - myTime) + ' de mieux que ton fantôme !' : 'Ton fantôme garde son record de ' + fmtTime(prevG.time) + ' (' + fmtTime(myTime - prevG.time) + ' de plus).'}</p>` : (race.o.ghostKey && !isDemo() ? '<p>Premier passage : tu affronteras ce temps comme fantôme la prochaine fois.</p>' : '')}
     ${race.o.kind !== 'session' ? `<p>Ton niveau : ${fmt1(toDisp(old))} → <b>${fmt1(toDisp(newRating))}</b> ${uS()} équivalent à plat.${passed.length ? ` Tu dépasses ${esc(passed.join(', '))} dans l'échelle du peloton !` : ''}${fell.length ? ` ${esc(fell.join(', '))} repasse${fell.length > 1 ? 'nt' : ''} devant toi.` : ''}</p>` : ''}
     <table>${lines}</table>
-    ${isDemo() ? '<p class="small">Mode démo : rien n\'est enregistré (niveau, saison, record).</p>' : ''}<p class="small">Le tapis ralentit à 4 km/h pour la récupération.</p>
+    ${race.learned ? `<p class="small">Pilote auto : ${race.learned} préférence${race.learned > 1 ? 's' : ''} apprise${race.learned > 1 ? 's' : ''} pendant cette course.</p>` : ''}${isDemo() ? '<p class="small">Mode démo : rien n\'est enregistré (niveau, saison, record).</p>' : ''}<p class="small">Le tapis ralentit à 4 km/h pour la récupération.</p>
     <div class="row"><button id="aStopBelt">Arrêter le tapis</button><button class="primary" id="aClose">Fermer</button></div></div>`;
   $('aResults').classList.remove('hide');
   $('aStopBelt').onclick = () => { queue.push(() => stopBelt(false)); toast('Arrêt du tapis.'); };
@@ -1464,6 +1512,7 @@ function endWorkout3D(ok) {
 
 /* ---------- Onglet Courses ---------- */
 function renderRaces() {
+  renderAutoCard();
   const box = $('t-race'); if (!box) return;
   const idx = nextEvent(), st = Race.standings(league), meRank = st.findIndex(x => x.me) + 1;
   const evHTML = Race.SEASON.map((e, k) => {
@@ -1521,9 +1570,22 @@ function levelCard() {
     <div class="row" style="margin-top:10px"><button id="btnResetSeason">Recommencer la saison</button><button id="btnResetLevel">Réinitialiser mon niveau</button></div>`;
 }
 
+function renderAutoCard() {
+  const el = $('apCard'); if (!el) return;
+  const rows = AP_BUCKETS.map(([lbl, lo, hi], b) => { const g = b === 0 ? -5 : Math.min(lo + 1, 11); return `<tr><td>${lbl}</td><td>${fmt1(toDisp(apSpeed('race', g)))}</td><td>${fmt1(toDisp(apSpeed('easy', g)))}</td><td>${AP.race.m[b] !== 1 || AP.easy.m[b] !== 1 ? '✓' : ''}</td></tr>`; }).join('');
+  el.innerHTML = `<label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="apOn" style="width:auto" ${AP.on ? 'checked' : ''}> Pilote automatique de la vitesse en course</label>
+    <p class="stats" style="margin:8px 0">La vitesse suit la pente à partir de tes allures. Quand tu la corriges (boutons − / + ou console) et que tu la gardes 6 secondes, le pilote retient ta préférence pour ce type de pente. ${AP.n} correction${AP.n > 1 ? 's' : ''} apprise${AP.n > 1 ? 's' : ''} jusqu'ici.</p>
+    <table class="stand"><tr><td style="color:var(--mut)">Pente</td><td style="color:var(--mut)">Course</td><td style="color:var(--mut)">Groupe facile</td><td style="color:var(--mut)">Appris</td></tr>${rows}</table>
+    <div class="stats">Vitesses en ${uS()}. Le tapis est à plat dans les descentes.</div>
+    <div class="row" style="margin-top:10px"><button id="apReset">Oublier ce que le pilote a appris</button></div>`;
+  $('apOn').onchange = e => { AP.on = e.target.checked; apSave(); };
+  $('apReset').onclick = () => { if (confirm('Effacer les préférences apprises par le pilote automatique ?')) { const on = AP.on; AP = apDefault(); AP.on = on; apSave(); renderAutoCard(); } };
+}
+
 /* ---------- Boutons de l'arène ---------- */
 $('aMinus').onclick = () => raceSpeed(-settings.stepKmh); $('aPlus').onclick = () => raceSpeed(settings.stepKmh);
-$('aPause').onclick = racePause; $('aQuit').onclick = raceQuit;
+$('aPause').onclick = racePause;
+$('aAuto').onclick = () => { AP.on = !AP.on; apSave(); if (race.active) { race.manual = null; race.lastSentS = -1; } raceHUD(); }; $('aQuit').onclick = raceQuit;
 $('aWMinus').onclick = () => nudge(-settings.stepKmh, 0); $('aWPlus').onclick = () => nudge(settings.stepKmh, 0);
 $('aWPause').onclick = () => $('btnPause').click(); $('aWSkip').onclick = () => $('btnSkip').click();
 $('aWStop').onclick = () => { if (run.w && !confirm('Arrêter la séance ?')) return; $('btnStop').click(); endWorkout3D(false); };
