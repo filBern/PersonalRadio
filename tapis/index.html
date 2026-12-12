@@ -1195,10 +1195,15 @@ class BleTransport {
     const srv = await dev.gatt.connect();
     let svc;
     try { svc = await srv.getPrimaryService(SVC); } catch (e) { throw new Error("Ce n'est pas un tapis iFit (service FitPro absent). Choisis l'appareil qui commence souvent par « I_TL »."); }
+    this.onChunk = onChunk; await this.bind(svc);
+  }
+  async bind(svc) {
     this.w = await svc.getCharacteristic(WR); this.n = await svc.getCharacteristic(NT);
-    this.n.addEventListener('characteristicvaluechanged', e => onChunk(Array.from(new Uint8Array(e.target.value.buffer))));
+    this.n.addEventListener('characteristicvaluechanged', e => this.onChunk(Array.from(new Uint8Array(e.target.value.buffer))));
     await this.n.startNotifications();
   }
+  // reconnexion au même tapis, sans repasser par la liste des appareils
+  async reopen() { const srv = this.dev.gatt.connected ? this.dev.gatt : await this.dev.gatt.connect(); await this.bind(await srv.getPrimaryService(SVC)); }
   async write(chunk) { const b = new Uint8Array(chunk); if (this.w.writeValueWithResponse) await this.w.writeValueWithResponse(b); else await this.w.writeValue(b); }
   close() { try { this.dev && this.dev.gatt.disconnect(); } catch (e) {} }
 }
@@ -1278,7 +1283,8 @@ function fail(msg) {
   ctl.failed = true; ctl.ready = false;
   log('ÉCHEC : ' + msg);
   setStatus('Erreur', 'err');
-  toast('Communication perdue : ' + msg + '. Utilise le bouton STOP du tapis si la courroie roule.', 9000);
+  if (ctl.t && ctl.t.reopen) { ctl.lost = true; setStatus('Reconnexion…', 'busy'); if (!document.hidden) tryReconnect(); }
+  else toast('Communication perdue : ' + msg + '. Utilise le bouton STOP du tapis si la courroie roule.', 9000);
   if (run.w) { run.paused = true; }
   if (typeof race !== 'undefined' && race.active) race.paused = true;
   render(); renderAll();
@@ -1322,6 +1328,42 @@ async function connect(demo) {
 /* ---------------- Boucle : file de commandes puis lecture ---------------- */
 const queue = []; // actions async prioritaires
 let lastT = performance.now();
+/* ---------- Reconnexion automatique (retour d'une autre app, coupure Bluetooth) ---------- */
+let reconnecting = false;
+async function tryReconnect() {
+  if (reconnecting || !ctl.lost) return; reconnecting = true;
+  for (let k = 1; k <= 4 && ctl.lost; k++) {
+    try { await resumeLink(); ctl.lost = false; break; }
+    catch (e) { log('reconnexion ' + k + '/4 : ' + (e && e.message || e)); await sleep(2500); }
+  }
+  reconnecting = false;
+  if (ctl.lost) { setStatus('Déconnecté', 'err'); toast('Impossible de rejoindre le tapis. Utilise le bouton STOP du tapis si la courroie roule, puis reconnecte-le.', 10000); }
+}
+async function resumeLink() {
+  setStatus('Reconnexion…', 'busy');
+  Object.assign(ctl, { failed: false, pending: null }); ctl.asm.reset();
+  await ctl.t.reopen();
+  const d = await tx(2, 0x81, [], false, 'infos appareil'); await tx(4, 0x80, [], false, 'appareils'); await tx(4, 0x88, [], false, 'commandes');
+  const s = await tx(2, 0x82, [0, 0, 0], false, 'infos système'), v = await tx(2, 0x84, [0, 0], false, 'version');
+  ctl.unlock = FitPro.computeUnlock(d, s, v);
+  await poll();
+  if (ctl.mode === 2) { await tx(4, 0x90, ctl.unlock, false, 'déverrouillage'); await writeF({ 108: 1 }, 'armer'); await writeF({ 95: 0 }, 'armer 2'); ctl.armed = true; ctl.owned = true; }
+  else { ctl.armed = false; ctl.owned = false; }
+  ctl.ready = true; setStatus('Connecté', 'ok'); log('reconnecté (mode ' + ctl.mode + ')');
+  if (ctl.mode === 2) { if (run.w) run.paused = false; if (typeof race !== 'undefined' && race.active) race.paused = false; }
+  toast(ctl.mode === 2 ? 'Tapis reconnecté : la séance continue.' : 'Tapis reconnecté.', 4000);
+  loop();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { log('page en arrière-plan'); hiddenAt = performance.now(); return; }
+  const away = hiddenAt ? (performance.now() - hiddenAt) / 1000 : 0; hiddenAt = 0;
+  log('retour après ' + Math.round(away) + ' s');
+  if (ctl.lost) tryReconnect();
+  else if (away > 5 && (run.w || (typeof race !== 'undefined' && race.active))) toast('Bon retour ! La séance a rattrapé les ' + Math.round(away) + ' s passées ailleurs.', 4000);
+  if (typeof wake === 'function' && (run.w || (typeof race !== 'undefined' && race.active))) wake(true);
+});
+let hiddenAt = 0;
+
 async function loop() {
   while (ctl.ready && !ctl.failed) {
     try {
@@ -1397,18 +1439,21 @@ function endWorkout(ok) {
   render(); renderAll();
 }
 function tick() {
-  const now = performance.now(), dt = Math.min(2, (now - lastT) / 1000); lastT = now;
+  // si la page a été mise en arrière-plan, le tapis a continué : on rattrape le temps écoulé
+  const now = performance.now(), raw = (now - lastT) / 1000, dt = ctl.mode === 2 ? Math.min(raw, 4 * 3600) : Math.min(2, raw); lastT = now;
+  if (raw > 3 && ctl.mode === 2) log('rattrapage de ' + Math.round(raw) + ' s');
   if (race.active) { raceTick(dt); render(); return; }
   if (run.w && ctl.actual > 0) { const dk = ctl.actual * dt / 3600; run.dist += dk; run.dplus += dk * 10 * Math.max(0, ctl.incline); }
   if (run.w) {
     const running = ctl.mode === 2 && ctl.owned;
     if (running && !run.paused) {
       run.segT += dt; run.total += dt;
-      if (run.segT >= curSeg().d) {
-        run.idx++; run.segT = 0;
+      let changed = false;
+      while (run.w && run.segT >= curSeg().d) {
+        run.segT -= curSeg().d; run.idx++; changed = true;
         if (run.idx >= run.w.segs.length) { endWorkout(true); return; }
-        const n = curSeg(); queue.push(() => setTarget(segSpeed(n), segInc(n))); beep();
       }
+      if (changed) { const n = curSeg(); queue.push(() => setTarget(segSpeed(n), segInc(n))); beep(); }
     } else if (run.wasRunning && !running && !run.paused && queue.length === 0) {
       run.paused = true; log('tapis arrêté depuis la console ou la clé de sécurité'); toast("Le tapis s'est arrêté. Entraînement en pause.", 5000);
     }
@@ -1555,10 +1600,11 @@ function raceTick(dt) {
   } else if (race.state === 'run') {
     const moving = ctl.mode === 2 && ctl.owned && !race.paused;
     if (moving) {
-      const sdt = dt * XRATE, v = ctl.actual || 0;
+      const sdt = dt * XRATE, v = ctl.actual || 0, d0 = race.d, t0 = race.t;
       race.t += sdt; race.v = v; const dd = v / 3.6 * sdt; race.d += dd; race.dplus += dd * Math.max(0, ctl.incline) / 100;
-      Race.stepCPUs(race.cpus, race.course, maxI(), race.t, sdt);
-      if (race.track.length < Math.floor(race.t / 5) + 1) race.track.push(Math.round(race.d));
+      // pas d'une seconde au plus pour les CPU (utile après un retour d'arrière-plan)
+      for (let tt = t0; tt < race.t - 1e-6; tt += 1) Race.stepCPUs(race.cpus, race.course, maxI(), tt, Math.min(1, race.t - tt));
+      while (race.track.length < Math.floor(race.t / 5) + 1) { const tk = race.track.length * 5; race.track.push(Math.round(d0 + (race.d - d0) * Math.max(0, Math.min(1, (tk - t0) / Math.max(1e-6, race.t - t0))))); }
       const inc = incAt(race.d + 8), gAhead = Race.gradeAt(race.course, Math.min(race.d + 8, race.course.D - 1)), bNow = apBucket(gAhead);
       // une vitesse changée sur la console compte comme une correction
       if (race.lastSentS != null && queue.length === 0 && race.t - race.lastSendT > 4 * XRATE && Math.abs(ctl.target - race.lastSentS) > 0.15 && (!race.manual || Math.abs(ctl.target - race.manual.v) > 0.15)) {
