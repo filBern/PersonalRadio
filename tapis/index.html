@@ -483,13 +483,54 @@ const Program = (() => {
         [1.3, 8, 'Vers le Lac Jaune'], [1.0, -6], [1.2, 4, 'Single track'], [0.9, -2], [1.4, 6, 'Montée en forêt mixte'], [1.2, -7, 'Descente technique'], [0.8, 3],
         [1.1, 5, 'Dernière montée'], [1.0, -4], [0.8, 2], [1.0, -6, 'Descente vers l\'arrivée'], [0.7, -1, 'Arrivée']] }
   };
+  // Tracés de courses officielles : distance et D+ des organisateurs ou d'ITRA, forme du profil approximative (sauf Boston, profil réel mille par mille)
+  const OFFICIAL = {
+    qmt30: { name: 'QMT 30 km (Golden Trail Series)', place: 'Mont-Sainte-Anne', km: 29.16, dplus: 1369, src: 'ITRA', cat: 'trail',
+      shape: [[1.5, 3, 'Départ, base du Mont-Sainte-Anne'], [3, 14, 'Montée vers la Crête'], [2, 4, 'La Crête'], [3, -12, 'Descente de la Crête'], [2.5, 2, 'Plateau ouest'], [3, 11, '2e ascension'], [2, -6], [2.5, 8, "Forêt d'érables"], [3.5, -11, 'Grande descente'], [2, 5], [2.2, -3, 'Arrivée']] },
+    qmt50: { name: 'QMT 50 km', place: 'Saint-Ferréol → Beaupré', km: 50.5, dplus: 2370, src: 'ITRA / Tracedetrail', cat: 'trail',
+      shape: [[3, 2, 'Départ, Saint-Ferréol-les-Neiges'], [4, 9, 'Sentier Mestachibo'], [3, -6], [3, 10, 'Vers la chute Jean-Larose'], [4, -5], [3, 3], [4, 13, '1re montée du Mont-Sainte-Anne'], [3, 3, 'La Crête'], [4, -11, 'Descente'], [3, 2], [4, 12, '2e montée du Mont-Sainte-Anne'], [3, -4], [5, -9, 'Descente finale'], [3, -1, 'Arrivée, Beaupré']] },
+    uthc20: { name: 'Harricana 20 km', place: 'Mont Grand-Fonds, Charlevoix', km: 20, dplus: 600, src: 'Ultra-Trail Harricana', cat: 'trail',
+      shape: [[1, 2, 'Départ, Mont Grand-Fonds'], [2, 7, 'Sentiers de raquette'], [1.5, -5], [2.5, 4, 'Single track'], [2, -3, 'Sentier de mousse'], [2.5, 6], [2, -6], [2, 3, 'Section roulante'], [2, 5], [2.5, -6, 'Retour au chalet']] },
+    uthc28: { name: 'Harricana 28 km', place: 'Mont Grand-Fonds → montagne Noire', km: 28, dplus: 900, src: 'Ultra-Trail Harricana', cat: 'trail',
+      shape: [[0.5, 2, 'Départ, chalet du Mont Grand-Fonds'], [3, 12, 'Ascension du mont Grand-Fonds'], [2, -6], [4, 3, "Sentier de l'Orignac"], [3, -4], [3, 6, 'Vers la montagne Noire'], [3, -5], [3, 4], [3, -7], [3.5, -2, 'Arrivée au chalet']] },
+    uthc42: { name: 'Harricana 42 km Saint-Siméon', place: 'Saint-Siméon → Mont Grand-Fonds', km: 39.9, dplus: 1352, dminus: 1009, src: 'ITRA', cat: 'trail',
+      shape: [[2, 4, 'Départ, Saint-Siméon'], [3, 9, 'Sentier national'], [2, -6], [4, 7, 'Premier sommet dégagé'], [3, -5], [4, 3, 'Single track'], [3, 10, 'Vue sur le fleuve'], [3, -7], [4, 5], [3, -4], [4, 8, 'Palissades de Charlevoix'], [3, -6], [2, 2, 'Arrivée, Mont Grand-Fonds']] },
+    uthc65: { name: 'Harricana 65 km', place: 'Hautes-Gorges → Mont Grand-Fonds', km: 63.2, dplus: 1620, dminus: 1450, src: 'ITRA', cat: 'trail',
+      shape: [[6, 1, 'Départ, parc des Hautes-Gorges'], [8, 2, 'Le long de la rivière Malbaie'], [5, 6, 'Vers les montagnes'], [4, -4], [6, 5, 'Monotraces entre les sapins'], [5, -3], [6, 4], [5, -5], [6, 6, 'Sommets'], [6, -4], [6, 3, 'Arrivée, Mont Grand-Fonds']] },
+    chicchocs15: { name: 'Chic-Chocs, 15 km de la Réserve', place: 'Parc national de la Gaspésie', km: 14.77, dplus: 1018, dminus: 959, src: 'ITRA', cat: 'trail',
+      shape: [[1, 3, 'Départ, chalet Matane-4'], [2, 8, 'Vers le lac Tombereau'], [3, 14, 'Grande montée'], [2, 4, 'Plateau alpin'], [2.5, 12, "Vers le Nid de l'Aigle"], [1, 2, "Sommet du Nid de l'Aigle"], [1.5, -22, 'Descente technique'], [1.8, -4, 'Arrivée au lac Matane']] },
+    albert23: { name: 'Mont-Albert 23 km', place: 'Parc national de la Gaspésie', km: 23.02, dplus: 1213, src: 'ITRA', cat: 'trail',
+      shape: [[2, 2, 'Départ'], [3, 12, 'Montée du mont Olivine'], [1.5, 3, 'Sommet du mont Olivine'], [2.5, -10], [2, 3], [3, 13, 'Montée du mont Albert'], [2, 2, 'Plateau du mont Albert'], [3, -12, 'Descente'], [2, -4], [2, -1, 'Arrivée']] },
+    duch25: { name: 'Coureur des Bois, 25 km', place: 'Station touristique Duchesnay', km: 25, dplus: 750, src: 'gotrail.run', cat: 'trail',
+      shape: [[1, 1, 'Départ, Station Duchesnay'], [2, 6, 'Pistes de ski de fond'], [1.5, -4], [2.5, 8, 'Montée en forêt mixte'], [2, -6], [2, 3, 'Chemin forestier'], [2.5, 9, 'Crête'], [2, -7], [2, 5, 'Single track'], [2, -3], [2.5, 7], [2, -8, 'Descente technique'], [1, -1, 'Arrivée']] },
+    duch34: { name: 'Coureur des Bois, 34 km', place: 'Station touristique Duchesnay', km: 34, dplus: 1100, src: 'gotrail.run', cat: 'trail',
+      shape: [[1, 1, 'Départ, Station Duchesnay'], [3, 7, 'Pistes de ski de fond'], [2, -5], [3, 9, 'Montée vers les crêtes'], [3, -6], [2, 3], [3, 10, 'Vue sur le lac Saint-Joseph'], [3, -8], [3, 6], [2, -4], [3, 8, 'Single track'], [3, -9, 'Descente technique'], [3, -1, 'Arrivée']] },
+    duch48: { name: 'Coureur des Bois, 48 km', place: 'Station touristique Duchesnay', km: 48, dplus: 1620, src: 'gotrail.run', cat: 'trail',
+      shape: [[2, 1, 'Départ, Station Duchesnay'], [4, 7, 'Pistes de ski de fond'], [3, -5], [4, 9, 'Crêtes exigeantes'], [3, -7], [4, 4, 'Single track'], [4, 10, 'Vue sur le lac Sergent'], [3, -8], [4, 6], [3, -5], [4, 9, 'Sections rocailleuses (km 38 à 40)'], [4, -9], [6, -1, 'Arrivée']] },
+    bromont5: { name: 'Backyard Bromont (une boucle)', place: 'Parc des Sommets, Bromont', km: 5.2, dplus: 133, src: 'gotrail.run', cat: 'trail',
+      shape: [[0.6, 2, 'Départ'], [1.0, 7, 'Montée'], [0.8, -4], [0.9, 5], [1.0, -6], [0.9, 1, 'Retour au départ']] },
+    quebec21: { name: 'Demi-marathon Beneva de Québec', place: 'Québec', km: 21.1, dplus: 185, src: 'Finishers', cat: 'route',
+      shape: [[3, 0.5, 'Départ'], [2, 2], [2, -1.5], [3, 0.4, 'Rivière Saint-Charles'], [2, 3, 'Côte vers la Haute-Ville'], [2, -2], [3, 1, 'Vieux-Québec'], [2, -2.5], [2.1, 0.3, 'Arrivée']] },
+    quebec42: { name: 'Marathon Beneva de Québec', place: 'Québec', km: 42.195, dplus: 315, src: 'Finishers', cat: 'route',
+      shape: [[5, 0.4, 'Départ'], [4, 1.5], [4, -1.2], [5, 0.3, 'Rivière Saint-Charles'], [4, 1], [4, -1], [4, 2.5, 'Côte vers la Haute-Ville'], [4, -1.5, 'Fortifications'], [4, 1.2, 'Plaines d\'Abraham'], [4.2, -2, 'Arrivée']] },
+    montreal42: { name: 'Marathon Beneva de Montréal', place: 'Montréal', km: 42.195, dplus: 185, src: 'Marathon Index', cat: 'route',
+      shape: [[4, 0.3, 'Départ, parc Jean-Drapeau'], [3, 1, 'Pont de la Concorde'], [5, -0.5, 'Vieux-Montréal'], [6, 0.8, 'Plateau Mont-Royal'], [6, -0.4], [6, 0.6], [6, -0.6], [6.2, 0.2, 'Arrivée, parc Maisonneuve']] },
+    boston: { name: 'Marathon de Boston', place: 'Hopkinton → Boylston Street', km: 42.195, dplus: 247, dminus: 376, src: 'Boston.com (profil mille par mille) et RunReady (D+)', cat: 'route',
+      shape: (() => { const ft = [490, 360, 320, 265, 180, 205, 180, 155, 180, 150, 170, 180, 165, 145, 130, 160, 60, 115, 145, 130, 150, 230, 150, 95, 60, 15, 10, 10];
+        const names = { 0: 'Départ, Hopkinton', 4: 'Framingham', 15: 'Newton Lower Falls', 16: 'Collines de Newton', 20: 'Heartbreak Hill', 25: 'Boylston Street' };
+        return ft.slice(1).map((e, k) => { const len = k === 26 ? 0.2 : 1; return [len * 1.609344, (e - ft[k]) * 0.3048 / (len * 1609.344) * 100, names[k]]; }); })() }
+  };
+  for (const k in OFFICIAL) ROUTES[k] = OFFICIAL[k];
+  for (const k of ['loups', 'cygnes', 'pioui', 'chouenne', 'duchesnay']) ROUTES[k].cat = 'parc';
+  ROUTES.duchesnay.cat = 'trail';
   // ajuste longueurs et pentes pour retrouver la distance et le D+ officiels
   for (const r of Object.values(ROUTES)) {
+    if (r.exact) { r.dplus = Math.round(r.shape.reduce((a, s) => a + (s[1] > 0 ? s[0] * 10 * s[1] : 0), 0)); continue; }
     const L = r.shape.reduce((a, s) => a + s[0], 0), kL = r.km / L;
     r.shape = r.shape.map(s => [s[0] * kL, s[1], s[2]]);
     const up = r.shape.reduce((a, s) => a + (s[1] > 0 ? s[0] * 10 * s[1] : 0), 0);
     const dn = r.shape.reduce((a, s) => a + (s[1] < 0 ? -s[0] * 10 * s[1] : 0), 0);
-    r.shape = r.shape.map(s => [s[0], s[1] > 0 ? s[1] * r.dplus / up : s[1] * r.dplus / dn, s[2]]);
+    r.shape = r.shape.map(s => [s[0], s[1] > 0 ? s[1] * r.dplus / up : s[1] * (r.dminus || r.dplus) / dn, s[2]]);
   }
 
   /* ---------- Outils de construction ---------- */
@@ -701,10 +742,11 @@ const Race = (() => {
     const dplus = sections.reduce((a, s) => a + (s.g > 0 ? s.len * s.g / 100 : 0), 0);
     return { key, name, sections: cum, D: d, dplus, ...meta };
   }
-  function courseFromRoute(r, routeKey, km, gf = 1) {
-    const L = r.shape.reduce((a, s) => a + s[0], 0), k = (km || L) / L;
-    const secs = r.shape.map(([l, g, n]) => ({ len: l * 1000 * k, g: g * gf, n }));
-    return makeCourse('r:' + routeKey + ':' + Math.round((km || L) * 10) + ':' + Math.round(gf * 100), r.name, secs, { place: r.place, routeKey });
+  function courseFromRoute(r, routeKey, km, gf = 1, cut = false) {
+    const L = r.shape.reduce((a, s) => a + s[0], 0), k = cut ? 1 : (km || L) / L;
+    let secs = r.shape.map(([l, g, n]) => ({ len: l * 1000 * k, g: g * gf, n }));
+    if (cut && km && km < L) { const o = []; let left = km * 1000; for (const s of secs) { if (left <= 0) break; o.push({ ...s, len: Math.min(s.len, left) }); left -= s.len; } secs = o; }
+    return makeCourse('r:' + routeKey + ':' + Math.round((km || L) * 10) + ':' + Math.round(gf * 100) + (cut ? 'c' : ''), r.name, secs, { place: r.place, routeKey, cat: r.cat });
   }
   function courseFromSegs(key, name, segs) {
     return makeCourse(key, name, segs.map(s => ({ len: s.s * s.d / 3.6, g: s.g != null ? s.g : s.i, n: s.n })));
@@ -808,6 +850,14 @@ const Race = (() => {
 
   /* ---------- Saison ---------- */
   const POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+  const SEASON2 = [
+    { id: 'o1', route: 'bromont5', title: 'Backyard de Bromont (1 boucle)', mult: 1 },
+    { id: 'o2', route: 'quebec21', title: 'Demi-marathon de Québec', mult: 1 },
+    { id: 'o3', route: 'uthc20', title: 'Harricana 20 km', mult: 1 },
+    { id: 'o4', route: 'chicchocs15', title: 'Chic-Chocs, 15 km de la Réserve', mult: 1 },
+    { id: 'o5', route: 'qmt30', title: 'QMT 30 km', mult: 1 },
+    { id: 'o6', route: 'duch25', title: 'Finale : Coureur des Bois 25 km', mult: 2 }
+  ];
   const SEASON = [
     { id: 'e1', route: 'chouenne', title: 'Prologue de La Chouenne', week: 'vers la semaine 16', mult: 1 },
     { id: 'e2', route: 'cygnes', title: 'Montée du Lac-des-Cygnes', week: 'vers la semaine 19', mult: 1 },
@@ -827,7 +877,7 @@ const Race = (() => {
     return [...ok.map((r, i) => ({ ...r, rank: i + 1 })), ...dnf.map(r => ({ ...r, rank: null }))];
   }
   return { makeCourse, courseFromRoute, courseFromSegs, gradeAt, elevAt, secAt, ARCH, RIVALS, makeCPU, cpuSpeed, stepCPUs, finishAll, equivalentV0,
-    leagueField, pickField, ladder, freeField, easyField, ghostAt, POINTS, SEASON, standings, rank, hash };
+    SEASON2, leagueField, pickField, ladder, freeField, easyField, ghostAt, POINTS, SEASON, standings, rank, hash };
 })();
 
 // Générateur de plan à partir du questionnaire d'un profil. Utilise les mêmes « briques » que le programme TrailQuest.
@@ -1413,11 +1463,13 @@ async function wake(on) { try { if (on && navigator.wakeLock) wl = await navigat
 /* ================= Mode course (CPU, fantôme, saison) et vue 3D ================= */
 const XRATE = +(new URLSearchParams(location.search).get('x') || 1); // accélère la simulation (tests en démo)
 const getRating = () => store.get('rating', null) || +(settings.p.race * 1.08).toFixed(2);
+let frSel = 'duchesnay';
 let league = store.get('league', null) || { season: 1, baseline: null, results: [] };
 const ghosts = store.get('ghosts', {});
 const raceHist = store.get('raceHistory', []);
 const isDemo = () => typeof DemoTransport !== 'undefined' && ctl.t instanceof DemoTransport;
-const RKEYS = ['chouenne', 'cygnes', 'loups', 'pioui', 'duchesnay'];
+const seasonEvents = () => (league.season % 2 === 1 ? Race.SEASON : Race.SEASON2);
+const RCATS = [['parc', 'Sentiers des parcs nationaux'], ['trail', 'Courses de trail officielles'], ['route', 'Courses sur route officielles']];
 
 /* ---------- Arène 3D (superposée à l'app) ---------- */
 const arena = { open: false, world: null, mode: null };
@@ -1614,20 +1666,21 @@ function finishRace() {
 }
 
 /* ---------- Lancement : saison, course libre, séance du programme ---------- */
-function nextEvent() { const doneIds = new Set(league.results.map(r => r.eventId)); return Race.SEASON.findIndex(e => !doneIds.has(e.id)); }
+function nextEvent() { const doneIds = new Set(league.results.map(r => r.eventId)); return seasonEvents().findIndex(e => !doneIds.has(e.id)); }
 function startLeagueRace() {
   const idx = nextEvent(); if (idx < 0) return;
-  const ev = Race.SEASON[idx], r = Program.ROUTES[ev.route];
+  const ev = seasonEvents()[idx], r = Program.ROUTES[ev.route];
   const course = Race.courseFromRoute(r, ev.route);
   startRace({ kind: 'league', event: ev, title: ev.title, course, cpus: Race.leagueField(idx), ghostKey: course.key, startKmh: clampS(settings.p.race) });
 }
 function startFreeRace() {
-  const rk = $('frRoute').value, r = Program.ROUTES[rk], frac = +$('frDist').value, mode = $('frDiff').value, n = +$('frN').value;
-  const course = Race.courseFromRoute(r, rk, r.km * frac), me = getRating(), seed = Math.floor(Math.random() * 1e6);
+  const rk = $('frRoute').value, r = Program.ROUTES[rk], dv = $('frDist').value, mode = $('frDiff').value, n = +$('frN').value;
+  const cutKm = dv === 'full' ? null : +dv.slice(1);
+  const course = cutKm ? Race.courseFromRoute(r, rk, cutKm, 1, true) : Race.courseFromRoute(r, rk), me = getRating(), seed = Math.floor(Math.random() * 1e6);
   const [lo, hi] = ({ near: [me - 1.6, me + 1.6], all: [0, 99], slow: [0, me], fast: [me, 99], elite: [13, 99] })[mode] || [0, 99];
   const cpus = Race.pickField(lo, hi, n, seed);
   if (!cpus.length) return toast('Aucun coureur dans cette plage : choisis un autre peloton.');
-  startRace({ kind: 'free', title: r.name + (frac < 1 ? ' (' + Math.round(frac * 100) + ' %)' : ''), course, cpus, ghostKey: $('frGhost').checked ? course.key : null, startKmh: clampS(settings.p.race) });
+  startRace({ kind: 'free', title: r.name + (cutKm ? ' (' + cutKm + ' premiers km)' : ''), course, cpus, ghostKey: $('frGhost').checked ? course.key : null, startKmh: clampS(settings.p.race) });
 }
 function startSessionRace(s) {
   const course = Race.courseFromRoute(s.route, Object.keys(Program.ROUTES).find(k => Program.ROUTES[k] === s.route), s.km, s.gf || 1);
@@ -1682,13 +1735,13 @@ function renderRaces() {
   renderAutoCard();
   const box = $('t-race'); if (!box) return;
   const idx = nextEvent(), st = Race.standings(league), meRank = st.findIndex(x => x.me) + 1;
-  const evHTML = Race.SEASON.map((e, k) => {
+  const evHTML = seasonEvents().map((e, k) => {
     const r = Program.ROUTES[e.route], res = league.results.find(x => x.eventId === e.id), my = res && res.rows.find(x => x.id === 'me');
     return `<div class="ev ${k === idx ? 'next' : ''}"><div><b>${k + 1}. ${esc(e.title)}</b>${e.mult > 1 ? ' <span class="tag interval">points ×2</span>' : ''}<div class="stats">${esc(r.name)} · ${r.km} km · ${r.dplus} m D+${PLAN && PLAN.kind === 'tq' ? ' · ' + esc(e.week) : ''}</div></div><div class="res">${res ? (my && my.rank ? ord(my.rank) + (my.pts ? ' · +' + my.pts : '') : 'abandon') : (k === idx ? 'à courir' : '🔒')}</div></div>`;
   }).join('');
-  const ev = idx >= 0 ? Race.SEASON[idx] : null;
+  const ev = idx >= 0 ? seasonEvents()[idx] : null;
   box.innerHTML = `
-  <h2>Saison ${league.season} · Ligue des sentiers</h2>
+  <h2>Saison ${league.season} · ${league.season % 2 === 1 ? 'Ligue des sentiers' : 'Circuit des courses officielles'}</h2>
   <div class="card">
     ${ev ? `<div class="stats">Prochaine épreuve</div><div style="font-size:19px;font-weight:700;margin:2px 0 4px">${esc(ev.title)}</div>
       <div class="stats">${esc(Program.ROUTES[ev.route].place)} · ${Program.ROUTES[ev.route].km} km · ${Program.ROUTES[ev.route].dplus} m D+${ghosts[Race.courseFromRoute(Program.ROUTES[ev.route], ev.route).key] ? ' · fantôme disponible' : ''}</div>
@@ -1700,8 +1753,8 @@ function renderRaces() {
   </div>
   <h2>Course libre</h2>
   <div class="card set">
-    <div class="full"><label>Tracé</label><select id="frRoute">${RKEYS.map(k => `<option value="${k}">${esc(Program.ROUTES[k].name)} · ${Program.ROUTES[k].km} km</option>`).join('')}</select></div>
-    <div><label>Distance</label><select id="frDist"><option value="1">Tracé complet</option><option value="0.5">La moitié</option><option value="0.3">Un tiers</option></select></div>
+    <div class="full"><label>Tracé (${Object.keys(Program.ROUTES).length} parcours)</label><select id="frRoute">${RCATS.map(([c, lbl]) => `<optgroup label="${lbl}">${Object.entries(Program.ROUTES).filter(([, r]) => r.cat === c).sort((a, b) => a[1].km - b[1].km).map(([k, r]) => `<option value="${k}" ${k === frSel ? 'selected' : ''}>${esc(r.name)} · ${r.km} km · ${r.dplus} m D+</option>`).join('')}</optgroup>`).join('')}</select><div class="stats" id="frInfo" style="margin-top:4px"></div></div>
+    <div><label>Distance</label><select id="frDist"></select></div>
     <div><label>Peloton</label><select id="frDiff"><option value="near" selected>Autour de mon niveau</option><option value="all">Tout le monde (7–16)</option><option value="fast">Plus rapides que moi</option><option value="slow">Plus lents que moi</option><option value="elite">Élite (13–16 km/h)</option></select></div>
     <div><label>Adversaires (max)</label><select id="frN"><option>8</option><option selected>15</option><option>30</option></select></div>
     <div><label>Fantôme</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);padding-top:8px"><input type="checkbox" id="frGhost" checked style="width:auto"> Mon record</label></div>
@@ -1712,6 +1765,13 @@ function renderRaces() {
   <p class="hint">En course, l'inclinaison suit le relief automatiquement (0 à ${maxI()} %) : c'est toi qui choisis la vitesse avec les boutons − et +, ou sur la console.</p>`;
   if ($('btnLeague')) $('btnLeague').onclick = startLeagueRace;
   if ($('btnFree')) $('btnFree').onclick = startFreeRace;
+  const fillDist = () => {
+    const r = Program.ROUTES[$('frRoute').value]; frSel = $('frRoute').value;
+    const opts = [['full', 'Parcours complet (' + r.km + ' km)']]; for (const k of [5, 10, 15, 21.1]) if (k < r.km - 1) opts.push(['c' + k, 'Les ' + k + ' premiers km']);
+    $('frDist').innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+    $('frInfo').textContent = r.place + ' · source : ' + r.src + (Race.courseFromRoute(r, frSel).key in ghosts ? ' · ton record : ' + fmtTime(ghosts[Race.courseFromRoute(r, frSel).key].time) : '');
+  };
+  $('frRoute').onchange = fillDist; fillDist();
   if ($('btnNewSeason')) $('btnNewSeason').onclick = () => { league = { season: league.season + 1, baseline: null, results: [] }; store.set('league', league); renderRaces(); };
   $('btnResetLevel').onclick = () => { if (confirm('Repartir de ton allure course (Réglages) et effacer l\'historique de niveau ?')) { store.set('rating', null); store.set('ratingHist', []); renderRaces(); } };
   $('btnResetSeason').onclick = () => { if (confirm('Effacer les résultats de la saison en cours ?')) { league = { season: league.season, baseline: null, results: [] }; store.set('league', league); renderRaces(); } };

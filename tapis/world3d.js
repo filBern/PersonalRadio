@@ -95,9 +95,9 @@ export class World3D {
     if (this.world) { this.scene.remove(this.world); this.world.traverse(o => { o.geometry && o.geometry.dispose(); }); }
     const W = this.world = new THREE.Group(); this.scene.add(W); this.chunks = [];
     const P = this.P, CH = 100; // points par morceau (≈ 400 m)
-    const LAT = [-120, -60, -28, -12, -5, -1.7, 1.7, 5, 12, 28, 60, 120];
+    const LAT = this.course.cat === 'route' ? [-120, -60, -28, -12, -6, -3.4, 3.4, 6, 12, 28, 60, 120] : [-120, -60, -28, -12, -5, -1.7, 1.7, 5, 12, 28, 60, 120];
     const groundCol = this.winter ? [0xf1f5f8, 0xdfe6ec] : [0x4f7a3a, 0x3f6a30];
-    const trailCol = this.winter ? 0xb9c3cc : 0x8a6b4a;
+    const road = this.course.cat === 'route', trailCol = road ? 0x55585e : (this.winter ? 0xb9c3cc : 0x8a6b4a), HW = road ? 3.2 : 1.45, EDGE = road ? 4 : 2;
     const nz = (i, j) => { const a = Math.sin(i * 0.11 + j * 1.7) + Math.sin(i * 0.037 + j * 0.53) * 1.6; return a; };
     const trunkGeo = new THREE.CylinderGeometry(0.14, 0.2, 1.4, 6); trunkGeo.translate(0, 0.7, 0);
     const coneGeo = new THREE.ConeGeometry(1.25, 4.2, 7); coneGeo.translate(0, 3.2, 0);
@@ -116,11 +116,11 @@ export class World3D {
         const h = P.h[i], nx = Math.cos(h), nzv = -Math.sin(h);
         LAT.forEach((l, j) => {
           const far = Math.abs(l);
-          const y = P.y[i] - 0.05 + (far > 2 ? (nz(i, j) * 0.6 + 0.8) * Math.min(far, 60) * 0.12 + (far > 30 ? Math.sin(i * 0.02 + j) * far * 0.18 : 0) : 0);
+          const y = P.y[i] - 0.05 + (far > EDGE ? (nz(i, j) * 0.6 + 0.8) * Math.min(far, 60) * 0.12 + (far > 30 ? Math.sin(i * 0.02 + j) * far * 0.18 : 0) : 0);
           pos.push(P.x[i] + nx * l, y, P.z[i] + nzv * l);
           const c = (nz(i * 3, j) > 0 ? c0 : c1); col.push(c.r, c.g, c.b);
         });
-        for (const l of [-1.45, 1.45]) tpos.push(P.x[i] + nx * l, P.y[i] + 0.02, P.z[i] + nzv * l);
+        for (const l of [-HW, HW]) tpos.push(P.x[i] + nx * l, P.y[i] + 0.02, P.z[i] + nzv * l);
         if (i < b) {
           const k = (i - a) * LAT.length, k2 = k + LAT.length;
           for (let j = 0; j < LAT.length - 1; j++) idx.push(k + j, k2 + j, k + j + 1, k + j + 1, k2 + j, k2 + j + 1);
@@ -136,9 +136,9 @@ export class World3D {
       for (let i = a; i < b; i += 1) {
         for (let s = 0; s < 3; s++) {
           if (r() > 0.75) continue;
-          const side = r() < 0.5 ? -1 : 1, lat = side * (3 + Math.pow(r(), 1.6) * 45);
+          const side = r() < 0.5 ? -1 : 1, lat = side * ((this.course.cat === 'route' ? 6 : 3) + Math.pow(r(), 1.6) * 45);
           const h = P.h[i], far = Math.abs(lat);
-          const jj = LAT.findIndex(l => l >= lat); const y = P.y[i] - 0.1 + (far > 2 ? (nz(i, Math.max(0, jj)) * 0.6 + 0.8) * Math.min(far, 60) * 0.12 * 0.85 : 0);
+          const jj = LAT.findIndex(l => l >= lat); const y = P.y[i] - 0.1 + (far > EDGE ? (nz(i, Math.max(0, jj)) * 0.6 + 0.8) * Math.min(far, 60) * 0.12 * 0.85 : 0);
           v.set(P.x[i] + Math.cos(h) * lat + (r() - 0.5) * 3, y, P.z[i] - Math.sin(h) * lat + (r() - 0.5) * 3);
           const s2 = 0.7 + r() * 0.9; sc.set(s2, s2 * (0.85 + r() * 0.5), s2); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28);
           m4.compose(v, q, sc); (r() < 0.78 ? firs : birches).push(m4.clone());
@@ -215,7 +215,8 @@ export class World3D {
       this.camPos.lerp(tp, Math.min(1, dt * 3)); this.camLook.lerp(tl, Math.min(1, dt * 3));
       this.camera.position.copy(this.camPos); this.camera.lookAt(this.camLook);
       for (const c of this.chunks) c.visible = c.userData.d1 > d - 120 && c.userData.d0 < d + 420;
-      for (const [id, r] of this.runners) if (r.label) { const gap = Math.abs(r.shown - d); r.label.visible = gap < 60; }
+      const near = [...this.runners.values()].filter(r => r.label).map(r => [Math.abs(r.shown - d), r]).sort((a, b) => a[0] - b[0]);
+      near.forEach(([gap, r], i) => { r.label.visible = gap < 60 && i < 4; });
     }
     this.renderer.render(this.scene, this.camera);
   }
