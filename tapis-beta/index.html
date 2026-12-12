@@ -1973,7 +1973,9 @@ function raceCues(dt) {
   if (u > race.kmSaid) {
     race.kmSaid = u;
     const all = [race.d, ...race.cpus.map(c => c.d)].sort((a, b) => b - a), pos = all.indexOf(race.d) + 1;
-    Voice.say(u + (isMph() ? ' mille' + (u > 1 ? 's' : '') : ' kilomètre' + (u > 1 ? 's' : '')) + '. Tu es ' + (pos === 1 ? 'premier' : 'au ' + sayOrd(pos) + ' rang') + '.');
+    let gh = '';
+    try { const gd = race.ghost ? Race.ghostAt(race.ghost.track, race.t) : null; if (gd != null) { const sec = Math.round(Math.abs(race.d - gd) / Math.max(1.2, (race.v || 8) / 3.6)); if (sec >= 2) gh = ' ' + sayDur(sec) + (race.d >= gd ? " d'avance sur ton record." : ' de retard sur ton record.'); } } catch (e) {}
+    Voice.say(u + (isMph() ? ' mille' + (u > 1 ? 's' : '') : ' kilomètre' + (u > 1 ? 's' : '')) + '. Tu es ' + (pos === 1 ? 'premier' : 'au ' + sayOrd(pos) + ' rang') + '.' + gh);
     race.posSaid = pos; race.posT = now; return;
   }
   if (!race.lastKmSaid && leftKm <= 1 && race.course.D > 2500) { race.lastKmSaid = true; Voice.say('Dernier kilomètre, donne tout !'); race.posT = now; return; }
