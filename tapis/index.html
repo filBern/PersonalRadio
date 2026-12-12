@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#101214">
+<title>Tapis</title>
+<style>
+:root{--bg:#101214;--card:#1a1d21;--line:#2a2e34;--tx:#eef0f2;--mut:#8d949c;--acc:#3ddc84;--inc:#ff8a3d;--red:#ff4d4f;--blue:#4ea1ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 14px}
+h1{font-size:22px;margin:0;letter-spacing:.3px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:22px 2px 10px;font-weight:600}
+.pill{font-size:13px;padding:5px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mut);display:flex;gap:6px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.pill.ok .dot{background:var(--acc)}.pill.err .dot{background:var(--red)}.pill.busy .dot{background:var(--inc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+button{font:inherit;color:inherit;border:0;border-radius:12px;padding:12px 14px;background:#2a2f36;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+.primary{background:var(--acc);color:#06210f;font-weight:700}
+.danger{background:var(--red);color:#fff;font-weight:800}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.notice{font-size:14px;color:#d9dde1;background:#2a2110;border:1px solid #5c4413;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.notice b{color:#ffc46b}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m{background:#14171a;border-radius:12px;padding:10px 12px}
+.m .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.m .v{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.m .v small{font-size:14px;color:var(--mut);font-weight:500;margin-left:4px}
+.m.sp .v{color:var(--acc)}.m.in .v{color:var(--inc)}
+.seg{margin-top:12px}
+.segnow{display:flex;justify-content:space-between;align-items:baseline}
+.segnow .big{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:#14171a;border-radius:9px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--blue);width:0}
+.next{font-size:14px;color:var(--mut)}
+.ctrl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.ctrl button{padding:12px 0;font-size:15px}
+.stop{width:100%;font-size:22px;padding:18px;margin-top:10px}
+.wlist .w{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.wlist .w:first-child{border-top:0}
+.w .t{flex:1}.w .t b{display:block}.w .t span{font-size:13px;color:var(--mut)}
+.w button{padding:9px 12px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 3px;text-align:left}th{color:var(--mut);font-weight:500;font-size:12px;text-transform:uppercase}
+input,select{font:inherit;color:var(--tx);background:#14171a;border:1px solid var(--line);border-radius:9px;padding:8px;width:100%}
+td input{padding:7px 6px}
+.ic{background:none;padding:6px;color:var(--mut)}
+.prof{display:flex;align-items:flex-end;gap:2px;height:46px;margin-top:8px}
+.prof i{display:block;background:var(--blue);opacity:.75;border-radius:2px 2px 0 0;min-width:2px}
+.prof i.on{background:var(--acc);opacity:1}
+details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
+#log{font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;color:#9aa3ac;max-height:240px;overflow:auto;background:#0b0c0e;border-radius:10px;padding:10px;margin-top:8px}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.set label{font-size:13px;color:var(--mut)}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a2f36;border:1px solid var(--line);padding:10px 14px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Tapis</h1>
+  <div id="status" class="pill"><span class="dot"></span><span id="statusTx">Déconnecté</span></div>
+</header>
+
+<div class="notice" id="notice">
+  <b>Sécurité :</b> attache toujours la pince de la clé de sécurité. Le bouton <b>STOP</b> du tapis fonctionne toujours, et c'est lui qu'il faut utiliser si l'app perd la connexion.
+  Pour le premier essai, reste debout sur les rebords, à côté de la courroie.
+</div>
+
+<div class="card" id="connectCard">
+  <div class="row">
+    <button class="primary" id="btnConnect">Connecter le tapis</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button id="btnDemo">Essayer en mode démo</button>
+  </div>
+  <p id="bleHint" style="font-size:13px;color:var(--mut);margin:10px 2px 0"></p>
+</div>
+
+<section id="live" class="hide">
+  <div class="card">
+    <div class="metrics">
+      <div class="m sp"><div class="l">Vitesse</div><div class="v"><span id="vSpeed">0.0</span><small class="unitS">km/h</small></div></div>
+      <div class="m in"><div class="l">Inclinaison</div><div class="v"><span id="vInc">0.0</span><small>%</small></div></div>
+      <div class="m"><div class="l">Temps</div><div class="v" id="vTime">0:00</div></div>
+      <div class="m"><div class="l">Distance</div><div class="v"><span id="vDist">0.00</span><small class="unitD">km</small></div></div>
+    </div>
+    <div class="seg" id="segBox">
+      <div class="segnow"><div><div class="next" id="segName">Aucun entraînement</div><div class="big" id="segLeft">–</div></div>
+        <div style="text-align:right" class="next" id="segTarget"></div></div>
+      <div class="bar"><i id="segBar"></i></div>
+      <div class="next" id="segNext"></div>
+      <div class="prof" id="prof"></div>
+    </div>
+    <div class="ctrl">
+      <button id="spDown">− vit.</button><button id="spUp">+ vit.</button>
+      <button id="inDown">− incl.</button><button id="inUp">+ incl.</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="btnPause" disabled>Pause</button>
+      <button id="btnSkip" disabled>Segment suivant</button>
+    </div>
+    <button class="danger stop" id="btnStop">STOP</button>
+  </div>
+</section>
+
+<section id="workouts" class="hide">
+  <h2>Entraînements</h2>
+  <div class="card wlist" id="wlist"></div>
+  <div class="row" style="margin-top:10px"><button id="btnNew">+ Nouvel entraînement</button></div>
+</section>
+
+<section id="editor" class="hide">
+  <h2 id="edTitle">Modifier</h2>
+  <div class="card">
+    <input id="edName" placeholder="Nom de l'entraînement">
+    <table style="margin-top:10px"><thead><tr><th>Durée</th><th>Vitesse <span class="unitS">km/h</span></th><th>Incl. %</th><th></th></tr></thead><tbody id="edRows"></tbody></table>
+    <div class="row" style="margin-top:10px"><button id="edAdd">+ Segment</button><button id="edRepeat">Répéter les 2 derniers</button></div>
+    <div class="row" style="margin-top:10px"><button id="edCancel">Annuler</button><button id="edDelete">Supprimer</button><button class="primary" id="edSave">Enregistrer</button></div>
+  </div>
+</section>
+
+<section id="settings">
+  <h2>Réglages</h2>
+  <div class="card set">
+    <div><label>Unités</label><select id="sUnit"><option value="kmh">km/h et km</option><option value="mph">mi/h et milles</option></select></div>
+    <div><label>Vitesse max permise (<span class="unitS">km/h</span>)</label><input id="sMax" type="number" step="0.5" inputmode="decimal"></div>
+    <div><label>Pas de vitesse</label><input id="sStep" type="number" step="0.1" inputmode="decimal"></div>
+    <div><label>Machine</label><div id="sLimits" style="font-size:13px;padding-top:8px;color:var(--mut)">–</div></div>
+  </div>
+  <details><summary>Journal technique (à m'envoyer si ça ne marche pas)</summary>
+    <div class="row" style="margin-top:8px"><button id="btnCopyLog">Copier le journal</button></div>
+    <div id="log"></div></details>
+</section>
+</main>
+<div class="toast hide" id="toast"></div>
+
+<script>
+/* ---------------- FitPro protocol (port de QZ / OpenFit, GPL-3.0-or-later) ---------------- */
+// FitPro BLE protocol (ProForm / NordicTrack / iFit), port to JavaScript.
+// Adapted from QZ (cagnulein/qdomyos-zwift, fitproprotocol.h) and OpenFit
+// (BaconWappedBitcoin/openfit, UnlockCalculator.kt). GPL-3.0-or-later.
+const FitPro = (() => {
+  const sum = (a, n) => { let s = 0; for (let i = 0; i < n && i < a.length; i++) s = (s + a[i]) & 0xff; return s; };
+  const validFrame = f => f.length >= 4 && f.length <= 255 && f[1] === f.length && f[f.length - 1] === sum(f, f.length - 1);
+  function command(device, opcode, content = []) {
+    if (content.length > 251) return [];
+    const f = [device, content.length + 4, opcode, ...content];
+    f.push(sum(f, f.length));
+    return f;
+  }
+  function encode(frame) {
+    if (!validFrame(frame) || frame.length > 251) return [];
+    const p = [0x02, 0x04, 0x02, frame.length, ...frame];
+    const count = Math.floor((p.length + 17) / 18);
+    const out = [[0xfe, 0x02, p.length, count + 1]];
+    for (let i = 0, pos = 0; pos < p.length; i++) {
+      const rem = p.length - pos, n = Math.min(rem, 18);
+      const c = [rem <= 18 ? 0xff : i, n, ...p.slice(pos, pos + n)];
+      while (c.length < 20) c.push(0);
+      out.push(c); pos += n;
+    }
+    return out;
+  }
+  function decodeReply(chunks) {
+    if (chunks.length < 2 || chunks.length > 16) return [];
+    const h = chunks[0];
+    if (h.length < 4 || h.length > 20 || h[0] !== 0xfe || h[1] !== 0x02 || h[3] !== chunks.length) return [];
+    const p = [];
+    for (let i = 1; i < chunks.length; i++) {
+      const c = chunks[i], last = i + 1 === chunks.length;
+      if (c.length < 2 || c.length > 20 || c[0] !== (last ? 0xff : i - 1) || c[1] === 0 || c[1] > 18 ||
+          (!last && c[1] !== 18) || c.length < 2 + c[1] || p.length + c[1] > h[2]) return [];
+      p.push(...c.slice(2, 2 + c[1]));
+    }
+    if (p.length !== h[2] || p.length < 8 || p[0] !== 1 || p[1] !== 4 || p[2] !== 2 || p[3] !== p.length - 4) return [];
+    const f = p.slice(4);
+    return validFrame(f) ? f : [];
+  }
+  const le32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+  const sbyte = b => (b < 128 ? b : b - 256);
+  const successfulReply = (f, op, min) => f.length >= min && validFrame(f) && f[0] === 4 && f[2] === op && f[3] === 2;
+  function computeUnlock(d, s, v) {
+    if (!successfulReply(d, 0x81, 11) || !successfulReply(s, 0x82, 16) || !successfulReply(v, 0x84, 6)) return [];
+    let mask = 0;
+    for (let i = 0; i < 4; i++) mask = (mask + (sbyte(d[6 + i]) << (8 * i))) | 0;
+    const factor = le32(s, 7);
+    let key = le32(s, 11);
+    if (key === 370357 && factor === 39915) key = 374677;
+    const k = key | 0, r = new Array(36).fill(0);
+    for (let i = 0; i < 32; i++) {
+      const b = i + 1;
+      let mixed;
+      if (((mask >>> i) & 1) === 0) mixed = Math.imul((i + factor) | 0, b);
+      else if (i < 16) mixed = ((k << 16) | (k >> 16)) >> i;
+      else mixed = k >> i;
+      r[i] = (b ^ mixed) & 0xff;
+    }
+    const secret = sbyte(v[4]) * 8;
+    for (let i = 0; i < 4; i++) r[32 + i] = (secret >> (8 * i)) & 0xff;
+    return r;
+  }
+  const SIZES = { 12: 1, 36: 1, 95: 1, 96: 1, 100: 1, 108: 1, 0: 2, 1: 2, 3: 2, 15: 2, 16: 2, 17: 2, 27: 2, 28: 2, 30: 2, 31: 2,
+    34: 2, 35: 2, 46: 2, 52: 2, 54: 2, 71: 2, 4: 4, 10: 4, 20: 4, 21: 4, 69: 4, 70: 4, 75: 4, 76: 4 };
+  const fieldSize = id => SIZES[id] || 0;
+  const TELEMETRY = [0, 1, 3, 4, 10, 12, 15, 16, 20, 21, 46, 52, 54, 71, 75, 76, 96];
+  const LIMITS = [12, 27, 28, 30, 31, 34, 35, 36, 46, 69, 70, 71, 100];
+  function bitmap(ids) {
+    if (!ids.length) return [0];
+    const max = ids[ids.length - 1];
+    if (max > 115) return [];
+    const r = new Array(2 + Math.floor(max / 8)).fill(0);
+    r[0] = r.length - 1;
+    for (const id of ids) { if (id > max || !fieldSize(id)) return []; r[1 + (id >> 3)] |= 1 << (id % 8); }
+    return r;
+  }
+  const readFields = ids => { const m = bitmap(ids); return m.length ? [0, ...m] : []; };
+  function writeFields(fields) { // fields: object id -> value
+    const ids = Object.keys(fields).map(Number).sort((a, b) => a - b);
+    if (!ids.length) return [];
+    const r = bitmap(ids);
+    if (!r.length) return [];
+    for (const id of ids) {
+      const size = fieldSize(id), v = fields[id] >>> 0;
+      if (!size || (size < 4 && v >= 2 ** (size * 8))) return [];
+      for (let i = 0; i < size; i++) r.push((v >>> (8 * i)) & 0xff);
+    }
+    r.push(0);
+    return r;
+  }
+  function decodeFields(f, ids) {
+    if (!successfulReply(f, 2, 5)) return null;
+    const out = {}; let o = 4;
+    for (const id of ids) {
+      const size = fieldSize(id);
+      if (!size || o + size > f.length - 1 || id in out) return null;
+      let v = 0;
+      for (let i = 0; i < size; i++) v += f[o++] * 2 ** (8 * i);
+      out[id] = v;
+    }
+    return o === f.length - 1 ? out : null;
+  }
+  const signedHundredths = v => (v < 0x8000 ? v : v - 65536) / 100;
+  const wireHundredths = v => Math.round(v * 100) & 0xffff;
+  class Assembler {
+    constructor() { this.c = []; }
+    reset() { this.c = []; }
+    append(chunk) {
+      if (!chunk.length) return [];
+      if (chunk[0] === 0xfe) {
+        this.reset();
+        if (chunk.length >= 4 && chunk.length <= 20 && chunk[1] === 2 && chunk[3] >= 2 && chunk[3] <= 16) this.c.push(chunk);
+        return [];
+      }
+      if (!this.c.length) return [];
+      this.c.push(chunk);
+      if (chunk[0] === 0xff || this.c.length >= this.c[0][3]) { const f = decodeReply(this.c); this.reset(); return f; }
+      return [];
+    }
+  }
+  return { command, encode, decodeReply, computeUnlock, successfulReply, readFields, writeFields, decodeFields,
+    signedHundredths, wireHundredths, Assembler, TELEMETRY, LIMITS };
+})();
+
+
+/* ---------------- Utilitaires ---------------- */
+const $ = id => document.getElementById(id);
+const hex = a => Array.from(a).map(x => x.toString(16).padStart(2, '0')).join(' ');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const MI = 1.609344;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('tapis.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('tapis.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const logLines = [];
+function log(s) {
+  const t = new Date().toTimeString().slice(0, 8);
+  logLines.push(t + ' ' + s); if (logLines.length > 600) logLines.shift();
+  const el = $('log'); el.textContent = logLines.slice(-200).join('\n'); el.scrollTop = el.scrollHeight;
+}
+let toastT;
+function toast(msg, ms = 3500) { const t = $('toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), ms); }
+function setStatus(txt, cls) { $('statusTx').textContent = txt; $('status').className = 'pill ' + (cls || ''); }
+
+/* ---------------- Réglages et unités ---------------- */
+const settings = Object.assign({ unit: 'kmh', maxKmh: 16, stepKmh: 0.5 }, store.get('settings', {}));
+const isMph = () => settings.unit === 'mph';
+const toDisp = kmh => isMph() ? kmh / MI : kmh;
+const fromDisp = v => isMph() ? v * MI : v;
+const fmt1 = v => (Math.round(v * 10) / 10).toFixed(1);
+function fmtTime(s) { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
+function parseDur(t) { t = String(t).trim(); if (!t) return 0; if (t.includes(':')) { const [m, s] = t.split(':'); return (+m || 0) * 60 + (+s || 0); } return Math.round(parseFloat(t.replace(',', '.')) * 60) || 0; }
+function applyUnits() {
+  document.querySelectorAll('.unitS').forEach(e => e.textContent = isMph() ? 'mi/h' : 'km/h');
+  document.querySelectorAll('.unitD').forEach(e => e.textContent = isMph() ? 'mi' : 'km');
+  $('sUnit').value = settings.unit;
+  $('sMax').value = fmt1(toDisp(settings.maxKmh));
+  $('sStep').value = fmt1(toDisp(settings.stepKmh));
+  renderList(); render();
+}
+$('sUnit').onchange = e => { settings.unit = e.target.value; store.set('settings', settings); applyUnits(); };
+$('sMax').onchange = e => { const v = fromDisp(parseFloat(e.target.value.replace(',', '.'))); if (v > 0) settings.maxKmh = v; store.set('settings', settings); applyUnits(); };
+$('sStep').onchange = e => { const v = fromDisp(parseFloat(e.target.value.replace(',', '.'))); if (v > 0 && v <= 3) settings.stepKmh = v; store.set('settings', settings); applyUnits(); };
+
+/* ---------------- Entraînements (vitesses stockées en km/h) ---------------- */
+function rep(n, segs) { const o = []; for (let i = 0; i < n; i++) o.push(...segs.map(s => ({ ...s }))); return o; }
+const PRESETS = [
+  { id: 'p-test', name: 'Premier essai (3 min)', segs: [{ d: 60, s: 2.5, i: 0 }, { d: 60, s: 4, i: 2 }, { d: 60, s: 3, i: 0 }] },
+  { id: 'p-easy', name: 'Endurance facile 30 min', segs: [{ d: 300, s: 5.5, i: 1 }, { d: 1200, s: 8.5, i: 1 }, { d: 300, s: 5.5, i: 0 }] },
+  { id: 'p-int', name: 'Intervalles 6 × 2 min', segs: [{ d: 300, s: 6, i: 1 }, ...rep(6, [{ d: 120, s: 11.5, i: 1 }, { d: 90, s: 6.5, i: 1 }]), { d: 300, s: 5.5, i: 0 }] },
+  { id: 'p-hill', name: 'Côtes trail 6 × 3 min', segs: [{ d: 300, s: 6, i: 1 }, ...rep(6, [{ d: 180, s: 7, i: 8 }, { d: 120, s: 6, i: 1 }]), { d: 300, s: 5.5, i: 0 }] },
+  { id: 'p-pyr', name: 'Pyramide d\'inclinaison 30 min', segs: [{ d: 300, s: 6, i: 0 }, ...[2, 4, 6, 8, 10, 8, 6, 4, 2].map(i => ({ d: 120, s: 6.5, i })), { d: 180, s: 5.5, i: 0 }] }
+];
+let custom = store.get('workouts', []);
+const allWorkouts = () => [...custom, ...PRESETS];
+const totalDur = w => w.segs.reduce((a, s) => a + s.d, 0);
+function profileHTML(w, activeIdx = -1) {
+  const tot = totalDur(w) || 1, mx = Math.max(...w.segs.map(s => s.s), 1);
+  return w.segs.map((s, k) => `<i class="${k === activeIdx ? 'on' : ''}" style="flex:${s.d / tot};height:${Math.max(8, s.s / mx * 100)}%" title=""></i>`).join('');
+}
+function renderList() {
+  const el = $('wlist'); el.innerHTML = '';
+  for (const w of allWorkouts()) {
+    const d = document.createElement('div'); d.className = 'w';
+    const km = w.segs.reduce((a, s) => a + s.s * s.d / 3600, 0);
+    d.innerHTML = `<div class="t"><b></b><span>${fmtTime(totalDur(w))} · ${fmt1(toDisp(km))} ${isMph() ? 'mi' : 'km'} · max ${Math.max(...w.segs.map(s => s.i))} %</span><div class="prof" style="height:22px">${profileHTML(w)}</div></div>`;
+    d.querySelector('b').textContent = w.name;
+    const edit = document.createElement('button'); edit.textContent = w.id.startsWith('p-') ? 'Copier' : 'Modifier';
+    edit.onclick = () => openEditor(w);
+    const go = document.createElement('button'); go.className = 'primary'; go.textContent = 'Démarrer';
+    go.disabled = !ctl.ready || !!run.w; go.onclick = () => startWorkout(w);
+    d.append(edit, go); el.append(d);
+  }
+}
+/* éditeur */
+let edW = null;
+function openEditor(w) {
+  edW = w && !w.id.startsWith('p-') ? JSON.parse(JSON.stringify(w)) : { id: 'u-' + Date.now(), name: w ? w.name + ' (copie)' : 'Mon entraînement', segs: w ? JSON.parse(JSON.stringify(w.segs)) : [{ d: 300, s: 6, i: 1 }] };
+  $('edTitle').textContent = custom.some(c => c.id === edW.id) ? 'Modifier' : 'Nouvel entraînement';
+  $('edDelete').classList.toggle('hide', !custom.some(c => c.id === edW.id));
+  $('edName').value = edW.name; drawRows();
+  $('editor').classList.remove('hide'); $('editor').scrollIntoView({ behavior: 'smooth' });
+}
+function drawRows() {
+  const tb = $('edRows'); tb.innerHTML = '';
+  edW.segs.forEach((s, k) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input inputmode="numeric" value="${fmtTime(s.d)}"></td><td><input inputmode="decimal" value="${fmt1(toDisp(s.s))}"></td><td><input inputmode="decimal" value="${s.i}"></td><td><button class="ic">✕</button></td>`;
+    const [a, b, c] = tr.querySelectorAll('input');
+    a.onchange = () => { s.d = parseDur(a.value); a.value = fmtTime(s.d); };
+    b.onchange = () => { s.s = Math.max(0.5, fromDisp(parseFloat(b.value.replace(',', '.')) || 0)); b.value = fmt1(toDisp(s.s)); };
+    c.onchange = () => { s.i = Math.min(15, Math.max(0, parseFloat(c.value.replace(',', '.')) || 0)); c.value = s.i; };
+    tr.querySelector('button').onclick = () => { edW.segs.splice(k, 1); drawRows(); };
+    tb.append(tr);
+  });
+}
+$('edAdd').onclick = () => { const l = edW.segs[edW.segs.length - 1] || { d: 60, s: 6, i: 0 }; edW.segs.push({ ...l }); drawRows(); };
+$('edRepeat').onclick = () => { if (edW.segs.length >= 2) { edW.segs.push(...edW.segs.slice(-2).map(s => ({ ...s }))); drawRows(); } };
+$('edCancel').onclick = () => $('editor').classList.add('hide');
+$('edDelete').onclick = () => { custom = custom.filter(c => c.id !== edW.id); store.set('workouts', custom); $('editor').classList.add('hide'); renderList(); };
+$('edSave').onclick = () => {
+  edW.name = $('edName').value.trim() || 'Mon entraînement';
+  edW.segs = edW.segs.filter(s => s.d > 0);
+  if (!edW.segs.length) return toast('Ajoute au moins un segment.');
+  const k = custom.findIndex(c => c.id === edW.id); if (k >= 0) custom[k] = edW; else custom.unshift(edW);
+  store.set('workouts', custom); $('editor').classList.add('hide'); renderList(); toast('Entraînement enregistré.');
+};
+
+/* ---------------- Transport Bluetooth (réel ou démo) ---------------- */
+const SVC = '00001533-1412-efde-1523-785feabcd123', WR = '00001534-1412-efde-1523-785feabcd123', NT = '00001535-1412-efde-1523-785feabcd123';
+class BleTransport {
+  async open(onChunk, onGone) {
+    const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [SVC] });
+    this.dev = dev; dev.addEventListener('gattserverdisconnected', onGone);
+    log('Appareil : ' + (dev.name || '(sans nom)'));
+    const srv = await dev.gatt.connect();
+    let svc;
+    try { svc = await srv.getPrimaryService(SVC); } catch (e) { throw new Error("Ce n'est pas un tapis iFit (service FitPro absent). Choisis l'appareil qui commence souvent par « I_TL »."); }
+    this.w = await svc.getCharacteristic(WR); this.n = await svc.getCharacteristic(NT);
+    this.n.addEventListener('characteristicvaluechanged', e => onChunk(Array.from(new Uint8Array(e.target.value.buffer))));
+    await this.n.startNotifications();
+  }
+  async write(chunk) { const b = new Uint8Array(chunk); if (this.w.writeValueWithResponse) await this.w.writeValueWithResponse(b); else await this.w.writeValue(b); }
+  close() { try { this.dev && this.dev.gatt.disconnect(); } catch (e) {} }
+}
+/* Tapis simulé : répond comme une console FitPro, pour le mode démo */
+class DemoTransport {
+  async open(onChunk) {
+    this.cb = onChunk; this.f = { 0: 0, 1: 0, 12: 1, 16: 0, 108: 0, 95: 0 }; this.buf = []; this.need = 0;
+    const H = s => s.match(/../g).map(x => parseInt(x, 16));
+    this.fix = { 0x81: H('041d810254010100000000000fdbfffbdbfcfbfb0ce71f00c0d71818bc'), 0x82: H('04218202640001b928000056ef0600420022e8030024f400f401000001020000d8'), 0x84: H('041c840254f900302e312e30363132323031372e30393038012a0370') };
+    // corrige les sommes de contrôle des trames de démo
+    for (const k in this.fix) { const f = this.fix[k]; f[f.length - 1] = f.slice(0, -1).reduce((a, b) => (a + b) & 255, 0); }
+    this.timer = setInterval(() => { const t = this.f[12] === 2 ? this.f[0] : 0; this.f[16] += Math.sign(t - this.f[16]) * Math.min(Math.abs(t - this.f[16]), 40); }, 200);
+    log('Mode démo : tapis simulé');
+  }
+  async write(chunk) {
+    await sleep(15);
+    if (chunk[0] === 0xfe) { this.buf = []; this.need = chunk[2]; return; }
+    this.buf.push(...chunk.slice(2, 2 + chunk[1]));
+    if (this.buf.length < this.need) return;
+    const fr = this.buf.slice(4), op = fr[2], c = fr.slice(3, -1); let rep;
+    if (this.fix[op]) rep = this.fix[op];
+    else if (op === 2 && c[0] === 0) {
+      const ids = []; const n = c[1]; for (let b = 0; b < n; b++) for (let i = 0; i < 8; i++) if (c[2 + b] & (1 << i)) ids.push(b * 8 + i);
+      const lim = { 27: 1000, 28: 0, 30: 1609, 31: 80, 12: this.f[12] };
+      const out = [2]; const SZ = { 12: 1, 36: 1, 95: 1, 96: 1, 100: 1, 108: 1, 4: 4, 10: 4, 20: 4, 21: 4, 69: 4, 70: 4, 75: 4, 76: 4 };
+      for (const id of ids) { const sz = SZ[id] || 2; const v = id in lim ? lim[id] : (this.f[id] || 0); for (let i = 0; i < sz; i++) out.push((v >> (8 * i)) & 255); }
+      rep = FitPro.command(4, 2, out);
+    } else if (op === 2) {
+      const n = c[0], ids = []; for (let b = 0; b < n; b++) for (let i = 0; i < 8; i++) if (c[1 + b] & (1 << i)) ids.push(b * 8 + i);
+      let o = 1 + n; const SZ1 = [12, 95, 108];
+      for (const id of ids) { const sz = SZ1.includes(id) ? 1 : 2; let v = 0; for (let i = 0; i < sz; i++) v |= c[o++] << (8 * i); this.f[id] = v; }
+      if (this.f[12] === 4) this.f[0] = 0;
+      rep = FitPro.command(4, 2, []); rep = [4, 5, 2, 2, (4 + 5 + 2 + 2) & 255];
+    } else rep = FitPro.command(4, op, [2]);
+    // réponse en morceaux, comme la console
+    const p = [1, 4, 2, rep.length, ...rep], cnt = Math.ceil(p.length / 18);
+    const chunks = [[0xfe, 2, p.length, cnt + 1]];
+    for (let i = 0, pos = 0; pos < p.length; i++) { const r = p.length - pos, k = Math.min(18, r); const ch = [r <= 18 ? 0xff : i, k, ...p.slice(pos, pos + k)]; while (ch.length < 20) ch.push(0); chunks.push(ch); pos += k; }
+    setTimeout(() => chunks.forEach(ch => this.cb(ch)), 25);
+  }
+  close() { clearInterval(this.timer); }
+}
+
+/* ---------------- Contrôleur FitPro ---------------- */
+const ctl = { t: null, asm: new FitPro.Assembler(), pending: null, ready: false, failed: false, armed: false, owned: false,
+  lim: null, mode: 0, target: 0, actual: 0, incline: 0, unlock: null, info: {} };
+function onChunk(c) {
+  const fr = ctl.asm.append(c);
+  if (!fr.length || !ctl.pending) return;
+  const p = ctl.pending;
+  if (fr[0] !== 4 || fr[2] !== p.op) return;
+  if (p.isWrite && fr.length !== 5) return; // une ancienne réponse de lecture ne compte pas comme accusé d'écriture
+  ctl.pending = null; clearTimeout(p.to); p.res(fr);
+}
+async function tx(device, op, content = [], isWrite = false, label = '') {
+  if (ctl.failed) throw new Error('arrêté');
+  const chunks = FitPro.encode(FitPro.command(device, op, content));
+  if (!chunks.length) throw new Error('trame invalide');
+  const pr = new Promise((res, rej) => { ctl.pending = { op, isWrite, res, rej, to: setTimeout(() => { ctl.pending = null; rej(new Error('délai dépassé (' + label + ')')); }, 5000) }; });
+  if (label) log('>> ' + label + ' ' + hex(FitPro.command(device, op, content)));
+  for (const ch of chunks) await ctl.t.write(ch);
+  const fr = await pr;
+  if (!FitPro.successfulReply(fr, op, 5)) throw new Error('commande refusée (' + label + ', statut ' + fr[3] + ')');
+  return fr;
+}
+const writeF = (fields, label) => tx(4, 2, FitPro.writeFields(fields), true, label);
+async function poll() {
+  const fr = await tx(4, 2, FitPro.readFields(FitPro.TELEMETRY));
+  const v = FitPro.decodeFields(fr, FitPro.TELEMETRY);
+  if (!v) throw new Error('télémétrie illisible : ' + hex(fr));
+  const prevMode = ctl.mode;
+  ctl.mode = v[12]; ctl.target = v[0] / 100; ctl.actual = v[16] / 100; ctl.incline = FitPro.signedHundredths(v[1]);
+  if (prevMode !== ctl.mode) log('mode console : ' + prevMode + ' → ' + ctl.mode);
+}
+function fail(msg) {
+  if (ctl.failed) return;
+  ctl.failed = true; ctl.ready = false;
+  log('ÉCHEC : ' + msg);
+  setStatus('Erreur', 'err');
+  toast('Communication perdue : ' + msg + '. Utilise le bouton STOP du tapis si la courroie roule.', 9000);
+  if (run.w) { run.paused = true; }
+  render(); renderList();
+}
+async function connect(demo) {
+  ctl.t = demo ? new DemoTransport() : new BleTransport();
+  Object.assign(ctl, { asm: new FitPro.Assembler(), pending: null, ready: false, failed: false, armed: false, owned: false, mode: 0 });
+  setStatus('Connexion…', 'busy');
+  try {
+    await ctl.t.open(onChunk, () => fail('Bluetooth déconnecté'));
+    const d = await tx(2, 0x81, [], false, 'infos appareil');
+    await tx(4, 0x80, [], false, 'appareils');
+    await tx(4, 0x88, [], false, 'commandes');
+    const s = await tx(2, 0x82, [0, 0, 0], false, 'infos système');
+    const v = await tx(2, 0x84, [0, 0], false, 'version');
+    log('<< ' + hex(d)); log('<< ' + hex(s)); log('<< ' + hex(v));
+    ctl.unlock = FitPro.computeUnlock(d, s, v);
+    if (!ctl.unlock.length) throw new Error('réponses de découverte inattendues');
+    const lf = await tx(4, 2, FitPro.readFields(FitPro.LIMITS), false, 'limites');
+    const L = FitPro.decodeFields(lf, FitPro.LIMITS);
+    if (!L) throw new Error('limites illisibles : ' + hex(lf));
+    ctl.lim = { minS: L[31] / 100, maxS: L[30] / 100, minI: FitPro.signedHundredths(L[28]), maxI: FitPro.signedHundredths(L[27]) };
+    log('limites : vitesse ' + ctl.lim.minS + '–' + ctl.lim.maxS + ' km/h, inclinaison ' + ctl.lim.minI + '–' + ctl.lim.maxI + ' %');
+    if (!(ctl.lim.maxS > 0) || ctl.lim.minS > ctl.lim.maxS) throw new Error('limites invalides');
+    if (settings.maxKmh > ctl.lim.maxS) { settings.maxKmh = ctl.lim.maxS; store.set('settings', settings); }
+    try { await tx(2, 0x95, [], false, 'numéro de série'); } catch (e) { log('n° de série ignoré : ' + e.message); ctl.failed = false; }
+    await poll();
+    ctl.ready = true;
+    setStatus(demo ? 'Démo' : 'Connecté', 'ok');
+    $('connectCard').classList.add('hide'); $('live').classList.remove('hide'); $('workouts').classList.remove('hide');
+    $('notice').classList.toggle('hide', demo);
+    applyUnits();
+    loop();
+  } catch (e) {
+    log('Échec de connexion : ' + (e && e.message || e));
+    setStatus('Déconnecté', 'err');
+    if (e && e.name === 'NotFoundError') toast('Aucun appareil choisi.');
+    else toast('Connexion impossible : ' + (e && e.message || e), 8000);
+    try { ctl.t.close(); } catch (x) {}
+  }
+}
+
+/* ---------------- Boucle : file de commandes puis lecture ---------------- */
+const queue = []; // actions async prioritaires
+let lastT = performance.now();
+async function loop() {
+  while (ctl.ready && !ctl.failed) {
+    try {
+      if (queue.length) await queue.shift()();
+      await poll();
+      tick();
+    } catch (e) { fail(e.message || String(e)); break; }
+    await sleep(250);
+  }
+}
+const clampS = kmh => Math.min(settings.maxKmh, ctl.lim.maxS, Math.max(ctl.lim.minS, kmh));
+const clampI = i => Math.min(ctl.lim.maxI, 15, Math.max(ctl.lim.minI, 0, i));
+async function startBelt() {
+  if (!ctl.armed) {
+    await tx(4, 0x90, ctl.unlock, false, 'déverrouillage');
+    await writeF({ 108: 1 }, 'armer'); await writeF({ 95: 0 }, 'armer 2'); ctl.armed = true;
+  }
+  for (let k = 0; k < 40; k++) { await poll(); if (ctl.actual === 0) break; await sleep(250); }
+  if (ctl.mode === 4 && ctl.actual === 0) { await writeF({ 12: 1 }, 'retour au repos'); await poll(); }
+  if (!(ctl.mode === 1 || ctl.mode === 3) || ctl.actual > 0) throw new Error('le tapis n\'est pas prêt à démarrer (mode ' + ctl.mode + ')');
+  const s0 = Math.min(2, Math.max(ctl.lim.minS, 1));
+  await writeF({ 0: FitPro.wireHundredths(s0), 1: 0, 12: 2 }, 'démarrer');
+  ctl.owned = true;
+  for (let k = 0; k < 40; k++) { await sleep(250); await poll(); if (ctl.mode === 2) return; }
+  throw new Error('le tapis n\'a pas confirmé le démarrage');
+}
+async function setTarget(kmh, inc) {
+  if (!ctl.owned || ctl.mode !== 2) return;
+  const f = {};
+  if (kmh != null) f[0] = FitPro.wireHundredths(clampS(kmh));
+  if (inc != null) f[1] = FitPro.wireHundredths(clampI(inc));
+  await writeF(f, 'vitesse/inclinaison');
+}
+async function stopBelt(pause) {
+  if (!ctl.owned && ctl.mode !== 2) return;
+  await writeF({ 12: pause ? 3 : 4 }, pause ? 'pause' : 'arrêt');
+  if (!pause) {
+    for (let k = 0; k < 60; k++) { await sleep(250); await poll(); if ((ctl.mode === 1 || ctl.mode === 4) && ctl.actual === 0) break; }
+    ctl.owned = false;
+    try { await writeF({ 108: 0 }, 'libérer'); } catch (e) { log('libération : ' + e.message); }
+    ctl.armed = false;
+  }
+}
+
+/* ---------------- Déroulement de l'entraînement ---------------- */
+const run = { w: null, idx: 0, segT: 0, total: 0, dist: 0, paused: false, wasRunning: false, adjS: 0, adjI: 0 };
+function curSeg() { return run.w && run.w.segs[run.idx]; }
+function segSpeed(s) { return s.s + run.adjS; }
+function segInc(s) { return s.i + run.adjI; }
+async function startWorkout(w) {
+  if (!ctl.ready || run.w) return;
+  Object.assign(run, { w, idx: 0, segT: 0, total: 0, dist: 0, paused: false, adjS: 0, adjI: 0 });
+  wake(true); render(); renderList();
+  $('live').scrollIntoView({ behavior: 'smooth' });
+  queue.push(async () => {
+    toast('Démarrage du tapis… tiens-toi prêt.');
+    await startBelt();
+    const s = curSeg(); await setTarget(segSpeed(s), segInc(s));
+    lastT = performance.now(); run.wasRunning = true;
+  });
+}
+function endWorkout(done) {
+  const w = run.w; run.w = null; run.paused = false; wake(false);
+  queue.push(() => stopBelt(false));
+  if (done && w) { toast('Bravo ! « ' + w.name + ' » terminé : ' + fmt1(toDisp(run.dist)) + (isMph() ? ' mi' : ' km') + '.', 6000); saveHistory(w); }
+  render(); renderList();
+}
+function saveHistory(w) { const h = store.get('history', []); h.unshift({ date: new Date().toISOString(), name: w.name, sec: Math.round(run.total), km: +run.dist.toFixed(2) }); store.set('history', h.slice(0, 200)); }
+function tick() {
+  const now = performance.now(), dt = Math.min(2, (now - lastT) / 1000); lastT = now;
+  if (ctl.actual > 0) run.dist += ctl.actual * dt / 3600;
+  if (run.w) {
+    const running = ctl.mode === 2 && ctl.owned;
+    if (running && !run.paused) {
+      run.segT += dt; run.total += dt;
+      const s = curSeg();
+      if (run.segT >= s.d) {
+        run.idx++; run.segT = 0;
+        if (run.idx >= run.w.segs.length) { endWorkout(true); return; }
+        const n = curSeg(); queue.push(() => setTarget(segSpeed(n), segInc(n)));
+        beep();
+      }
+    } else if (run.wasRunning && !running && !run.paused && queue.length === 0) {
+      run.paused = true; log('tapis arrêté depuis la console ou la clé de sécurité');
+      toast('Le tapis s\'est arrêté. Entraînement en pause.', 5000);
+    }
+    run.wasRunning = running || run.wasRunning;
+  }
+  render();
+}
+function render() {
+  $('vSpeed').textContent = fmt1(toDisp(ctl.actual || (ctl.mode === 2 ? ctl.target : 0)));
+  $('vInc').textContent = fmt1(ctl.incline);
+  $('vTime').textContent = fmtTime(run.total);
+  $('vDist').textContent = toDisp(run.dist).toFixed(2);
+  const s = curSeg();
+  if (run.w && s) {
+    $('segName').textContent = run.w.name + ' · segment ' + (run.idx + 1) + '/' + run.w.segs.length;
+    $('segLeft').textContent = fmtTime(s.d - run.segT);
+    $('segTarget').innerHTML = fmt1(toDisp(clampS(segSpeed(s)))) + ' ' + (isMph() ? 'mi/h' : 'km/h') + '<br>' + fmt1(clampI(segInc(s))) + ' %';
+    $('segBar').style.width = (100 * run.segT / s.d) + '%';
+    const n = run.w.segs[run.idx + 1];
+    $('segNext').textContent = n ? 'Ensuite : ' + fmtTime(n.d) + ' à ' + fmt1(toDisp(n.s + run.adjS)) + ' ' + (isMph() ? 'mi/h' : 'km/h') + ', ' + (n.i + run.adjI) + ' %' : 'Dernier segment';
+    $('prof').innerHTML = profileHTML(run.w, run.idx);
+    $('btnPause').textContent = run.paused ? 'Reprendre' : 'Pause';
+  } else {
+    $('segName').textContent = ctl.ready ? 'Choisis un entraînement plus bas' : 'Aucun entraînement';
+    $('segLeft').textContent = '–'; $('segTarget').textContent = ''; $('segBar').style.width = 0; $('segNext').textContent = ''; $('prof').innerHTML = '';
+    $('btnPause').textContent = 'Pause';
+  }
+  $('btnPause').disabled = !run.w || !ctl.ready; $('btnSkip').disabled = !run.w || !ctl.ready || run.paused;
+  for (const id of ['spDown', 'spUp', 'inDown', 'inUp']) $(id).disabled = !run.w || run.paused || !ctl.ready;
+  if (ctl.lim) $('sLimits').textContent = fmt1(toDisp(ctl.lim.minS)) + '–' + fmt1(toDisp(ctl.lim.maxS)) + (isMph() ? ' mi/h' : ' km/h') + ', ' + ctl.lim.minI + '–' + ctl.lim.maxI + ' %';
+}
+/* boutons */
+$('btnConnect').onclick = () => {
+  if (!navigator.bluetooth) { toast('Ce navigateur ne gère pas le Bluetooth. Sur iPhone/iPad, ouvre cette page dans l\'app Bluefy.', 8000); return; }
+  connect(false);
+};
+$('btnDemo').onclick = () => connect(true);
+$('btnStop').onclick = () => {
+  if (run.w) { run.w = null; run.paused = false; wake(false); toast('Entraînement arrêté.'); }
+  queue.length = 0; queue.push(() => stopBelt(false)); render(); renderList();
+};
+$('btnPause').onclick = () => {
+  if (!run.w) return;
+  if (!run.paused) { run.paused = true; queue.push(() => stopBelt(true)); }
+  else { run.paused = false; run.wasRunning = false; queue.push(async () => { await startBelt(); const s = curSeg(); await setTarget(segSpeed(s), segInc(s)); lastT = performance.now(); run.wasRunning = true; }); }
+  render();
+};
+$('btnSkip').onclick = () => { if (!run.w) return; run.segT = curSeg().d; };
+const nudge = (ds, di) => () => { if (!run.w) return; run.adjS += ds; run.adjI += di; const s = curSeg(); queue.push(() => setTarget(segSpeed(s), segInc(s))); render(); };
+$('spUp').onclick = () => nudge(settings.stepKmh, 0)(); $('spDown').onclick = () => nudge(-settings.stepKmh, 0)();
+$('inUp').onclick = nudge(0, 1); $('inDown').onclick = nudge(0, -1);
+$('btnCopyLog').onclick = async () => { try { await navigator.clipboard.writeText(logLines.join('\n')); toast('Journal copié.'); } catch (e) { toast('Copie impossible : sélectionne le texte à la main.'); } };
+/* son de changement de segment et écran allumé */
+let actx;
+function beep() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); [0, .18].forEach(t => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .12); }); } catch (e) {} }
+let wl = null;
+async function wake(on) { try { if (on && navigator.wakeLock) wl = await navigator.wakeLock.request('screen'); else if (wl) { await wl.release(); wl = null; } } catch (e) {} }
+/* démarrage */
+$('bleHint').textContent = navigator.bluetooth ? 'Allume le tapis, puis choisis-le dans la liste (souvent « I_TL… »). Ferme l\'app iFit avant, sinon elle garde la connexion.'
+  : 'Bluetooth web non disponible ici. Sur iPhone ou iPad, ouvre cette page dans l\'app gratuite Bluefy. Le mode démo marche partout.';
+applyUnits();
+</script>
+</body>
+</html>
