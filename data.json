@@ -1,7 +1,33 @@
 {
-  "maj": "2026-12-11",
-  "motDuDj": "Your thumbs-up for Aja, Bill Withers, Thee Sacred Souls and Tom Misch & Yussef Dayes are now in My mix, and Getz/Gilberto has been taken off your picks.",
+  "maj": "2026-12-12",
+  "motDuDj": "Fresh this week: Noah Kahan's new live album, the expanded Mermaid Avenue sessions and a Turnstiles reissue, plus new soul and holiday picks in your suggestions.",
   "nouveautes": [
+    {
+      "artiste": "Noah Kahan",
+      "titre": "Live From The Great Divide",
+      "sortie": "2026-12-11",
+      "pourquoi": "Your favourite Vermont songwriter's new live album, recorded on The Great Divide tour. Since you gave Northern Attitude a thumbs-up, this is the big-crowd, singalong version of the songs you already know.",
+      "yt": "hd6xSd6hpEI",
+      "categorie": "Folk & Fireside"
+    },
+    {
+      "artiste": "Billy Bragg & Wilco",
+      "titre": "Mermaid Avenue: The Complete Sessions",
+      "sortie": "2026-12-11",
+      "pourquoi": "The expanded box set of their Woody Guthrie album, with previously unheard recordings. Warm, front-porch folk-rock with the 70s ease you love in Jim Croce.",
+      "yt": "C0oVCSYLpk0",
+      "ytListe": "OLAK5uy_l_HjGsVuGJCvmMu0KzxH4tK1rsc0QEkKQ",
+      "categorie": "Folk & Fireside"
+    },
+    {
+      "artiste": "Billy Joel",
+      "titre": "Turnstiles (50th Anniversary)",
+      "sortie": "2026-12-11",
+      "pourquoi": "A 50th-anniversary reissue of his 1976 piano-pop classic, home of \"New York State of Mind\". A natural neighbour to Nilsson Schmilsson and Steely Dan, which you both liked. (The player runs the original album.)",
+      "yt": "F5LkGKJDc3Q",
+      "ytListe": "OLAK5uy_l91ZsrgK4Gvn-mXCity7SjLGWtHChZtB4",
+      "categorie": "Indie & Dreamy"
+    },
     {
       "artiste": "SOAK",
       "titre": "decembers",
@@ -19,22 +45,6 @@
       "categorie": "Groove & Disco"
     },
     {
-      "artiste": "Rockie Rode",
-      "titre": "Babylon",
-      "sortie": "2026-12-04",
-      "pourquoi": "A country-Americana road record out on Mutual. Pickup-truck, wide-open-spaces songs, cousins to Noah Kahan's folk.",
-      "yt": "S8bJSNje1Dk",
-      "categorie": "Indie & Dreamy"
-    },
-    {
-      "artiste": "Junior Mesa",
-      "titre": "eye/spy/skinwalker",
-      "sortie": "2026-12-04",
-      "pourquoi": "Debut album from a Californian multi-instrumentalist: singer-songwriter roots with a Prince-style soul streak. For the sunny L.A. side you love in Small Forward.",
-      "yt": "AAdF9E2XqW0",
-      "categorie": "Indie & Dreamy"
-    },
-    {
       "artiste": "French 79",
       "titre": "Close To The Giants",
       "sortie": "2026-12-04",
@@ -49,13 +59,6 @@
       "categorie": "Holidays & Cartoons"
     },
     {
-      "artiste": "Balu Brigada",
-      "titre": "Portal (The Otherside)",
-      "sortie": "2026-12-04",
-      "pourquoi": "The deluxe edition of the Kiwi brothers' debut, with four new songs like \"BedHead\". Groove-first alt-pop with gritty guitars, a cousin to Glass Animals and Two Door Cinema Club.",
-      "categorie": "Indie & Dreamy"
-    },
-    {
       "artiste": "John Coltrane",
       "titre": "Soultrane (Remastered 2026)",
       "sortie": "2026-12-04",
@@ -67,12 +70,52 @@
   ],
   "suggestions": [
     {
-      "artiste": "Vince Guaraldi Trio",
-      "titre": "Jazz Impressions of Black Orpheus",
-      "pourquoi": "You already love Charlie Brown: here's Guaraldi's pre-Peanuts record, with \"Cast Your Fate to the Wind.\" A lovely LP to hunt down.",
-      "yt": "49NHKNZvWLc",
-      "ytListe": "OLAK5uy_nRbduMQ7wn7i-CqZ4RL3hf8KvpUvdWhdg",
+      "artiste": "Leon Bridges",
+      "titre": "Coming Home",
+      "pourquoi": "Silky, Sam Cooke-style retro soul. Since you loved Thee Sacred Souls and Bill Withers, this one should feel like home.",
+      "yt": "1xdVwJx5naI",
+      "ytListe": "OLAK5uy_mLufCB8NvJFw7v_kKWH6PGxXWj_93iaSo",
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Chic",
+      "titre": "Risqué",
+      "pourquoi": "Nile Rodgers' guitar at its finest, with \"Good Times\" leading the way. The disco root of everything you love in Parcels and Jungle.",
+      "yt": "oQT9rT74WYM",
+      "ytListe": "OLAK5uy_mfbZJU-PBvLQafgAEYdSEPS2IDvPp1LVU",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Ella Fitzgerald",
+      "titre": "Ella Wishes You a Swinging Christmas",
+      "pourquoi": "Big-band holiday swing from 1960. If you love the Guaraldi Christmas mood, this is the next record for the tree-trimming evening.",
+      "yt": "GB2pLsMBGuU",
+      "ytListe": "OLAK5uy_ndxf_6ZaFYucg_3vs15zYQ1GCZqgR6BuU",
       "categorie": "Holidays & Cartoons"
+    },
+    {
+      "artiste": "Michael Kiwanuka",
+      "titre": "Love & Hate",
+      "pourquoi": "Slow-burning, cinematic soul with 70s strings and guitar. For fans of Bill Withers' warmth who want something a little moodier.",
+      "yt": "V1aeh3NbMDQ",
+      "ytListe": "OLAK5uy_lcwmQrZMNmbHyzhjvgFFtjGFcLw1YgHAQ",
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "James Taylor",
+      "titre": "Sweet Baby James",
+      "pourquoi": "Gentle 1970 folk with \"Fire and Rain\". Since you liked Jim Croce, this is a perfect snowy-morning companion.",
+      "yt": "EbD7lfrsY2s",
+      "ytListe": "OLAK5uy_nN2dwnkmHvgUw4ns3H2M_5KHJEVFOdI5s",
+      "categorie": "Folk & Fireside"
+    },
+    {
+      "artiste": "Jalen Ngonda",
+      "titre": "Come Around and Love Me",
+      "pourquoi": "Sweet, falsetto-led modern soul on Daptone. Right between Durand Jones and Thee Sacred Souls, both of which got your thumbs-up.",
+      "yt": "WST1L64XRbc",
+      "ytListe": "OLAK5uy_ncuVho0GfNjqhBI7dPbWAsC7iCgK2OYpQ",
+      "categorie": "Jazz & Soul"
     },
     {
       "artiste": "Fleet Foxes",
@@ -81,38 +124,6 @@
       "yt": "kWCVNyZOfzg",
       "ytListe": "OLAK5uy_lRQ89ovennKBS-kt3NXlpfjRgW-zHHb3U",
       "categorie": "Folk & Fireside"
-    },
-    {
-      "artiste": "Steely Dan",
-      "titre": "Aja",
-      "pourquoi": "Silky 1977 jazz-rock with grooves tight enough for Vulfpeck fans. You liked Fleetwood Mac's Rumours: this is its smoother, jazzier cousin from the same era.",
-      "yt": "XRj0Ohg-y1A",
-      "ytListe": "OLAK5uy_ns_zqCLjZ6CXF0cji36OJNwTjH1YRYO_4",
-      "categorie": "Groove & Disco"
-    },
-    {
-      "artiste": "Thee Sacred Souls",
-      "titre": "Got a Story to Tell",
-      "pourquoi": "Since you loved Durand Jones' Private Space: sweet San Diego soul with falsetto and strings, straight out of a 1972 slow dance.",
-      "yt": "2_1vnzS1Y18",
-      "ytListe": "OLAK5uy_k16L-DXdgDED4tD92pqEijWLj1Mg-yQCg",
-      "categorie": "Jazz & Soul"
-    },
-    {
-      "artiste": "Tom Misch & Yussef Dayes",
-      "titre": "What Kinda Music",
-      "pourquoi": "You gave Geography a thumbs up, so here's Tom Misch going jazzier and moodier with drummer Yussef Dayes. Headphones-and-snowfall music.",
-      "yt": "x30wgUCt72k",
-      "ytListe": "OLAK5uy_lxzy3zKmi0jbWs2EDXNU4gm-IVR7544dM",
-      "categorie": "Groove & Disco"
-    },
-    {
-      "artiste": "Bill Withers",
-      "titre": "Just As I Am",
-      "pourquoi": "You liked Jim Croce's storytelling: Bill Withers' 1971 debut has the same warm, plainspoken heart, with \"Ain't No Sunshine\" and \"Grandma's Hands\".",
-      "yt": "Q1gSWK86o-4",
-      "ytListe": "OLAK5uy_lRYRMllp2v7Zh2g9o7nz3DeDFRYbsVTcs",
-      "categorie": "Jazz & Soul"
     }
   ],
   "playlists": [
@@ -385,6 +396,18 @@
   ],
   "historique": [
     {
+      "semaine": "2026-12-12",
+      "titres": [
+        "Leon Bridges — Coming Home",
+        "Chic — Risqué",
+        "Ella Fitzgerald — Ella Wishes You a Swinging Christmas",
+        "Michael Kiwanuka — Love & Hate",
+        "James Taylor — Sweet Baby James",
+        "Jalen Ngonda — Come Around and Love Me",
+        "Fleet Foxes — Fleet Foxes"
+      ]
+    },
+    {
       "semaine": "2026-12-11",
       "titres": [
         "Vince Guaraldi Trio — Jazz Impressions of Black Orpheus",
@@ -531,6 +554,38 @@
       "yt": "wNBiH-H5kTw",
       "ytListe": "OLAK5uy_ns9KCBX423MZ-5Kv3uKbE5tH7jt884XlA",
       "categorie": "Folk & Fireside"
+    },
+    {
+      "artiste": "Jamiroquai",
+      "titre": "Travelling Without Moving",
+      "pourquoi": "Acid-jazz funk with \"Cosmic Girl\" and \"Virtual Insanity\". Bass lines made for anyone who loves Vulfpeck's Dean Town.",
+      "yt": "D-NvQ6VJYtE",
+      "ytListe": "OLAK5uy_mK5OyETmgujkdl52pohuOacs_iE78EO0o",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Bill Evans Trio",
+      "titre": "Waltz for Debby",
+      "pourquoi": "The classic 1961 Village Vanguard set: intimate piano trio jazz, a quieter cousin of Guaraldi and Brubeck's Time Out.",
+      "yt": "ZbCmcxNeyI4",
+      "ytListe": "OLAK5uy_lqlSJ8p3j6qfVg8na4BxTAuIqIcgq86-8",
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Earth, Wind & Fire",
+      "titre": "I Am",
+      "pourquoi": "\"Boogie Wonderland\" and \"After the Love Has Gone\" on one record: horns, strings and pure 1979 groove.",
+      "yt": "CUCLNPOjPZw",
+      "ytListe": "OLAK5uy_niT6rYje1-GWtl_Loc9diNVVFJmbYrVK0",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Al Green",
+      "titre": "Let's Stay Together",
+      "pourquoi": "Velvet Memphis soul from 1972. If Bill Withers' Just As I Am hit the spot, Al Green is the next stop.",
+      "yt": "XXx6RDzR6eM",
+      "ytListe": "OLAK5uy_kc4Z9kYB97kz6qok36VUKyhkFLDOmeW2c",
+      "categorie": "Jazz & Soul"
     }
   ],
   "categories": [
