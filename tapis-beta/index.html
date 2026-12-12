@@ -1440,6 +1440,13 @@ function nextTapisSession() {
 }
 function renderToday() {
   const box = $('todayBox'); if (!ctl.ready) { box.innerHTML = ''; return; }
+  const rs = !run.w && pendingResume();
+  if (rs) {
+    box.innerHTML = `<div class="tbox"><div class="lb">Séance interrompue</div><div class="nm">${esc(rs.w.name)}</div><div class="st">Arrêtée à ${fmtTime(rs.total)} (segment ${rs.idx + 1}/${rs.w.segs.length}) · ${fmt1(toDisp(rs.dist))} ${uD()}. Tu veux continuer où tu étais ?</div>
+      <div class="sbtn"><button class="primary" id="rsGo">Reprendre</button><button id="rsNo">Non, oublier</button></div></div>`;
+    $('rsGo').onclick = resumeWorkout; $('rsNo').onclick = () => { clearResume(); renderToday(); render(); };
+    return;
+  }
   const inPlan = todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS;
   const today = inPlan ? PLAN.session(todayWK.w, todayWK.k) : null;
   const nx = nextTapisSession();
@@ -1704,7 +1711,7 @@ async function startWorkout(w) {
   queue.push(async () => { toast('Démarrage du tapis… tiens-toi prêt.'); await startBelt(); const s = curSeg(); await setTarget(segSpeed(s), segInc(s)); lastT = performance.now(); run.wasRunning = true; Voice.say(segSpeech(s, true)); });
 }
 function endWorkout(ok) {
-  const was3D = w3.on, w = run.w; run.w = null; run.paused = false; wake(false);
+  const was3D = w3.on, w = run.w; clearResume(); run.w = null; run.paused = false; wake(false);
   queue.push(() => stopBelt(false));
   endWorkout3D(ok);
   if (ok && w) {
@@ -1743,6 +1750,23 @@ function tick() {
     }
   }
   workout3DTick();
+  saveResume();
+  render();
+}
+/* ---------- Reprise après une fermeture imprévue de la page ---------- */
+let resumeT = 0;
+function saveResume() {
+  if (!run.w || isDemo() || w3.on) return;
+  const now = Date.now(); if (now - resumeT < 5000) return; resumeT = now;
+  store.set('resume', { w: run.w, idx: run.idx, segT: Math.round(run.segT), total: Math.round(run.total), dist: run.dist, dplus: run.dplus, adjS: run.adjS, adjI: run.adjI, t: now });
+}
+function clearResume() { if (store.get('resume', null)) store.set('resume', null); }
+function pendingResume() { const r = store.get('resume', null); if (!r || !r.w || !r.w.segs || Date.now() - r.t > 45 * 60 * 1000 || r.idx >= r.w.segs.length) return null; return r; }
+function resumeWorkout() {
+  const r = pendingResume(); if (!r || run.w || race.active || !ctl.ready) return;
+  clearResume();
+  startWorkout(r.w);
+  Object.assign(run, { idx: r.idx, segT: r.segT, total: r.total, dist: r.dist, dplus: r.dplus, adjS: r.adjS || 0, adjI: r.adjI || 0, kmSaid: Math.floor(toDisp(r.dist)), kmT: r.total, halfSaid: true });
   render();
 }
 function render() {
@@ -1787,7 +1811,7 @@ function showPartial() {
   $('pSave').onclick = () => { const h = store.get('history', []); h.unshift(partial); store.set('history', h.slice(0, 300)); partial = null; showPartial(); toast('Séance partielle ajoutée au journal.'); };
   $('pDrop').onclick = () => { partial = null; showPartial(); };
 }
-$('btnStop').onclick = () => { try { partial = run.w && run.total >= 120 && !isDemo() ? { date: new Date().toISOString(), id: run.w.id || null, name: run.w.name + (run.w.id === 'p-free' ? '' : ' (partielle)'), sec: Math.round(run.total), km: +run.dist.toFixed(2), dplus: Math.round(run.dplus) } : null; } catch (e) { partial = null; } if (run.w) { run.w = null; run.paused = false; wake(false); toast('Entraînement arrêté.'); } queue.length = 0; queue.push(() => stopBelt(false)); render(); renderAll(); try { showPartial(); } catch (e) {} };
+$('btnStop').onclick = () => { try { partial = run.w && run.total >= 120 && !isDemo() ? { date: new Date().toISOString(), id: run.w.id || null, name: run.w.name + (run.w.id === 'p-free' ? '' : ' (partielle)'), sec: Math.round(run.total), km: +run.dist.toFixed(2), dplus: Math.round(run.dplus) } : null; } catch (e) { partial = null; } if (run.w) { run.w = null; run.paused = false; wake(false); toast('Entraînement arrêté.'); } queue.length = 0; queue.push(() => stopBelt(false)); render(); renderAll(); try { clearResume(); showPartial(); } catch (e) {} };
 $('btnPause').onclick = () => {
   if (!run.w) return;
   if (!run.paused) { run.paused = true; queue.push(() => stopBelt(true)); }
@@ -1949,7 +1973,7 @@ function raceCues(dt) {
   if (u > race.kmSaid) {
     race.kmSaid = u;
     const all = [race.d, ...race.cpus.map(c => c.d)].sort((a, b) => b - a), pos = all.indexOf(race.d) + 1;
-    Voice.say(u + (isMph() ? ' mi' : ' kilomètre' + (u > 1 ? 's' : '')) + '. Tu es ' + (pos === 1 ? 'premier' : 'au ' + sayOrd(pos) + ' rang') + '.');
+    Voice.say(u + (isMph() ? ' mille' + (u > 1 ? 's' : '') : ' kilomètre' + (u > 1 ? 's' : '')) + '. Tu es ' + (pos === 1 ? 'premier' : 'au ' + sayOrd(pos) + ' rang') + '.');
     race.posSaid = pos; race.posT = now; return;
   }
   if (!race.lastKmSaid && leftKm <= 1 && race.course.D > 2500) { race.lastKmSaid = true; Voice.say('Dernier kilomètre, donne tout !'); race.posT = now; return; }
