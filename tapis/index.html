@@ -131,13 +131,23 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 .stand td:last-child,.rbox td:nth-child(3),.rbox td:nth-child(4){text-align:right;white-space:nowrap}
 .ev{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
 .ev.next b{color:var(--acc)}.ev .res{font-size:14px;color:var(--mut);white-space:nowrap}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 16px) 12px 24px}
+.sheetBox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;width:100%;max-width:520px}
+.sheetBox h3{margin:0 0 10px;font-size:20px}.sheetBox h4{margin:16px 0 6px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.prow:first-child{border-top:0}
+.prow .t{flex:1}.prow .t span{display:block;font-size:13px;color:var(--mut)}.prow button{padding:8px 12px;font-size:14px}
+.ql{display:block;font-size:14px;margin:12px 0 4px}.qh{font-size:12px;color:var(--mut);margin-top:3px}
+.days7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days7 label{display:flex;flex-direction:column;align-items:center;font-size:12px;background:#14171a;border:1px solid var(--line);border-radius:9px;padding:6px 0;gap:4px}
+.days7 input{width:auto}
+.planHead{display:flex;align-items:center;gap:10px;margin:0 0 12px}.planHead>div{flex:1}.planHead b{display:block;font-size:16px}.planHead span{font-size:13px;color:var(--mut)}.planHead button{padding:8px 12px;font-size:14px}
+#btnProf{color:var(--tx);cursor:pointer}
 </style>
 </head>
 <body>
 <main>
 <header>
-  <h1>Tapis<small>TrailQuest</small></h1>
-  <div id="status" class="pill"><span class="dot"></span><span id="statusTx">Déconnecté</span></div>
+  <h1>Tapis</h1>
+  <div style="display:flex;gap:8px;align-items:center"><button class="pill" id="btnProf"></button><div id="status" class="pill"><span class="dot"></span><span id="statusTx">Déconnecté</span></div></div>
 </header>
 
 <div class="notice" id="notice">
@@ -180,6 +190,7 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 </nav>
 
 <section id="t-prog">
+  <div class="planHead" id="planHead"></div>
   <div class="wk"><button id="wkPrev">‹</button><div class="t"><b id="wkTitle"></b><span id="wkSub"></span></div><button id="wkNext">›</button></div>
   <div class="card" id="days"></div>
   <p class="hint">Sorties longues : profils inspirés de vrais sentiers (distance et D+ officiels, forme du tracé approximative), ajustés à la durée prévue et à la phase du plan. Les descentes se font à plat, un peu plus vite : ton tapis ne descend pas sous 0 %.</p>
@@ -222,6 +233,13 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
     <div id="log"></div></details>
 </section>
 </main>
+<div id="profSheet" class="sheet hide"><div class="sheetBox">
+  <h3>Profils de coureur</h3>
+  <div id="profList"></div>
+  <div class="row" style="margin-top:12px"><button class="primary" id="btnNewProf">+ Nouveau profil</button></div>
+  <div class="row" style="margin-top:8px"><button id="btnProfClose">Fermer</button></div>
+</div></div>
+<div id="questSheet" class="sheet hide"><div class="sheetBox" id="questBox"></div></div>
 <div id="arena" class="hide">
   <div id="arenaView"></div>
   <div class="aTop"><div class="glass"><div id="aTitle"></div><div id="aClock">0:00</div></div><div class="glass" id="aPos"></div></div>
@@ -548,12 +566,12 @@ const Program = (() => {
     return 0.8;
   }
 
-  function buildLongue(w, detail, deload) {
+  function buildLongue(w, detail, deload, opts = {}) {
     const T = (parseMin(detail) || 50) * 60;
-    let gf = gradeFactor(w, deload);
+    let gf = opts.gf != null ? opts.gf : gradeFactor(w, deload);
     let force = null;
     if (/simulation|spécifique|pic|terrain si possible/.test(detail)) force = 'duchesnay';
-    if (/pic/.test(detail)) gf = 1;
+    if (/pic/.test(detail) && opts.gf == null) gf = 1;
     if (/modérée/.test(detail)) gf = Math.min(gf, 0.85);
     const extra = /\+\s*(\d+)\s*min/.exec(detail);
     const tailStrides = /lignes droites|accélérations/.test(detail);
@@ -667,7 +685,10 @@ const Program = (() => {
     return { ...p, w, k, id: 'tq-' + w + '-' + k, name: 'S' + w + ' · ' + p.title, segs, sec, km, dplus: dp, route: res.route, gf: res.gf, loops: res.loops, note: res.note };
   }
   function setup(paces, maxI, maxS) { P = paces; MAXI = maxI || 10; MAXS = maxS || 16; for (const k in lastRoute) delete lastRoute[k]; for (let w = 1; w <= WEEKS; w++) session(w, 5); }
-  return { setup, session, dayPlan, dateOf, weekOfDate, phaseOf, WEEKS, DAYS, ROUTES, WEEK };
+  function stats(segs) { return { sec: segs.reduce((a, s) => a + s.d, 0), km: segs.reduce((a, s) => a + s.s * s.d / 3600, 0), dplus: segs.reduce((a, s) => a + s.s * s.d / 3600 * 10 * s.i, 0) }; }
+  const BLD = { seg: (...a) => seg(...a), wu: m => wu(m), cd: m => cd(m), easy: (...a) => easy(...a), reps, strides: n => strides(n), speedFor: (g, b) => speedFor(g, b), routeSegs: (...a) => routeSegs(...a), tidy: x => tidy(x),
+    longue: buildLongue, dplus: buildDplus, interval: buildInterval, facile: (w, d) => buildFacile(w, 0, d), P: () => P, MAXI: () => MAXI };
+  return { setup, session, dayPlan, dateOf, weekOfDate, phaseOf, WEEKS, DAYS, ROUTES, WEEK, B: BLD, stats };
 })();
 
 // Mode course : adversaires CPU, fantôme, saison. Aucune dépendance au DOM.
@@ -809,16 +830,150 @@ const Race = (() => {
     leagueField, pickField, ladder, freeField, easyField, ghostAt, POINTS, SEASON, standings, rank, hash };
 })();
 
+// Générateur de plan à partir du questionnaire d'un profil. Utilise les mêmes « briques » que le programme TrailQuest.
+const Coach = (() => {
+  const GOALS = {
+    debut: { label: 'Courir 30 min sans arrêter', longMax: 40, trail: false, runwalk: true },
+    '5k': { label: 'Améliorer mon 5 km', longMax: 60, trail: false, race: 1.0 },
+    '10k': { label: 'Courir un 10 km (ou l\'améliorer)', longMax: 80, trail: false, race: 0.95 },
+    semi: { label: 'Demi-marathon (21 km)', longMax: 125, trail: false, race: 0.89 },
+    trailc: { label: 'Trail court (10 à 20 km)', longMax: 120, trail: true, race: 0.82 },
+    traill: { label: 'Trail long (20 à 35 km)', longMax: 160, trail: true, race: 0.78 },
+    forme: { label: 'Forme générale', longMax: 60, trail: true, race: 0.85, soft: true },
+    marche: { label: 'Marche active en pente', longMax: 75, walk: true }
+  };
+  const LEVELS = ['Je ne cours pas encore', 'Je reprends (un peu de course)', 'Régulier (2 à 3 sorties par semaine)', 'Avancé (je m\'entraîne beaucoup)'];
+  const V5 = [7.5, 9.5, 11, 13]; // vitesse moyenne estimée sur 5 km selon le niveau (km/h)
+  const DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+
+  function paces(q) {
+    const g = GOALS[q.goal];
+    if (g.walk) return { facile: 5.6, hike: 5.0, race: 5.8, tempo: 6.2, inter: 6.4, sprint: 6.6 };
+    const v5 = q.t5 ? 5 / (q.t5 / 3600) : V5[q.level];
+    const r1 = x => Math.round(x * 10) / 10;
+    return { facile: r1(v5 * 0.78), tempo: r1(v5 * 0.92), inter: r1(v5 * 1.02), sprint: r1(Math.min(16, v5 * 1.12)), race: r1(v5 * (g.race || 0.85)), hike: r1(Math.min(6.5, 4.8 + q.level * 0.4)) };
+  }
+  // jours : la sortie longue va au jour de fin de semaine choisi, la qualité au premier jour, le reste réparti
+  function assignDays(q, types) {
+    const days = q.days.slice().sort((a, b) => a - b), out = {};
+    const pick = pref => { const i = pref(days); if (i < 0) return null; return days.splice(i, 1)[0]; };
+    for (const t of types) {
+      let d;
+      if (t === 'long') d = pick(ds => { const we = ds.findIndex(x => x >= 5); return we >= 0 ? we : ds.length - 1; });
+      else if (t === 'quality') d = pick(ds => 0);
+      else if (t === 'hills') d = pick(ds => Math.floor(ds.length / 2));
+      else d = pick(ds => ds.length - 1);
+      if (d != null) out[d] = t;
+    }
+    return out;
+  }
+  function makePlan(q, Program) {
+    const G = GOALS[q.goal], N = Math.max(4, Math.min(40, q.weeks)), S = Math.max(2, Math.min(5, q.days.length));
+    const start = Date.parse(q.start); // lundi de la semaine 1 (UTC)
+    const B = Program.B;
+    const types = G.walk ? ['long', 'quality', 'hills', 'easy', 'easy'].slice(0, S)
+      : S === 2 ? ['long', 'quality'] : S === 3 ? ['long', 'quality', G.trail ? 'hills' : 'easy'] : S === 4 ? ['long', 'quality', G.trail ? 'hills' : 'easy', 'easy'] : ['long', 'quality', 'hills', 'easy', 'easy'];
+    const DAYMAP = assignDays(q, types);
+    const taperW = N >= 10 ? 2 : 1;
+    const phase = w => w > N - taperW ? 3 : (w - 1) / N < 0.4 ? 0 : (w - 1) / N < 0.75 ? 1 : 2;
+    const PH = ['Fondation', 'Développement', 'Spécifique', G.runwalk ? 'Objectif' : 'Affûtage'];
+    const deload = w => phase(w) < 3 && w % 4 === 0 && w < N - taperW;
+    const L0 = G.walk ? 30 : [20, 35, 50, 65][q.level], LM = Math.max(L0, Math.min(G.longMax, q.maxMin));
+    const r5 = x => Math.max(10, Math.round(x / 5) * 5);
+    function longMin(w) {
+      const ph = phase(w);
+      if (ph === 3) return r5(LM * (w === N ? 0.45 : 0.65));
+      const f = Math.min(1, (w - 1) / Math.max(1, N - taperW - 1));
+      const m = L0 + (LM - L0) * f;
+      return r5(deload(w) ? m * 0.7 : m);
+    }
+    // course-marche : progression vers 30 min continues
+    function runWalk(w, total) {
+      const f = (w - 1) / Math.max(1, N - 1);
+      const steps = [[1, 2], [1.5, 1.5], [2, 1.5], [3, 1.5], [4, 1], [6, 1], [8, 1], [12, 1], [15, 1], [30, 0]];
+      let [run, walk] = steps[Math.min(steps.length - 1, Math.floor(f * steps.length))];
+      if (deload(w)) [run, walk] = steps[Math.max(0, Math.floor(f * steps.length) - 2)];
+      const P = B.P(), segs = [B.seg(300, 5.3, 1, 'Échauffement en marche')], body = (total - 10) * 60;
+      if (walk === 0) segs.push(B.seg(body, P.facile, 1, 'Course continue, tout doux'));
+      else { const n = Math.max(1, Math.round(body / ((run + walk) * 60))); for (let k = 1; k <= n; k++) { segs.push(B.seg(run * 60, P.facile, 1, 'Course ' + k + '/' + n)); if (k < n) segs.push(B.seg(walk * 60, 5.3, 1, 'Marche')); } }
+      segs.push(B.seg(300, 5, 0, 'Retour au calme'));
+      return { segs, detail: walk ? `Course-marche : ${run} min course / ${walk} min marche` : `${Math.round(body / 60)} min de course continue` };
+    }
+    function walkSession(kind, w, m) {
+      const P = B.P(), ph = phase(w), segs = [B.seg(300, 4.8, 1, 'Échauffement')], top = Math.min(B.MAXI(), 6 + ph * 2);
+      if (kind === 'quality') { const n = Math.max(2, Math.round((m - 10) / 6)); for (let k = 1; k <= n; k++) { segs.push(B.seg(240, P.facile, top, 'Montée ' + k + '/' + n)); segs.push(B.seg(120, P.facile - 0.3, 2, 'Récup')); } }
+      else if (kind === 'hills') { const steps = [2, 4, 6, top, top, 6, 4, 2]; for (const g of steps) segs.push(B.seg((m - 10) * 60 / steps.length, P.hike + 0.3, g, 'Palier ' + g + ' %')); }
+      else segs.push(B.seg((m - 10) * 60, P.facile, 3, 'Marche active'));
+      segs.push(B.seg(300, 4.5, 0, 'Retour au calme'));
+      return { segs, detail: kind === 'quality' ? `Montées de 4 min à ${top} %` : kind === 'hills' ? `Pyramide d'inclinaison jusqu'à ${top} %` : `${m} min de marche active` };
+    }
+    function walkLong(w, m) {
+      const keys = ['chouenne', 'cygnes', 'loups', 'pioui'], r = Program.ROUTES[keys[w % keys.length]], P = B.P();
+      const tot = (m - 5) * 60, L = r.shape.reduce((a, s) => a + s[0], 0), segs = [B.seg(300, 4.8, 1, 'Échauffement')];
+      const gf = 0.5 + 0.4 * Math.min(1, phase(w) / 2);
+      for (const [l, g, nm] of r.shape) { const gg = g * gf; segs.push(B.seg(tot * l / L, gg > 0 ? Math.max(4.2, P.facile - gg * 0.08) : P.facile + 0.2, gg, nm || (gg > 0 ? 'Montée' : 'Descente (tapis à plat)'), gg)); }
+      return { segs: B.tidy(segs), detail: `Randonnée sur le ${r.name}`, route: r, gf };
+    }
+    const QUAL = {
+      road: [['Fartlek libre, léger', '8 x 30 s en côte ou plat, récup complète'], ['6 x 400 m (RPE 7)', '5 x 800 m (RPE 8)', '4 x 6 min seuil (RPE 7)', '4 x 1000 m (RPE 8)'], ['Tempo 20 min (RPE 7)', '3 x 10 min seuil (RPE 7)', 'Tempo 25 min (RPE 7)']],
+      trail: [['Fartlek libre, léger', '8 x 20 s sprint côte'], ['6 x 3 min côte (RPE 8)', '4 x 6 min seuil (RPE 7)', '10 x 25 s sprint côte', '3 x 10 min seuil (RPE 7)'], ['Intervalles simulation course', 'Efforts à l\'allure course', 'Tempo 25 min (RPE 7)']]
+    };
+    function session(w, k) {
+      const date = new Date(start + ((w - 1) * 7 + k) * 86400000), t = DAYMAP[k], ph = phase(w), dl = deload(w);
+      const base = { w, k, date, id: 'gp-' + q.id + '-' + w + '-' + k };
+      if (!t) return { ...base, type: 'repos', title: 'Repos ou autre activité', detail: '', segs: null };
+      const L = longMin(w), easyM = Math.min(q.maxMin, r5(Math.max(20, L * 0.55)));
+      let r, title, type;
+      if (G.walk) {
+        if (t === 'long') { r = walkLong(w, L); title = 'Longue marche en sentier'; type = 'longue'; }
+        else { r = walkSession(t, w, Math.min(q.maxMin, t === 'easy' ? easyM : r5(Math.max(25, L * 0.6)))); title = t === 'quality' ? 'Marche en montées' : t === 'hills' ? 'Pyramide en pente' : 'Marche active'; type = t === 'easy' ? 'facile' : 'dplus'; }
+      } else if (G.runwalk || q.level === 0 && (w - 1) / N < 0.6) {
+        if (t === 'quality' && ph >= 1 && !G.runwalk) { r = { segs: B.interval(w, 'Fartlek libre, léger').segs, detail: 'Fartlek libre, léger' }; title = 'Fartlek'; type = 'interval'; }
+        else { const f = (w - 1) / Math.max(1, N - 1); r = runWalk(w, Math.min(q.maxMin, t === 'long' ? r5(25 + 15 * f) : r5(25 + 8 * f))); title = t === 'long' ? 'Sortie la plus longue' : 'Course-marche'; type = t === 'long' ? 'longue' : 'facile'; }
+      } else if (t === 'long') {
+        if (G.trail) { const gf = G.soft ? 0.45 : [0.55, 0.8, 1, 0.5][ph] * (dl ? 0.75 : 1); r = B.longue(1000 + w, `${L} min, facile${ph === 2 && !dl && !G.soft ? ' + 15 min soutenu' : ''}`, dl, { gf }); r.detail = `${L} min en sentier`; }
+        else { const ext = ph === 2 && !dl && q.goal !== '5k' ? ` (dont ${r5(L * 0.25)} min à allure objectif)` : ''; r = B.facile(w, `${L} min`); if (ext) { const P = B.P(), segs = r.segs.slice(); const last = segs.pop(); const a = r5(L * 0.25) * 60; segs.push({ ...last, d: Math.max(60, last.d - a) }, B.seg(a, P.race, 1, 'Allure objectif')); r.segs = segs; } r.detail = `${L} min, facile${ext}`; }
+        title = 'Sortie longue'; type = 'longue';
+      } else if (t === 'quality') {
+        const lib = QUAL[G.trail ? 'trail' : 'road'];
+        const d = ph === 3 ? '6 x 1 min vif, récup complète' : dl ? 'Fartlek libre, léger' : lib[ph][w % lib[ph].length];
+        r = B.interval(w, d); r.detail = d; title = ph === 3 ? 'Rappel de vitesse' : 'Séance de qualité'; type = 'interval';
+      } else if (t === 'hills') {
+        const m = Math.min(q.maxMin - 10, [15, 25, 30, 15][ph] + (dl ? -5 : 0)), g = ph === 3 || dl ? 5 : Math.min(B.MAXI(), [5, 7, G.trail && !G.soft ? 10 : 8][ph]);
+        const d = `${m} min @ ${g}%`; r = B.dplus(w, d); r.detail = d; title = 'Côtes'; type = 'dplus';
+      } else { const d = `${easyM} min`; r = B.facile(w, d); r.detail = `${easyM} min, facile`; title = 'Course facile'; type = 'facile'; }
+      const st = Program.stats(r.segs);
+      return { ...base, type, title, detail: r.detail, segs: r.segs, ...st, route: r.route, gf: r.gf, loops: r.loops, note: r.note, name: 'S' + w + ' · ' + title };
+    }
+    function weekInfo(w) { let km = 0; for (let k = 0; k < 7; k++) { const s = session(w, k); if (s.segs) km += s.km; } return { vol: Math.round(km), deload: deload(w) }; }
+    return {
+      kind: 'gen', title: G.label, WEEKS: N, session, weekInfo,
+      phaseOf: w => ({ name: PH[phase(w)] }),
+      dateOf: (w, k) => new Date(start + ((w - 1) * 7 + k) * 86400000),
+      weekOfDate: d => { const n = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - start) / 86400000); return { w: Math.floor(n / 7) + 1, k: ((n % 7) + 7) % 7 }; }
+    };
+  }
+  function mondayISO(d) { const u = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); const dow = (new Date(u).getUTCDay() + 6) % 7; return new Date(u - dow * 86400000 + (dow >= 3 ? 7 * 86400000 : 0)).toISOString().slice(0, 10); } // jeudi ou plus tard : le plan commence lundi prochain
+  return { GOALS, LEVELS, DAYS, paces, makePlan, mondayISO };
+})();
+
 
 /* ---------------- Utilitaires ---------------- */
 const $ = id => document.getElementById(id);
 const hex = a => Array.from(a).map(x => x.toString(16).padStart(2, '0')).join(' ');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const MI = 1.609344;
-const store = {
-  get(k, d) { try { const v = localStorage.getItem('tapis.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('tapis.' + k, JSON.stringify(v)); } catch (e) {} }
-};
+/* ---------- Profils : chaque coureur a son propre espace de sauvegarde ---------- */
+const makeStore = pfx => ({
+  get(k, d) { try { const v = localStorage.getItem(pfx + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { if (v == null) localStorage.removeItem(pfx + k); else localStorage.setItem(pfx + k, JSON.stringify(v)); } catch (e) {} }
+});
+const gstore = makeStore('tapis.g.');
+const pfxOf = id => id === 'main' ? 'tapis.' : 'tapis.p.' + id + '.';
+let profiles = gstore.get('profiles', null) || [{ id: 'main', name: 'Profil 1' }];
+let PID = gstore.get('active', 'main'); if (!profiles.some(p => p.id === PID)) PID = 'main';
+const store = makeStore(pfxOf(PID));
+const PROFILE = profiles.find(p => p.id === PID);
 const logLines = [];
 function log(s) { const t = new Date().toTimeString().slice(0, 8); logLines.push(t + ' ' + s); if (logLines.length > 600) logLines.shift(); const el = $('log'); el.textContent = logLines.slice(-200).join('\n'); el.scrollTop = el.scrollHeight; }
 let toastT;
@@ -841,7 +996,15 @@ function parseDur(t) { t = String(t).trim(); if (!t) return 0; if (t.includes(':
 const num = v => parseFloat(String(v).replace(',', '.'));
 function saveSettings() { store.set('settings', settings); }
 function machineMaxI() { return ctl.lim ? Math.min(ctl.lim.maxI, 15) : 10; }
-function rebuildProgram() { Program.setup(settings.p, machineMaxI(), Math.min(settings.maxKmh, ctl.lim ? ctl.lim.maxS : 16)); }
+let PLAN = null, todayWK = { w: 1, k: 0 };
+const TQ_PLAN = { kind: 'tq', title: 'Programme TrailQuest Duchesnay', get WEEKS() { return Program.WEEKS; }, session: (w, k) => Program.session(w, k), weekInfo: w => Program.WEEK[w] || null,
+  phaseOf: w => Program.phaseOf(w), dateOf: (w, k) => Program.dateOf(w, k), weekOfDate: d => Program.weekOfDate(d) };
+function rebuildProgram() {
+  Program.setup(settings.p, machineMaxI(), Math.min(settings.maxKmh, ctl.lim ? ctl.lim.maxS : 16));
+  const q = store.get('quest', null);
+  PLAN = q && !q.keepTQ ? Coach.makePlan(q, Program) : TQ_PLAN;
+  todayWK = PLAN.weekOfDate(new Date());
+}
 function applyUnits() {
   document.querySelectorAll('.unitS').forEach(e => e.textContent = uS());
   document.querySelectorAll('.unitD').forEach(e => e.textContent = uD());
@@ -874,20 +1037,24 @@ const segDplus = segs => segs.reduce((a, s) => a + s.s * s.d / 3600 * 10 * s.i, 
 
 /* ---------------- Onglet Programme ---------------- */
 const done = store.get('done', {});
-const todayWK = Program.weekOfDate(new Date());
-let viewW = Math.min(Program.WEEKS, Math.max(1, todayWK.w));
+let viewW = null;
 const openSeg = {};
 $('wkPrev').onclick = () => { if (viewW > 1) { viewW--; renderProgram(); } };
-$('wkNext').onclick = () => { if (viewW < Program.WEEKS) { viewW++; renderProgram(); } };
+$('wkNext').onclick = () => { if (viewW < PLAN.WEEKS) { viewW++; renderProgram(); } };
 const TAGS = { longue: 'Sortie longue', dplus: 'D+', interval: 'Intervalles', facile: 'Facile', muscu: 'Muscu', velo: 'Vélo', repos: 'Repos', course: 'Course' };
 function renderProgram() {
-  const ph = Program.phaseOf(viewW), d0 = Program.dateOf(viewW, 0), d6 = Program.dateOf(viewW, 6), wd = Program.WEEK[viewW];
+  if (!PLAN) rebuildProgram();
+  if (viewW == null || viewW > PLAN.WEEKS) viewW = Math.min(PLAN.WEEKS, Math.max(1, todayWK.w));
+  const q = store.get('quest', null);
+  $('planHead').innerHTML = `<div><b>${esc(PLAN.title)}</b><span>${esc(PROFILE.name)}${q && q.goalDate ? ' · objectif le ' + new Date(q.goalDate + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' }) : ''} · ${PLAN.WEEKS} semaines</span></div><button id="btnEditQ">Modifier</button>`;
+  $('btnEditQ').onclick = () => openQuest(PID);
+  const ph = PLAN.phaseOf(viewW), d0 = PLAN.dateOf(viewW, 0), d6 = PLAN.dateOf(viewW, 6), wd = PLAN.weekInfo(viewW);
   const fd = d => d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   $('wkTitle').textContent = 'Semaine ' + viewW + (viewW === todayWK.w ? ' · en cours' : '');
   $('wkSub').textContent = ph.name + ' · ' + fd(d0) + ' au ' + fd(d6) + (wd ? ' · ' + wd.vol + ' km prévus' + (wd.deload ? ' · allégée' : '') : '');
   const box = $('days'); box.innerHTML = '';
   for (let k = 0; k < 7; k++) {
-    const s = Program.session(viewW, k), date = Program.dateOf(viewW, k);
+    const s = PLAN.session(viewW, k), date = PLAN.dateOf(viewW, k);
     const isToday = viewW === todayWK.w && k === todayWK.k, isDone = !!done[s.id];
     const el = document.createElement('div'); el.className = 'day' + (isToday ? ' today' : '');
     const dn = date.toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -1174,7 +1341,7 @@ function endWorkout(ok) {
   endWorkout3D(ok);
   if (ok && w) {
     toast('Bravo ! « ' + w.name + ' » terminé : ' + fmt1(toDisp(run.dist)) + ' ' + uD() + ', D+ ' + Math.round(run.dplus) + ' m.', 7000);
-    if (w.id && w.id.startsWith('tq-') && !isDemo()) { done[w.id] = new Date().toISOString(); store.set('done', done); }
+    if (w.id && /^(tq|gp)-/.test(w.id) && !isDemo()) { done[w.id] = new Date().toISOString(); store.set('done', done); }
     const h = store.get('history', []); h.unshift({ date: new Date().toISOString(), name: w.name, sec: Math.round(run.total), km: +run.dist.toFixed(2), dplus: Math.round(run.dplus) }); store.set('history', h.slice(0, 300));
   }
   render(); renderAll();
@@ -1517,7 +1684,7 @@ function renderRaces() {
   const idx = nextEvent(), st = Race.standings(league), meRank = st.findIndex(x => x.me) + 1;
   const evHTML = Race.SEASON.map((e, k) => {
     const r = Program.ROUTES[e.route], res = league.results.find(x => x.eventId === e.id), my = res && res.rows.find(x => x.id === 'me');
-    return `<div class="ev ${k === idx ? 'next' : ''}"><div><b>${k + 1}. ${esc(e.title)}</b>${e.mult > 1 ? ' <span class="tag interval">points ×2</span>' : ''}<div class="stats">${esc(r.name)} · ${r.km} km · ${r.dplus} m D+ · ${esc(e.week)}</div></div><div class="res">${res ? (my && my.rank ? ord(my.rank) + (my.pts ? ' · +' + my.pts : '') : 'abandon') : (k === idx ? 'à courir' : '🔒')}</div></div>`;
+    return `<div class="ev ${k === idx ? 'next' : ''}"><div><b>${k + 1}. ${esc(e.title)}</b>${e.mult > 1 ? ' <span class="tag interval">points ×2</span>' : ''}<div class="stats">${esc(r.name)} · ${r.km} km · ${r.dplus} m D+${PLAN && PLAN.kind === 'tq' ? ' · ' + esc(e.week) : ''}</div></div><div class="res">${res ? (my && my.rank ? ord(my.rank) + (my.pts ? ' · +' + my.pts : '') : 'abandon') : (k === idx ? 'à courir' : '🔒')}</div></div>`;
   }).join('');
   const ev = idx >= 0 ? Race.SEASON[idx] : null;
   box.innerHTML = `
@@ -1589,6 +1756,88 @@ $('aAuto').onclick = () => { AP.on = !AP.on; apSave(); if (race.active) { race.m
 $('aWMinus').onclick = () => nudge(-settings.stepKmh, 0); $('aWPlus').onclick = () => nudge(settings.stepKmh, 0);
 $('aWPause').onclick = () => $('btnPause').click(); $('aWSkip').onclick = () => $('btnSkip').click();
 $('aWStop').onclick = () => { if (run.w && !confirm('Arrêter la séance ?')) return; $('btnStop').click(); endWorkout3D(false); };
+
+/* ================= Profils et questionnaire ================= */
+function renderProfChip() { $('btnProf').textContent = '👤 ' + PROFILE.name + ' ▾'; }
+function switchProfile(id) { gstore.set('active', id); location.reload(); }
+function renderProfList() {
+  $('profList').innerHTML = profiles.map(p => {
+    const q = makeStore(pfxOf(p.id)).get('quest', null);
+    const sub = q && !q.keepTQ ? Coach.GOALS[q.goal].label + ' · ' + q.weeks + ' sem.' : 'Programme TrailQuest Duchesnay';
+    return `<div class="prow"><div class="t"><b>${esc(p.name)}</b>${p.id === PID ? ' <span style="display:inline;color:var(--acc)">· actif</span>' : ''}<span>${esc(sub)}</span></div>
+      ${p.id === PID ? '' : `<button data-sw="${p.id}">Choisir</button>`}<button data-ed="${p.id}">Modifier</button>${p.id === 'main' ? '' : `<button data-del="${p.id}">✕</button>`}</div>`;
+  }).join('');
+  $('profList').querySelectorAll('[data-sw]').forEach(b => b.onclick = () => switchProfile(b.dataset.sw));
+  $('profList').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { $('profSheet').classList.add('hide'); openQuest(b.dataset.ed); });
+  $('profList').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const p = profiles.find(x => x.id === b.dataset.del);
+    if (!confirm('Supprimer le profil de ' + p.name + ' et toute sa progression ?')) return;
+    const pfx = pfxOf(p.id); try { Object.keys(localStorage).filter(k => k.startsWith(pfx)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    profiles = profiles.filter(x => x.id !== p.id); gstore.set('profiles', profiles);
+    if (p.id === PID) switchProfile('main'); else renderProfList();
+  });
+}
+$('btnProf').onclick = () => { if (run.w || race.active) return toast('Termine d\'abord la séance en cours.'); renderProfList(); $('profSheet').classList.remove('hide'); };
+$('btnProfClose').onclick = () => $('profSheet').classList.add('hide');
+$('btnNewProf').onclick = () => { $('profSheet').classList.add('hide'); openQuest(null); };
+
+function openQuest(id) {
+  const isNew = !id, p = isNew ? { id: 'p' + Date.now().toString(36), name: '' } : profiles.find(x => x.id === id);
+  const st = makeStore(pfxOf(p.id)), q0 = st.get('quest', null) || {};
+  const isTQ = p.id === 'main' && (!q0.goal || q0.keepTQ);
+  const days = q0.days || [1, 3, 5];
+  const opt = (v, l, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${esc(l)}</option>`;
+  $('questBox').innerHTML = `<h3>${isNew ? 'Nouveau profil' : 'Profil de ' + esc(p.name)}</h3>
+    <div class="qh">Quelques questions pour bâtir un plan sur mesure. Tout reste sur cet appareil.</div>
+    <label class="ql">Prénom</label><input id="qName" value="${esc(p.name)}" placeholder="Ex. : Alex">
+    ${p.id === 'main' ? `<label class="ql" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="qTQ" style="width:auto" ${isTQ ? 'checked' : ''}> Garder le programme TrailQuest Duchesnay</label>` : ''}
+    <div id="qBody">
+    <h4>Objectif</h4>
+    <label class="ql">Ce que tu veux accomplir</label><select id="qGoal">${Object.entries(Coach.GOALS).map(([k, g]) => opt(k, g.label, (q0.goal || '10k') === k)).join('')}</select>
+    <label class="ql">Date de l'objectif (facultatif)</label><input type="date" id="qDate" value="${q0.goalDate || ''}">
+    <label class="ql">Sinon, durée du plan</label><select id="qWeeks">${[6, 8, 10, 12, 16, 20, 24].map(n => opt(n, n + ' semaines', (q0.weeks || 12) === n)).join('')}</select>
+    <h4>Ton point de départ</h4>
+    <label class="ql">Niveau actuel</label><select id="qLevel">${Coach.LEVELS.map((l, k) => opt(k, l, (q0.level ?? 1) === k)).join('')}</select>
+    <label class="ql">Temps sur 5 km (facultatif)</label><input id="qT5" inputmode="numeric" placeholder="mm:ss, ex. 28:30" value="${q0.t5 ? fmtTime(q0.t5) : ''}">
+    <div class="qh">Sert à calculer tes allures. Sans temps, on estime d'après ton niveau ; tu pourras les corriger dans Réglages.</div>
+    <h4>Ton horaire</h4>
+    <label class="ql">Jours d'entraînement sur le tapis (2 à 5)</label>
+    <div class="days7">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, k) => `<label>${d}<input type="checkbox" data-day="${k}" ${days.includes(k) ? 'checked' : ''}></label>`).join('')}</div>
+    <label class="ql">Durée maximale d'une séance</label><select id="qMax">${[30, 45, 60, 75, 90, 120, 150].map(n => opt(n, n + ' min', (q0.maxMin || 60) === n)).join('')}</select>
+    </div>
+    <div class="row" style="margin-top:16px"><button id="qCancel">Annuler</button><button class="primary" id="qSave">${isNew ? 'Créer le profil' : 'Enregistrer'}</button></div>
+    <div class="qh" style="margin-top:10px">Ce plan est un guide général, pas un avis médical. En cas de douleur, de problème de santé ou de grossesse, parles-en d'abord à un professionnel.</div>`;
+  const syncTQ = () => { const on = $('qTQ') && $('qTQ').checked; $('qBody').style.display = on ? 'none' : ''; };
+  if ($('qTQ')) { $('qTQ').onchange = syncTQ; syncTQ(); }
+  $('qCancel').onclick = () => $('questSheet').classList.add('hide');
+  $('qSave').onclick = () => {
+    const name = $('qName').value.trim(); if (!name) return toast('Entre un prénom.');
+    if ($('qTQ') && $('qTQ').checked) { st.set('quest', { ...q0, keepTQ: true }); return saveProf(p, name, isNew); }
+    const dsel = [...document.querySelectorAll('[data-day]')].filter(x => x.checked).map(x => +x.dataset.day);
+    if (dsel.length < 2 || dsel.length > 5) return toast('Choisis de 2 à 5 jours.');
+    const t5 = $('qT5').value.trim() ? parseDur($('qT5').value) : null;
+    if (t5 != null && (t5 < 12 * 60 || t5 > 75 * 60)) return toast('Temps sur 5 km entre 12 et 75 minutes, au format mm:ss.');
+    const start = Coach.mondayISO(new Date()), goalDate = $('qDate').value || null;
+    let weeks = +$('qWeeks').value;
+    if (goalDate) { weeks = Math.ceil((Date.parse(goalDate) - Date.parse(start) + 86400000) / (7 * 86400000)); if (weeks < 4) return toast('La date de l\'objectif doit être dans au moins 4 semaines.'); weeks = Math.min(40, weeks); }
+    const q = { id: p.id, goal: $('qGoal').value, level: +$('qLevel').value, t5, days: dsel, maxMin: +$('qMax').value, weeks, start, goalDate };
+    if (q.goal === 'debut' && q.level >= 2) q.level = 1;
+    st.set('quest', q);
+    // allures calculées (uniquement si le profil est nouveau ou si la personne le confirme)
+    const sset = st.get('settings', {}), newP = Coach.paces(q);
+    if (isNew || !sset.p || confirm('Recalculer les allures de ' + name + ' à partir de ces réponses ?')) { sset.p = newP; st.set('settings', sset); st.set('rating', null); }
+    saveProf(p, name, isNew);
+  };
+  $('questSheet').classList.remove('hide');
+}
+function saveProf(p, name, isNew) {
+  p.name = name;
+  if (isNew) profiles.push(p);
+  gstore.set('profiles', profiles);
+  if (isNew || p.id === PID) switchProfile(p.id);
+  else { $('questSheet').classList.add('hide'); toast('Profil enregistré.'); }
+}
+renderProfChip();
 
 $('bleHint').textContent = navigator.bluetooth ? "Allume le tapis, puis choisis-le dans la liste (souvent « I_TL… »). Ferme l'app iFit avant, sinon elle garde la connexion."
   : "Bluetooth web non disponible ici. Sur iPhone ou iPad, ouvre cette page dans l'app gratuite Bluefy. Le mode démo marche partout.";
