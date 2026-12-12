@@ -154,6 +154,18 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 .toggle{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.toggle:first-child{border-top:0}
 .toggle span{flex:1}.toggle small{display:block;color:var(--mut);font-size:12px}
 .toggle input{width:26px;height:26px;flex:none;accent-color:var(--acc)}
+body.focus #tabs,body.focus main>section:not(#live),body.focus #notice{display:none!important}
+body.focus .m .v{font-size:46px}body.focus .segnow .big{font-size:64px}body.focus #segTarget{font-size:20px;color:var(--tx);font-weight:650}
+body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm{font-size:20px}body.focus .next{font-size:15px}body.focus .ctrl button{padding:16px 0;font-size:17px}
+#btnFocus{display:block;margin:10px auto 0;background:none;color:var(--mut);font-size:14px;padding:8px 12px}
+@media (min-width:820px) and (orientation:landscape){
+  body.focus main{max-width:1180px}
+  body.focus #live .card{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start}
+  body.focus #live .metrics{grid-column:1;grid-row:1/span 6;grid-template-columns:1fr 1fr;gap:14px}
+  body.focus #live .m{padding:26px 20px}body.focus #live .m .v{font-size:64px}
+  body.focus #live .card>*:not(.metrics){grid-column:2}
+  body.focus #live .seg{margin-top:0}
+}
 .endBig{font-size:44px;font-weight:800;text-align:center;line-height:1.1;margin:4px 0 2px}
 .endSub{text-align:center;color:var(--mut);font-size:14px;margin-bottom:12px}
 .endNote{font-size:14px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#14171a}
@@ -198,6 +210,7 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
     </div>
     <div class="row" style="margin-top:8px"><button id="btnPause" disabled>Pause</button><button id="btnSkip" disabled>Segment suivant</button></div>
     <button class="danger stop" id="btnStop">STOP</button>
+    <button id="btnFocus" class="hide"></button>
   </div>
 </section>
 
@@ -1208,7 +1221,7 @@ $('btnNew').onclick = () => openEditor(null);
 $('edAdd').onclick = () => { const l = edW.segs[edW.segs.length - 1] || { d: 60, s: 6, i: 0 }; edW.segs.push({ ...l }); drawRows(); };
 $('edRepeat').onclick = () => { if (edW.segs.length >= 2) { edW.segs.push(...edW.segs.slice(-2).map(s => ({ ...s }))); drawRows(); } };
 $('edCancel').onclick = () => $('editor').classList.add('hide');
-$('edDelete').onclick = () => { custom = custom.filter(c => c.id !== edW.id); store.set('workouts', custom); $('editor').classList.add('hide'); renderList(); };
+$('edDelete').onclick = () => { if (!confirm('Supprimer « ' + edW.name + ' » ? C\'est définitif.')) return; custom = custom.filter(c => c.id !== edW.id); store.set('workouts', custom); $('editor').classList.add('hide'); renderList(); };
 $('edSave').onclick = () => {
   edW.name = $('edName').value.trim() || 'Mon entraînement'; edW.segs = edW.segs.filter(s => s.d > 0);
   if (!edW.segs.length) return toast('Ajoute au moins un segment.');
@@ -1595,7 +1608,7 @@ const curSeg = () => run.w && run.w.segs[run.idx];
 const segSpeed = s => s.s + run.adjS, segInc = s => s.i + run.adjI;
 async function startWorkout(w) {
   if (!ctl.ready || run.w) return;
-  Object.assign(run, { w, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, adjS: 0, adjI: 0, cd: -1, kmSaid: 0, kmT: 0, waterSaid: 0 });
+  Object.assign(run, { w, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, adjS: 0, adjI: 0, cd: -1, kmSaid: 0, kmT: 0, waterSaid: 0, unfocus: false });
   Voice.unlock();
   wake(true); render(); renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1651,7 +1664,8 @@ function render() {
   $('vDplus').textContent = Math.round(run.dplus) + ' m';
   const s = curSeg();
   if (run.w && s) {
-    $('segName').textContent = run.w.name + ' · ' + (run.idx + 1) + '/' + run.w.segs.length;
+    const remain = run.w.segs.slice(run.idx).reduce((a, x) => a + x.d, 0) - run.segT;
+    $('segName').textContent = run.w.name + ' · ' + (run.idx + 1) + '/' + run.w.segs.length + ' · fin dans ' + fmtTime(remain);
     $('segLabel').textContent = s.n || '';
     $('segLeft').textContent = fmtTime(s.d - run.segT);
     $('segTarget').innerHTML = fmt1(toDisp(clampS(segSpeed(s)))) + ' ' + uS() + '<br>' + fmt1(clampI(segInc(s))) + ' %';
@@ -1665,6 +1679,8 @@ function render() {
     $('segLabel').textContent = ''; $('segLeft').textContent = '–'; $('segTarget').textContent = ''; $('segBar').style.width = 0; $('segNext').textContent = ''; $('prof').innerHTML = '';
     $('btnPause').textContent = 'Pause';
   }
+  document.body.classList.toggle('focus', !!run.w && !run.unfocus);
+  $('btnFocus').classList.toggle('hide', !run.w); $('btnFocus').textContent = run.unfocus ? 'Agrandir l\'affichage' : 'Afficher le programme et les onglets';
   $('btnPause').disabled = !run.w || !ctl.ready; $('btnSkip').disabled = !run.w || !ctl.ready || run.paused;
   for (const id of ['spDown', 'spUp', 'inDown', 'inUp']) $(id).disabled = !run.w || run.paused || !ctl.ready;
   if (ctl.lim) $('sLimits').textContent = fmt1(toDisp(ctl.lim.minS)) + '–' + fmt1(toDisp(ctl.lim.maxS)) + ' ' + uS() + ', ' + ctl.lim.minI + '–' + ctl.lim.maxI + ' %';
@@ -1678,6 +1694,7 @@ $('btnPause').onclick = () => {
   else { run.paused = false; run.wasRunning = false; queue.push(async () => { await startBelt(); const s = curSeg(); await setTarget(segSpeed(s), segInc(s)); lastT = performance.now(); run.wasRunning = true; }); }
   render();
 };
+$('btnFocus').onclick = () => { run.unfocus = !run.unfocus; render(); if (!run.unfocus) window.scrollTo({ top: 0, behavior: 'smooth' }); };
 $('btnSkip').onclick = () => { if (run.w) run.segT = curSeg().d; };
 const nudge = (ds, di) => { if (!run.w) return; run.adjS += ds; run.adjI += di; const s = curSeg(); queue.push(() => setTarget(segSpeed(s), segInc(s))); render(); };
 $('spUp').onclick = () => nudge(settings.stepKmh, 0); $('spDown').onclick = () => nudge(-settings.stepKmh, 0);
