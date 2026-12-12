@@ -1277,6 +1277,8 @@ $('edSave').onclick = () => {
 function renderAll() { renderProgram(); renderList(); renderToday(); if (typeof renderRaces === 'function') renderRaces(); }
 
 /* ---------------- Annonces vocales (optionnelles) ---------------- */
+// les extras (voix, rappels, sauvegarde de reprise) ne doivent jamais faire planter la boucle du tapis
+function safe(f) { try { f(); } catch (e) { try { log('extra : ' + (e && e.message)); } catch (e2) {} } }
 const Voice = {
   v: null, last: 0,
   ok() { return !!settings.voice && 'speechSynthesis' in window; },
@@ -1714,18 +1716,18 @@ async function startWorkout(w) {
   Voice.unlock(); partial = null; showPartial();
   wake(true); render(); renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  queue.push(async () => { toast('Démarrage du tapis… tiens-toi prêt.'); await startBelt(); const s = curSeg(); await setTarget(segSpeed(s), segInc(s)); lastT = performance.now(); run.wasRunning = true; Voice.say(segSpeech(s, true)); });
+  queue.push(async () => { toast('Démarrage du tapis… tiens-toi prêt.'); await startBelt(); const s = curSeg(); await setTarget(segSpeed(s), segInc(s)); lastT = performance.now(); run.wasRunning = true; safe(() => Voice.ok() && Voice.say(segSpeech(s, true))); });
 }
 function endWorkout(ok) {
   const was3D = w3.on, w = run.w; clearResume(); run.w = null; run.paused = false; wake(false);
   queue.push(() => stopBelt(false));
   endWorkout3D(ok);
   if (ok && w) {
-    Voice.say('Bravo ! Séance terminée. ' + sayNum(toDisp(run.dist)) + (isMph() ? ' milles' : (toDisp(run.dist) >= 2 ? ' kilomètres' : ' kilomètre')) + ' en ' + sayDur(run.total) + '.', true);
+    safe(() => Voice.say('Bravo ! Séance terminée. ' + sayNum(toDisp(run.dist)) + (isMph() ? ' milles' : (toDisp(run.dist) >= 2 ? ' kilomètres' : ' kilomètre')) + ' en ' + sayDur(run.total) + '.', true));
     const demo = isDemo(), h = store.get('history', []);
     const res = { sec: Math.round(run.total), km: +run.dist.toFixed(2), dplus: Math.round(run.dplus), demo, recs: [] };
     const prev = h.find(x => (w.id && x.id === w.id) || x.name === w.name);
-    if (h.length >= 3) { const r = recordsOf(h); if (res.km > r.km.km) res.recs.push('plus longue distance'); if (res.dplus > r.dplus.dplus && res.dplus >= 50) res.recs.push('plus gros D+'); if (res.sec > r.sec.sec) res.recs.push('plus long effort'); }
+    if (h.length >= 3) try { const r = recordsOf(h); if (res.km > r.km.km) res.recs.push('plus longue distance'); if (res.dplus > r.dplus.dplus && res.dplus >= 50) res.recs.push('plus gros D+'); if (res.sec > r.sec.sec) res.recs.push('plus long effort'); } catch (e) {}
     if (!demo) {
       if (w.id && /^(tq|gp)-/.test(w.id)) { done[w.id] = new Date().toISOString(); store.set('done', done); }
       res.date = new Date().toISOString();
@@ -1752,14 +1754,14 @@ function tick() {
         run.segT -= curSeg().d; run.idx++; changed = true;
         if (run.idx >= run.w.segs.length) { endWorkout(true); return; }
       }
-      if (changed) { const n = curSeg(); queue.push(() => setTarget(segSpeed(n), segInc(n))); beep(); if (dt <= 2.5) Voice.say((run.idx === run.w.segs.length - 1 ? 'Dernier segment. ' : '') + segSpeech(n), true); }
-      workoutCues(dt);
+      if (changed) { const n = curSeg(); queue.push(() => setTarget(segSpeed(n), segInc(n))); beep(); if (dt <= 2.5) safe(() => Voice.ok() && Voice.say((run.idx === run.w.segs.length - 1 ? 'Dernier segment. ' : '') + segSpeech(n), true)); }
+      safe(() => workoutCues(dt));
     } else if (run.wasRunning && !running && !run.paused && queue.length === 0) {
       run.paused = true; log('tapis arrêté depuis la console ou la clé de sécurité'); toast("Le tapis s'est arrêté. Entraînement en pause.", 5000);
     }
   }
   workout3DTick();
-  saveResume();
+  safe(saveResume);
   render();
 }
 /* ---------- Reprise après une fermeture imprévue de la page ---------- */
@@ -1937,7 +1939,7 @@ function raceTick(dt) {
   if (!race.active) return;
   if (race.state === 'count') {
     race.cd -= dt; $('aCount').textContent = Math.max(1, Math.ceil(race.cd));
-    const cdi = Math.max(1, Math.ceil(race.cd)); if (cdi <= 3 && race.cdSaid !== cdi && race.cd > 0) { race.cdSaid = cdi; Voice.say(String(cdi), true); }
+    const cdi = Math.max(1, Math.ceil(race.cd)); if (cdi <= 3 && race.cdSaid !== cdi && race.cd > 0) { race.cdSaid = cdi; safe(() => Voice.say(String(cdi), true)); }
     if (race.cd <= 0) {
       race.state = 'start'; $('aCount').textContent = 'GO'; Voice.say('Partez !', true); setTimeout(() => $('aCount').classList.add('hide'), 900);
       queue.push(async () => { await startBelt(); const inc = incAt(0); await setTarget(race.setS, inc); race.lastInc = inc; race.lastSentS = race.setS; race.lastSendT = 0; race.state = 'run'; lastT = performance.now(); });
@@ -1967,7 +1969,7 @@ function raceTick(dt) {
         if (wantS != null) { race.setS = wantS; race.lastSentS = wantS; race.lastSendT = race.t; }
         queue.push(() => setTarget(wantS, incChange ? inc : null));
       }
-      raceCues(dt);
+      safe(() => raceCues(dt));
       if (race.d >= race.course.D) finishRace();
     } else if (!race.paused && ctl.mode !== 2 && queue.length === 0) { race.paused = true; toast('Le tapis s\'est arrêté : course en pause.'); }
   }
@@ -2048,7 +2050,7 @@ function finishRace() {
   queue.length = 0; queue.push(() => setTarget(Math.min(4, clampS(4)), 0));
   beep(); setTimeout(beep, 400);
   const rows = finishRows(myTime), me = rows.find(r => r.id === 'me');
-  Voice.say('Arrivée ! Tu termines ' + (me.rank === 1 ? 'premier' : 'au ' + sayOrd(me.rank) + ' rang') + ', en ' + sayDur(myTime) + '.', true);
+  safe(() => Voice.say('Arrivée ! Tu termines ' + (me.rank === 1 ? 'premier' : 'au ' + sayOrd(me.rank) + ' rang') + ', en ' + sayDur(myTime) + '.', true));
   // ton niveau : vitesse à plat équivalente
   const old = getRating(), eq = Race.equivalentV0(race.course, myTime, maxI());
   let newRating = old;
