@@ -1319,6 +1319,10 @@ function workoutCues(dt) {
     if (!(left <= 6 && n)) Voice.say(k + (isMph() ? (k > 1 ? ' milles' : ' mille') : ' kilomètre' + (k > 1 ? 's' : '')) + '. Dernier en ' + sayDur(lap) + '.');
   }
   const tot = run.w.segs.reduce((a, x) => a + x.d, 0);
+  if (tot >= 20 * 60) {
+    if (!run.halfSaid && run.total >= tot / 2) { run.halfSaid = true; if (left > 8 && run.total < tot / 2 + 30) Voice.say('Mi-parcours. Belle job, continue comme ça.'); }
+    if (!run.fiveSaid && tot - run.total <= 300 && tot - run.total > 290) { run.fiveSaid = true; if (left > 8) Voice.say('Encore 5 minutes.'); }
+  }
   if (settings.water && tot >= 45 * 60) {
     const m = Math.floor(run.total / 1200);
     if (m > (run.waterSaid || 0) && tot - run.total > 300) { run.waterSaid = m; toast('💧 Pense à boire quelques gorgées.', 6000); Voice.say('Pense à boire quelques gorgées.'); }
@@ -1693,7 +1697,7 @@ const curSeg = () => run.w && run.w.segs[run.idx];
 const segSpeed = s => s.s + run.adjS, segInc = s => s.i + run.adjI;
 async function startWorkout(w) {
   if (!ctl.ready || run.w) return;
-  Object.assign(run, { w, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, adjS: 0, adjI: 0, cd: -1, kmSaid: 0, kmT: 0, waterSaid: 0, unfocus: false });
+  Object.assign(run, { w, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, adjS: 0, adjI: 0, cd: -1, kmSaid: 0, kmT: 0, waterSaid: 0, unfocus: false, halfSaid: false, fiveSaid: false });
   Voice.unlock(); partial = null; showPartial();
   wake(true); render(); renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
