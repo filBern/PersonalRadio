@@ -1,0 +1,225 @@
+// Monde 3D de course (three.js) : sentier, relief, forêt, coureurs, caméra derrière le joueur.
+import * as THREE from './three.module.min.js';
+
+const STEP = 4; // m entre deux points du tracé
+function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) ^ Math.imul(s ^ (s >>> 13), 3266489917)) >>> 0) / 4294967296; }
+function hash(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+
+function textSprite(text, { size = 46, color = '#fff', bg = 'rgba(15,18,20,.72)', w = 512, h = 96, scale = 1 } = {}) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d');
+  g.font = `600 ${size}px -apple-system, Segoe UI, Roboto, sans-serif`;
+  const tw = Math.min(w - 8, g.measureText(text).width + 36);
+  g.fillStyle = bg; const x = (w - tw) / 2; g.beginPath(); g.roundRect ? g.roundRect(x, 8, tw, h - 16, 26) : g.rect(x, 8, tw, h - 16); g.fill();
+  g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true }));
+  sp.scale.set(2.4 * scale * w / 512, 2.4 * scale * h / 512, 1);
+  return sp;
+}
+
+function makeRunner(color, { ghost = false } = {}) {
+  const g = new THREE.Group();
+  const mat = c => ghost ? new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.33, depthWrite: false }) : new THREE.MeshLambertMaterial({ color: c });
+  const shirt = mat(color), skin = mat(0xe0b89a), shorts = mat(0x24282e), shoe = mat(0xf2f2f2);
+  const box = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  const torso = box(0.42, 0.62, 0.24, shirt); torso.position.y = 1.22; g.add(torso);
+  const hips = box(0.4, 0.22, 0.24, shorts); hips.position.y = 0.86; g.add(hips);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), skin); head.position.y = 1.7; g.add(head);
+  const legs = [], arms = [];
+  for (const side of [-1, 1]) {
+    const hip = new THREE.Group(); hip.position.set(side * 0.11, 0.84, 0);
+    const thigh = box(0.15, 0.44, 0.16, side < 0 ? shorts : shorts); thigh.position.y = -0.2; hip.add(thigh);
+    const knee = new THREE.Group(); knee.position.y = -0.42; hip.add(knee);
+    const shin = box(0.12, 0.42, 0.13, skin); shin.position.y = -0.21; knee.add(shin);
+    const foot = box(0.13, 0.08, 0.26, shoe); foot.position.set(0, -0.44, 0.06); knee.add(foot);
+    g.add(hip); legs.push({ hip, knee });
+    const sh = new THREE.Group(); sh.position.set(side * 0.27, 1.48, 0);
+    const arm = box(0.1, 0.5, 0.11, skin); arm.position.y = -0.24; sh.add(arm); g.add(sh); arms.push(sh);
+  }
+  g.userData = { legs, arms, phase: Math.random() * 6.28 };
+  return g;
+}
+
+export class World3D {
+  constructor(container, opts = {}) {
+    this.el = container;
+    const now = opts.date || new Date(), month = now.getMonth(), hour = now.getHours();
+    this.winter = opts.winter != null ? opts.winter : (month <= 2 || month === 11);
+    this.dusk = opts.dusk != null ? opts.dusk : (hour >= 17 || hour < 7);
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(this.renderer.domElement);
+    this.scene = new THREE.Scene();
+    const sky = this.dusk ? 0x2c3a58 : (this.winter ? 0xc9d8e6 : 0x9cc7e8);
+    this.scene.background = new THREE.Color(sky);
+    this.scene.fog = new THREE.Fog(sky, 25, this.dusk ? 170 : 240);
+    this.camera = new THREE.PerspectiveCamera(62, 1, 0.1, 500);
+    const hemi = new THREE.HemisphereLight(this.dusk ? 0x8090b8 : 0xffffff, this.winter ? 0x9aa6b2 : 0x4a6a3a, this.dusk ? 0.9 : 1.6);
+    this.scene.add(hemi);
+    const sun = new THREE.DirectionalLight(this.dusk ? 0xffc59a : 0xfff4e0, this.dusk ? 0.6 : 1.6); sun.position.set(-40, 80, 30); this.scene.add(sun);
+    this.runners = new Map();
+    this.camPos = new THREE.Vector3(); this.camLook = new THREE.Vector3(); this.camInit = false;
+    this.resize = () => { const w = this.el.clientWidth || 1, h = this.el.clientHeight || 1; this.renderer.setSize(w, h); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); };
+    this.ro = new ResizeObserver(this.resize); this.ro.observe(container); this.resize();
+    this.focus = null; this.last = performance.now(); this.running = true;
+    const loop = () => { if (!this.running) return; this.frame(); this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  /* ---------- Tracé ---------- */
+  setCourse(course) {
+    this.course = course;
+    const n = Math.ceil(course.D / STEP) + 1, r = rng(hash(course.key || course.name || 'x'));
+    const P = this.P = { x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), h: new Float32Array(n), n };
+    const f1 = 0.002 + r() * 0.002, f2 = 0.006 + r() * 0.004, p1 = r() * 6.28, p2 = r() * 6.28, amp = 0.010 + r() * 0.006;
+    let x = 0, z = 0, head = 0, sec = 0; const S = course.sections;
+    for (let i = 0; i < n; i++) {
+      const d = i * STEP;
+      while (sec < S.length - 1 && S[sec + 1].d0 <= d) sec++;
+      const s = S[sec]; const y = s.y0 + (Math.min(d, course.D) - s.d0) * s.g / 100;
+      P.x[i] = x; P.y[i] = y; P.z[i] = z; P.h[i] = head;
+      head += (Math.sin(d * f1 + p1) * 0.7 + Math.sin(d * f2 + p2) * 0.5) * amp * STEP * 0.25;
+      x += Math.sin(head) * STEP; z += Math.cos(head) * STEP;
+    }
+    this.buildWorld(r);
+  }
+  at(d) { // position et direction sur le tracé
+    const P = this.P, f = Math.min(Math.max(d, -50), (P.n - 1) * STEP);
+    if (f < 0) { const h = P.h[0]; return { x: P.x[0] + Math.sin(h) * f, y: P.y[0], z: P.z[0] + Math.cos(h) * f, h }; }
+    const i = Math.min(P.n - 2, Math.floor(f / STEP)), t = f / STEP - i;
+    return { x: P.x[i] + (P.x[i + 1] - P.x[i]) * t, y: P.y[i] + (P.y[i + 1] - P.y[i]) * t, z: P.z[i] + (P.z[i + 1] - P.z[i]) * t, h: P.h[i] + (P.h[i + 1] - P.h[i]) * t };
+  }
+  buildWorld(r) {
+    if (this.world) { this.scene.remove(this.world); this.world.traverse(o => { o.geometry && o.geometry.dispose(); }); }
+    const W = this.world = new THREE.Group(); this.scene.add(W); this.chunks = [];
+    const P = this.P, CH = 100; // points par morceau (≈ 400 m)
+    const LAT = [-120, -60, -28, -12, -5, -1.7, 1.7, 5, 12, 28, 60, 120];
+    const groundCol = this.winter ? [0xf1f5f8, 0xdfe6ec] : [0x4f7a3a, 0x3f6a30];
+    const trailCol = this.winter ? 0xb9c3cc : 0x8a6b4a;
+    const nz = (i, j) => { const a = Math.sin(i * 0.11 + j * 1.7) + Math.sin(i * 0.037 + j * 0.53) * 1.6; return a; };
+    const trunkGeo = new THREE.CylinderGeometry(0.14, 0.2, 1.4, 6); trunkGeo.translate(0, 0.7, 0);
+    const coneGeo = new THREE.ConeGeometry(1.25, 4.2, 7); coneGeo.translate(0, 3.2, 0);
+    const capGeo = new THREE.ConeGeometry(0.7, 1.6, 7); capGeo.translate(0, 4.6, 0);
+    const birchGeo = new THREE.CylinderGeometry(0.1, 0.13, 5, 6); birchGeo.translate(0, 2.5, 0);
+    const leafGeo = new THREE.IcosahedronGeometry(1.4, 0); leafGeo.translate(0, 5, 0);
+    const mTrunk = new THREE.MeshLambertMaterial({ color: 0x5a3f2a }), mCone = new THREE.MeshLambertMaterial({ color: this.winter ? 0x2f5a3e : 0x2e5d32 });
+    const mCap = new THREE.MeshLambertMaterial({ color: 0xf4f7fa }), mBirch = new THREE.MeshLambertMaterial({ color: 0xe9e4da }), mLeaf = new THREE.MeshLambertMaterial({ color: this.winter ? 0xd9dee3 : 0x6f9a3a });
+    const gMat = new THREE.MeshLambertMaterial({ vertexColors: true }), tMat = new THREE.MeshLambertMaterial({ color: trailCol });
+    const c0 = new THREE.Color(groundCol[0]), c1 = new THREE.Color(groundCol[1]);
+    for (let a = 0; a < P.n - 1; a += CH) {
+      const b = Math.min(P.n - 1, a + CH), grp = new THREE.Group();
+      // sol
+      const pos = [], col = [], idx = [], tpos = [], tidx = [];
+      for (let i = a; i <= b; i++) {
+        const h = P.h[i], nx = Math.cos(h), nzv = -Math.sin(h);
+        LAT.forEach((l, j) => {
+          const far = Math.abs(l);
+          const y = P.y[i] - 0.05 + (far > 2 ? (nz(i, j) * 0.6 + 0.8) * Math.min(far, 60) * 0.12 + (far > 30 ? Math.sin(i * 0.02 + j) * far * 0.18 : 0) : 0);
+          pos.push(P.x[i] + nx * l, y, P.z[i] + nzv * l);
+          const c = (nz(i * 3, j) > 0 ? c0 : c1); col.push(c.r, c.g, c.b);
+        });
+        for (const l of [-1.45, 1.45]) tpos.push(P.x[i] + nx * l, P.y[i] + 0.02, P.z[i] + nzv * l);
+        if (i < b) {
+          const k = (i - a) * LAT.length, k2 = k + LAT.length;
+          for (let j = 0; j < LAT.length - 1; j++) idx.push(k + j, k2 + j, k + j + 1, k + j + 1, k2 + j, k2 + j + 1);
+          const t = (i - a) * 2; tidx.push(t, t + 2, t + 1, t + 1, t + 2, t + 3);
+        }
+      }
+      const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); gg.setIndex(idx); gg.computeVertexNormals();
+      const ground = new THREE.Mesh(gg, gMat); ground.material.side = THREE.DoubleSide; grp.add(ground);
+      const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(tpos, 3)); tg.setIndex(tidx); tg.computeVertexNormals();
+      const trail = new THREE.Mesh(tg, tMat); trail.material.side = THREE.DoubleSide; grp.add(trail);
+      // arbres
+      const firs = [], birches = []; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), v = new THREE.Vector3();
+      for (let i = a; i < b; i += 1) {
+        for (let s = 0; s < 3; s++) {
+          if (r() > 0.75) continue;
+          const side = r() < 0.5 ? -1 : 1, lat = side * (3 + Math.pow(r(), 1.6) * 45);
+          const h = P.h[i], far = Math.abs(lat);
+          const jj = LAT.findIndex(l => l >= lat); const y = P.y[i] - 0.1 + (far > 2 ? (nz(i, Math.max(0, jj)) * 0.6 + 0.8) * Math.min(far, 60) * 0.12 * 0.85 : 0);
+          v.set(P.x[i] + Math.cos(h) * lat + (r() - 0.5) * 3, y, P.z[i] - Math.sin(h) * lat + (r() - 0.5) * 3);
+          const s2 = 0.7 + r() * 0.9; sc.set(s2, s2 * (0.85 + r() * 0.5), s2); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28);
+          m4.compose(v, q, sc); (r() < 0.78 ? firs : birches).push(m4.clone());
+        }
+      }
+      const inst = (geo, mtl, arr) => { if (!arr.length) return; const im = new THREE.InstancedMesh(geo, mtl, arr.length); arr.forEach((m, k) => im.setMatrixAt(k, m)); im.computeBoundingSphere(); grp.add(im); };
+      inst(trunkGeo, mTrunk, firs); inst(coneGeo, mCone, firs); if (this.winter) inst(capGeo, mCap, firs);
+      inst(birchGeo, mBirch, birches); inst(leafGeo, mLeaf, birches);
+      grp.userData.d0 = a * STEP; grp.userData.d1 = b * STEP;
+      W.add(grp); this.chunks.push(grp);
+    }
+    // bornes kilométriques, départ et arrivée
+    const post = new THREE.MeshLambertMaterial({ color: 0x6b4a2b });
+    const km = Math.floor(this.course.D / 1000);
+    for (let k = 1; k <= km; k++) {
+      const p = this.at(k * 1000); if (k * 1000 > this.course.D - 50) break;
+      const s = textSprite('km ' + k, { size: 52, scale: 1.2 }); const lat = 2.4;
+      s.position.set(p.x + Math.cos(p.h) * lat, p.y + 2.2, p.z - Math.sin(p.h) * lat); W.add(s);
+      const pole = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.8, 0.12), post); pole.position.set(s.position.x, p.y + 0.9, s.position.z); W.add(pole);
+    }
+    const arch = (d, txt, color) => {
+      const p = this.at(d), g = new THREE.Group(); const m = new THREE.MeshLambertMaterial({ color });
+      for (const side of [-1, 1]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.6, 0.3), m); c.position.set(side * 2.4, 1.8, 0); g.add(c); }
+      const bar = textSprite(txt, { size: 54, bg: color, scale: 2 }); bar.position.set(0, 3.7, 0); g.add(bar);
+      g.position.set(p.x, p.y, p.z); g.rotation.y = p.h; W.add(g);
+    };
+    arch(0, 'DÉPART', '#c0392b'); arch(this.course.D, 'ARRIVÉE', '#1e8449');
+  }
+
+  /* ---------- Coureurs ---------- */
+  setRunners(list) { // [{id,name,color,player,ghost,lane}]
+    for (const [, r] of this.runners) this.scene.remove(r.obj);
+    this.runners.clear();
+    list.forEach((def, k) => {
+      const obj = makeRunner(def.color || '#ccc', { ghost: def.ghost });
+      const LANES = [-0.7, 0.7, -1.15, 1.15, -0.4, 0.4]; const lane = def.lane != null ? def.lane : (def.player ? 0 : LANES[(k - 1 + LANES.length) % LANES.length]);
+      let label = null;
+      if (!def.player) { label = textSprite(def.name, { size: 44, scale: 0.75, color: def.ghost ? '#ddd' : '#fff' }); label.position.y = 2.25; obj.add(label); }
+      this.scene.add(obj);
+      this.runners.set(def.id, { def, obj, label, lane, d: 0, v: 0, shown: 0 });
+    });
+  }
+  // appelé par le jeu (≈4 fois par seconde) : distance et vitesse de chaque coureur
+  update(states, focusId) {
+    const now = performance.now();
+    for (const s of states) { const r = this.runners.get(s.id); if (!r) continue; if (Math.abs(s.d - r.shown) > 80) r.shown = s.d; r.d = s.d; r.v = s.v || 0; r.t = now; r.paused = !!s.paused; }
+    if (focusId) this.focus = focusId;
+  }
+  frame() {
+    const now = performance.now(), dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
+    if (!this.P) { this.renderer.render(this.scene, this.camera); return; }
+    let focus = null;
+    for (const [id, r] of this.runners) {
+      // extrapolation douce entre deux mises à jour
+      const target = r.d + (r.paused ? 0 : r.v / 3.6 * Math.min(0.6, (now - (r.t || now)) / 1000));
+      r.shown += (target - r.shown) * Math.min(1, dt * 6);
+      const d = r.shown, p = this.at(d), lat = r.lane;
+      r.obj.position.set(p.x + Math.cos(p.h) * lat, p.y, p.z - Math.sin(p.h) * lat);
+      r.obj.rotation.y = p.h;
+      const u = r.obj.userData, v = r.v;
+      const cad = v > 0.5 ? (v < 6.3 ? 1.7 : 2.55 + (v - 8) * 0.05) : 0, amp = v > 0.5 ? (v < 6.3 ? 0.45 : Math.min(0.95, 0.55 + v * 0.03)) : 0;
+      u.phase += dt * cad * Math.PI * 2;
+      const s = Math.sin(u.phase);
+      u.legs[0].hip.rotation.x = s * amp; u.legs[1].hip.rotation.x = -s * amp;
+      u.legs[0].knee.rotation.x = Math.max(0, -Math.cos(u.phase)) * amp * 1.3; u.legs[1].knee.rotation.x = Math.max(0, Math.cos(u.phase)) * amp * 1.3;
+      u.arms[0].rotation.x = -s * amp * 0.8; u.arms[1].rotation.x = s * amp * 0.8;
+      r.obj.position.y += Math.abs(Math.cos(u.phase)) * 0.05 * (v > 6.3 ? 1 : 0.3);
+      if (id === this.focus) focus = r;
+    }
+    if (focus) {
+      const d = focus.shown, back = this.at(d - 6.5), ahead = this.at(d + 14);
+      const tp = new THREE.Vector3(back.x, Math.max(back.y, this.at(d).y) + 2.7, back.z), tl = new THREE.Vector3(ahead.x, ahead.y + 1.1, ahead.z);
+      if (!this.camInit) { this.camPos.copy(tp); this.camLook.copy(tl); this.camInit = true; }
+      this.camPos.lerp(tp, Math.min(1, dt * 3)); this.camLook.lerp(tl, Math.min(1, dt * 3));
+      this.camera.position.copy(this.camPos); this.camera.lookAt(this.camLook);
+      for (const c of this.chunks) c.visible = c.userData.d1 > d - 120 && c.userData.d0 < d + 420;
+      for (const [id, r] of this.runners) if (r.label) { const gap = Math.abs(r.shown - d); r.label.visible = gap < 60; }
+    }
+    this.renderer.render(this.scene, this.camera);
+  }
+  dispose() { this.running = false; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.renderer.dispose(); this.renderer.domElement.remove(); }
+}
+window.World3D = World3D;
+window.dispatchEvent(new Event('world3d-ready'));
