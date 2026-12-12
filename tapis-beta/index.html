@@ -238,6 +238,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   <button data-t="prog" class="on">Programme</button><button data-t="race">Courses</button><button data-t="lib">Séances</button><button data-t="hist">Journal</button><button data-t="set">Réglages</button>
 </nav>
 
+<p class="hint" id="connHint" style="margin:-4px 4px 12px">Les boutons Démarrer s'activent une fois le tapis connecté (ou en mode démo), tout en haut.</p>
 <section id="t-prog">
   <div class="planHead" id="planHead"></div>
   <div class="wk"><button id="wkPrev">‹</button><div class="t"><b id="wkTitle"></b><span id="wkSub"></span></div><button id="wkNext">›</button></div>
@@ -1805,6 +1806,7 @@ function render() {
     $('btnPause').textContent = 'Pause'; $('btnPause').classList.remove('primary');
   }
   document.body.classList.toggle('focus', !!run.w && !run.unfocus);
+  $('connHint').classList.toggle('hide', !!ctl.ready);
   const idle = !run.w && ctl.ready && !!$('todayBox').innerHTML;
   $('todayBox').classList.toggle('hide', !idle); document.querySelector('#live .seg').classList.toggle('hide', idle);
   document.querySelector('#live .ctrl').classList.toggle('hide', idle); $('pauseRow').classList.toggle('hide', idle);
