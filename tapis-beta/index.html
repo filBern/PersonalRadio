@@ -1140,8 +1140,8 @@ function applyUnits() {
 }
 $('sUnit').onchange = e => { settings.unit = e.target.value; saveSettings(); applyUnits(); };
 $('sMax').onchange = e => { const v = fromDisp(num(e.target.value)); if (v > 0) settings.maxKmh = v; saveSettings(); rebuildProgram(); applyUnits(); };
-$('sStep').onchange = e => { const v = fromDisp(num(e.target.value)); if (v > 0 && v <= 3) settings.stepKmh = v; saveSettings(); applyUnits(); };
-document.querySelectorAll('[data-p]').forEach(inp => inp.onchange = () => { const v = fromDisp(num(inp.value)); if (v >= 2 && v <= 22) settings.p[inp.dataset.p] = v; saveSettings(); rebuildProgram(); applyUnits(); toast('Programme recalculé avec tes allures.'); });
+$('sStep').onchange = e => { const v = fromDisp(num(e.target.value)); if (v > 0 && v <= 3) settings.stepKmh = v; else toast('Pas invalide : entre 0,1 et ' + fmt1(toDisp(3)) + ' ' + uS() + '.'); saveSettings(); applyUnits(); };
+document.querySelectorAll('[data-p]').forEach(inp => inp.onchange = () => { const v = fromDisp(num(inp.value)); if (!(v >= 2 && v <= 22)) { applyUnits(); return toast('Allure invalide : entre ' + fmt1(toDisp(2)) + ' et ' + fmt1(toDisp(22)) + ' ' + uS() + '.'); } settings.p[inp.dataset.p] = v; saveSettings(); rebuildProgram(); applyUnits(); toast('Programme recalculé avec tes allures.'); });
 
 /* ---------------- Onglets ---------------- */
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
