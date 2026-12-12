@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#101214">
-<title>Tapis</title>
+<title>Tapis · TrailQuest</title>
 <style>
-:root{--bg:#101214;--card:#1a1d21;--line:#2a2e34;--tx:#eef0f2;--mut:#8d949c;--acc:#3ddc84;--inc:#ff8a3d;--red:#ff4d4f;--blue:#4ea1ff}
+:root{--bg:#101214;--card:#1a1d21;--line:#2a2e34;--tx:#eef0f2;--mut:#8d949c;--acc:#3ddc84;--inc:#ff8a3d;--red:#ff4d4f;--blue:#4ea1ff;--long:#6ea0d6;--dplus:#5ea883;--int:#e66e60;--easy:#78aaa4}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
 header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 14px}
-h1{font-size:22px;margin:0;letter-spacing:.3px}
-h2{font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:22px 2px 10px;font-weight:600}
+h1{font-size:22px;margin:0;letter-spacing:.3px}h1 small{font-size:13px;color:var(--mut);font-weight:500;margin-left:6px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:22px 2px 10px;font-weight:600}
 .pill{font-size:13px;padding:5px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mut);display:flex;gap:6px;align-items:center}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
 .pill.ok .dot{background:var(--acc)}.pill.err .dot{background:var(--red)}.pill.busy .dot{background:var(--inc)}
@@ -29,18 +29,51 @@ button:disabled{opacity:.35;cursor:default}
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .m{background:#14171a;border-radius:12px;padding:10px 12px}
 .m .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
-.m .v{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.m .v{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
 .m .v small{font-size:14px;color:var(--mut);font-weight:500;margin-left:4px}
 .m.sp .v{color:var(--acc)}.m.in .v{color:var(--inc)}
 .seg{margin-top:12px}
-.segnow{display:flex;justify-content:space-between;align-items:baseline}
-.segnow .big{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.segnow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.segnow .big{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.segnm{font-size:17px;font-weight:650;margin-top:2px}
 .bar{height:8px;background:#14171a;border-radius:9px;overflow:hidden;margin:8px 0}
 .bar i{display:block;height:100%;background:var(--blue);width:0}
 .next{font-size:14px;color:var(--mut)}
 .ctrl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .ctrl button{padding:12px 0;font-size:15px}
 .stop{width:100%;font-size:22px;padding:18px;margin-top:10px}
+.tabs{display:flex;gap:6px;margin:20px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs button{flex:1;padding:10px 4px;font-size:14px;background:none;color:var(--mut);border-radius:10px}
+.tabs button.on{background:#2a2f36;color:var(--tx);font-weight:650}
+.wk{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.wk button{padding:10px 14px}
+.wk .t{flex:1;text-align:center}.wk .t b{display:block;font-size:17px}.wk .t span{font-size:13px;color:var(--mut)}
+.day{border-top:1px solid var(--line);padding:12px 0}
+.day:first-child{border-top:0;padding-top:2px}
+.day.today{position:relative}
+.day.today::before{content:"";position:absolute;left:-14px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--acc)}
+.dh{display:flex;align-items:baseline;gap:8px}
+.dh .dn{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;width:74px;flex:none}
+.dh .tt{flex:1;font-weight:650}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:3px 8px;border-radius:99px;background:#2a2f36;color:var(--mut);flex:none}
+.tag.longue{background:rgba(110,160,214,.18);color:var(--long)}.tag.dplus{background:rgba(94,168,131,.18);color:var(--dplus)}
+.tag.interval{background:rgba(230,110,96,.18);color:var(--int)}.tag.facile{background:rgba(120,170,164,.18);color:var(--easy)}
+.tag.done{background:rgba(61,220,132,.18);color:var(--acc)}
+.dd{font-size:14px;color:var(--mut);margin:3px 0 0 82px}
+.sess{margin:8px 0 0 82px}
+.stats{font-size:13px;color:var(--mut)}
+.stats b{color:var(--tx);font-weight:600}
+.route{font-size:13px;color:#b7c9e6;margin-top:4px}
+.note{font-size:13px;color:#ffc46b;margin-top:4px}
+.prof{display:flex;align-items:flex-end;gap:1px;height:44px;margin-top:8px;background:#14171a;border-radius:8px;padding:4px 4px 0;overflow:hidden}
+.prof i{display:block;border-radius:2px 2px 0 0;min-width:1px}
+.prof i.on{outline:2px solid #fff}
+.sbtn{display:flex;gap:8px;margin-top:8px}.sbtn button{flex:1;padding:9px 6px;font-size:14px}
+@media (max-width:430px){.dd,.sess{margin-left:0}.dh .dn{width:64px}}
+.seglist{font-size:13px;margin-top:8px;border-radius:10px;background:#14171a;padding:6px 10px;max-height:260px;overflow:auto}
+.seglist div{display:flex;gap:8px;padding:3px 0;border-top:1px solid #20242a}.seglist div:first-child{border-top:0}
+.seglist span:first-child{width:46px;color:var(--mut);font-variant-numeric:tabular-nums}.seglist span:nth-child(2){flex:1}
+.seglist span:last-child{color:var(--mut);white-space:nowrap}
 .wlist .w{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
 .wlist .w:first-child{border-top:0}
 .w .t{flex:1}.w .t b{display:block}.w .t span{font-size:13px;color:var(--mut)}
@@ -48,15 +81,13 @@ button:disabled{opacity:.35;cursor:default}
 table{width:100%;border-collapse:collapse;font-size:14px}
 td,th{padding:6px 3px;text-align:left}th{color:var(--mut);font-weight:500;font-size:12px;text-transform:uppercase}
 input,select{font:inherit;color:var(--tx);background:#14171a;border:1px solid var(--line);border-radius:9px;padding:8px;width:100%}
-td input{padding:7px 6px}
 .ic{background:none;padding:6px;color:var(--mut)}
-.prof{display:flex;align-items:flex-end;gap:2px;height:46px;margin-top:8px}
-.prof i{display:block;background:var(--blue);opacity:.75;border-radius:2px 2px 0 0;min-width:2px}
-.prof i.on{background:var(--acc);opacity:1}
-details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 #log{font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;color:#9aa3ac;max-height:240px;overflow:auto;background:#0b0c0e;border-radius:10px;padding:10px;margin-top:8px}
-.set{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.set label{font-size:13px;color:var(--mut)}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}
+.set label{font-size:13px;color:var(--mut);display:block;margin-bottom:3px}
+.set .full{grid-column:1/-1}
+.hint{font-size:13px;color:var(--mut);margin:10px 2px 0}
+details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 .hide{display:none!important}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2a2f36;border:1px solid var(--line);padding:10px 14px;border-radius:12px;font-size:14px;max-width:90%;z-index:9}
 </style>
@@ -64,7 +95,7 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 <body>
 <main>
 <header>
-  <h1>Tapis</h1>
+  <h1>Tapis<small>TrailQuest</small></h1>
   <div id="status" class="pill"><span class="dot"></span><span id="statusTx">Déconnecté</span></div>
 </header>
 
@@ -74,13 +105,9 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 </div>
 
 <div class="card" id="connectCard">
-  <div class="row">
-    <button class="primary" id="btnConnect">Connecter le tapis</button>
-  </div>
-  <div class="row" style="margin-top:10px">
-    <button id="btnDemo">Essayer en mode démo</button>
-  </div>
-  <p id="bleHint" style="font-size:13px;color:var(--mut);margin:10px 2px 0"></p>
+  <div class="row"><button class="primary" id="btnConnect">Connecter le tapis</button></div>
+  <div class="row" style="margin-top:10px"><button id="btnDemo">Essayer en mode démo</button></div>
+  <p id="bleHint" class="hint"></p>
 </div>
 
 <section id="live" class="hide">
@@ -89,11 +116,11 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
       <div class="m sp"><div class="l">Vitesse</div><div class="v"><span id="vSpeed">0.0</span><small class="unitS">km/h</small></div></div>
       <div class="m in"><div class="l">Inclinaison</div><div class="v"><span id="vInc">0.0</span><small>%</small></div></div>
       <div class="m"><div class="l">Temps</div><div class="v" id="vTime">0:00</div></div>
-      <div class="m"><div class="l">Distance</div><div class="v"><span id="vDist">0.00</span><small class="unitD">km</small></div></div>
+      <div class="m"><div class="l">Distance · D+</div><div class="v"><span id="vDist">0.00</span><small class="unitD">km</small> <small id="vDplus">0 m</small></div></div>
     </div>
-    <div class="seg" id="segBox">
-      <div class="segnow"><div><div class="next" id="segName">Aucun entraînement</div><div class="big" id="segLeft">–</div></div>
-        <div style="text-align:right" class="next" id="segTarget"></div></div>
+    <div class="seg">
+      <div class="segnow"><div style="min-width:0"><div class="next" id="segName">Aucun entraînement</div><div class="segnm" id="segLabel"></div><div class="big" id="segLeft">–</div></div>
+        <div style="text-align:right;flex:none" class="next" id="segTarget"></div></div>
       <div class="bar"><i id="segBar"></i></div>
       <div class="next" id="segNext"></div>
       <div class="prof" id="prof"></div>
@@ -102,36 +129,47 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
       <button id="spDown">− vit.</button><button id="spUp">+ vit.</button>
       <button id="inDown">− incl.</button><button id="inUp">+ incl.</button>
     </div>
-    <div class="row" style="margin-top:8px">
-      <button id="btnPause" disabled>Pause</button>
-      <button id="btnSkip" disabled>Segment suivant</button>
-    </div>
+    <div class="row" style="margin-top:8px"><button id="btnPause" disabled>Pause</button><button id="btnSkip" disabled>Segment suivant</button></div>
     <button class="danger stop" id="btnStop">STOP</button>
   </div>
 </section>
 
-<section id="workouts" class="hide">
-  <h2>Entraînements</h2>
-  <div class="card wlist" id="wlist"></div>
-  <div class="row" style="margin-top:10px"><button id="btnNew">+ Nouvel entraînement</button></div>
+<nav class="tabs" id="tabs">
+  <button data-t="prog" class="on">Programme</button><button data-t="lib">Séances</button><button data-t="set">Réglages</button>
+</nav>
+
+<section id="t-prog">
+  <div class="wk"><button id="wkPrev">‹</button><div class="t"><b id="wkTitle"></b><span id="wkSub"></span></div><button id="wkNext">›</button></div>
+  <div class="card" id="days"></div>
+  <p class="hint">Sorties longues : profils inspirés de vrais sentiers (distance et D+ officiels, forme du tracé approximative), ajustés à la durée prévue et à la phase du plan. Les descentes se font à plat, un peu plus vite : ton tapis ne descend pas sous 0 %.</p>
 </section>
 
-<section id="editor" class="hide">
-  <h2 id="edTitle">Modifier</h2>
-  <div class="card">
-    <input id="edName" placeholder="Nom de l'entraînement">
-    <table style="margin-top:10px"><thead><tr><th>Durée</th><th>Vitesse <span class="unitS">km/h</span></th><th>Incl. %</th><th></th></tr></thead><tbody id="edRows"></tbody></table>
-    <div class="row" style="margin-top:10px"><button id="edAdd">+ Segment</button><button id="edRepeat">Répéter les 2 derniers</button></div>
-    <div class="row" style="margin-top:10px"><button id="edCancel">Annuler</button><button id="edDelete">Supprimer</button><button class="primary" id="edSave">Enregistrer</button></div>
+<section id="t-lib" class="hide">
+  <div class="card wlist" id="wlist"></div>
+  <div class="row" style="margin-top:10px"><button id="btnNew">+ Nouvel entraînement</button></div>
+  <div id="editor" class="hide">
+    <h2 id="edTitle">Modifier</h2>
+    <div class="card">
+      <input id="edName" placeholder="Nom de l'entraînement">
+      <table style="margin-top:10px"><thead><tr><th>Durée</th><th>Vitesse <span class="unitS">km/h</span></th><th>Incl. %</th><th></th></tr></thead><tbody id="edRows"></tbody></table>
+      <div class="row" style="margin-top:10px"><button id="edAdd">+ Segment</button><button id="edRepeat">Répéter les 2 derniers</button></div>
+      <div class="row" style="margin-top:10px"><button id="edCancel">Annuler</button><button id="edDelete">Supprimer</button><button class="primary" id="edSave">Enregistrer</button></div>
+    </div>
   </div>
 </section>
 
-<section id="settings">
-  <h2>Réglages</h2>
+<section id="t-set" class="hide">
   <div class="card set">
     <div><label>Unités</label><select id="sUnit"><option value="kmh">km/h et km</option><option value="mph">mi/h et milles</option></select></div>
     <div><label>Vitesse max permise (<span class="unitS">km/h</span>)</label><input id="sMax" type="number" step="0.5" inputmode="decimal"></div>
-    <div><label>Pas de vitesse</label><input id="sStep" type="number" step="0.1" inputmode="decimal"></div>
+    <div class="full" style="font-size:14px;margin-top:4px"><b>Tes allures</b> <span style="color:var(--mut)">(<span class="unitS">km/h</span>) : tout le programme s'ajuste dessus</span></div>
+    <div><label>Facile / sortie longue</label><input data-p="facile" type="number" step="0.1" inputmode="decimal"></div>
+    <div><label>Marche rapide en côte</label><input data-p="hike" type="number" step="0.1" inputmode="decimal"></div>
+    <div><label>Allure course (trail 18 km)</label><input data-p="race" type="number" step="0.1" inputmode="decimal"></div>
+    <div><label>Seuil / tempo</label><input data-p="tempo" type="number" step="0.1" inputmode="decimal"></div>
+    <div><label>Intervalles 400–1000 m</label><input data-p="inter" type="number" step="0.1" inputmode="decimal"></div>
+    <div><label>Sprint / accélérations</label><input data-p="sprint" type="number" step="0.1" inputmode="decimal"></div>
+    <div><label>Pas des boutons ± vitesse</label><input id="sStep" type="number" step="0.1" inputmode="decimal"></div>
     <div><label>Machine</label><div id="sLimits" style="font-size:13px;padding-top:8px;color:var(--mut)">–</div></div>
   </div>
   <details><summary>Journal technique (à m'envoyer si ça ne marche pas)</summary>
@@ -142,7 +180,7 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 <div class="toast hide" id="toast"></div>
 
 <script>
-/* ---------------- FitPro protocol (port de QZ / OpenFit, GPL-3.0-or-later) ---------------- */
+/* FitPro (port de QZ / OpenFit, GPL-3.0-or-later) */
 // FitPro BLE protocol (ProForm / NordicTrack / iFit), port to JavaScript.
 // Adapted from QZ (cagnulein/qdomyos-zwift, fitproprotocol.h) and OpenFit
 // (BaconWappedBitcoin/openfit, UnlockCalculator.kt). GPL-3.0-or-later.
@@ -268,6 +306,313 @@ const FitPro = (() => {
     signedHundredths, wireHundredths, Assembler, TELEMETRY, LIMITS };
 })();
 
+/* Programme TrailQuest */
+// Programme TrailQuest Duchesnay (mêmes données que l'app TrailQuest) traduit en séances de tapis.
+const Program = (() => {
+  /* ---------- Données du plan ---------- */
+  const B = [
+    ["4","25","55 min, facile","20 min @ 8%","8 x 30 s en côte ou plat, récup complète",""],
+    ["5","28","60 min, facile","25 min @ 8-9%","6 x 400 m (RPE 7)",""],
+    ["6","30","65 min, facile","25 min @ 9%","8 x 400 m (RPE 7)",""],
+    ["7","20","45 min, très facile","15 min facile","Fartlek libre, léger","allegee"],
+    ["8","30","70 min, facile","30 min @ 9%","8 x 400 m (RPE 7-8)",""],
+    ["9","33","75 min, facile","30 min @ 9-10%","5 x 600 m (RPE 7-8)",""],
+    ["10","36","80 min, facile","35 min @ 10%","6 x 600 m (RPE 7-8)",""],
+    ["11","24","55 min, très facile","20 min facile","Fartlek libre, léger","allegee"],
+    ["12","35","85 min, facile","35 min @ 10%","5 x 800 m (RPE 8)",""],
+    ["13","38","90 min, facile","40 min @ 10-11%","6 x 800 m (RPE 8)",""],
+    ["14","42","95 min, facile","40 min @ 11%","4 x 1000 m (RPE 8)",""],
+    ["15","28","60 min, très facile","25 min facile","Fartlek libre, léger","allegee"],
+    ["16","40","100 min, facile","40 min @ 10-12%","8 x 20 s sprint côte",""],
+    ["17","44","105 min, facile","45 min @ 11-12%","10 x 25 s sprint côte",""],
+    ["18","47","110 min + 15 min soutenu","45 min @ 12%","4 x 6 min seuil (RPE 7)",""],
+    ["19","30","70 min, facile","25 min facile","Fartlek libre, léger","allegee"],
+    ["20","45","115 min, +20 min soutenu","50 min @ 12%","3 x 10 min seuil (RPE 7)",""],
+    ["21","48","120 min, terrain vallonné","50 min, répétitions 6x3 min @ 12%","6 x 3 min côte (RPE 8)",""],
+    ["22","52","130 min, terrain vallonné","55 min, répétitions 8x3 min","8 x 3 min côte (RPE 8)",""],
+    ["23","32","75 min, facile","30 min facile","Fartlek libre, léger","allegee"],
+    ["24","50","135 min + 25 min allure course","55 min, spécifique Duchesnay","Tempo tapis 25 min (RPE 7)",""],
+    ["25","54","145 min (2h25), terrain vallonné","60 min, spécifique","Tempo 30 min (RPE 7)",""],
+    ["26","57","150 min (2h30), simulation terrain","60 min, simulation de montée","Intervalles simulation course",""],
+    ["27","35","80 min, facile","30 min facile","Fartlek libre, léger","allegee"],
+    ["28","55","155 min (2h35) — pic, D+ maximal","55 min, spécifique (~500-600 m)","5 x 3 min haute intensité",""],
+    ["29","50","120 min, modérée","45 min, spécifique","Efforts à l'allure course",""],
+    ["30","45","100 min, modérée","40 min","6 x 2 min vif, récup complète",""],
+    ["31","32","70 min, facile","25 min facile","Fartlek libre, léger","allegee"],
+    ["32","42","90 min, terrain si possible","35 min, terrain spécifique","Efforts à l'allure course",""],
+    ["33","38","80 min, modérée","30 min","Courtes accélérations vives",""],
+    ["34","30","60 min + lignes droites","20 min, léger","Quelques accélérations de 20 s",""],
+    ["35","20","40 min très facile + lignes droites","Optionnel, léger","Aucun — juste des lignes droites",""]
+  ];
+  const WEEK = {};
+  B.forEach(r => WEEK[+r[0]] = { vol: +r[1], longue: r[2], dplus: r[3], interval: r[4], deload: r[5] === 'allegee' });
+  const PHASE_A = {
+    lundi: { type: 'repos', title: 'Repos complet', detail: '' },
+    mardi: { type: 'facile', title: 'Course facile', detail: '25-30 min, terrain plat' },
+    mercredi: { type: 'muscu', title: 'Muscu légère', detail: 'Mobilité / activation, 25 min' },
+    jeudi: { type: 'facile', title: 'Course facile ou vélo', detail: '30 min' },
+    vendredi: { type: 'velo', title: 'Vélo / activité libre', detail: '30-45 min' },
+    samedi: { type: 'longue', title: 'Sortie plaisir', detail: '45-60 min' },
+    dimanche: { type: 'repos', title: 'Repos ou activité libre', detail: '' }
+  };
+  const TAPER = {
+    36: { lundi: { type: 'repos', title: 'Repos complet', detail: '' }, mardi: { type: 'dplus', title: 'D+ léger', detail: '20 min @ 8%' },
+      mercredi: { type: 'muscu', title: 'Muscu très légère', detail: '20 min' }, jeudi: { type: 'interval', title: 'Intervalles courts', detail: '6 x 1 min vif, récup complète' },
+      vendredi: { type: 'velo', title: 'Vélo facile', detail: '20-30 min, ou repos' }, samedi: { type: 'longue', title: 'Sortie modérée', detail: '45-50 min facile + 3-4 accélérations' },
+      dimanche: { type: 'repos', title: 'Repos ou mobilité', detail: 'Légère' } },
+    37: { lundi: { type: 'repos', title: 'Repos complet', detail: '' }, mardi: { type: 'facile', title: 'Décrassage', detail: '20 min très facile + 3 accélérations' },
+      mercredi: { type: 'repos', title: 'Repos', detail: 'ou 15 min très facile' }, jeudi: { type: 'facile', title: 'Décrassage', detail: '15-20 min très facile + 3-4 accélérations' },
+      vendredi: { type: 'repos', title: 'Repos complet', detail: 'Prépare ton équipement et ton ravitaillement' },
+      samedi: { type: 'facile', title: 'Décrassage', detail: '15-20 min très facile + accélérations' },
+      dimanche: { type: 'course', title: 'JOUR DE COURSE', detail: 'Trail du Coureur des Bois de Duchesnay, 18 km, ≈550 m D+' } }
+  };
+  const PHASES = [{ from: 1, to: 3, name: 'Transition active' }, { from: 4, to: 15, name: 'Base hivernale' }, { from: 16, to: 27, name: 'Préparation spécifique' },
+    { from: 28, to: 35, name: 'Affûtage et pic' }, { from: 36, to: 37, name: 'Semaine de course' }];
+  const DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+  const START = Date.UTC(2026, 8, 7), WEEKS = 37;
+  const phaseOf = w => PHASES.find(p => w >= p.from && w <= p.to) || PHASES[PHASES.length - 1];
+  function dayPlan(w, k) {
+    const key = DAYS[k];
+    if (w <= 3) return { ...PHASE_A[key] };
+    if (w >= 36) return { ...TAPER[w][key] };
+    const d = WEEK[w], dl = d.deload;
+    return ({
+      lundi: { type: 'repos', title: 'Repos complet', detail: dl ? 'Semaine allégée' : '' },
+      mardi: { type: 'dplus', title: 'D+' + (dl ? ' (légère)' : ''), detail: d.dplus },
+      mercredi: { type: 'muscu', title: 'Muscu A' + (dl ? ' (légère)' : ''), detail: 'Bas du corps + gainage' },
+      jeudi: { type: 'interval', title: 'Intervalles' + (dl ? ' (légère)' : ''), detail: d.interval },
+      vendredi: { type: 'velo', title: 'Vélo', detail: dl ? '30 min facile' : '45-60 min, endurance' },
+      samedi: { type: 'longue', title: 'Sortie longue', detail: d.longue },
+      dimanche: { type: 'muscu', title: 'Muscu B', detail: 'Haut du corps + gainage' }
+    })[key];
+  }
+  const dateOf = (w, k) => new Date(START + ((w - 1) * 7 + k) * 86400000);
+  function weekOfDate(d) { const n = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - START) / 86400000); return { w: Math.floor(n / 7) + 1, k: ((n % 7) + 7) % 7 }; }
+
+  /* ---------- Sentiers réels (distance et D+ officiels, forme du profil approximative) ---------- */
+  const mirror = up => [...up, ...up.slice().reverse().map(([l, g]) => [l, -g])];
+  const ROUTES = {
+    loups: { name: 'Sentier Les Loups', place: 'Parc national de la Jacques-Cartier', km: 10.6, dplus: 447, src: 'Sépaq',
+      shape: mirror([[0.4, 2, 'Départ, chemin de la Vallée'], [0.8, 8, 'Montée en forêt'], [0.6, 11, 'Raidillon'], [0.5, 6, '1er belvédère'], [0.8, 10, 'Vers le 2e belvédère'], [0.9, 12, 'Section la plus raide'], [0.7, 9, 'Crête'], [0.6, 5, '2e belvédère']])
+        .map((s, i, a) => i >= a.length / 2 ? [s[0], s[1], i === a.length / 2 ? 'Descente vers la vallée' : undefined] : s) },
+    cygnes: { name: 'Mont-du-Lac-des-Cygnes', place: 'Parc national des Grands-Jardins', km: 8.6, dplus: 480, src: 'Sépaq',
+      shape: mirror([[0.5, 3, 'Départ du centre de services'], [0.8, 9, 'Forêt boréale'], [1.0, 13, 'Montée rocheuse'], [0.8, 15, 'Pente raide'], [0.7, 10, 'Toundra alpine'], [0.5, 6, 'Sommet, 980 m']])
+        .map((s, i, a) => i >= a.length / 2 ? [s[0], s[1], i === a.length / 2 ? 'Descente du sommet' : undefined] : s) },
+    pioui: { name: 'Le Pioui (boucle)', place: 'Parc national des Grands-Jardins', km: 10.2, dplus: 480, src: 'Sépaq',
+      shape: [[0.6, 2, 'Départ'], [1.0, 8, 'Montée'], [0.9, 12, 'Montée raide'], [0.6, 4, 'Replat'], [0.8, -3], [1.0, 9, '2e montée'], [0.7, 6, 'Crête et points de vue'], [1.2, -8, 'Longue descente'], [1.0, -10], [0.8, -4], [1.6, 1, 'Retour au départ']] },
+    chouenne: { name: 'La Chouenne', place: 'Parc national des Grands-Jardins', km: 4.6, dplus: 230, src: 'Sépaq',
+      shape: mirror([[0.5, 4, 'Départ'], [0.8, 12, 'Montée'], [0.6, 10, 'Vers le sommet'], [0.4, 5, 'Sommet, 730 m']])
+        .map((s, i, a) => i >= a.length / 2 ? [s[0], s[1], i === a.length / 2 ? 'Descente' : undefined] : s) },
+    duchesnay: { name: 'Trail du Coureur des Bois, 18 km', place: 'Station touristique Duchesnay', km: 18, dplus: 550, src: 'gotrail.run',
+      shape: [[1.0, 1, 'Départ, Station Duchesnay'], [1.2, 5, 'Pistes de ski de fond'], [0.8, -3], [1.5, 7, '1re vraie montée'], [1.0, -5], [0.8, 2, 'Chemin forestier'],
+        [1.3, 8, 'Vers le Lac Jaune'], [1.0, -6], [1.2, 4, 'Single track'], [0.9, -2], [1.4, 6, 'Montée en forêt mixte'], [1.2, -7, 'Descente technique'], [0.8, 3],
+        [1.1, 5, 'Dernière montée'], [1.0, -4], [0.8, 2], [1.0, -6, 'Descente vers l\'arrivée'], [0.7, -1, 'Arrivée']] }
+  };
+  // ajuste longueurs et pentes pour retrouver la distance et le D+ officiels
+  for (const r of Object.values(ROUTES)) {
+    const L = r.shape.reduce((a, s) => a + s[0], 0), kL = r.km / L;
+    r.shape = r.shape.map(s => [s[0] * kL, s[1], s[2]]);
+    const up = r.shape.reduce((a, s) => a + (s[1] > 0 ? s[0] * 10 * s[1] : 0), 0);
+    const dn = r.shape.reduce((a, s) => a + (s[1] < 0 ? -s[0] * 10 * s[1] : 0), 0);
+    r.shape = r.shape.map(s => [s[0], s[1] > 0 ? s[1] * r.dplus / up : s[1] * r.dplus / dn, s[2]]);
+  }
+
+  /* ---------- Outils de construction ---------- */
+  let P, MAXI = 10, MAXS = 16;
+  const r5 = x => Math.max(5, Math.round(x / 5) * 5);
+  function seg(d, s, i, n) { return { d: r5(d), s: +Math.min(MAXS, s).toFixed(2), i: +Math.max(0, Math.min(MAXI, i)).toFixed(1), n }; }
+  // vitesse selon la pente : course facile sur le plat, marche rapide au-delà de 8 %
+  function speedFor(g, boost = 0) {
+    let s;
+    if (g <= 0) s = P.facile + (g < -4 ? 0.6 : 0.3);
+    else if (g >= 8) s = P.hike;
+    else s = P.facile - (P.facile - P.hike) * g / 8;
+    if (g > MAXI) s += 0.3 * (g - MAXI); // tapis plafonné : on compense un peu par la vitesse
+    return s + boost;
+  }
+  const wu = (min = 10) => [seg(min * 60 * 0.6, P.facile - 1.5, 1, 'Échauffement, marche-jogging'), seg(min * 60 * 0.4, P.facile, 1, 'Échauffement')];
+  const cd = (min = 5) => [seg(min * 60, P.facile - 1.5, 0, 'Retour au calme')];
+  const easy = (min, n = 'Course facile', inc = 1) => [seg(min * 60, P.facile, inc, n)];
+  function reps(n, work, rest) { const o = []; for (let k = 1; k <= n; k++) { o.push({ ...work, n: work.n + ' ' + k + '/' + n }); if (k < n) o.push({ ...rest }); } return o; }
+  function strides(n) { return reps(n, seg(20, P.inter + 0.5, 1, 'Accélération'), seg(100, P.facile - 1, 1, 'Récup')); }
+  const parseMin = t => { const m = /(\d+)\s*min/.exec(t); return m ? +m[1] : null; };
+  const parseGrade = t => { const m = /@\s*(\d+)(?:-(\d+))?\s*%/.exec(t); return m ? (m[2] ? (+m[1] + +m[2]) / 2 : +m[1]) : null; };
+
+  /* ---------- Sorties trail sur un sentier réel ---------- */
+  function natural(r, gf) { return r.shape.reduce((a, [l, g]) => a + l / speedFor(g * gf) * 3600, 0); }
+  function routeSegs(r, totalSec, gf, label) {
+    const nat = natural(r, gf); let loops = Math.max(1, Math.round(totalSec / nat / 1.0)); if (totalSec / (nat * loops) < 0.7 && loops > 1) loops--;
+    const f = totalSec / (nat * loops), out = [];
+    for (let L = 0; L < loops; L++) for (const [l, g, nm] of r.shape) {
+      const gg = g * gf;
+      out.push(seg(l / speedFor(gg) * 3600 * f, speedFor(gg), gg, (loops > 1 ? 'Tour ' + (L + 1) + ' · ' : '') + (nm || (gg >= 0 ? 'Montée ' + Math.round(gg) + ' %' : 'Descente (tapis à plat, plus vite)'))));
+    }
+    return { segs: out, loops, f };
+  }
+  // fusionne les sections sans nom consécutives trop courtes
+  function tidy(segs) {
+    const o = [];
+    for (const s of segs) {
+      if (s.d < 5) continue;
+      const l = o[o.length - 1];
+      if (l && s.d < 45 && !/Accélération|Sprint|Récup/.test(s.n || '')) { l.d += s.d; continue; }
+      if (l && l.s === s.s && l.i === s.i && (!s.n || /^(Tour \d+ · )?Descente \(tapis/.test(s.n) || s.n === l.n)) { l.d += s.d; continue; }
+      o.push({ ...s });
+    }
+    return o;
+  }
+  // applique un « bloc soutenu » sur une fenêtre de temps
+  function windowApply(segs, from, to, fn) {
+    const o = []; let t = 0;
+    for (const s of segs) {
+      const a = t, b = t + s.d; t = b;
+      const cuts = [a, Math.max(a, Math.min(b, from)), Math.max(a, Math.min(b, to)), b];
+      for (let k = 0; k < 3; k++) { const d = cuts[k + 1] - cuts[k]; if (d < 5) continue; const p = { ...s, d }; o.push(k === 1 ? fn(p) : p); }
+    }
+    return o;
+  }
+  function pickRoute(w, T, gf, force) {
+    if (force) return ROUTES[force];
+    const pool = ['loups', 'cygnes', 'pioui', 'duchesnay', 'chouenne'];
+    const sc = pool.map(k => { const nat = natural(ROUTES[k], gf), n = Math.max(1, Math.round(T / nat)); return { k, s: Math.abs(Math.log(T / (nat * n))) + (n > 1 ? 0.15 * (n - 1) : 0) }; }).sort((a, b) => a.s - b.s);
+    const prev = w > 1 ? lastRoute[w - 1] : null;
+    let best = sc[0];
+    if (prev === best.k && sc[1] && sc[1].s < best.s + 0.35) best = sc[1];
+    return ROUTES[best.k];
+  }
+  const lastRoute = {};
+
+  function gradeFactor(w, deload) {
+    if (w <= 3 || w >= 36) return 0.5;
+    if (deload) return 0.55;
+    if (w <= 15) return 0.7;
+    if (w <= 27) return 0.9;
+    if (w <= 32) return 1;
+    return 0.8;
+  }
+
+  function buildLongue(w, detail, deload) {
+    const T = (parseMin(detail) || 50) * 60;
+    let gf = gradeFactor(w, deload);
+    let force = null;
+    if (/simulation|spécifique|pic|terrain si possible/.test(detail)) force = 'duchesnay';
+    if (/pic/.test(detail)) gf = 1;
+    if (/modérée/.test(detail)) gf = Math.min(gf, 0.85);
+    const extra = /\+\s*(\d+)\s*min/.exec(detail);
+    const tailStrides = /lignes droites|accélérations/.test(detail);
+    const body = T - (tailStrides ? 8 * 60 : 0);
+    const r = pickRoute(w, body, gf, force);
+    for (const k in ROUTES) if (ROUTES[k] === r) lastRoute[w] = k;
+    const rs = routeSegs(r, body, gf);
+    let segs = rs.segs;
+    let note = '';
+    if (extra) {
+      const X = +extra[1] * 60; const total = segs.reduce((a, s) => a + s.d, 0);
+      const course = /allure course/.test(detail);
+      segs = windowApply(segs, total - X - 5 * 60, total - 5 * 60, p => ({ ...p, s: +(p.s + (course ? P.race - P.facile : (P.tempo - P.facile) * 0.6)).toFixed(2), n: (course ? 'Allure course · ' : 'Soutenu · ') + p.n }));
+      if (!/\+\s*\d+\s*min/.test(detail.replace(/^\d+\s*min/, ''))) {}
+      note = (course ? 'Les ' : 'Les ') + extra[1] + ' min avant les 5 dernières sont plus rapides.';
+    }
+    if (tailStrides) segs = segs.concat(strides(4));
+    return { segs: tidy(segs), route: r, gf, loops: rs.loops, note };
+  }
+
+  function buildDplus(w, detail, deload) {
+    const m = parseMin(detail) || 20;
+    if (/facile|léger|Optionnel/.test(detail) && !/@/.test(detail)) return { segs: [...easy(Math.max(15, m), 'Course facile, légère pente', 2)] };
+    if (/répétitions\s*(\d+)\s*x\s*(\d+)\s*min/.test(detail)) {
+      const [, n, mm] = /répétitions\s*(\d+)\s*x\s*(\d+)\s*min/.exec(detail); const g = parseGrade(detail) || 12;
+      const block = reps(+n, seg(+mm * 60, speedFor(g, 0.4), g, 'Répétition en côte'), seg(120, P.facile - 2, 1, 'Récup, marche ou jogging'));
+      const used = block.reduce((a, s) => a + s.d, 0) + 15 * 60;
+      return { segs: [...wu(10), ...block, ...easy(Math.max(5, Math.round((m * 60 - used) / 60)), 'Course facile, terrain vallonné', 3), ...cd(5)] };
+    }
+    const dp = /~(\d+)-(\d+)\s*m/.exec(detail);
+    if (dp) { // D+ maximal : blocs de montée au plafond du tapis
+      const n = Math.floor((m - 10) * 60 / (9.5 * 60));
+      const block = reps(n, seg(8 * 60, speedFor(MAXI), MAXI, 'Montée façon Duchesnay'), seg(90, P.facile - 1, 2, 'Replat, jogging'));
+      const left = m * 60 - 10 * 60 - block.reduce((a, s) => a + s.d, 0);
+      const segs = [...wu(5), ...block, ...(left >= 60 ? [seg(left, speedFor(3), 3, 'Vallonné facile')] : []), ...cd(5)];
+      const got = Math.round(segs.reduce((a, s) => a + s.s * s.d / 3600 * 10 * s.i, 0) / 10) * 10;
+      return { segs, note: 'Objectif ' + dp[1] + '–' + dp[2] + ' m : avec un tapis limité à ' + MAXI + ' %, ces blocs donnent environ ' + got + ' m. Ajoute un bloc si tu te sens bien.' };
+    }
+    if (/spécifique|terrain/.test(detail)) {
+      const r = ROUTES.duchesnay; const body = (m - 10) * 60;
+      return { segs: [...wu(5), ...routeSegs(r, body, 1).segs, ...cd(5)], route: r, gf: 1 };
+    }
+    if (/simulation de montée/.test(detail)) {
+      const steps = [3, 5, 6, 7, 8, 9, 10, 10]; const each = (m - 15) * 60 / steps.length;
+      return { segs: [...wu(10), ...steps.map((g, k) => seg(each, speedFor(g), g, 'Montée continue, palier ' + (k + 1))), ...cd(5)] };
+    }
+    if (/^\d+\s*min$/.test(detail.trim())) { // « 40 min », « 30 min » : vallonné modéré façon Duchesnay
+      const r = ROUTES.duchesnay; return { segs: [...wu(5), ...routeSegs(r, (m - 10) * 60, 0.8).segs, ...cd(5)], route: r, gf: 0.8 };
+    }
+    const g = parseGrade(detail) || 8;
+    const main = m * 60, parts = Math.max(1, Math.round(main / 600)), out = [];
+    for (let k = 0; k < parts; k++) out.push(seg(main / parts, speedFor(g), g, 'Montée continue ' + Math.round(g) + ' %' + (parts > 1 ? ' · bloc ' + (k + 1) + '/' + parts : '')));
+    const note = g > MAXI ? 'Ton tapis plafonne à ' + MAXI + ' % : la vitesse est un peu augmentée pour compenser.' : '';
+    return { segs: [...wu(5), ...out, ...cd(5)], note };
+  }
+
+  function buildInterval(w, detail, deload) {
+    const rpe8 = /RPE 8|RPE 7-8|haute intensité/.test(detail) ? (/RPE 8\)|haute/.test(detail) ? 0.5 : 0.25) : 0;
+    let m;
+    if (/Fartlek/.test(detail)) return { segs: [...wu(10), ...reps(6, seg(60, P.inter - 0.5, 1, 'Fartlek vif'), seg(120, P.facile, 1, 'Facile')), ...easy(3), ...cd(5)] };
+    if ((m = /(\d+)\s*x\s*(\d+)\s*m\b/.exec(detail))) {
+      const n = +m[1], dist = +m[2], sp = P.inter + rpe8, ws = dist / (sp / 3.6);
+      return { segs: [...wu(12), ...reps(n, seg(ws, sp, 1, dist + ' m'), seg(Math.max(60, ws), P.facile - 2, 0.5, 'Récup, jogging lent')), ...cd(8)] };
+    }
+    if ((m = /(\d+)\s*x\s*(\d+)\s*s\b/.exec(detail))) {
+      const n = +m[1], s = +m[2], cote = /côte/.test(detail) || /sprint côte/.test(detail);
+      const work = cote && /sprint/.test(detail) ? seg(s, P.tempo, 8, 'Sprint en côte') : seg(s, P.sprint, /côte/.test(detail) ? 3 : 1, 'Accélération');
+      return { segs: [...wu(12), ...reps(n, work, seg(90, P.facile - 2.5, 0.5, 'Récup complète')), ...cd(8)] };
+    }
+    if ((m = /(\d+)\s*x\s*(\d+)\s*min/.exec(detail))) {
+      const n = +m[1], mm = +m[2];
+      let work, rest;
+      if (/seuil/.test(detail)) { work = seg(mm * 60, P.tempo, 1, 'Seuil'); rest = seg(Math.max(60, mm * 30), P.facile - 1.5, 0.5, 'Récup'); }
+      else if (/côte/.test(detail)) { work = seg(mm * 60, P.facile, 8, 'Côte'); rest = seg(mm * 60, P.facile - 2.5, 0.5, 'Récup, redescente'); }
+      else if (/vif|haute/.test(detail)) { work = seg(mm * 60, P.inter + rpe8, 1, mm === 1 ? 'Minute vive' : 'Intervalle'); rest = seg(mm * 60, P.facile - 2, 0.5, 'Récup complète'); }
+      else { work = seg(mm * 60, P.inter, 1, 'Intervalle'); rest = seg(mm * 60, P.facile - 2, 0.5, 'Récup'); }
+      return { segs: [...wu(12), ...reps(n, work, rest), ...cd(8)] };
+    }
+    if ((m = /Tempo(?: tapis)?\s*(\d+)\s*min/.exec(detail))) return { segs: [...wu(12), seg(+m[1] * 60, P.tempo - 0.3, 1, 'Tempo'), ...cd(8)] };
+    if (/simulation course/.test(detail)) {
+      const work = [seg(240, speedFor(6, 0.6), 6, 'Montée allure course'), seg(120, P.race + 0.6, 0, 'Relance (descente simulée)')];
+      const o = []; for (let k = 1; k <= 5; k++) { o.push({ ...work[0], n: work[0].n + ' ' + k + '/5' }, { ...work[1] }); if (k < 5) o.push(seg(120, P.facile - 2, 1, 'Récup')); }
+      return { segs: [...wu(12), ...o, ...cd(8)] };
+    }
+    if (/allure course/.test(detail)) return { segs: [...wu(12), ...reps(3, seg(600, P.race, 3, 'Allure course, léger faux-plat'), seg(180, P.facile - 2, 1, 'Récup')), ...cd(8)] };
+    if (/Courtes accélérations/.test(detail)) return { segs: [...wu(12), ...reps(8, seg(30, P.sprint - 0.5, 1, 'Accélération vive'), seg(90, P.facile - 2, 0.5, 'Récup')), ...cd(8)] };
+    if (/accélérations de 20 s/.test(detail)) return { segs: [...easy(15), ...strides(5), ...cd(5)] };
+    if (/lignes droites/.test(detail)) return { segs: [...easy(15), ...strides(4), ...cd(5)] };
+    return { segs: [...wu(10), ...easy(20), ...cd(5)] };
+  }
+
+  function buildFacile(w, k, detail) {
+    const m = parseMin(detail) || 25; const mm = /(\d+)-(\d+)\s*min/.exec(detail); const base = mm ? (+mm[1] + +mm[2]) / 2 : m;
+    const acc = /accélérations/.test(detail);
+    return { segs: [seg(5 * 60, P.facile - 1.5, 1, 'Mise en route'), ...easy(Math.max(5, base - 5 - (acc ? 7 : 0)), /plat/.test(detail) ? 'Course facile, terrain plat' : 'Course très facile', 1), ...(acc ? strides(/3-4|4/.test(detail) ? 4 : 3) : [])] };
+  }
+
+  function session(w, k) {
+    const p = dayPlan(w, k), d = WEEK[w] || {};
+    let res = null;
+    if (p.type === 'longue') {
+      if (w <= 3) res = buildLongue(w, '52 min', false);
+      else if (w >= 36) res = buildLongue(w, '48 min facile + accélérations', true);
+      else res = buildLongue(w, p.detail, d.deload);
+    } else if (p.type === 'dplus') res = buildDplus(w, p.detail, d.deload);
+    else if (p.type === 'interval') res = buildInterval(w, p.detail, d.deload);
+    else if (p.type === 'facile') res = buildFacile(w, k, p.detail);
+    if (!res) return { ...p, w, k, segs: null };
+    const segs = res.segs;
+    const sec = segs.reduce((a, s) => a + s.d, 0), km = segs.reduce((a, s) => a + s.s * s.d / 3600, 0), dp = segs.reduce((a, s) => a + s.s * s.d / 3600 * 10 * s.i, 0);
+    return { ...p, w, k, id: 'tq-' + w + '-' + k, name: 'S' + w + ' · ' + p.title, segs, sec, km, dplus: dp, route: res.route, gf: res.gf, loops: res.loops, note: res.note };
+  }
+  function setup(paces, maxI, maxS) { P = paces; MAXI = maxI || 10; MAXS = maxS || 16; for (const k in lastRoute) delete lastRoute[k]; for (let w = 1; w <= WEEKS; w++) session(w, 5); }
+  return { setup, session, dayPlan, dateOf, weekOfDate, phaseOf, WEEKS, DAYS, ROUTES, WEEK };
+})();
+
 
 /* ---------------- Utilitaires ---------------- */
 const $ = id => document.getElementById(id);
@@ -279,74 +624,124 @@ const store = {
   set(k, v) { try { localStorage.setItem('tapis.' + k, JSON.stringify(v)); } catch (e) {} }
 };
 const logLines = [];
-function log(s) {
-  const t = new Date().toTimeString().slice(0, 8);
-  logLines.push(t + ' ' + s); if (logLines.length > 600) logLines.shift();
-  const el = $('log'); el.textContent = logLines.slice(-200).join('\n'); el.scrollTop = el.scrollHeight;
-}
+function log(s) { const t = new Date().toTimeString().slice(0, 8); logLines.push(t + ' ' + s); if (logLines.length > 600) logLines.shift(); const el = $('log'); el.textContent = logLines.slice(-200).join('\n'); el.scrollTop = el.scrollHeight; }
 let toastT;
 function toast(msg, ms = 3500) { const t = $('toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), ms); }
 function setStatus(txt, cls) { $('statusTx').textContent = txt; $('status').className = 'pill ' + (cls || ''); }
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-/* ---------------- Réglages et unités ---------------- */
+/* ---------------- Réglages ---------------- */
+const DEF_P = { facile: 8.5, hike: 5.5, race: 9, tempo: 10.5, inter: 12, sprint: 13.5 };
 const settings = Object.assign({ unit: 'kmh', maxKmh: 16, stepKmh: 0.5 }, store.get('settings', {}));
+settings.p = Object.assign({}, DEF_P, settings.p || {});
 const isMph = () => settings.unit === 'mph';
 const toDisp = kmh => isMph() ? kmh / MI : kmh;
 const fromDisp = v => isMph() ? v * MI : v;
 const fmt1 = v => (Math.round(v * 10) / 10).toFixed(1);
-function fmtTime(s) { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
-  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
+const uS = () => isMph() ? 'mi/h' : 'km/h', uD = () => isMph() ? 'mi' : 'km';
+function fmtTime(s) { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
+function fmtDur(s) { const m = Math.round(s / 60); return m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'; }
 function parseDur(t) { t = String(t).trim(); if (!t) return 0; if (t.includes(':')) { const [m, s] = t.split(':'); return (+m || 0) * 60 + (+s || 0); } return Math.round(parseFloat(t.replace(',', '.')) * 60) || 0; }
+const num = v => parseFloat(String(v).replace(',', '.'));
+function saveSettings() { store.set('settings', settings); }
+function machineMaxI() { return ctl.lim ? Math.min(ctl.lim.maxI, 15) : 10; }
+function rebuildProgram() { Program.setup(settings.p, machineMaxI(), Math.min(settings.maxKmh, ctl.lim ? ctl.lim.maxS : 16)); }
 function applyUnits() {
-  document.querySelectorAll('.unitS').forEach(e => e.textContent = isMph() ? 'mi/h' : 'km/h');
-  document.querySelectorAll('.unitD').forEach(e => e.textContent = isMph() ? 'mi' : 'km');
-  $('sUnit').value = settings.unit;
-  $('sMax').value = fmt1(toDisp(settings.maxKmh));
-  $('sStep').value = fmt1(toDisp(settings.stepKmh));
-  renderList(); render();
+  document.querySelectorAll('.unitS').forEach(e => e.textContent = uS());
+  document.querySelectorAll('.unitD').forEach(e => e.textContent = uD());
+  $('sUnit').value = settings.unit; $('sMax').value = fmt1(toDisp(settings.maxKmh)); $('sStep').value = fmt1(toDisp(settings.stepKmh));
+  document.querySelectorAll('[data-p]').forEach(e => e.value = fmt1(toDisp(settings.p[e.dataset.p])));
+  renderAll(); render();
 }
-$('sUnit').onchange = e => { settings.unit = e.target.value; store.set('settings', settings); applyUnits(); };
-$('sMax').onchange = e => { const v = fromDisp(parseFloat(e.target.value.replace(',', '.'))); if (v > 0) settings.maxKmh = v; store.set('settings', settings); applyUnits(); };
-$('sStep').onchange = e => { const v = fromDisp(parseFloat(e.target.value.replace(',', '.'))); if (v > 0 && v <= 3) settings.stepKmh = v; store.set('settings', settings); applyUnits(); };
+$('sUnit').onchange = e => { settings.unit = e.target.value; saveSettings(); applyUnits(); };
+$('sMax').onchange = e => { const v = fromDisp(num(e.target.value)); if (v > 0) settings.maxKmh = v; saveSettings(); rebuildProgram(); applyUnits(); };
+$('sStep').onchange = e => { const v = fromDisp(num(e.target.value)); if (v > 0 && v <= 3) settings.stepKmh = v; saveSettings(); applyUnits(); };
+document.querySelectorAll('[data-p]').forEach(inp => inp.onchange = () => { const v = fromDisp(num(inp.value)); if (v >= 2 && v <= 22) settings.p[inp.dataset.p] = v; saveSettings(); rebuildProgram(); applyUnits(); toast('Programme recalculé avec tes allures.'); });
 
-/* ---------------- Entraînements (vitesses stockées en km/h) ---------------- */
+/* ---------------- Onglets ---------------- */
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['prog', 'lib', 'set'].forEach(t => $('t-' + t).classList.toggle('hide', t !== b.dataset.t));
+});
+
+/* ---------------- Profil (inclinaison dans le temps, couleur = vitesse) ---------------- */
+function profileHTML(segs, activeIdx = -1, h = 44) {
+  const tot = segs.reduce((a, s) => a + s.d, 0) || 1;
+  const smin = Math.min(...segs.map(s => s.s)), smax = Math.max(...segs.map(s => s.s), smin + 0.1);
+  return segs.map((s, k) => {
+    const t = (s.s - smin) / (smax - smin), hue = 200 - 190 * t;
+    return `<i class="${k === activeIdx ? 'on' : ''}" style="flex:${s.d / tot};height:${Math.max(6, s.i * 10)}%;background:hsl(${hue},70%,55%)"></i>`;
+  }).join('');
+}
+const segKm = segs => segs.reduce((a, s) => a + s.s * s.d / 3600, 0);
+const segDplus = segs => segs.reduce((a, s) => a + s.s * s.d / 3600 * 10 * s.i, 0);
+
+/* ---------------- Onglet Programme ---------------- */
+const done = store.get('done', {});
+const todayWK = Program.weekOfDate(new Date());
+let viewW = Math.min(Program.WEEKS, Math.max(1, todayWK.w));
+const openSeg = {};
+$('wkPrev').onclick = () => { if (viewW > 1) { viewW--; renderProgram(); } };
+$('wkNext').onclick = () => { if (viewW < Program.WEEKS) { viewW++; renderProgram(); } };
+const TAGS = { longue: 'Sortie longue', dplus: 'D+', interval: 'Intervalles', facile: 'Facile', muscu: 'Muscu', velo: 'Vélo', repos: 'Repos', course: 'Course' };
+function renderProgram() {
+  const ph = Program.phaseOf(viewW), d0 = Program.dateOf(viewW, 0), d6 = Program.dateOf(viewW, 6), wd = Program.WEEK[viewW];
+  const fd = d => d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  $('wkTitle').textContent = 'Semaine ' + viewW + (viewW === todayWK.w ? ' · en cours' : '');
+  $('wkSub').textContent = ph.name + ' · ' + fd(d0) + ' au ' + fd(d6) + (wd ? ' · ' + wd.vol + ' km prévus' + (wd.deload ? ' · allégée' : '') : '');
+  const box = $('days'); box.innerHTML = '';
+  for (let k = 0; k < 7; k++) {
+    const s = Program.session(viewW, k), date = Program.dateOf(viewW, k);
+    const isToday = viewW === todayWK.w && k === todayWK.k, isDone = !!done[s.id];
+    const el = document.createElement('div'); el.className = 'day' + (isToday ? ' today' : '');
+    const dn = date.toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+    let h = `<div class="dh"><span class="dn">${esc(dn)}</span><span class="tt">${esc(s.title)}</span><span class="tag ${isDone ? 'done' : s.type}">${isDone ? 'Fait ✓' : esc(TAGS[s.type] || s.type)}</span></div>`;
+    if (s.detail) h += `<div class="dd">${esc(s.detail)}</div>`;
+    if (s.segs) {
+      h += `<div class="sess"><div class="stats"><b>${fmtDur(s.sec)}</b> · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ <b>${Math.round(s.dplus / 10) * 10} m</b> · max ${Math.max(...s.segs.map(x => x.i))} %</div>`;
+      if (s.route) h += `<div class="route">⛰ ${esc(s.route.name)}${s.loops > 1 ? ' × ' + s.loops : ''} · ${esc(s.route.place)} (tracé réel : ${s.route.km} km, ${s.route.dplus} m D+, source ${esc(s.route.src)})${s.gf && s.gf < 0.99 ? ` · pentes à ${Math.round(s.gf * 100)} %` : ''}</div>`;
+      if (s.note) h += `<div class="note">${esc(s.note)}</div>`;
+      h += `<div class="prof">${profileHTML(s.segs)}</div>`;
+      h += `<div class="sbtn"><button data-a="see">${openSeg[s.id] ? 'Masquer' : 'Détails'}</button><button data-a="done">${isDone ? 'Pas fait' : 'Marquer fait'}</button><button class="primary" data-a="go" ${!ctl.ready || run.w ? 'disabled' : ''}>Démarrer</button></div>`;
+      if (openSeg[s.id]) h += `<div class="seglist">${s.segs.map(x => `<div><span>${fmtTime(x.d)}</span><span>${esc(x.n || '')}</span><span>${fmt1(toDisp(x.s))} ${uS()} · ${x.i} %</span></div>`).join('')}</div>`;
+      h += `</div>`;
+    }
+    el.innerHTML = h;
+    el.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
+      if (b.dataset.a === 'see') { openSeg[s.id] = !openSeg[s.id]; renderProgram(); }
+      if (b.dataset.a === 'done') { if (done[s.id]) delete done[s.id]; else done[s.id] = new Date().toISOString(); store.set('done', done); renderProgram(); }
+      if (b.dataset.a === 'go') startWorkout({ id: s.id, name: s.name, segs: s.segs });
+    });
+    box.append(el);
+  }
+}
+
+/* ---------------- Séances libres (vitesses en km/h) ---------------- */
 function rep(n, segs) { const o = []; for (let i = 0; i < n; i++) o.push(...segs.map(s => ({ ...s }))); return o; }
 const PRESETS = [
-  { id: 'p-test', name: 'Premier essai (3 min)', segs: [{ d: 60, s: 2.5, i: 0 }, { d: 60, s: 4, i: 2 }, { d: 60, s: 3, i: 0 }] },
+  { id: 'p-test', name: 'Premier essai (3 min)', segs: [{ d: 60, s: 2.5, i: 0, n: 'Marche lente' }, { d: 60, s: 4, i: 2, n: 'Marche' }, { d: 60, s: 3, i: 0, n: 'Retour au calme' }] },
   { id: 'p-easy', name: 'Endurance facile 30 min', segs: [{ d: 300, s: 5.5, i: 1 }, { d: 1200, s: 8.5, i: 1 }, { d: 300, s: 5.5, i: 0 }] },
-  { id: 'p-int', name: 'Intervalles 6 × 2 min', segs: [{ d: 300, s: 6, i: 1 }, ...rep(6, [{ d: 120, s: 11.5, i: 1 }, { d: 90, s: 6.5, i: 1 }]), { d: 300, s: 5.5, i: 0 }] },
-  { id: 'p-hill', name: 'Côtes trail 6 × 3 min', segs: [{ d: 300, s: 6, i: 1 }, ...rep(6, [{ d: 180, s: 7, i: 8 }, { d: 120, s: 6, i: 1 }]), { d: 300, s: 5.5, i: 0 }] },
-  { id: 'p-pyr', name: 'Pyramide d\'inclinaison 30 min', segs: [{ d: 300, s: 6, i: 0 }, ...[2, 4, 6, 8, 10, 8, 6, 4, 2].map(i => ({ d: 120, s: 6.5, i })), { d: 180, s: 5.5, i: 0 }] }
+  { id: 'p-pyr', name: "Pyramide d'inclinaison 30 min", segs: [{ d: 300, s: 6, i: 0 }, ...[2, 4, 6, 8, 10, 8, 6, 4, 2].map(i => ({ d: 120, s: 6.5, i })), { d: 180, s: 5.5, i: 0 }] }
 ];
 let custom = store.get('workouts', []);
 const allWorkouts = () => [...custom, ...PRESETS];
-const totalDur = w => w.segs.reduce((a, s) => a + s.d, 0);
-function profileHTML(w, activeIdx = -1) {
-  const tot = totalDur(w) || 1, mx = Math.max(...w.segs.map(s => s.s), 1);
-  return w.segs.map((s, k) => `<i class="${k === activeIdx ? 'on' : ''}" style="flex:${s.d / tot};height:${Math.max(8, s.s / mx * 100)}%" title=""></i>`).join('');
-}
 function renderList() {
   const el = $('wlist'); el.innerHTML = '';
   for (const w of allWorkouts()) {
     const d = document.createElement('div'); d.className = 'w';
-    const km = w.segs.reduce((a, s) => a + s.s * s.d / 3600, 0);
-    d.innerHTML = `<div class="t"><b></b><span>${fmtTime(totalDur(w))} · ${fmt1(toDisp(km))} ${isMph() ? 'mi' : 'km'} · max ${Math.max(...w.segs.map(s => s.i))} %</span><div class="prof" style="height:22px">${profileHTML(w)}</div></div>`;
+    d.innerHTML = `<div class="t"><b></b><span>${fmtDur(w.segs.reduce((a, s) => a + s.d, 0))} · ${fmt1(toDisp(segKm(w.segs)))} ${uD()} · D+ ≈ ${Math.round(segDplus(w.segs))} m</span><div class="prof" style="height:24px">${profileHTML(w.segs)}</div></div>`;
     d.querySelector('b').textContent = w.name;
-    const edit = document.createElement('button'); edit.textContent = w.id.startsWith('p-') ? 'Copier' : 'Modifier';
-    edit.onclick = () => openEditor(w);
-    const go = document.createElement('button'); go.className = 'primary'; go.textContent = 'Démarrer';
-    go.disabled = !ctl.ready || !!run.w; go.onclick = () => startWorkout(w);
+    const edit = document.createElement('button'); edit.textContent = w.id.startsWith('p-') ? 'Copier' : 'Modifier'; edit.onclick = () => openEditor(w);
+    const go = document.createElement('button'); go.className = 'primary'; go.textContent = 'Démarrer'; go.disabled = !ctl.ready || !!run.w; go.onclick = () => startWorkout(w);
     d.append(edit, go); el.append(d);
   }
 }
-/* éditeur */
 let edW = null;
 function openEditor(w) {
   edW = w && !w.id.startsWith('p-') ? JSON.parse(JSON.stringify(w)) : { id: 'u-' + Date.now(), name: w ? w.name + ' (copie)' : 'Mon entraînement', segs: w ? JSON.parse(JSON.stringify(w.segs)) : [{ d: 300, s: 6, i: 1 }] };
   $('edTitle').textContent = custom.some(c => c.id === edW.id) ? 'Modifier' : 'Nouvel entraînement';
   $('edDelete').classList.toggle('hide', !custom.some(c => c.id === edW.id));
-  $('edName').value = edW.name; drawRows();
-  $('editor').classList.remove('hide'); $('editor').scrollIntoView({ behavior: 'smooth' });
+  $('edName').value = edW.name; drawRows(); $('editor').classList.remove('hide'); $('editor').scrollIntoView({ behavior: 'smooth' });
 }
 function drawRows() {
   const tb = $('edRows'); tb.innerHTML = '';
@@ -355,24 +750,26 @@ function drawRows() {
     tr.innerHTML = `<td><input inputmode="numeric" value="${fmtTime(s.d)}"></td><td><input inputmode="decimal" value="${fmt1(toDisp(s.s))}"></td><td><input inputmode="decimal" value="${s.i}"></td><td><button class="ic">✕</button></td>`;
     const [a, b, c] = tr.querySelectorAll('input');
     a.onchange = () => { s.d = parseDur(a.value); a.value = fmtTime(s.d); };
-    b.onchange = () => { s.s = Math.max(0.5, fromDisp(parseFloat(b.value.replace(',', '.')) || 0)); b.value = fmt1(toDisp(s.s)); };
-    c.onchange = () => { s.i = Math.min(15, Math.max(0, parseFloat(c.value.replace(',', '.')) || 0)); c.value = s.i; };
+    b.onchange = () => { s.s = Math.max(0.5, fromDisp(num(b.value) || 0)); b.value = fmt1(toDisp(s.s)); };
+    c.onchange = () => { s.i = Math.min(15, Math.max(0, num(c.value) || 0)); c.value = s.i; };
     tr.querySelector('button').onclick = () => { edW.segs.splice(k, 1); drawRows(); };
     tb.append(tr);
   });
 }
+$('btnNew').onclick = () => openEditor(null);
 $('edAdd').onclick = () => { const l = edW.segs[edW.segs.length - 1] || { d: 60, s: 6, i: 0 }; edW.segs.push({ ...l }); drawRows(); };
 $('edRepeat').onclick = () => { if (edW.segs.length >= 2) { edW.segs.push(...edW.segs.slice(-2).map(s => ({ ...s }))); drawRows(); } };
 $('edCancel').onclick = () => $('editor').classList.add('hide');
 $('edDelete').onclick = () => { custom = custom.filter(c => c.id !== edW.id); store.set('workouts', custom); $('editor').classList.add('hide'); renderList(); };
 $('edSave').onclick = () => {
-  edW.name = $('edName').value.trim() || 'Mon entraînement';
-  edW.segs = edW.segs.filter(s => s.d > 0);
+  edW.name = $('edName').value.trim() || 'Mon entraînement'; edW.segs = edW.segs.filter(s => s.d > 0);
   if (!edW.segs.length) return toast('Ajoute au moins un segment.');
   const k = custom.findIndex(c => c.id === edW.id); if (k >= 0) custom[k] = edW; else custom.unshift(edW);
   store.set('workouts', custom); $('editor').classList.add('hide'); renderList(); toast('Entraînement enregistré.');
 };
+function renderAll() { renderProgram(); renderList(); }
 
+/* ---------------- Bluetooth + contrôleur ---------------- */
 /* ---------------- Transport Bluetooth (réel ou démo) ---------------- */
 const SVC = '00001533-1412-efde-1523-785feabcd123', WR = '00001534-1412-efde-1523-785feabcd123', NT = '00001535-1412-efde-1523-785feabcd123';
 class BleTransport {
@@ -468,7 +865,7 @@ function fail(msg) {
   setStatus('Erreur', 'err');
   toast('Communication perdue : ' + msg + '. Utilise le bouton STOP du tapis si la courroie roule.', 9000);
   if (run.w) { run.paused = true; }
-  render(); renderList();
+  render(); renderAll();
 }
 async function connect(demo) {
   ctl.t = demo ? new DemoTransport() : new BleTransport();
@@ -495,9 +892,7 @@ async function connect(demo) {
     await poll();
     ctl.ready = true;
     setStatus(demo ? 'Démo' : 'Connecté', 'ok');
-    $('connectCard').classList.add('hide'); $('live').classList.remove('hide'); $('workouts').classList.remove('hide');
-    $('notice').classList.toggle('hide', demo);
-    applyUnits();
+    onConnected(demo);
     loop();
   } catch (e) {
     log('Échec de connexion : ' + (e && e.message || e));
@@ -528,7 +923,7 @@ async function startBelt() {
     await tx(4, 0x90, ctl.unlock, false, 'déverrouillage');
     await writeF({ 108: 1 }, 'armer'); await writeF({ 95: 0 }, 'armer 2'); ctl.armed = true;
   }
-  for (let k = 0; k < 40; k++) { await poll(); if (ctl.actual === 0) break; await sleep(250); }
+  await poll();
   if (ctl.mode === 4 && ctl.actual === 0) { await writeF({ 12: 1 }, 'retour au repos'); await poll(); }
   if (!(ctl.mode === 1 || ctl.mode === 3) || ctl.actual > 0) throw new Error('le tapis n\'est pas prêt à démarrer (mode ' + ctl.mode + ')');
   const s0 = Math.min(2, Math.max(ctl.lim.minS, 1));
@@ -555,49 +950,50 @@ async function stopBelt(pause) {
   }
 }
 
-/* ---------------- Déroulement de l'entraînement ---------------- */
-const run = { w: null, idx: 0, segT: 0, total: 0, dist: 0, paused: false, wasRunning: false, adjS: 0, adjI: 0 };
-function curSeg() { return run.w && run.w.segs[run.idx]; }
-function segSpeed(s) { return s.s + run.adjS; }
-function segInc(s) { return s.i + run.adjI; }
+
+
+function onConnected(demo) {
+  $('connectCard').classList.add('hide'); $('live').classList.remove('hide');
+  $('notice').classList.toggle('hide', demo);
+  rebuildProgram(); applyUnits();
+}
+
+/* ---------------- Déroulement ---------------- */
+const run = { w: null, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, wasRunning: false, adjS: 0, adjI: 0 };
+const curSeg = () => run.w && run.w.segs[run.idx];
+const segSpeed = s => s.s + run.adjS, segInc = s => s.i + run.adjI;
 async function startWorkout(w) {
   if (!ctl.ready || run.w) return;
-  Object.assign(run, { w, idx: 0, segT: 0, total: 0, dist: 0, paused: false, adjS: 0, adjI: 0 });
-  wake(true); render(); renderList();
-  $('live').scrollIntoView({ behavior: 'smooth' });
-  queue.push(async () => {
-    toast('Démarrage du tapis… tiens-toi prêt.');
-    await startBelt();
-    const s = curSeg(); await setTarget(segSpeed(s), segInc(s));
-    lastT = performance.now(); run.wasRunning = true;
-  });
+  Object.assign(run, { w, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, adjS: 0, adjI: 0 });
+  wake(true); render(); renderAll();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  queue.push(async () => { toast('Démarrage du tapis… tiens-toi prêt.'); await startBelt(); const s = curSeg(); await setTarget(segSpeed(s), segInc(s)); lastT = performance.now(); run.wasRunning = true; });
 }
-function endWorkout(done) {
+function endWorkout(ok) {
   const w = run.w; run.w = null; run.paused = false; wake(false);
   queue.push(() => stopBelt(false));
-  if (done && w) { toast('Bravo ! « ' + w.name + ' » terminé : ' + fmt1(toDisp(run.dist)) + (isMph() ? ' mi' : ' km') + '.', 6000); saveHistory(w); }
-  render(); renderList();
+  if (ok && w) {
+    toast('Bravo ! « ' + w.name + ' » terminé : ' + fmt1(toDisp(run.dist)) + ' ' + uD() + ', D+ ' + Math.round(run.dplus) + ' m.', 7000);
+    if (w.id && w.id.startsWith('tq-')) { done[w.id] = new Date().toISOString(); store.set('done', done); }
+    const h = store.get('history', []); h.unshift({ date: new Date().toISOString(), name: w.name, sec: Math.round(run.total), km: +run.dist.toFixed(2), dplus: Math.round(run.dplus) }); store.set('history', h.slice(0, 300));
+  }
+  render(); renderAll();
 }
-function saveHistory(w) { const h = store.get('history', []); h.unshift({ date: new Date().toISOString(), name: w.name, sec: Math.round(run.total), km: +run.dist.toFixed(2) }); store.set('history', h.slice(0, 200)); }
 function tick() {
   const now = performance.now(), dt = Math.min(2, (now - lastT) / 1000); lastT = now;
-  if (ctl.actual > 0) run.dist += ctl.actual * dt / 3600;
+  if (ctl.actual > 0) { const dk = ctl.actual * dt / 3600; run.dist += dk; run.dplus += dk * 10 * Math.max(0, ctl.incline); }
   if (run.w) {
     const running = ctl.mode === 2 && ctl.owned;
     if (running && !run.paused) {
       run.segT += dt; run.total += dt;
-      const s = curSeg();
-      if (run.segT >= s.d) {
+      if (run.segT >= curSeg().d) {
         run.idx++; run.segT = 0;
         if (run.idx >= run.w.segs.length) { endWorkout(true); return; }
-        const n = curSeg(); queue.push(() => setTarget(segSpeed(n), segInc(n)));
-        beep();
+        const n = curSeg(); queue.push(() => setTarget(segSpeed(n), segInc(n))); beep();
       }
     } else if (run.wasRunning && !running && !run.paused && queue.length === 0) {
-      run.paused = true; log('tapis arrêté depuis la console ou la clé de sécurité');
-      toast('Le tapis s\'est arrêté. Entraînement en pause.', 5000);
+      run.paused = true; log('tapis arrêté depuis la console ou la clé de sécurité'); toast("Le tapis s'est arrêté. Entraînement en pause.", 5000);
     }
-    run.wasRunning = running || run.wasRunning;
   }
   render();
 }
@@ -606,55 +1002,48 @@ function render() {
   $('vInc').textContent = fmt1(ctl.incline);
   $('vTime').textContent = fmtTime(run.total);
   $('vDist').textContent = toDisp(run.dist).toFixed(2);
+  $('vDplus').textContent = Math.round(run.dplus) + ' m';
   const s = curSeg();
   if (run.w && s) {
-    $('segName').textContent = run.w.name + ' · segment ' + (run.idx + 1) + '/' + run.w.segs.length;
+    $('segName').textContent = run.w.name + ' · ' + (run.idx + 1) + '/' + run.w.segs.length;
+    $('segLabel').textContent = s.n || '';
     $('segLeft').textContent = fmtTime(s.d - run.segT);
-    $('segTarget').innerHTML = fmt1(toDisp(clampS(segSpeed(s)))) + ' ' + (isMph() ? 'mi/h' : 'km/h') + '<br>' + fmt1(clampI(segInc(s))) + ' %';
+    $('segTarget').innerHTML = fmt1(toDisp(clampS(segSpeed(s)))) + ' ' + uS() + '<br>' + fmt1(clampI(segInc(s))) + ' %';
     $('segBar').style.width = (100 * run.segT / s.d) + '%';
     const n = run.w.segs[run.idx + 1];
-    $('segNext').textContent = n ? 'Ensuite : ' + fmtTime(n.d) + ' à ' + fmt1(toDisp(n.s + run.adjS)) + ' ' + (isMph() ? 'mi/h' : 'km/h') + ', ' + (n.i + run.adjI) + ' %' : 'Dernier segment';
-    $('prof').innerHTML = profileHTML(run.w, run.idx);
+    $('segNext').textContent = n ? 'Ensuite : ' + (n.n ? n.n + ', ' : '') + fmtTime(n.d) + ' à ' + fmt1(toDisp(n.s + run.adjS)) + ' ' + uS() + ', ' + fmt1(n.i + run.adjI) + ' %' : 'Dernier segment';
+    $('prof').innerHTML = profileHTML(run.w.segs, run.idx);
     $('btnPause').textContent = run.paused ? 'Reprendre' : 'Pause';
   } else {
-    $('segName').textContent = ctl.ready ? 'Choisis un entraînement plus bas' : 'Aucun entraînement';
-    $('segLeft').textContent = '–'; $('segTarget').textContent = ''; $('segBar').style.width = 0; $('segNext').textContent = ''; $('prof').innerHTML = '';
+    $('segName').textContent = ctl.ready ? "Choisis la séance du jour plus bas" : 'Aucun entraînement';
+    $('segLabel').textContent = ''; $('segLeft').textContent = '–'; $('segTarget').textContent = ''; $('segBar').style.width = 0; $('segNext').textContent = ''; $('prof').innerHTML = '';
     $('btnPause').textContent = 'Pause';
   }
   $('btnPause').disabled = !run.w || !ctl.ready; $('btnSkip').disabled = !run.w || !ctl.ready || run.paused;
   for (const id of ['spDown', 'spUp', 'inDown', 'inUp']) $(id).disabled = !run.w || run.paused || !ctl.ready;
-  if (ctl.lim) $('sLimits').textContent = fmt1(toDisp(ctl.lim.minS)) + '–' + fmt1(toDisp(ctl.lim.maxS)) + (isMph() ? ' mi/h' : ' km/h') + ', ' + ctl.lim.minI + '–' + ctl.lim.maxI + ' %';
+  if (ctl.lim) $('sLimits').textContent = fmt1(toDisp(ctl.lim.minS)) + '–' + fmt1(toDisp(ctl.lim.maxS)) + ' ' + uS() + ', ' + ctl.lim.minI + '–' + ctl.lim.maxI + ' %';
 }
-/* boutons */
-$('btnConnect').onclick = () => {
-  if (!navigator.bluetooth) { toast('Ce navigateur ne gère pas le Bluetooth. Sur iPhone/iPad, ouvre cette page dans l\'app Bluefy.', 8000); return; }
-  connect(false);
-};
+$('btnConnect').onclick = () => { if (!navigator.bluetooth) { toast("Ce navigateur ne gère pas le Bluetooth. Sur iPhone/iPad, ouvre cette page dans l'app Bluefy.", 8000); return; } connect(false); };
 $('btnDemo').onclick = () => connect(true);
-$('btnStop').onclick = () => {
-  if (run.w) { run.w = null; run.paused = false; wake(false); toast('Entraînement arrêté.'); }
-  queue.length = 0; queue.push(() => stopBelt(false)); render(); renderList();
-};
+$('btnStop').onclick = () => { if (run.w) { run.w = null; run.paused = false; wake(false); toast('Entraînement arrêté.'); } queue.length = 0; queue.push(() => stopBelt(false)); render(); renderAll(); };
 $('btnPause').onclick = () => {
   if (!run.w) return;
   if (!run.paused) { run.paused = true; queue.push(() => stopBelt(true)); }
   else { run.paused = false; run.wasRunning = false; queue.push(async () => { await startBelt(); const s = curSeg(); await setTarget(segSpeed(s), segInc(s)); lastT = performance.now(); run.wasRunning = true; }); }
   render();
 };
-$('btnSkip').onclick = () => { if (!run.w) return; run.segT = curSeg().d; };
-const nudge = (ds, di) => () => { if (!run.w) return; run.adjS += ds; run.adjI += di; const s = curSeg(); queue.push(() => setTarget(segSpeed(s), segInc(s))); render(); };
-$('spUp').onclick = () => nudge(settings.stepKmh, 0)(); $('spDown').onclick = () => nudge(-settings.stepKmh, 0)();
-$('inUp').onclick = nudge(0, 1); $('inDown').onclick = nudge(0, -1);
+$('btnSkip').onclick = () => { if (run.w) run.segT = curSeg().d; };
+const nudge = (ds, di) => { if (!run.w) return; run.adjS += ds; run.adjI += di; const s = curSeg(); queue.push(() => setTarget(segSpeed(s), segInc(s))); render(); };
+$('spUp').onclick = () => nudge(settings.stepKmh, 0); $('spDown').onclick = () => nudge(-settings.stepKmh, 0);
+$('inUp').onclick = () => nudge(0, 1); $('inDown').onclick = () => nudge(0, -1);
 $('btnCopyLog').onclick = async () => { try { await navigator.clipboard.writeText(logLines.join('\n')); toast('Journal copié.'); } catch (e) { toast('Copie impossible : sélectionne le texte à la main.'); } };
-/* son de changement de segment et écran allumé */
 let actx;
 function beep() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); [0, .18].forEach(t => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .12); }); } catch (e) {} }
 let wl = null;
 async function wake(on) { try { if (on && navigator.wakeLock) wl = await navigator.wakeLock.request('screen'); else if (wl) { await wl.release(); wl = null; } } catch (e) {} }
-/* démarrage */
-$('bleHint').textContent = navigator.bluetooth ? 'Allume le tapis, puis choisis-le dans la liste (souvent « I_TL… »). Ferme l\'app iFit avant, sinon elle garde la connexion.'
-  : 'Bluetooth web non disponible ici. Sur iPhone ou iPad, ouvre cette page dans l\'app gratuite Bluefy. Le mode démo marche partout.';
-applyUnits();
+$('bleHint').textContent = navigator.bluetooth ? "Allume le tapis, puis choisis-le dans la liste (souvent « I_TL… »). Ferme l'app iFit avant, sinon elle garde la connexion."
+  : "Bluetooth web non disponible ici. Sur iPhone ou iPad, ouvre cette page dans l'app gratuite Bluefy. Le mode démo marche partout.";
+rebuildProgram(); applyUnits();
 </script>
 </body>
 </html>
