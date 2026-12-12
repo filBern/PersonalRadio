@@ -705,20 +705,17 @@ const Race = (() => {
     debutant: { label: 'Débutant', k: 0.046, db: 0.008, fat: 0.11, noise: 0.03 },
     veteran: { label: 'Vétéran', k: 0.033, db: 0.010, fat: 0.02, noise: 0.008 }
   };
-  // Rivaux fictifs de la ligue (talent = force relative à ton niveau du début de saison)
+  // Peloton fictif de la ligue : vitesse à plat fixe (km/h), de 16 à 7 km/h
   const RIVALS = [
-    { id: 'remi', name: 'Rémi G.', arch: 'elite', talent: 1.17, color: '#e8e8e8' },
-    { id: 'sophie', name: 'Sophie T.', arch: 'grimpeur', talent: 1.10, color: '#5ea883' },
-    { id: 'marcantoine', name: 'Marc-Antoine R.', arch: 'descendeur', talent: 1.07, color: '#e66e60' },
-    { id: 'julie', name: 'Julie B.', arch: 'regulier', talent: 1.04, color: '#6ea0d6' },
-    { id: 'olivier', name: 'Olivier C.', arch: 'partant', talent: 1.05, color: '#f2c14e' },
-    { id: 'catherine', name: 'Catherine L.', arch: 'finisseur', talent: 1.00, color: '#b07cc6' },
-    { id: 'jonathan', name: 'Jonathan P.', arch: 'grimpeur', talent: 0.97, color: '#3fb6c6' },
-    { id: 'emilie', name: 'Émilie G.', arch: 'regulier', talent: 0.95, color: '#f08bb5' },
-    { id: 'kevin', name: 'Kevin M.', arch: 'partant', talent: 0.93, color: '#9fd356' },
-    { id: 'denis', name: 'Denis F.', arch: 'veteran', talent: 0.91, color: '#c9a27a' },
-    { id: 'marieeve', name: 'Marie-Ève B.', arch: 'debutant', talent: 0.86, color: '#ff9f68', grows: 0.014 }
-  ];
+    ['remi', 'Rémi G.', 'elite', 16.0], ['ines', 'Inès L.', 'elite', 15.5], ['thomas', 'Thomas V.', 'grimpeur', 15.0], ['sophie', 'Sophie T.', 'grimpeur', 14.6],
+    ['marcantoine', 'Marc-Antoine R.', 'descendeur', 14.2], ['laurie', 'Laurie D.', 'regulier', 13.8], ['olivier', 'Olivier C.', 'partant', 13.5], ['julie', 'Julie B.', 'regulier', 13.1],
+    ['guillaume', 'Guillaume H.', 'finisseur', 12.8], ['catherine', 'Catherine L.', 'finisseur', 12.5], ['jonathan', 'Jonathan P.', 'grimpeur', 12.2], ['frederique', 'Frédérique M.', 'descendeur', 11.9],
+    ['philippe', 'Philippe A.', 'veteran', 11.6], ['emilie', 'Émilie G.', 'regulier', 11.3], ['samuel', 'Samuel O.', 'partant', 11.0], ['annie', 'Annie R.', 'grimpeur', 10.7],
+    ['kevin', 'Kevin M.', 'partant', 10.4], ['valerie', 'Valérie S.', 'finisseur', 10.2], ['denis', 'Denis F.', 'veteran', 9.9], ['karine', 'Karine P.', 'regulier', 9.7],
+    ['maxime', 'Maxime B.', 'descendeur', 9.5], ['nathalie', 'Nathalie C.', 'veteran', 9.2], ['etienne', 'Étienne J.', 'debutant', 9.0], ['chloe', 'Chloé T.', 'regulier', 8.7],
+    ['francois', 'François L.', 'veteran', 8.4], ['marieeve', 'Marie-Ève B.', 'debutant', 8.2], ['sylvain', 'Sylvain N.', 'partant', 7.9], ['josee', 'Josée V.', 'debutant', 7.6],
+    ['raymond', 'Raymond D.', 'veteran', 7.3], ['amelie', 'Amélie K.', 'debutant', 7.0]
+  ].map(([id, name, arch, v0], k) => ({ id, name, arch, v0, color: 'hsl(' + Math.round(k * 137.5 % 360) + ',62%,58%)', grows: arch === 'debutant' ? 0.012 : 0 }));
   function rng(seed) { let s = seed >>> 0 || 1; return () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) ^ Math.imul(s ^ (s >>> 13), 3266489917)) >>> 0) / 4294967296; }
   function hash(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
   function makeCPU(def, v0, seed) {
@@ -752,8 +749,19 @@ const Race = (() => {
   }
 
   /* ---------- Champs d'adversaires ---------- */
-  function leagueField(baseline, eventIdx) {
-    return RIVALS.map(r => makeCPU(r, baseline * r.talent * (1 + 0.004 * eventIdx + (r.grows || 0) * eventIdx), hash(r.id + eventIdx)));
+  function leagueField(eventIdx) {
+    return RIVALS.map(r => makeCPU(r, r.v0 * (1 + 0.003 * eventIdx + (r.grows || 0) * eventIdx), hash(r.id + eventIdx)));
+  }
+  // course libre : coureurs du peloton choisis dans une plage de vitesses
+  function pickField(lo, hi, n, seed) {
+    const pool = RIVALS.filter(r => r.v0 >= lo - 0.01 && r.v0 <= hi + 0.01), r0 = rng(seed);
+    const sel = pool.length <= n ? pool : pool.map(p => [r0(), p]).sort((a, b) => a[0] - b[0]).slice(0, n).map(x => x[1]);
+    return sel.map(r => makeCPU(r, r.v0, seed + hash(r.id)));
+  }
+  // échelle des niveaux : où tu te situes parmi tout le peloton
+  function ladder(rating) {
+    const all = [...RIVALS.map(r => ({ id: r.id, name: r.name, arch: ARCH[r.arch].label, v0: r.v0, color: r.color })), { id: 'me', name: 'Toi', v0: rating, me: true, color: '#ff8a3d' }].sort((a, b) => b.v0 - a.v0);
+    return all;
   }
   const FREE_NAMES = ['Alex', 'Camille', 'Sam', 'Gabrielle', 'Mathieu', 'Léa', 'Nicolas', 'Audrey', 'Félix-Antoine', 'Rosalie', 'Simon', 'Maude', 'Vincent', 'Noémie'];
   const FREE_ARCHS = ['regulier', 'grimpeur', 'descendeur', 'partant', 'finisseur', 'veteran', 'debutant', 'elite'];
@@ -769,7 +777,7 @@ const Race = (() => {
     return out;
   }
   // groupe d'entraînement pour une sortie longue en mode course : allure facile, peu d'écart
-  function easyField(level, seed) { return freeField(level, 5, 0.05, seed).map((c, k) => ({ ...c, a: { ...c.a, start: 0, kick: 0, fat: 0.02 }, name: c.name })); }
+  function easyField(level, seed) { return freeField(level, 8, 0.05, seed).map((c, k) => ({ ...c, a: { ...c.a, start: 0, kick: 0, fat: 0.02 }, name: c.name })); }
 
   /* ---------- Fantôme ---------- */
   function ghostAt(track, t) { if (!track || !track.length) return null; const i = t / 5, k = Math.floor(i); if (k >= track.length - 1) return track[track.length - 1]; return track[k] + (track[k + 1] - track[k]) * (i - k); }
@@ -785,7 +793,7 @@ const Race = (() => {
   ];
   function standings(league) {
     const tot = {};
-    for (const r of RIVALS) tot[r.id] = { id: r.id, name: r.name, arch: ARCH[r.arch].label, color: r.color, pts: 0, wins: 0 };
+    for (const r of RIVALS) tot[r.id] = { id: r.id, name: r.name, arch: ARCH[r.arch].label, color: r.color, pts: 0, wins: 0, v0: r.v0 };
     tot.me = { id: 'me', name: 'Toi', arch: '', color: '#ff8a3d', pts: 0, wins: 0, me: true };
     for (const res of league.results) for (const row of res.rows) { if (!tot[row.id]) continue; tot[row.id].pts += row.pts; if (row.rank === 1) tot[row.id].wins++; }
     return Object.values(tot).sort((a, b) => b.pts - a.pts || b.wins - a.wins);
@@ -795,7 +803,7 @@ const Race = (() => {
     return [...ok.map((r, i) => ({ ...r, rank: i + 1 })), ...dnf.map(r => ({ ...r, rank: null }))];
   }
   return { makeCourse, courseFromRoute, courseFromSegs, gradeAt, elevAt, secAt, ARCH, RIVALS, makeCPU, cpuSpeed, stepCPUs, finishAll, equivalentV0,
-    leagueField, freeField, easyField, ghostAt, POINTS, SEASON, standings, rank, hash };
+    leagueField, pickField, ladder, freeField, easyField, ghostAt, POINTS, SEASON, standings, rank, hash };
 })();
 
 
@@ -1163,7 +1171,7 @@ function endWorkout(ok) {
   endWorkout3D(ok);
   if (ok && w) {
     toast('Bravo ! « ' + w.name + ' » terminé : ' + fmt1(toDisp(run.dist)) + ' ' + uD() + ', D+ ' + Math.round(run.dplus) + ' m.', 7000);
-    if (w.id && w.id.startsWith('tq-')) { done[w.id] = new Date().toISOString(); store.set('done', done); }
+    if (w.id && w.id.startsWith('tq-') && !isDemo()) { done[w.id] = new Date().toISOString(); store.set('done', done); }
     const h = store.get('history', []); h.unshift({ date: new Date().toISOString(), name: w.name, sec: Math.round(run.total), km: +run.dist.toFixed(2), dplus: Math.round(run.dplus) }); store.set('history', h.slice(0, 300));
   }
   render(); renderAll();
@@ -1238,6 +1246,7 @@ const getRating = () => store.get('rating', null) || +(settings.p.race * 1.08).t
 let league = store.get('league', null) || { season: 1, baseline: null, results: [] };
 const ghosts = store.get('ghosts', {});
 const raceHist = store.get('raceHistory', []);
+const isDemo = () => typeof DemoTransport !== 'undefined' && ctl.t instanceof DemoTransport;
 const RKEYS = ['chouenne', 'cygnes', 'loups', 'pioui', 'duchesnay'];
 
 /* ---------- Arène 3D (superposée à l'app) ---------- */
@@ -1343,7 +1352,7 @@ function raceQuit() {
   if (race.state === 'done') { race.active = false; return closeArena(); }
   if (!confirm('Abandonner la course ? Elle comptera comme non terminée.')) return;
   race.active = false; wake(false); queue.length = 0; queue.push(() => stopBelt(false));
-  if (race.o.kind === 'league') { league.results.push({ eventId: race.o.event.id, date: new Date().toISOString(), rows: finishRows(null) }); store.set('league', league); }
+  if (race.o.kind === 'league' && !isDemo()) { league.results.push({ eventId: race.o.event.id, date: new Date().toISOString(), rows: finishRows(null) }); store.set('league', league); }
   closeArena();
 }
 function finishRows(myTime) {
@@ -1361,23 +1370,28 @@ function finishRace() {
   // ton niveau : vitesse à plat équivalente
   const old = getRating(), eq = Race.equivalentV0(race.course, myTime, maxI());
   let newRating = old;
-  if (race.o.kind !== 'session') { newRating = +(0.6 * old + 0.4 * eq).toFixed(2); store.set('rating', newRating); }
+  const ladBefore = Race.ladder(old).map(x => x.id);
+  if (race.o.kind !== 'session' && !isDemo()) { newRating = +(0.6 * old + 0.4 * eq).toFixed(2); store.set('rating', newRating); const rh = store.get('ratingHist', []); if (!rh.length) rh.push({ d: Date.now() - 1, v: old }); rh.push({ d: Date.now(), v: newRating }); store.set('ratingHist', rh.slice(-120)); }
+  const ladAfter = Race.ladder(newRating), pb4 = ladBefore.indexOf('me'), pa = ladAfter.findIndex(x => x.me);
+  const passed = pa < pb4 ? ladAfter.slice(pa + 1, pb4 + 1).map(x => x.name) : [], fell = pa > pb4 ? ladAfter.slice(pb4, pa).map(x => x.name) : [];
   // fantôme / record
   let pb = false;
-  if (race.o.ghostKey) { const g = ghosts[race.o.ghostKey]; if (!g || myTime < g.time) { ghosts[race.o.ghostKey] = { time: Math.round(myTime), track: race.track, date: new Date().toISOString() }; store.set('ghosts', ghosts); pb = !!g || true; } }
+  if (race.o.ghostKey && !isDemo()) { const g = ghosts[race.o.ghostKey]; if (!g || myTime < g.time) { ghosts[race.o.ghostKey] = { time: Math.round(myTime), track: race.track, date: new Date().toISOString() }; store.set('ghosts', ghosts); pb = !!g || true; } }
   const prevG = race.ghost;
+  if (isDemo()) {} else {
   if (race.o.kind === 'league') { league.results.push({ eventId: race.o.event.id, date: new Date().toISOString(), rows }); store.set('league', league); }
   if (race.o.kind === 'session' && race.o.sessionId) { done[race.o.sessionId] = new Date().toISOString(); store.set('done', done); }
   raceHist.unshift({ date: new Date().toISOString(), title: race.o.title, km: +(race.course.D / 1000).toFixed(1), time: Math.round(myTime), rank: me.rank, of: rows.length, dplus: Math.round(race.dplus) }); store.set('raceHistory', raceHist.slice(0, 100));
   const h = store.get('history', []); h.unshift({ date: new Date().toISOString(), name: race.o.title, sec: Math.round(myTime), km: +(race.course.D / 1000).toFixed(2), dplus: Math.round(race.dplus) }); store.set('history', h.slice(0, 300));
+  }
   // écran de résultats
   const lines = rows.map(r => `<tr class="${r.id === 'me' ? 'me' : ''}"><td>${r.rank || '–'}</td><td><i style="background:${r.id === 'me' ? '#ff8a3d' : r.color}"></i>${esc(r.name)}${r.arch ? ` <small>${esc(r.arch)}</small>` : ''}</td><td>${r.time != null ? fmtTime(r.time) : 'abandon'}</td>${race.o.kind === 'league' ? `<td>${r.pts ? '+' + r.pts : ''}</td>` : ''}</tr>`).join('');
   $('aResults').innerHTML = `<div class="rbox"><h3>${me.rank === 1 ? 'Victoire !' : ord(me.rank) + ' sur ' + rows.length}</h3>
     <p>${esc(race.o.title)} · ${fmtTime(myTime)} · ${fmt1(toDisp(race.course.D / 1000))} ${uD()} · D+ ${Math.round(race.dplus)} m</p>
-    ${prevG ? `<p>${myTime < prevG.time ? 'Nouveau record, ' + fmtTime(prevG.time - myTime) + ' de mieux que ton fantôme !' : 'Ton fantôme garde son record de ' + fmtTime(prevG.time) + ' (' + fmtTime(myTime - prevG.time) + ' de plus).'}</p>` : (race.o.ghostKey ? '<p>Premier passage : tu affronteras ce temps comme fantôme la prochaine fois.</p>' : '')}
-    ${race.o.kind !== 'session' ? `<p>Ton niveau : ${fmt1(toDisp(old))} → <b>${fmt1(toDisp(newRating))}</b> ${uS()} équivalent à plat.</p>` : ''}
+    ${prevG ? `<p>${myTime < prevG.time ? 'Nouveau record, ' + fmtTime(prevG.time - myTime) + ' de mieux que ton fantôme !' : 'Ton fantôme garde son record de ' + fmtTime(prevG.time) + ' (' + fmtTime(myTime - prevG.time) + ' de plus).'}</p>` : (race.o.ghostKey && !isDemo() ? '<p>Premier passage : tu affronteras ce temps comme fantôme la prochaine fois.</p>' : '')}
+    ${race.o.kind !== 'session' ? `<p>Ton niveau : ${fmt1(toDisp(old))} → <b>${fmt1(toDisp(newRating))}</b> ${uS()} équivalent à plat.${passed.length ? ` Tu dépasses ${esc(passed.join(', '))} dans l'échelle du peloton !` : ''}${fell.length ? ` ${esc(fell.join(', '))} repasse${fell.length > 1 ? 'nt' : ''} devant toi.` : ''}</p>` : ''}
     <table>${lines}</table>
-    <p class="small">Le tapis ralentit à 4 km/h pour la récupération.</p>
+    ${isDemo() ? '<p class="small">Mode démo : rien n\'est enregistré (niveau, saison, record).</p>' : ''}<p class="small">Le tapis ralentit à 4 km/h pour la récupération.</p>
     <div class="row"><button id="aStopBelt">Arrêter le tapis</button><button class="primary" id="aClose">Fermer</button></div></div>`;
   $('aResults').classList.remove('hide');
   $('aStopBelt').onclick = () => { queue.push(() => stopBelt(false)); toast('Arrêt du tapis.'); };
@@ -1388,16 +1402,16 @@ function finishRace() {
 function nextEvent() { const doneIds = new Set(league.results.map(r => r.eventId)); return Race.SEASON.findIndex(e => !doneIds.has(e.id)); }
 function startLeagueRace() {
   const idx = nextEvent(); if (idx < 0) return;
-  if (!league.baseline) { league.baseline = getRating(); store.set('league', league); }
   const ev = Race.SEASON[idx], r = Program.ROUTES[ev.route];
   const course = Race.courseFromRoute(r, ev.route);
-  startRace({ kind: 'league', event: ev, title: ev.title, course, cpus: Race.leagueField(league.baseline, idx), ghostKey: course.key, startKmh: clampS(settings.p.race) });
+  startRace({ kind: 'league', event: ev, title: ev.title, course, cpus: Race.leagueField(idx), ghostKey: course.key, startKmh: clampS(settings.p.race) });
 }
 function startFreeRace() {
-  const rk = $('frRoute').value, r = Program.ROUTES[rk], frac = +$('frDist').value, diff = +$('frDiff').value, n = +$('frN').value;
-  const course = Race.courseFromRoute(r, rk, r.km * frac);
-  const lvl = getRating() * diff, seed = Math.floor(Math.random() * 1e6);
-  const cpus = Race.freeField(lvl, n, diff >= 1.08 ? 0.08 : 0.12, seed);
+  const rk = $('frRoute').value, r = Program.ROUTES[rk], frac = +$('frDist').value, mode = $('frDiff').value, n = +$('frN').value;
+  const course = Race.courseFromRoute(r, rk, r.km * frac), me = getRating(), seed = Math.floor(Math.random() * 1e6);
+  const [lo, hi] = ({ near: [me - 1.6, me + 1.6], all: [0, 99], slow: [0, me], fast: [me, 99], elite: [13, 99] })[mode] || [0, 99];
+  const cpus = Race.pickField(lo, hi, n, seed);
+  if (!cpus.length) return toast('Aucun coureur dans cette plage : choisis un autre peloton.');
   startRace({ kind: 'free', title: r.name + (frac < 1 ? ' (' + Math.round(frac * 100) + ' %)' : ''), course, cpus, ghostKey: $('frGhost').checked ? course.key : null, startKmh: clampS(settings.p.race) });
 }
 function startSessionRace(s) {
@@ -1442,7 +1456,7 @@ function workout3DTick() {
 }
 function endWorkout3D(ok) {
   if (!w3.on) return;
-  if (ok) store.set('wtrack:' + (w3.w.id || w3.w.name), w3.track);
+  if (ok && !isDemo()) store.set('wtrack:' + (w3.w.id || w3.w.name), w3.track);
   w3.on = false;
   $('aResults').innerHTML = `<div class="rbox"><h3>${ok ? 'Séance terminée' : 'Séance arrêtée'}</h3><p>${esc(w3.w.name)} · ${fmtTime(run.total)} · ${fmt1(toDisp(run.dist))} ${uD()} · D+ ${Math.round(run.dplus)} m</p>${ok ? '<p>Ton passage servira de fantôme la prochaine fois.</p>' : ''}<div class="row"><button class="primary" id="aClose">Fermer</button></div></div>`;
   $('aResults').classList.remove('hide'); $('aClose').onclick = closeArena;
@@ -1465,29 +1479,46 @@ function renderRaces() {
       <div class="row" style="margin-top:10px"><button class="primary" id="btnLeague" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Courir l'épreuve</button></div>`
       : `<div style="font-size:19px;font-weight:700">Saison terminée : ${ord(meRank)} au classement final !</div><div class="row" style="margin-top:10px"><button id="btnNewSeason">Nouvelle saison</button></div>`}
     <h2 style="margin-top:16px">Classement</h2>
-    <table class="stand">${st.map((x, k) => `<tr class="${x.me ? 'me' : ''}"><td>${k + 1}</td><td><i style="background:${x.color}"></i>${esc(x.name)} ${x.arch ? `<small>${esc(x.arch)}</small>` : ''}</td><td>${x.pts} pts</td></tr>`).join('')}</table>
+    <table class="stand">${st.map((x, k) => ({ x, k })).filter(({ x, k }) => k < 5 || Math.abs(k - (meRank - 1)) <= 3).map(({ x, k }, j, arr) => (j > 0 && arr[j - 1].k !== k - 1 ? '<tr><td></td><td style="color:var(--mut)">…</td><td></td></tr>' : '') + `<tr class="${x.me ? 'me' : ''}"><td>${k + 1}</td><td><i style="background:${x.color}"></i>${esc(x.name)} ${x.arch ? `<small>${esc(x.arch)}</small>` : ''}</td><td>${x.pts} pts</td></tr>`).join('')}</table><div class="stats">${st.length} coureurs au classement.</div>
     <h2 style="margin-top:16px">Calendrier</h2>${evHTML}
   </div>
   <h2>Course libre</h2>
   <div class="card set">
     <div class="full"><label>Tracé</label><select id="frRoute">${RKEYS.map(k => `<option value="${k}">${esc(Program.ROUTES[k].name)} · ${Program.ROUTES[k].km} km</option>`).join('')}</select></div>
     <div><label>Distance</label><select id="frDist"><option value="1">Tracé complet</option><option value="0.5">La moitié</option><option value="0.3">Un tiers</option></select></div>
-    <div><label>Niveau du peloton</label><select id="frDiff"><option value="0.92">Accessible</option><option value="1" selected>Serré</option><option value="1.06">Relevé</option><option value="1.14">Élite</option></select></div>
-    <div><label>Adversaires</label><select id="frN"><option>4</option><option selected>8</option><option>12</option></select></div>
+    <div><label>Peloton</label><select id="frDiff"><option value="near" selected>Autour de mon niveau</option><option value="all">Tout le monde (7–16)</option><option value="fast">Plus rapides que moi</option><option value="slow">Plus lents que moi</option><option value="elite">Élite (13–16 km/h)</option></select></div>
+    <div><label>Adversaires (max)</label><select id="frN"><option>8</option><option selected>15</option><option>30</option></select></div>
     <div><label>Fantôme</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);padding-top:8px"><input type="checkbox" id="frGhost" checked style="width:auto"> Mon record</label></div>
     <div class="full"><button class="primary" id="btnFree" style="width:100%" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Lancer la course</button></div>
   </div>
-  <h2>Ton niveau</h2>
-  <div class="card"><div style="font-size:26px;font-weight:800">${fmt1(toDisp(getRating()))} <small style="font-size:14px;color:var(--mut)">${uS()} équivalent à plat</small></div>
-    <div class="stats">Mis à jour après chaque course : tes adversaires sont calibrés là-dessus. Archétypes : élite, grimpeur, descendeur, régulier, part vite, finisseur, vétéran, débutant.</div>
-    ${raceHist.length ? `<table class="stand" style="margin-top:10px">${raceHist.slice(0, 8).map(h => `<tr><td>${new Date(h.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' })}</td><td>${esc(h.title)}</td><td>${h.rank ? ord(h.rank) + '/' + h.of : ''} · ${fmtTime(h.time)}</td></tr>`).join('')}</table>` : ''}
-    <div class="row" style="margin-top:10px"><button id="btnResetSeason">Recommencer la saison</button></div>
-  </div>
+  <h2>Ta progression</h2>
+  <div class="card">${levelCard()}</div>
   <p class="hint">En course, l'inclinaison suit le relief automatiquement (0 à ${maxI()} %) : c'est toi qui choisis la vitesse avec les boutons − et +, ou sur la console.</p>`;
   if ($('btnLeague')) $('btnLeague').onclick = startLeagueRace;
   if ($('btnFree')) $('btnFree').onclick = startFreeRace;
   if ($('btnNewSeason')) $('btnNewSeason').onclick = () => { league = { season: league.season + 1, baseline: null, results: [] }; store.set('league', league); renderRaces(); };
+  $('btnResetLevel').onclick = () => { if (confirm('Repartir de ton allure course (Réglages) et effacer l\'historique de niveau ?')) { store.set('rating', null); store.set('ratingHist', []); renderRaces(); } };
   $('btnResetSeason').onclick = () => { if (confirm('Effacer les résultats de la saison en cours ?')) { league = { season: league.season, baseline: null, results: [] }; store.set('league', league); renderRaces(); } };
+}
+
+function levelCard() {
+  const me = getRating(), lad = Race.ladder(me), pos = lad.findIndex(x => x.me), above = lad[pos - 1], below = lad[pos + 1];
+  const hist = store.get('ratingHist', []);
+  const pct = v => Math.max(0, Math.min(100, (v - 6.5) / (16.5 - 6.5) * 100));
+  const spark = hist.length > 1 ? (() => { const vs = hist.map(h => h.v), lo = Math.min(...vs) - 0.2, hi = Math.max(...vs) + 0.2; const pts = vs.map((v, k) => (k / (vs.length - 1) * 300).toFixed(1) + ',' + (38 - (v - lo) / (hi - lo) * 34).toFixed(1)).join(' '); return `<svg viewBox="0 0 300 40" style="width:100%;height:40px;margin-top:8px"><polyline points="${pts}" fill="none" stroke="#ff8a3d" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><div class="stats">Évolution de ton niveau sur ${hist.length} courses</div>`; })() : '';
+  return `<div style="display:flex;align-items:baseline;gap:8px"><div style="font-size:30px;font-weight:800">${fmt1(toDisp(me))}</div><div class="stats">${uS()} équivalent à plat · ${pos + 1}e sur ${lad.length} du peloton</div></div>
+    <div style="position:relative;height:34px;margin:12px 0 4px">
+      <div style="position:absolute;left:0;right:0;top:14px;height:6px;border-radius:6px;background:linear-gradient(90deg,#3a4048,#5ea883,#f2c14e,#e66e60)"></div>
+      ${lad.filter(x => !x.me).map(x => `<i title="${esc(x.name)}" style="position:absolute;top:11px;left:calc(${pct(x.v0)}% - 2px);width:4px;height:12px;border-radius:2px;background:rgba(255,255,255,.55)"></i>`).join('')}
+      <i style="position:absolute;top:4px;left:calc(${pct(me)}% - 7px);width:14px;height:26px;border-radius:7px;background:#ff8a3d;border:2px solid #fff"></i>
+    </div>
+    <div class="stats" style="display:flex;justify-content:space-between"><span>${fmt1(toDisp(7))}</span><span>${fmt1(toDisp(16))} ${uS()}</span></div>
+    ${above ? `<p style="margin:12px 0 4px">Prochain coureur à rattraper : <b>${esc(above.name)}</b> <small style="color:var(--mut)">${esc(above.arch)}</small>, ${fmt1(toDisp(above.v0))} ${uS()} (encore ${fmt1(toDisp(above.v0 - me))} ${uS()}).</p>` : '<p style="margin:12px 0 4px"><b>Tu es au sommet du peloton !</b></p>'}
+    ${below ? `<div class="stats">Juste derrière toi : ${esc(below.name)}, ${fmt1(toDisp(below.v0))} ${uS()}.</div>` : ''}
+    ${spark}
+    <div class="stats" style="margin-top:8px">Ton niveau se met à jour après chaque course. Les ${lad.length - 1} coureurs du peloton gardent leur vitesse : chaque progrès te fait monter dans l'échelle.</div>
+    ${raceHist.length ? `<table class="stand" style="margin-top:10px">${raceHist.slice(0, 8).map(h => `<tr><td>${new Date(h.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' })}</td><td>${esc(h.title)}</td><td>${h.rank ? ord(h.rank) + '/' + h.of : ''} · ${fmtTime(h.time)}</td></tr>`).join('')}</table>` : ''}
+    <div class="row" style="margin-top:10px"><button id="btnResetSeason">Recommencer la saison</button><button id="btnResetLevel">Réinitialiser mon niveau</button></div>`;
 }
 
 /* ---------- Boutons de l'arène ---------- */
