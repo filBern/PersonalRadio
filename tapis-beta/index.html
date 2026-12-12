@@ -1345,6 +1345,7 @@ function streaks(h) {
   return { days: dd, weeks: ww };
 }
 const paceTxt = (sec, km) => { if (!(km > 0.05)) return '–'; const p = sec / toDisp(km); return Math.floor(p / 60) + ':' + String(Math.round(p % 60)).padStart(2, '0') + ' /' + uD(); };
+const FEEL = ['Facile', 'Correct', 'Dur', 'Très dur'];
 function showEndSheet(w, res, prev) {
   const h = store.get('history', []), st = streaks(h);
   const avg = res.sec > 0 ? res.km / (res.sec / 3600) : 0;
@@ -1358,9 +1359,14 @@ function showEndSheet(w, res, prev) {
     <div class="endBig">${fmt1(toDisp(res.km))} <small style="font-size:20px;color:var(--mut)">${uD()}</small></div>
     <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${fmtTime(res.sec)}</b><span>Durée</span></div><div class="kpi"><b>${paceTxt(res.sec, res.km).replace(' /' + uD(), '')}</b><span>Allure /${uD()}</span></div><div class="kpi"><b>${res.dplus}</b><span>D+ (m)</span></div></div>
     ${rec}${cmp}
+    ${res.demo ? '' : `<div class="endNote">Comment tu l'as trouvée ?<div class="sbtn" id="feelBtns">${FEEL.map((f, k) => `<button data-f="${k}">${f}</button>`).join('')}</div></div>`}
     ${res.demo ? '<div class="endNote">Mode démo : rien n\'est enregistré.</div>' : `<div class="endNote">🔥 Série : <b>${st.days}</b> jour${st.days > 1 ? 's' : ''} de suite · <b>${st.weeks}</b> semaine${st.weeks > 1 ? 's' : ''} active${st.weeks > 1 ? 's' : ''} d'affilée</div>`}
     <div class="row" style="margin-top:14px"><button id="endHist">Voir le journal</button><button class="primary" id="endClose">Fermer</button></div>`;
   $('endSheet').classList.remove('hide');
+  $('endBox').querySelectorAll('#feelBtns button').forEach(b => b.onclick = () => {
+    const hh = store.get('history', []); if (hh[0] && hh[0].date === res.date) { hh[0].feel = +b.dataset.f; store.set('history', hh); }
+    $('endBox').querySelectorAll('#feelBtns button').forEach(x => x.classList.toggle('primary', x === b));
+  });
   $('endClose').onclick = () => $('endSheet').classList.add('hide');
   $('endHist').onclick = () => { $('endSheet').classList.add('hide'); document.querySelector('#tabs button[data-t=hist]').click(); $('tabs').scrollIntoView({ behavior: 'smooth' }); };
 }
@@ -1384,7 +1390,7 @@ function renderHist() {
   <h2>Tes records</h2>
   <div class="card">${[['Plus longue distance', r.km, x => fmt1(toDisp(x.km)) + ' ' + uD()], ['Plus long effort', r.sec, x => fmtTime(x.sec)], ['Plus gros D+', r.dplus, x => x.dplus + ' m']].map(([l, x, f]) => x ? `<div class="hrow"><div class="t"><b>${l}</b><span>${esc(x.name)} · ${dshort(x.date)}</span></div><div class="r" style="color:var(--tx);font-weight:650">${f(x)}</div></div>` : '').join('')}</div>
   <h2>Dernières séances</h2>
-  <div class="card">${h.slice(0, 30).map(x => `<div class="hrow"><div class="t"><b>${esc(x.name)}</b><span>${new Date(x.date).toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short' })}</span></div><div class="r">${fmt1(toDisp(x.km))} ${uD()} · ${fmtTime(x.sec)}<br>${paceTxt(x.sec, x.km)} · D+ ${x.dplus} m</div><button class="x" data-del="${esc(x.date)}" aria-label="Supprimer">✕</button></div>`).join('')}</div>`;
+  <div class="card">${h.slice(0, 30).map(x => `<div class="hrow"><div class="t"><b>${esc(x.name)}</b><span>${new Date(x.date).toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short' })}${x.feel != null && FEEL[x.feel] ? ' · ' + FEEL[x.feel] : ''}</span></div><div class="r">${fmt1(toDisp(x.km))} ${uD()} · ${fmtTime(x.sec)}<br>${paceTxt(x.sec, x.km)} · D+ ${x.dplus} m</div><button class="x" data-del="${esc(x.date)}" aria-label="Supprimer">✕</button></div>`).join('')}</div>`;
   el.querySelectorAll('button[data-del]').forEach(b => b.onclick = () => {
     const hh = store.get('history', []), k = hh.findIndex(x => x.date === b.dataset.del); if (k < 0) return;
     if (!confirm('Retirer « ' + hh[k].name + ' » du journal ?')) return;
@@ -1722,9 +1728,12 @@ function endWorkout(ok) {
     if (h.length >= 3) { const r = recordsOf(h); if (res.km > r.km.km) res.recs.push('plus longue distance'); if (res.dplus > r.dplus.dplus && res.dplus >= 50) res.recs.push('plus gros D+'); if (res.sec > r.sec.sec) res.recs.push('plus long effort'); }
     if (!demo) {
       if (w.id && /^(tq|gp)-/.test(w.id)) { done[w.id] = new Date().toISOString(); store.set('done', done); }
-      h.unshift({ date: new Date().toISOString(), id: w.id || null, name: w.name, sec: res.sec, km: res.km, dplus: res.dplus }); store.set('history', h.slice(0, 300));
+      res.date = new Date().toISOString();
+      h.unshift({ date: res.date, id: w.id || null, name: w.name, sec: res.sec, km: res.km, dplus: res.dplus }); store.set('history', h.slice(0, 300));
     }
-    if (!was3D) showEndSheet(w, res, prev); else toast('Bravo ! « ' + w.name + ' » terminé.', 5000);
+    toast('Bravo ! « ' + w.name + ' » terminé : ' + fmt1(toDisp(run.dist)) + ' ' + uD() + ', D+ ' + Math.round(run.dplus) + ' m.', 7000);
+    // le bilan s'ouvre seulement une fois la courroie arrêtée : le bouton STOP reste visible pendant le ralentissement
+    if (!was3D) { const t0 = Date.now(), iv = setInterval(() => { if (run.w || Date.now() - t0 > 30000) return clearInterval(iv); if (!(ctl.actual > 0)) { clearInterval(iv); showEndSheet(w, res, prev); } }, 400); }
   }
   render(); renderAll();
 }
