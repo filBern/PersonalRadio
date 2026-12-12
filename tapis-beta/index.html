@@ -288,6 +288,16 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   <div class="row" style="margin-top:12px"><button class="primary" id="btnNewProf">+ Nouveau profil</button></div>
   <div class="row" style="margin-top:8px"><button id="btnProfClose">Fermer</button></div>
 </div></div>
+<div id="welcomeSheet" class="sheet hide"><div class="sheetBox">
+  <h3>Bienvenue dans Tapis 👋</h3>
+  <p style="margin:0 0 10px">Quelques trucs pour bien partir :</p>
+  <div class="hrow"><div class="t" style="white-space:normal">🔑 <b style="display:inline">Clé de sécurité</b> : attache toujours la pince. Le bouton STOP du tapis marche en tout temps.</div></div>
+  <div class="hrow"><div class="t">▶️ <b style="display:inline">Séance du jour</b> : une fois le tapis connecté, ta séance prévue s'affiche en haut. Un toucher et c'est parti.</div></div>
+  <div class="hrow"><div class="t">🔊 <b style="display:inline">Annonces vocales</b> : active-les dans Réglages pour entendre les changements de segment et chaque km sans regarder l'écran.</div></div>
+  <div class="hrow"><div class="t">📈 <b style="display:inline">Journal</b> : tes séances, tes séries et tes records. Exporte ton profil (Réglages) pour changer d'appareil.</div></div>
+  <div class="hrow"><div class="t">🧪 Pas de tapis sous la main ? Le <b style="display:inline">mode démo</b> simule tout, sans rien enregistrer.</div></div>
+  <div class="row" style="margin-top:12px"><button class="primary" id="btnWelcome">C'est parti !</button></div>
+</div></div>
 <div id="endSheet" class="sheet hide"><div class="sheetBox" id="endBox"></div></div>
 <div id="questSheet" class="sheet hide"><div class="sheetBox" id="questBox"></div></div>
 <div id="arena" class="hide">
@@ -1332,8 +1342,9 @@ function renderHist() {
   for (let k = 7; k >= 0; k--) { const a = new Date(m0); a.setDate(a.getDate() - 7 * k); weeks.push({ a: a, km: 0, n: 0 }); }
   for (const x of h) { const m = dayKey(mondayOf(x.date)); const w = weeks.find(w => dayKey(w.a) === m); if (w) { w.km += x.km || 0; w.n++; } }
   const mx = Math.max(1, ...weeks.map(w => w.km)), cur = weeks[7], r = recordsOf(h);
+  let planVol = 0; try { const wi = PLAN && todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS ? PLAN.weekInfo(todayWK.w) : null; planVol = wi ? wi.vol : 0; } catch (e) {}
   const dshort = d => new Date(d).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' });
-  el.innerHTML = `<div class="card"><div class="kpis"><div class="kpi"><b>${fmt1(toDisp(cur.km))}</b><span>${uD()} cette semaine</span></div><div class="kpi"><b>${st.days}</b><span>jour${st.days > 1 ? 's' : ''} de suite</span></div><div class="kpi"><b>${st.weeks}</b><span>semaine${st.weeks > 1 ? 's' : ''} active${st.weeks > 1 ? 's' : ''}</span></div></div></div>
+  el.innerHTML = `<div class="card"><div class="kpis"><div class="kpi"><b>${fmt1(toDisp(cur.km))}</b><span>${uD()} cette semaine${planVol ? ' sur ' + fmt1(toDisp(planVol)).replace(/\.0$/, '') + ' prévus' : ''}</span></div><div class="kpi"><b>${st.days}</b><span>jour${st.days > 1 ? 's' : ''} de suite</span></div><div class="kpi"><b>${st.weeks}</b><span>semaine${st.weeks > 1 ? 's' : ''} active${st.weeks > 1 ? 's' : ''}</span></div></div></div>
   <h2>Distance par semaine (${uD()})</h2>
   <div class="card"><div class="wbars">${weeks.map((w, k) => `<div class="${k === 7 ? 'cur' : ''}"><em>${w.km ? fmt1(toDisp(w.km)) : ''}</em><i style="height:${Math.round(100 * w.km / mx)}%"></i><span>${w.a.getDate() + '/' + (w.a.getMonth() + 1)}</span></div>`).join('')}</div></div>
   <h2>Tes records</h2>
@@ -1704,7 +1715,7 @@ function render() {
   const s = curSeg();
   if (run.w && s) {
     const remain = run.w.segs.slice(run.idx).reduce((a, x) => a + x.d, 0) - run.segT;
-    $('segName').textContent = run.w.name + ' · ' + (run.idx + 1) + '/' + run.w.segs.length + ' · fin dans ' + fmtTime(remain);
+    $('segName').textContent = (run.paused ? '⏸ En pause · ' : '') + run.w.name + ' · ' + (run.idx + 1) + '/' + run.w.segs.length + ' · fin dans ' + fmtTime(remain);
     $('segLabel').textContent = s.n || '';
     $('segLeft').textContent = fmtTime(s.d - run.segT);
     $('segTarget').innerHTML = fmt1(toDisp(clampS(segSpeed(s)))) + ' ' + uS() + '<br>' + fmt1(clampI(segInc(s))) + ' %';
@@ -1712,11 +1723,11 @@ function render() {
     const n = run.w.segs[run.idx + 1];
     $('segNext').textContent = n ? 'Ensuite : ' + (n.n ? n.n + ', ' : '') + fmtTime(n.d) + ' à ' + fmt1(toDisp(n.s + run.adjS)) + ' ' + uS() + ', ' + fmt1(n.i + run.adjI) + ' %' : 'Dernier segment';
     $('prof').innerHTML = profileHTML(run.w.segs, run.idx);
-    $('btnPause').textContent = run.paused ? 'Reprendre' : 'Pause';
+    $('btnPause').textContent = run.paused ? '▶ Reprendre' : 'Pause'; $('btnPause').classList.toggle('primary', run.paused);
   } else {
     $('segName').textContent = ctl.ready ? "Choisis la séance du jour plus bas" : 'Aucun entraînement';
     $('segLabel').textContent = ''; $('segLeft').textContent = '–'; $('segTarget').textContent = ''; $('segBar').style.width = 0; $('segNext').textContent = ''; $('prof').innerHTML = '';
-    $('btnPause').textContent = 'Pause';
+    $('btnPause').textContent = 'Pause'; $('btnPause').classList.remove('primary');
   }
   document.body.classList.toggle('focus', !!run.w && !run.unfocus);
   const idle = !run.w && ctl.ready && !!$('todayBox').innerHTML;
@@ -1740,7 +1751,7 @@ $('btnStop').onclick = () => { try { partial = run.w && run.total >= 120 && !isD
 $('btnPause').onclick = () => {
   if (!run.w) return;
   if (!run.paused) { run.paused = true; queue.push(() => stopBelt(true)); }
-  else { run.paused = false; run.wasRunning = false; queue.push(async () => { await startBelt(); const s = curSeg(); await setTarget(segSpeed(s), segInc(s)); lastT = performance.now(); run.wasRunning = true; }); }
+  else { run.paused = false; run.wasRunning = false; queue.push(async () => { if (!await waitBeltStill(() => run.w && !run.paused)) return; await startBelt(); const s = curSeg(); await setTarget(segSpeed(s), segInc(s)); lastT = performance.now(); run.wasRunning = true; }); }
   render();
 };
 $('btnFocus').onclick = () => { run.unfocus = !run.unfocus; render(); if (!run.unfocus) window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -1749,6 +1760,15 @@ const nudge = (ds, di) => { if (!run.w) return; run.adjS += ds; run.adjI += di; 
 $('spUp').onclick = () => nudge(settings.stepKmh, 0); $('spDown').onclick = () => nudge(-settings.stepKmh, 0);
 $('inUp').onclick = () => nudge(0, 1); $('inDown').onclick = () => nudge(0, -1);
 $('btnCopyLog').onclick = async () => { try { await navigator.clipboard.writeText(logLines.join('\n')); toast('Journal copié.'); } catch (e) { toast('Copie impossible : sélectionne le texte à la main.'); } };
+// après une pause, la courroie met quelques secondes à s'immobiliser : on attend avant de relancer (sinon le tapis refuse)
+// stillWanted() est revérifié après l'attente : si STOP ou Pause a été touché entre-temps, on ne relance pas
+async function waitBeltStill(stillWanted) {
+  if (ctl.actual > 0) {
+    toast('La courroie ralentit… reprise dans un instant.', 3000);
+    for (let k = 0; k < 60 && ctl.actual > 0 && stillWanted(); k++) { await sleep(250); await poll(); }
+  }
+  return !!stillWanted();
+}
 let actx;
 function beep() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); [0, .18].forEach(t => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .12); }); } catch (e) {} }
 let wl = null;
@@ -1832,7 +1852,7 @@ async function startRace(o) {
   if (!ctl.ready) return toast('Connecte d\'abord le tapis (ou lance le mode démo).');
   if (run.w || race.active) return toast('Une séance est déjà en cours.');
   const ghost = o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
-  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', manual: null, lastSentS: null, lastSendT: -99, learned: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false });
+  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false });
   Voice.unlock();
   if (AP.on) race.setS = apSpeed(race.apMode, Race.gradeAt(o.course, 8));
   const runners = [{ id: 'me', name: 'Toi', color: '#ff8a3d', player: true }, ...o.cpus.map(c => ({ id: c.id, name: c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: 'Ton record', ghost: true, lane: 0.25 }] : [])];
@@ -1881,7 +1901,9 @@ function raceTick(dt) {
   raceHUD();
 }
 function raceCues(dt) {
-  if (!Voice.ok() || dt > 2.5) return;
+  if (dt > 2.5) return;
+  if (settings.water && race.course.D >= 8000) { const wm = Math.floor(race.t / XRATE / 1200); if (wm > (race.waterSaid || 0)) { race.waterSaid = wm; toast('💧 Pense à boire quelques gorgées.', 6000); Voice.say('Pense à boire quelques gorgées.'); return; } }
+  if (!Voice.ok()) return;
   const u = Math.floor(toDisp(race.d / 1000)), leftKm = (race.course.D - race.d) / 1000, now = performance.now();
   if (race.kmSaid == null) race.kmSaid = u;
   if (u > race.kmSaid) {
@@ -1928,7 +1950,7 @@ function raceSpeed(delta) {
 function racePause() {
   if (!race.active || race.state !== 'run') return;
   if (!race.paused) { race.paused = true; queue.push(() => stopBelt(true)); }
-  else { race.paused = false; queue.push(async () => { await startBelt(); await setTarget(race.setS, incAt(race.d + 8)); race.lastInc = incAt(race.d + 8); lastT = performance.now(); }); }
+  else { race.paused = false; queue.push(async () => { if (!await waitBeltStill(() => race.active && !race.paused && race.state === 'run')) return; await startBelt(); await setTarget(race.setS, incAt(race.d + 8)); race.lastInc = incAt(race.d + 8); lastT = performance.now(); }); }
   raceHUD();
 }
 function raceQuit() {
@@ -2221,6 +2243,8 @@ renderProfChip();
 $('bleHint').textContent = navigator.bluetooth ? "Allume le tapis, puis choisis-le dans la liste (souvent « I_TL… »). Ferme l'app iFit avant, sinon elle garde la connexion."
   : "Bluetooth web non disponible ici. Sur iPhone ou iPad, ouvre cette page dans l'app gratuite Bluefy. Le mode démo marche partout.";
 rebuildProgram(); applyUnits();
+if (!gstore.get('welcomed', false)) { $('welcomeSheet').classList.remove('hide'); }
+$('btnWelcome').onclick = () => { gstore.set('welcomed', true); $('welcomeSheet').classList.add('hide'); };
 </script>
 <script type="module" src="world3d.js"></script>
 </body>
