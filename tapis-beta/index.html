@@ -2333,7 +2333,7 @@ function finishRace() {
   if (isDemo()) {} else {
   if (race.o.kind === 'league') { league.results.push({ eventId: race.o.event.id, date: new Date().toISOString(), rows }); store.set('league', league); }
   if (race.o.kind === 'session' && race.o.sessionId) { done[race.o.sessionId] = new Date().toISOString(); store.set('done', done); }
-  raceHist.unshift({ date: new Date().toISOString(), title: race.o.title, kind: race.o.kind, km: +(race.course.D / 1000).toFixed(1), time: Math.round(myTime), rank: race.o.kind === 'pacer' ? null : me.rank, of: rows.length, dplus: Math.round(race.dplus), beat: rows.filter(r => r.id !== 'me' && (!r.rank || (me.rank && r.rank > me.rank))).map(r => r.id), hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('raceHistory', raceHist.slice(0, 100));
+  raceHist.unshift({ date: new Date().toISOString(), title: race.o.title, kind: race.o.kind, km: +(race.course.D / 1000).toFixed(1), time: Math.round(myTime), rank: race.o.kind === 'pacer' ? null : me.rank, of: rows.length, dplus: Math.round(race.dplus), beat: rows.filter(r => r.id !== 'me' && (!r.rank || (me.rank && r.rank > me.rank))).map(r => r.id), lost: rows.filter(r => r.id !== 'me' && r.rank && (!me.rank || r.rank < me.rank)).map(r => r.id), hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('raceHistory', raceHist.slice(0, 100));
   const h = store.get('history', []); h.unshift({ date: new Date().toISOString(), name: race.o.title, sec: Math.round(myTime), km: +(race.course.D / 1000).toFixed(2), dplus: Math.round(race.dplus) }); store.set('history', h.slice(0, 300));
   }
   // écran de résultats
@@ -2342,6 +2342,7 @@ function finishRace() {
     <p>${esc(race.o.title)} · ${fmtTime(myTime)} · ${fmt1(toDisp(race.course.D / 1000))} ${uD()} · D+ ${Math.round(race.dplus)} m</p>
     ${prevG ? `<p>${myTime < prevG.time ? 'Nouveau record, ' + fmtTime(prevG.time - myTime) + ' de mieux que ton fantôme !' : 'Ton fantôme garde son record de ' + fmtTime(prevG.time) + ' (' + fmtTime(myTime - prevG.time) + ' de plus).'}</p>` : (race.o.ghostKey && !isDemo() ? '<p>Premier passage : tu affronteras ce temps comme fantôme la prochaine fois.</p>' : '')}
     ${safe2(pacerResult)}${!['session', 'pacer'].includes(race.o.kind) ? `<p>Ton niveau : ${fmt1(toDisp(old))} → <b>${fmt1(toDisp(newRating))}</b> ${uS()} équivalent à plat.${passed.length ? ` Tu dépasses ${esc(passed.join(', '))} dans l'échelle du peloton !` : ''}${fell.length ? ` ${esc(fell.join(', '))} repasse${fell.length > 1 ? 'nt' : ''} devant toi.` : ''}</p>` : ''}
+    ${race.o.kind === 'league' || race.o.kind === 'free' ? safe2(() => rivalsResult(rows, me)) : ''}
     ${safe2(() => splitsHTML(race.track, myTime, race.course, prevG))}
     <table>${lines}</table>
     ${race.learned ? `<p class="small">Pilote auto : ${race.learned} préférence${race.learned > 1 ? 's' : ''} apprise${race.learned > 1 ? 's' : ''} pendant cette course.</p>` : ''}${isDemo() ? '<p class="small">Mode démo : rien n\'est enregistré (niveau, saison, record).</p>' : ''}<p class="small">Le tapis ralentit à 4 km/h pour la récupération.</p>
@@ -2349,6 +2350,32 @@ function finishRace() {
   $('aResults').classList.remove('hide');
   $('aStopBelt').onclick = () => { queue.push(() => stopBelt(false)); toast('Arrêt du tapis.'); };
   $('aClose').onclick = () => { race.active = false; queue.push(() => stopBelt(false)); closeArena(); };
+}
+
+/* ---------- Rivalités : ton bilan face à chaque coureur du peloton ---------- */
+const RIV = Object.fromEntries(Race.RIVALS.map(r => [r.id, r]));
+function rivalryStats(hist) {
+  const st = {};
+  for (const h of hist) { if (['session', 'pacer'].includes(h.kind)) continue;
+    for (const id of h.beat || []) if (RIV[id]) (st[id] = st[id] || { id, w: 0, l: 0 }).w++;
+    for (const id of h.lost || []) if (RIV[id]) (st[id] = st[id] || { id, w: 0, l: 0 }).l++; }
+  return st;
+}
+const rivTxt = (x) => `<i style="background:${RIV[x.id].color}"></i>${esc(RIV[x.id].name)} <b>${x.w}–${x.l}</b>`;
+function rivalsResult(rows, me) {
+  const cur = { kind: race.o.kind, beat: rows.filter(r => r.id !== 'me' && (!r.rank || (me.rank && r.rank > me.rank))).map(r => r.id), lost: rows.filter(r => r.id !== 'me' && r.rank && (!me.rank || r.rank < me.rank)).map(r => r.id) };
+  const st = rivalryStats(isDemo() ? [cur, ...raceHist] : raceHist), k = rows.indexOf(me);
+  const near = [rows[k - 1], rows[k + 1]].filter(r => r && RIV[r.id] && st[r.id]);
+  if (!near.length) return '';
+  return `<p class="small">⚔ Bilan face à tes voisins d'arrivée (victoires–défaites) : ${near.map(r => rivTxt(st[r.id])).join(' · ')}</p>`;
+}
+function rivalsCard() {
+  const st = Object.values(rivalryStats(raceHist)).filter(x => x.w + x.l >= 2);
+  if (!st.length) return '';
+  const top = st.sort((a, b) => (b.w + b.l) - (a.w + a.l) || Math.abs(a.w - a.l) - Math.abs(b.w - b.l)).slice(0, 5);
+  const nem = st.filter(x => x.l > x.w).sort((a, b) => (b.l - b.w) - (a.l - a.w))[0];
+  return `<h2 style="margin-top:16px">Tes rivaux</h2><table class="stand">${top.map(x => `<tr><td>${rivTxt(x).replace(/ <b>.*/, '')} <small>${esc(Race.ARCH[RIV[x.id].arch].label)}</small></td><td>${x.w > x.l ? 'tu mènes' : x.w < x.l ? 'tu es derrière' : 'égalité'} <b>${x.w}–${x.l}</b></td></tr>`).join('')}</table>
+    ${nem ? `<div class="stats">Ta bête noire : <b>${esc(RIV[nem.id].name)}</b> (${nem.w}–${nem.l}).</div>` : ''}`;
 }
 
 /* ---------- Temps de passage (km ou mille) : allure, pente moyenne, écart avec le record ---------- */
@@ -2373,7 +2400,7 @@ function splitsHTML(track, T, course, ghost) {
   const vs = rows.map(r => r.v), vmax = Math.max(...vs), vmin = Math.min(...vs) * 0.85, best = rows.filter(r => r.len > U * 0.9).reduce((m, r) => !m || r.dt < m.dt ? r : m, null);
   const W = 300, H = 70, bw = W / rows.length;
   const bars = rows.map((r, k) => { const h = 8 + (r.v - vmin) / Math.max(0.1, vmax - vmin) * (H - 22); return `<rect x="${(k * bw + 1.5).toFixed(1)}" y="${(H - 12 - h).toFixed(1)}" width="${Math.max(2, bw - 3).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${gradeColor(r.g)}"/>` + (rows.length <= 25 ? `<text x="${(k * bw + bw / 2).toFixed(1)}" y="${H - 2}" fill="#9aa3ac" font-size="8" text-anchor="middle">${k + 1}</text>` : ''); }).join('');
-  const pace = (dt, len) => { const s = dt / (len / U); return Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0'); };
+  const pace = (dt, len) => { const s = Math.round(dt / (len / U)); return Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0'); };
   return `<details class="splits"><summary>Temps de passage par ${uD()} (${rows.length})</summary>
     <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:6px">${bars}</svg>
     <div class="small" style="margin-bottom:4px">Hauteur = vitesse, couleur = pente moyenne du ${uD()}.</div>
@@ -2545,6 +2572,7 @@ function levelCard() {
     ${below ? `<div class="stats">Juste derrière toi : ${esc(below.name)}, ${fmt1(toDisp(below.v0))} ${uS()}.</div>` : ''}
     ${spark}
     <div class="stats" style="margin-top:8px">Ton niveau se met à jour après chaque course. Les ${lad.length - 1} coureurs du peloton gardent leur vitesse : chaque progrès te fait monter dans l'échelle.</div>
+    ${safe2(rivalsCard)}
     ${raceHist.length ? `<table class="stand" style="margin-top:10px">${raceHist.slice(0, 8).map(h => `<tr><td>${new Date(h.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' })}</td><td>${esc(h.title)}</td><td>${h.rank ? ord(h.rank) + '/' + h.of : ''} · ${fmtTime(h.time)}</td></tr>`).join('')}</table>` : ''}
     <div class="row" style="margin-top:10px"><button id="btnResetSeason">Recommencer la saison</button><button id="btnResetLevel">Réinitialiser mon niveau</button></div>`;
 }
