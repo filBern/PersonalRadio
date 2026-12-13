@@ -2639,7 +2639,7 @@ function finishRace() {
   if (isDemo()) {} else {
   if (race.o.kind === 'league') { league.results.push({ eventId: race.o.event.id, date: new Date().toISOString(), rows }); store.set('league', league); }
   if (race.o.kind === 'session' && race.o.sessionId) { done[race.o.sessionId] = new Date().toISOString(); store.set('done', done); }
-  raceHist.unshift({ date: new Date().toISOString(), title: race.o.title, kind: race.o.kind, km: +(race.course.D / 1000).toFixed(1), time: Math.round(myTime), rank: race.o.kind === 'pacer' ? null : me.rank, of: rows.length, dplus: Math.round(race.dplus), beat: rows.filter(r => r.id !== 'me' && (!r.rank || (me.rank && r.rank > me.rank))).map(r => r.id), lost: rows.filter(r => r.id !== 'me' && r.rank && (!me.rank || r.rank < me.rank)).map(r => r.id), hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('raceHistory', raceHist.slice(0, 100));
+  raceHist.unshift({ date: new Date().toISOString(), title: race.o.title, kind: race.o.kind, km: +(race.course.D / 1000).toFixed(1), time: Math.round(myTime), rank: race.o.kind === 'pacer' ? null : me.rank, of: rows.length, dplus: Math.round(race.dplus), beat: rows.filter(r => r.id !== 'me' && (!r.rank || (me.rank && r.rank > me.rank))).map(r => r.id), lost: rows.filter(r => r.id !== 'me' && r.rank && (!me.rank || r.rank < me.rank)).map(r => r.id), elim: race.elim ? true : undefined, komRank: safe2(() => { const m = race.kom && race.komT.me; return m && m.e != null ? komBoard().findIndex(x => x.id === 'me') + 1 : 0; }) || undefined, hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('raceHistory', raceHist.slice(0, 100));
   const h = store.get('history', []); hd = new Date().toISOString(); h.unshift({ date: hd, name: race.o.title, sec: Math.round(myTime), km: +(race.course.D / 1000).toFixed(2), dplus: Math.round(race.dplus), hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('history', h.slice(0, 300));
   safe(() => recSave(hd, myTime, race.course.D, Race.elevAt(race.course, race.course.D)));
   }
@@ -3070,7 +3070,10 @@ function weekChallenge() {
     { t: 'Reste 80 % du temps avec un lièvre sur au moins 5 km', p: store.get('pacerWeek', {})[wk] || 0, goal: 1, u: '' },
     { t: 'Bats ' + (rival && !rival.me ? rival.name : 'un coureur plus rapide que toi') + ' dans une course', p: rh.some(x => (x.beat || []).includes(rival && rival.id)) ? 1 : 0, goal: 1, u: '' }
   ];
-  const c = C[hv]; c.wk = wk; c.done = c.p >= c.goal;
+  // à partir du 14 décembre 2026 : deux défis de plus (la semaine en cours garde son défi)
+  C.push({ t: 'Signe le meilleur temps d\'une montée chronométrée', p: rh.some(x => x.komRank === 1) ? 1 : 0, goal: 1, u: '' },
+    { t: 'Finis dans le top 3 d\'une course à élimination', p: rh.some(x => x.elim && x.rank && x.rank <= 3) ? 1 : 0, goal: 1, u: '' });
+  const c = C[wk >= '2026-12-14' ? Race.hash(wk) % C.length : hv]; c.wk = wk; c.done = c.p >= c.goal;
   if (c.done && !isDemo()) { const ch = store.get('chal', {}); if (!ch[wk]) { ch[wk] = true; store.set('chal', ch); setTimeout(() => { toast('🎯 Défi de la semaine réussi : +150 XP !', 5000); safe(() => Voice.say('Défi de la semaine réussi !')); }, 600); } }
   return c;
 }
