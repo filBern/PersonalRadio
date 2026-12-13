@@ -2665,6 +2665,7 @@ function finishRace() {
   let pb = false;
   if (race.o.ghostKey && !isDemo()) { const g = ghosts[race.o.ghostKey]; if (!g || myTime < g.time) { ghosts[race.o.ghostKey] = { time: Math.round(myTime), track: race.track, date: new Date().toISOString() }; store.set('ghosts', ghosts); pb = !!g || true; } }
   const prevG = race.ghost;
+  safe(() => { if (race.o.cotw && !isDemo()) { const cw = store.get('cotw', {}); if (!cw[race.o.cotw] || myTime < cw[race.o.cotw]) { cw[race.o.cotw] = Math.round(myTime); store.set('cotw', cw); } } });
   safe(() => { const m = race.kom && race.komT.me; if (m && m.e != null && !isDemo()) { const kb = store.get('komBest', {}), v = Math.round(m.e - m.s); if (!kb[race.course.key] || v < kb[race.course.key]) { kb[race.course.key] = v; store.set('komBest', kb); } if (komBoard()[0] && komBoard()[0].id === 'me') store.set('komWins', store.get('komWins', 0) + 1); } });
   let hd = null;
   if (isDemo()) {} else {
@@ -2820,6 +2821,22 @@ function startFreeRace() {
   const gp = $('frGhostP') && $('frGhostP').value ? safe2(() => otherGhosts(course.key).find(x => x.id === $('frGhostP').value)) : null;
   startRace({ kind: 'free', elim, title: (elim ? 'Élimination · ' : '') + r.name + (cutKm ? ' (' + cutKm + ' premiers km)' : ''), course, cpus, ghostOther: gp ? { ...gp.g, who: gp.name } : null, ghostKey: $('frGhost').checked || gp ? course.key : null, startKmh: clampS(settings.p.race) });
 }
+/* ---------- Course de la semaine : même parcours et même peloton pour toute la semaine ---------- */
+function cotwInfo() {
+  const wk = mondayKey(new Date()), keys = Object.keys(Program.ROUTES).filter(k => ['fictif', 'parc'].includes(Program.ROUTES[k].cat) && Program.ROUTES[k].km <= 12).sort();
+  const rk = keys[Race.hash(wk + 'cotw') % keys.length];
+  return { wk, rk, r: Program.ROUTES[rk], seed: Race.hash(wk + 'field') % 1000000, best: store.get('cotw', {})[wk] || null };
+}
+function startCotw() {
+  const c = cotwInfo(), course = Race.courseFromRoute(c.r, c.rk);
+  startRace({ kind: 'free', cotw: c.wk, title: 'Course de la semaine · ' + c.r.name, course, cpus: Race.pickField(0, 99, 12, c.seed), ghostKey: course.key, startKmh: clampS(settings.p.race) });
+}
+function cotwHTML() {
+  const c = cotwInfo(), crs = Race.courseFromRoute(c.r, c.rk), k = komOf(crs);
+  return `<h2>Course de la semaine</h2><div class="card"><div style="display:flex;gap:10px;align-items:center"><div style="font-size:26px">${c.best ? '✅' : '📅'}</div><div style="flex:1"><b>${esc(c.r.name)}</b><div class="stats">${c.r.km} km · ${Math.round(crs.dplus)} m D+${k ? ' · ⏱ montée de ' + fmtM(k.len) : ''} · même peloton de 12 toute la semaine</div>
+    <div class="stats">${c.best ? 'Ton meilleur temps cette semaine : <b style="color:var(--tx)">' + fmtTime(c.best) + '</b> · refais-la pour l\'améliorer' : '+100 XP la première fois · se renouvelle lundi'}</div></div></div>
+    <div class="row" style="margin-top:10px"><button class="primary" id="btnCotw" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Courir la course de la semaine</button></div></div>`;
+}
 function startSessionRace(s) {
   const course = Race.courseFromRoute(s.route, Object.keys(Program.ROUTES).find(k => Program.ROUTES[k] === s.route), s.km, s.gf || 1);
   const lvl = getRating() * settings.p.facile / settings.p.race;
@@ -2882,7 +2899,7 @@ function renderRaces() {
     return `<div class="ev ${k === idx ? 'next' : ''}"><div><b>${k + 1}. ${esc(e.title)}</b>${e.mult > 1 ? ' <span class="tag interval">points ×2</span>' : ''}<div class="stats">${esc(r.name)} · ${r.km} km · ${r.dplus} m D+${PLAN && PLAN.kind === 'tq' && e.week ? ' · ' + esc(e.week) : ''}</div></div><div class="res">${res ? (my && my.rank ? ord(my.rank) + (my.pts ? ' · +' + my.pts : '') : 'abandon') : (k === idx ? 'à courir' : '🔒')}</div></div>`;
   }).join('');
   const ev = idx >= 0 ? seasonEvents()[idx] : null;
-  box.innerHTML = `<div id="gx"></div>
+  box.innerHTML = `<div id="gx"></div>${safe2(cotwHTML)}
   <h2>Saison ${league.season} · ${seasonSet()[1]}</h2>
   <div class="card">
     ${ev ? `<div class="stats">Prochaine épreuve</div><div style="font-size:19px;font-weight:700;margin:2px 0 4px">${esc(ev.title)}</div>
@@ -2913,6 +2930,7 @@ function renderRaces() {
   <p class="hint">En course, l'inclinaison suit le relief automatiquement (0 à ${maxI()} %) : c'est toi qui choisis la vitesse avec les boutons − et +, ou sur la console.</p>`;
   safe(renderGameCard);
   if ($('btnLeague')) $('btnLeague').onclick = startLeagueRace;
+  if ($('btnCotw')) $('btnCotw').onclick = startCotw;
   document.querySelectorAll('.raceGoal').forEach(s => s.onchange = () => { settings.raceGoal = s.value; store.set('settings', settings); document.querySelectorAll('.raceGoal').forEach(o => o.value = s.value); });
   if ($('btnFree')) $('btnFree').onclick = startFreeRace;
   if ($('frWarm')) $('frWarm').onchange = e => { settings.warmMin = +e.target.value; saveSettings(); };
@@ -3046,6 +3064,7 @@ function totalXP() {
   let xp = h.reduce((a, x) => a + xpOf(x), 0);
   for (const r of rh) if (r.rank) xp += r.rank === 1 ? 80 : r.rank <= 3 ? 40 : r.rank <= 10 ? 15 : 0, xp += Math.max(0, (r.of || 0) - (r.rank || 0)) * 2;
   xp += Object.values(ch).filter(Boolean).length * 150;
+  xp += Object.keys(store.get('cotw', {})).length * 100; // course de la semaine
   xp += badgeList().filter(b => b.ok).length * 50;
   return xp;
 }
@@ -3395,6 +3414,7 @@ const NEWS = [
   ['⛰', 'Relief à venir en course', 'En bas de l\'écran : « Côte de 8 % dans 200 m », ce qui reste de la pente actuelle, et une annonce vocale avant les grosses côtes. Le profil est coloré selon la pente.'],
   ['⏱', 'Montée chronométrée', 'Chaque course a sa plus grosse côte chronométrée (bande jaune sur le profil). Ton temps, ton rang et ton record de montée sont au bilan.'],
   ['🗺', 'Quatre nouveaux parcours', 'La Boucle des Lucioles (4 km), Les Raidillons de Saint-Pothier (5 km, petits murs à 10 %), La Montée du Mont-Orignal (6 km de longues côtes) et le Marathon des Sept Sommets (42,2 km).'],
+  ['📅', 'Course de la semaine', 'Onglet Courses : un parcours et un peloton fixes pour toute la semaine. +100 XP la première fois, puis améliore ton temps jusqu\'à dimanche.'],
   ['✂', 'Format élimination', 'Course libre › Format : à chaque trait rouge, le dernier saute. Une fois éliminé, continue jusqu\'à l\'arrivée pour l\'entraînement, ou touche Quitter : ton rang est gardé et la séance va au journal.'],
   ['📊', 'Temps de passage et détails', 'Au bilan d\'une course ou d\'une séance : chaque km avec l\'allure, la pente et l\'écart avec ton record. Dans le Journal, touche une séance (« détails › ») pour revoir vitesse, relief et pouls.'],
   ['📣', 'Partager', 'Au bilan d\'une course ou d\'une séance : partage ton résultat en un toucher, ou exporte-le pour Strava. Au bilan de course, Arrêter le tapis et Fermer restent toujours visibles.'],
@@ -3418,7 +3438,7 @@ $('btnShowNews').onclick = showNews;
 function newsBanner() {
   const b = $('newsBan'); if (!b) return;
   if (gstore.get('news', '') === NEWS_V || !gstore.get('welcomed', false)) { b.classList.add('hide'); return; }
-  b.classList.remove('hide'); b.innerHTML = `<div style="flex:1">✨ <b>Nouveautés</b> : relief à venir, montée chronométrée, élimination, export Strava…</div><button id="newsGo" class="primary">Voir</button><button id="newsX" aria-label="Fermer">✕</button>`;
+  b.classList.remove('hide'); b.innerHTML = `<div style="flex:1">✨ <b>Nouveautés</b> : relief à venir, montée chronométrée, élimination, course de la semaine, export Strava…</div><button id="newsGo" class="primary">Voir</button><button id="newsX" aria-label="Fermer">✕</button>`;
   $('newsGo').onclick = () => { showNews(); }; $('newsX').onclick = () => { gstore.set('news', NEWS_V); newsBanner(); };
 }
 safe(newsBanner);
