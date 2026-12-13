@@ -142,7 +142,7 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 .ql{display:block;font-size:14px;margin:12px 0 4px}.qh{font-size:12px;color:var(--mut);margin-top:3px}
 .days7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days7 label{display:flex;flex-direction:column;align-items:center;font-size:12px;background:#14171a;border:1px solid var(--line);border-radius:9px;padding:6px 0;gap:4px}
 .days7 input{width:auto}
-.planHead{display:flex;align-items:center;gap:10px;margin:0 0 12px}.planHead>div{flex:1}.planHead b{display:block;font-size:16px}.planHead span{font-size:13px;color:var(--mut)}.planHead button{padding:8px 12px;font-size:14px}
+.planHead{display:flex;align-items:center;gap:10px;margin:0 0 12px}.planHead>div{flex:1}.planHead b{display:block;font-size:16px}.planHead span{font-size:13px;color:var(--mut)}.planHead button{padding:8px 12px;font-size:14px}.planHead .jx{display:inline-block;font-style:normal;font-size:12px;font-weight:700;color:#1a1d21;background:var(--acc);border-radius:8px;padding:1px 7px;margin-left:4px;vertical-align:2px}
 #btnProf{color:var(--tx);cursor:pointer}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .kpi{background:#14171a;border-radius:12px;padding:10px;text-align:center}
@@ -1234,7 +1234,10 @@ function renderProgram() {
   if (!PLAN) rebuildProgram();
   if (viewW == null || viewW > PLAN.WEEKS) viewW = Math.min(PLAN.WEEKS, Math.max(1, todayWK.w));
   const q = store.get('quest', null);
-  $('planHead').innerHTML = `<div><b>${esc(PLAN.title)}</b><span>${esc(PROFILE.name)}${q && q.goalDate ? ' · objectif le ' + new Date(q.goalDate + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' }) : ''} · ${PLAN.WEEKS} semaines</span></div><button id="btnEditQ">Modifier</button>`;
+  const jx = safe2(() => { const g = q && q.goalDate ? new Date(q.goalDate + 'T12:00') : PLAN.dateOf(PLAN.WEEKS, 6), t = new Date(); t.setHours(12, 0, 0, 0);
+    const n = Math.round((Date.UTC(g.getUTCFullYear(), g.getUTCMonth(), g.getUTCDate()) - Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+    return n > 0 ? `<em class="jx" title="Jours avant l'objectif">J-${n}</em>` : n === 0 ? '<em class="jx">C\'est le jour J !</em>' : ''; });
+  $('planHead').innerHTML = `<div><b>${esc(PLAN.title)} ${jx}</b><span>${esc(PROFILE.name)}${q && q.goalDate ? ' · objectif le ' + new Date(q.goalDate + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' }) : ''} · ${todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS ? 'semaine ' + todayWK.w + ' sur ' + PLAN.WEEKS : PLAN.WEEKS + ' semaines'}</span></div><button id="btnEditQ">Modifier</button>`;
   $('btnEditQ').onclick = () => openQuest(PID);
   const ph = PLAN.phaseOf(viewW), d0 = PLAN.dateOf(viewW, 0), d6 = PLAN.dateOf(viewW, 6), wd = PLAN.weekInfo(viewW);
   const fd = d => d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', timeZone: 'UTC' });
