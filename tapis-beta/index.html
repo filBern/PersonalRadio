@@ -1714,7 +1714,7 @@ function renderToday() {
   if (!nx) { box.innerHTML = `<div class="tbox">${pre}<div class="st">Rien de prévu sur le tapis cette semaine. Choisis une séance dans l'onglet Séances, ou lance une course.</div></div>`; return; }
   const s = nx.s, when = nx.off === 0 ? 'Aujourd\'hui' : nx.off === 1 ? 'Demain' : PLAN.dateOf(todayWK.w + Math.floor((todayWK.k + nx.off) / 7), (todayWK.k + nx.off) % 7).toLocaleDateString('fr-CA', { weekday: 'long', timeZone: 'UTC' });
   box.innerHTML = `<div class="tbox">${pre}<div class="lb">${nx.off === 0 ? 'Séance du jour' : 'Prochaine séance · ' + esc(when)}</div><div class="nm">${esc(s.title)}${s.detail ? ' <span class="st">· ' + esc(s.detail) + '</span>' : ''}</div>
-    <div class="st">${fmtDur(s.sec)} · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ ${Math.round(s.dplus / 10) * 10} m${s.route ? ' · ⛰ ' + esc(s.route.name) : ''}</div>
+    <div class="st">${fmtDur(s.sec)} · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ ${Math.round(s.dplus / 10) * 10} m${s.route ? ' · ⛰ ' + esc(s.route.name) : ''}${nx.off === 0 ? ' · fin vers ' + new Date(Date.now() + (s.sec + 60) * 1000).toLocaleTimeString('fr-CA', { hour: 'numeric', minute: '2-digit' }) + ' si tu pars maintenant' : ''}</div>
     <div class="prof">${profileHTML(s.segs)}</div>
     <div class="sbtn"><button class="primary" data-a="go">Démarrer</button><button data-a="go3d">▶ En 3D</button><button data-a="n100">Pas à 100 %</button></div></div>${(() => { const adv = paceAdvice(); return adv ? `<div class="tbox" style="margin-top:10px"><div class="lb">Tes allures</div><div class="st" style="margin:4px 0 8px">${esc(adv.txt)}</div><div class="sbtn"><button class="primary" id="advYes">Oui, ajuster</button><button id="advNo">Non merci</button></div></div>` : ''; })()}`;
   if ($('advYes')) { const adv = paceAdvice(); $('advYes').onclick = () => applyAdvice(adv.f); $('advNo').onclick = () => { store.set('adaptAt', Date.now()); renderToday(); }; }
@@ -1726,6 +1726,7 @@ function renderToday() {
   });
 }
 
+setInterval(() => { if (!run.w && !race.active && ctl.ready && !document.hidden) safe(renderToday); }, 60000); // l'heure de fin prévue reste juste
 /* ---------------- Bluetooth + contrôleur ---------------- */
 /* ---------------- Transport Bluetooth (réel ou démo) ---------------- */
 const SVC = '00001533-1412-efde-1523-785feabcd123', WR = '00001534-1412-efde-1523-785feabcd123', NT = '00001535-1412-efde-1523-785feabcd123';
