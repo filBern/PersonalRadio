@@ -2707,6 +2707,12 @@ function nemesisCue() {
   if (race.nemAhead && !ahead && race.d > 200) { race.nemSaid = true; toast('⚔ Tu dépasses ta bête noire, ' + c.name + ' !', 5000); if (Voice.ok()) safe(() => Voice.say('Tu dépasses ta bête noire, ' + c.name.split(' ')[0] + ' ! Tiens bon.')); }
   race.nemAhead = ahead;
 }
+function komCard() {
+  const kb = Object.entries(store.get('komBest', {})); if (!kb.length) return '';
+  const rows = kb.map(([key, sec]) => { const m = /^r:([^:]+):(\d+):\d+(c?)$/.exec(key), r = m && Program.ROUTES[m[1]]; if (!r) return null; const c = Race.courseFromRoute(r, m[1], m[3] ? +m[2] / 10 : null, 1, !!m[3]), k = komOf(c); return k ? { name: r.name + (m[3] ? ' (' + (+m[2] / 10) + ' km)' : ''), sec, k } : null; }).filter(Boolean).sort((a, b) => b.k.gain - a.k.gain).slice(0, 6);
+  if (!rows.length) return '';
+  return `<h2 style="margin-top:16px">Tes montées chronométrées</h2><table class="stand">${rows.map(x => `<tr><td>${esc(x.name)}<br><small>${fmtM(x.k.len)} à ${Math.round(x.k.avg)} %</small></td><td>${fmtTime(x.sec)}<br><small>${fmt1(toDisp(x.k.len / x.sec * 3.6))} ${uS()} · ${Math.round(x.k.gain / x.sec * 3600)} m D+/h</small></td></tr>`).join('')}</table>`;
+}
 function rivalsCard() {
   const st = Object.values(rivalryStats(raceHist)).filter(x => x.w + x.l >= 2);
   if (!st.length) return '';
@@ -2978,7 +2984,7 @@ function levelCard() {
     ${below ? `<div class="stats">Juste derrière toi : ${esc(below.name)}, ${fmt1(toDisp(below.v0))} ${uS()}.</div>` : ''}
     ${spark}${safe2(goalPredHTML)}
     <div class="stats" style="margin-top:8px">Ton niveau se met à jour après chaque course. Les ${lad.length - 1} coureurs du peloton gardent leur vitesse : chaque progrès te fait monter dans l'échelle.</div>
-    ${safe2(rivalsCard)}
+    ${safe2(rivalsCard)}${safe2(komCard)}
     ${raceHist.length ? `<table class="stand" style="margin-top:10px">${raceHist.slice(0, 8).map(h => `<tr><td>${new Date(h.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' })}</td><td>${esc(h.title)}</td><td>${h.rank ? ord(h.rank) + '/' + h.of : ''} · ${fmtTime(h.time)}</td></tr>`).join('')}</table>` : ''}
     <div class="row" style="margin-top:10px"><button id="btnResetSeason">Recommencer la saison</button><button id="btnResetLevel">Réinitialiser mon niveau</button></div>`;
 }
