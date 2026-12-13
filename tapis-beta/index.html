@@ -325,7 +325,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
 <div id="arena" class="hide">
   <div id="arenaView"></div>
   <div class="aTop"><button class="glass" id="aFull" title="Plein écran" style="color:#fff;font-size:18px;padding:8px 11px">⛶</button><div class="glass"><div id="aTitle"></div><div id="aClock">0:00</div></div><div class="glass" id="aPos"></div></div>
-  <div class="aSide"><div class="glass" id="aInfo"></div><div class="glass" id="aBoard"></div><button class="glass hide" id="aAuto"></button></div>
+  <div class="aSide"><div class="glass" id="aInfo"></div><div class="glass" id="aBoard"></div><button class="glass hide" id="aAuto"></button><button class="glass" id="aHR" style="color:#ff6b6b">❤ Connecter la ceinture</button></div>
   <div class="aBottom">
     <div id="aStrip"></div>
     <div class="aCtl" id="aRaceCtl"><button class="big" id="aMinus">−</button><div class="sp"><b id="aSpeed">0.0</b><span class="unitS">km/h</span></div><button class="big" id="aPlus">+</button><button id="aPause">Pause</button><button id="aQuit">Quitter</button></div>
@@ -1892,7 +1892,7 @@ async function openArena(course, runners, focus, mode) {
   arena.open = true; arena.mode = mode; arena.course = course;
   drawStrip(course);
   $('aResults').classList.add('hide'); $('aCount').classList.add('hide');
-  $('aRaceCtl').classList.toggle('hide', mode !== 'race'); $('aWorkCtl').classList.toggle('hide', mode !== 'workout'); $('aAuto').classList.toggle('hide', mode !== 'race');
+  $('aRaceCtl').classList.toggle('hide', mode !== 'race'); $('aWorkCtl').classList.toggle('hide', mode !== 'workout'); $('aAuto').classList.toggle('hide', mode !== 'race'); safe2(() => { paintHR(); });
   return true;
 }
 function closeArena() {
@@ -2188,7 +2188,7 @@ function workout3DTick() {
   $('aClock').textContent = fmtTime(t);
   const s = curSeg(), n = run.w && run.w.segs[run.idx + 1];
   $('aPos').innerHTML = s ? `<b style="font-size:32px;${s.d - run.segT <= 5.5 && n ? 'color:#ff8a3d' : ''}">${fmtTime(s.d - run.segT)}</b><span>${run.idx + 1}/${run.w.segs.length}</span>` : '';
-  $('aInfo').innerHTML = s ? `<div><b>${esc(s.n || '')}</b></div><div>Cible ${fmt1(toDisp(clampS(segSpeed(s))))} ${uS()} · ${fmt1(clampI(segInc(s)))} %</div><div>${fmt1(toDisp(v))} ${uS()} · ${(toDisp(run.dist)).toFixed(2)} ${uD()} · D+ ${Math.round(run.dplus)} m</div>${n ? `<div class="small">Ensuite : ${esc(n.n || '')} · ${fmtTime(n.d)}</div>` : ''}` : '';
+  $('aInfo').innerHTML = s ? `<div><b>${esc(s.n || '')}</b></div><div>Cible ${fmt1(toDisp(clampS(segSpeed(s))))} ${uS()} · ${fmt1(clampI(segInc(s)))} %</div><div>${fmt1(toDisp(v))} ${uS()} · ${(toDisp(run.dist)).toFixed(2)} ${uD()} · D+ ${Math.round(run.dplus)} m</div>${n ? `<div class="small">Ensuite : ${esc(n.n || '')} · ${fmtTime(n.d)}</div>` : ''}${safe2(hrLine)}` : '';
   $('aBoard').innerHTML = gd != null ? `<div><span></span><i style="background:#ddd"></i><span class="nm">Ta dernière fois</span><span class="gp">${gapTxt(gd - run.dist * 1000, v)}</span></div>` : '';
   stripDots([...md.map((m, k) => ({ d: m.d, color: w3.mates[k].color })), ...(gd != null ? [{ d: gd, color: 'rgba(255,255,255,.6)' }] : []), { d: run.dist * 1000, color: '#ff8a3d', me: true }]);
   $('aWPause').textContent = run.paused ? 'Reprendre' : 'Pause';
@@ -2291,6 +2291,7 @@ $('aWarmSkip').onclick = endWarm;
 (() => { const de = document.documentElement, req = de.requestFullscreen || de.webkitRequestFullscreen, exit = document.exitFullscreen || document.webkitExitFullscreen;
   if (!req) { $('aFull').classList.add('hide'); return; }
   $('aFull').onclick = () => { const on = document.fullscreenElement || document.webkitFullscreenElement; try { on ? exit.call(document) : req.call($('arena')); } catch (e) { toast('Plein écran non disponible ici.'); } }; })();
+$('aHR').onclick = () => { connectHR(); };
 $('aAuto').onclick = () => { AP.on = !AP.on; apSave(); if (race.active) { race.manual = null; race.lastSentS = -1; } raceHUD(); }; $('aQuit').onclick = raceQuit;
 $('aWMinus').onclick = () => nudge(-settings.stepKmh, 0); $('aWPlus').onclick = () => nudge(settings.stepKmh, 0);
 $('aWPause').onclick = () => $('btnPause').click(); $('aWSkip').onclick = () => $('btnSkip').click();
@@ -2455,12 +2456,36 @@ async function connectHR() {
   if (!navigator.bluetooth) return toast('Bluetooth non disponible dans ce navigateur (utilise Bluefy).');
   try {
     const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
-    const ch = await (await (await dev.gatt.connect()).getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
-    ch.addEventListener('characteristicvaluechanged', e => { const v = e.target.value, f = v.getUint8(0); HR.bpm = f & 1 ? v.getUint16(1, true) : v.getUint8(1); HR.t = Date.now(); if (run.w || race.active) { HR.sum += HR.bpm; HR.n++; HR.max = Math.max(HR.max, HR.bpm); } paintHR(); });
-    await ch.startNotifications(); HR.dev = dev; dev.addEventListener('gattserverdisconnected', () => { HR.bpm = 0; paintHR(); toast('Ceinture cardio déconnectée.'); });
-    toast('Ceinture cardio connectée : ' + (dev.name || ''));   } catch (e) { if (e && e.name !== 'NotFoundError') toast('Connexion cardio impossible : ' + (e.message || e)); }
+    HR.dev = dev; HR.first = false; HR.want = true;
+    dev.addEventListener('gattserverdisconnected', hrLost);
+    await hrAttach(dev);
+    toast('Ceinture cardio connectée : ' + (dev.name || '')); log('ceinture cardio connectée : ' + (dev.name || '?'));
+  } catch (e) { if (e && e.name !== 'NotFoundError') { toast('Connexion cardio impossible : ' + (e.message || e)); log('cardio : ' + (e.message || e)); } if (HR.dev && !HR.dev.gatt.connected) HR.dev = null; }
+  paintHR(); safe2(renderHRCard);
 }
-function paintHR() { const t = HR.bpm ? '❤ ' + HR.bpm : ''; document.querySelectorAll('.hrChip').forEach(el => { el.textContent = t; el.classList.toggle('hide', !HR.bpm); }); }
+async function hrAttach(dev) {
+  const ch = await (await (await dev.gatt.connect()).getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
+  ch.addEventListener('characteristicvaluechanged', e => {
+    const v = e.target.value; if (!v || v.byteLength < 2) return;
+    const f = v.getUint8(0), b = (f & 1) && v.byteLength >= 3 ? v.getUint16(1, true) : v.getUint8(1);
+    if (!b) return; // 0 = la ceinture ne capte pas encore le cœur
+    HR.bpm = b; HR.t = Date.now();
+    if (!HR.first) { HR.first = true; log('cardio : premier battement reçu (' + b + ' bpm)'); }
+    if (run.w || race.active) { HR.sum += b; HR.n++; HR.max = Math.max(HR.max, b); }
+    paintHR();
+  });
+  await ch.startNotifications();
+}
+async function hrLost() {
+  HR.bpm = 0; paintHR(); if (!HR.want || !HR.dev) return;
+  log('ceinture cardio déconnectée, reconnexion…');
+  for (let k = 0; k < 5 && HR.dev && HR.want; k++) {
+    await new Promise(r => setTimeout(r, 2000));
+    try { await hrAttach(HR.dev); log('ceinture cardio reconnectée'); return; } catch (e) {}
+  }
+  toast('Ceinture cardio déconnectée. Reconnecte-la avec ❤.'); HR.dev = null; paintHR();
+}
+function paintHR() { const t = HR.bpm ? '❤ ' + HR.bpm : ''; document.querySelectorAll('.hrChip').forEach(el => { el.textContent = t; el.classList.toggle('hide', !HR.bpm); }); const a = document.getElementById('aHR'); if (a) a.classList.toggle('hide', !!HR.dev || (isDemo() && !!HR.bpm)); const bt = document.getElementById('btnHR'); if (bt) bt.textContent = HR.dev ? '❤ Connectée' + (HR.bpm ? ' · ' + HR.bpm + ' bpm' : ' · en attente du pouls') : 'Connecter une ceinture cardio'; }
 function renderHRCard() {
   const el = $('hrCard'); if (!el) return; const c = hrCfg();
   el.innerHTML = `<div class="stats">Ta fréquence cardiaque s'affiche pendant les séances et les courses. Avec un seuil, elle peut aussi régler ta vitesse.</div>
@@ -2497,7 +2522,7 @@ function hrGovern(dt, kind) {
   return HRG.adj;
 }
 const hrApply = (base, adj) => adj < 0 ? Math.round(Math.max(Math.min(base, 4.5), base + adj) * 10) / 10 : base;
-function hrLine() { const c = hrCfg(), b = hrNow(); if (!b) return ''; return `<div style="font-size:13px;margin-top:2px;color:${HRG.adj < 0 ? '#ffb27a' : '#ff6b6b'}">❤ ${b}${c.cap ? ' / ' + c.cap : ''}${HRG.adj < 0 ? ' · ralenti de ' + fmt1(toDisp(-HRG.adj)) : ''}${isDemo() && !HR.dev ? ' (simulé)' : ''}</div>`; }
+function hrLine() { const c = hrCfg(), b = hrNow(); if (!b) return HR.dev ? '<div style="font-size:13px;margin-top:2px;color:#ff6b6b">❤ -- · pas de signal (mouille les électrodes)</div>' : ''; return `<div style="font-size:13px;margin-top:2px;color:${HRG.adj < 0 ? '#ffb27a' : '#ff6b6b'}">❤ ${b}${c.cap ? ' / ' + c.cap : ''}${HRG.adj < 0 ? ' · ralenti de ' + fmt1(toDisp(-HRG.adj)) : ''}${isDemo() && !HR.dev ? ' (simulé)' : ''}</div>`; }
 
 
 /* ---------- Carte « jeu » en haut de l'onglet Courses ---------- */
