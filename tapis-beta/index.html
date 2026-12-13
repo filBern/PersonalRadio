@@ -2747,6 +2747,7 @@ function raceHUD() {
   $('aSpeed').textContent = fmt1(toDisp(ctl.mode === 2 ? ctl.target : race.setS || 0));
   $('aAuto').classList.toggle('on', AP.on); $('aAuto').innerHTML = AP.on ? (race.manual ? '✋ Manuel<small>le pilote reprend à la prochaine pente</small>' : '🤖 Pilote auto<small>' + esc(race.goalTxt || 'vitesse selon la pente') + '</small>') : 'Pilote auto coupé<small>touche pour l\'activer</small>';
   $('aPause').textContent = race.paused ? 'Reprendre' : 'Pause'; $('aPause').classList.toggle('go', !!race.paused);
+  $('aQuit').textContent = race.elim && race.state === 'run' && isOut('me') ? 'Terminer ici' : 'Quitter';
 }
 function raceSpeed(delta) {
   if (race.active && race.state === 'warm' && ctl.mode === 2) { const v = clampS(ctl.target + delta); race.lastSentS = v; queue.push(() => setTarget(v, null)); $('aSpeed').textContent = fmt1(toDisp(v)); return; }
