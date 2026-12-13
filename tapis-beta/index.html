@@ -265,6 +265,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   </div>
 </section>
 
+<div id="newsBan" class="card hide" style="display:flex;gap:8px;align-items:center;font-size:14px;padding:10px 12px;margin-bottom:10px"></div>
 <nav class="tabs" id="tabs">
   <button data-t="prog" class="on">Programme</button><button data-t="race">Courses</button><button data-t="lib">Séances</button><button data-t="hist">Journal</button><button data-t="set">Réglages</button>
 </nav>
@@ -326,6 +327,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
     <div class="row"><button id="btnExport">Exporter (fichier)</button><button id="btnImport">Importer…</button></div>
     <input type="file" id="fImport" accept=".json,application/json" class="hide">
   </div>
+  <div class="row" style="margin-top:14px"><button id="btnShowNews">✨ Quoi de neuf ?</button></div>
   <details><summary>Journal technique (à m'envoyer si ça ne marche pas)</summary>
     <div class="row" style="margin-top:8px"><button id="btnCopyLog">Copier le journal</button></div>
     <div id="log"></div></details>
@@ -347,6 +349,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   <div class="hrow"><div class="t">🧪 Pas de tapis sous la main ? Le <b style="display:inline">mode démo</b> simule tout, sans rien enregistrer.</div></div>
   <div class="row" style="margin-top:12px"><button class="primary" id="btnWelcome">C'est parti !</button></div>
 </div></div>
+<div id="newsSheet" class="sheet hide"><div class="sheetBox" id="newsBox"></div></div>
 <div id="endSheet" class="sheet hide"><div class="sheetBox" id="endBox"></div></div>
 <div id="questSheet" class="sheet hide"><div class="sheetBox" id="questBox"></div></div>
 <div id="arena" class="hide">
@@ -1265,14 +1268,14 @@ function renderProgram() {
   $('wkTitle').textContent = 'Semaine ' + viewW + (viewW === todayWK.w ? ' · en cours' : '');
   $('wkSub').textContent = ph.name + ' · ' + fd(d0) + ' au ' + fd(d6) + (wd ? ' · ' + wd.vol + ' km prévus' + (wd.deload ? ' · allégée' : '') : '');
   { let nT = 0, nD = 0; for (let k = 0; k < 7; k++) { const x = PLAN.session(viewW, k); if (x.segs) { nT++; if (done[x.id]) nD++; } } if (nT) $('wkSub').textContent += ' · ' + nD + '/' + nT + ' faites' + (nD === nT ? ' ✓' : ''); }
-  const box = $('days'); box.innerHTML = ''; const skipped = store.get('skipped', {});
+  const box = $('days'); box.innerHTML = ''; const skipped = store.get('skipped', {}), following = Object.keys(done).length > 0;
   { const mh = safe2(missedHTML); if (mh) { const mb = document.createElement('div'); mb.style.marginBottom = '10px'; mb.innerHTML = mh; box.append(mb); safe(bindMissed); } }
   for (let k = 0; k < 7; k++) {
     const s = PLAN.session(viewW, k), date = PLAN.dateOf(viewW, k);
     const isToday = viewW === todayWK.w && k === todayWK.k, isDone = !!done[s.id];
     const el = document.createElement('div'); el.className = 'day' + (isToday ? ' today' : '');
     const dn = date.toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
-    let h = `<div class="dh"><span class="dn">${esc(dn)}</span><span class="tt">${esc(s.title)}</span><span class="tag ${isDone ? 'done' : s.type}">${isDone ? 'Fait ✓' : esc(TAGS[s.type] || s.type)}</span>${!isDone && s.segs && (viewW < todayWK.w || (viewW === todayWK.w && k < todayWK.k)) ? `<span class="tag" style="background:#ffffff12;color:var(--mut)">${skipped[s.id] ? 'Mise de côté' : 'Manquée'}</span>` : ''}</div>`;
+    let h = `<div class="dh"><span class="dn">${esc(dn)}</span><span class="tt">${esc(s.title)}</span><span class="tag ${isDone ? 'done' : s.type}">${isDone ? 'Fait ✓' : esc(TAGS[s.type] || s.type)}</span>${!isDone && s.segs && following && (viewW < todayWK.w || (viewW === todayWK.w && k < todayWK.k)) ? `<span class="tag" style="background:#ffffff12;color:var(--mut)">${skipped[s.id] ? 'Mise de côté' : 'Manquée'}</span>` : ''}</div>`;
     if (s.detail) h += `<div class="dd">${esc(s.detail)}</div>`;
     if (s.segs) {
       h += `<div class="sess"><div class="stats"><b>${fmtDur(s.sec)}</b> · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ <b>${Math.round(s.dplus / 10) * 10} m</b> · max ${Math.max(...s.segs.map(x => x.i))} %</div>`;
@@ -2951,7 +2954,7 @@ function weekChallenge() {
     { t: 'Cours 15 km cette semaine', p: h.reduce((a, x) => a + x.km, 0), goal: 15, u: 'km' },
     { t: 'Cumule 500 m de D+ cette semaine', p: h.reduce((a, x) => a + (x.dplus || 0), 0), goal: 500, u: 'm' },
     { t: 'Fais 3 séances cette semaine', p: h.length, goal: 3, u: 'séances' },
-    { t: 'Termine une course sur « ' + route.name + ' » (complet ou les premiers km)', p: rh.some(x => x.title && x.title.startsWith(route.name)) ? 1 : 0, goal: 1, u: '', route },
+    { t: 'Termine une course sur « ' + route.name + ' » (complet ou les premiers km)', p: rh.some(x => x.title && x.title.includes(route.name)) ? 1 : 0, goal: 1, u: '', route },
     { t: 'Reste 80 % du temps avec un lièvre sur au moins 5 km', p: store.get('pacerWeek', {})[wk] || 0, goal: 1, u: '' },
     { t: 'Bats ' + (rival && !rival.me ? rival.name : 'un coureur plus rapide que toi') + ' dans une course', p: rh.some(x => (x.beat || []).includes(rival && rival.id)) ? 1 : 0, goal: 1, u: '' }
   ];
@@ -3222,7 +3225,35 @@ $('bleHint').textContent = navigator.bluetooth ? "Allume le tapis, puis choisis-
   : "Bluetooth web non disponible ici. Sur iPhone ou iPad, ouvre cette page dans l'app gratuite Bluefy. Le mode démo marche partout.";
 rebuildProgram(); applyUnits();
 if (!gstore.get('welcomed', false)) { $('welcomeSheet').classList.remove('hide'); }
-$('btnWelcome').onclick = () => { gstore.set('welcomed', true); $('welcomeSheet').classList.add('hide'); };
+$('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news', NEWS_V); $('welcomeSheet').classList.add('hide'); };
+/* ---------- Nouveautés (une fois par version) ---------- */
+const NEWS_V = '2026-12-13';
+const NEWS = [
+  ['⛰', 'Relief à venir en course', 'En bas de l\'écran : « Côte de 8 % dans 200 m », ce qui reste de la pente actuelle, et une annonce vocale avant les grosses côtes. Le profil est coloré selon la pente.'],
+  ['⏱', 'Montée chronométrée', 'Chaque course a sa plus grosse côte chronométrée (bande jaune sur le profil). Ton temps, ton rang et ton record de montée sont au bilan.'],
+  ['✂', 'Format élimination', 'Course libre › Format : à chaque trait rouge, le dernier saute. Tu continues jusqu\'à l\'arrivée même si tu es éliminé.'],
+  ['📊', 'Temps de passage', 'Au bilan d\'une course : chaque km avec l\'allure, la pente moyenne et l\'écart avec ton record.'],
+  ['⚔', 'Rivalités', 'Ton bilan victoires–défaites contre chaque coureur du peloton, ta bête noire, et un peloton « Mes rivaux » en course libre.'],
+  ['🏆', 'Fin de saison et exploits', 'Remise des prix et palmarès à la fin d\'une saison. Nouvel équipement gagné par exploit : couronne, maillot du grimpeur, souliers dorés, veste du tombeur.'],
+  ['🏁', 'Objectif Duchesnay', 'Compte à rebours J-x dans le Programme et temps estimé au Coureur des Bois selon ton niveau (onglet Courses).'],
+  ['📅', 'Séances manquées', 'Le Programme te propose de rattraper une séance manquée ou de la laisser tomber. Bilan de la semaine dans le Journal.'],
+  ['⇪', 'Export Strava', 'Journal : ⇪ crée un fichier TCX (durée, distance, relief, pouls) à téléverser dans Strava ou Garmin Connect. Export CSV de tout le journal.'],
+  ['📱', 'iPad', 'HUD de course plus gros, panneau « À venir » pendant les séances à l\'horizontale, 3D plus légère si l\'iPad peine, et bandeau bien visible si la connexion au tapis saute.']
+];
+function showNews() {
+  $('newsBox').innerHTML = `<h3>Quoi de neuf ? ✨</h3>${NEWS.map(([ic, t, d]) => `<div class="hrow"><div style="font-size:22px;width:30px;text-align:center;flex:none">${ic}</div><div class="t" style="white-space:normal"><b>${t}</b><span>${d}</span></div></div>`).join('')}<div class="row" style="margin-top:12px"><button class="primary" id="btnNews">Super !</button></div>`;
+  $('newsSheet').classList.remove('hide');
+  $('btnNews').onclick = () => { gstore.set('news', NEWS_V); $('newsSheet').classList.add('hide'); safe(newsBanner); };
+}
+$('btnShowNews').onclick = showNews;
+// petite carte non bloquante (jamais par-dessus le bouton STOP) : la feuille s'ouvre seulement sur demande
+function newsBanner() {
+  const b = $('newsBan'); if (!b) return;
+  if (gstore.get('news', '') === NEWS_V || !gstore.get('welcomed', false)) { b.classList.add('hide'); return; }
+  b.classList.remove('hide'); b.innerHTML = `<div style="flex:1">✨ <b>Nouveautés</b> : relief à venir, montée chronométrée, élimination, export Strava…</div><button id="newsGo" class="primary">Voir</button><button id="newsX" aria-label="Fermer">✕</button>`;
+  $('newsGo').onclick = () => { showNews(); }; $('newsX').onclick = () => { gstore.set('news', NEWS_V); newsBanner(); };
+}
+safe(newsBanner);
 </script>
 <script type="module" src="world3d.js"></script>
 </body>
