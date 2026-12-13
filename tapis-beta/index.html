@@ -2097,9 +2097,52 @@ function drawStrip(c) {
   const pts = ys.map((y, k) => (k / N * 1000).toFixed(1) + ',' + (56 - (y - lo) / (hi - lo) * 46).toFixed(1)).join(' ');
   const Yy = y => (56 - (y - lo) / (hi - lo) * 46).toFixed(1), X = d => (d / c.D * 1000).toFixed(1);
   const segs = c.sections.map(s => `<line x1="${X(s.d0)}" y1="${Yy(s.y0)}" x2="${X(s.d0 + s.len)}" y2="${Yy(s.y0 + s.len * s.g / 100)}" stroke="${gradeColor(s.g)}" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('');
-  $('aStrip').innerHTML = `<svg viewBox="0 0 1000 60" preserveAspectRatio="none"><polygon points="0,60 ${pts} 1000,60" fill="rgba(255,255,255,.14)"/>${segs}<rect id="aDone" x="0" y="0" width="0" height="60" fill="rgba(0,0,0,.35)"/><g id="aDots"></g></svg>`;
+  $('aStrip').innerHTML = `<svg viewBox="0 0 1000 60" preserveAspectRatio="none"><polygon points="0,60 ${pts} 1000,60" fill="rgba(255,255,255,.14)"/>${segs}${(() => { const k = arena.mode === 'race' && race.active && race.kom; return k ? `<rect x="${X(k.a)}" y="0" width="${(k.len / c.D * 1000).toFixed(1)}" height="60" fill="rgba(255,216,74,.16)"/><line x1="${X(k.a)}" x2="${X(k.a)}" y1="0" y2="60" stroke="#ffd84a" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><line x1="${X(k.b)}" x2="${X(k.b)}" y1="0" y2="60" stroke="#ffd84a" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : ''; })()}<rect id="aDone" x="0" y="0" width="0" height="60" fill="rgba(0,0,0,.35)"/><g id="aDots"></g></svg>`;
   arena.strip = { lo, hi };
 }
+/* ---------- Montée chronométrée : la plus grosse côte du parcours, chronométrée pour tout le monde ---------- */
+function komOf(c) {
+  let best = null, cur = null;
+  const close = () => { if (cur && cur.gain >= 12 && cur.b - cur.a >= 150 && (!best || cur.gain > best.gain)) best = cur; cur = null; };
+  for (const s of c.sections) {
+    if (s.g >= 2.5) { if (!cur) cur = { a: s.d0, b: s.d0, gain: 0 }; cur.b = s.d0 + s.len; cur.gain += s.len * s.g / 100; }
+    else if (cur && s.g >= 0 && s.len <= 60) { cur.b = s.d0 + s.len; } // petit replat au milieu : la montée continue
+    else close();
+  }
+  close();
+  if (!best || best.a > c.D - 50) return null;
+  if (best.b - best.a > 2500) { best.a = best.b - 2500; best.gain = Race.elevAt(c, best.b) - Race.elevAt(c, best.a); } // longue montée : on chronomètre les 2,5 derniers km
+  best.len = best.b - best.a; best.avg = best.gain / best.len * 100; return best;
+}
+function komCross(id, d0, d1, t0, t1) { // enregistre le passage au pied et au sommet
+  const k = race.kom; if (!k || d1 <= d0) return;
+  const at = x => t0 + (t1 - t0) * (x - d0) / (d1 - d0), r = race.komT[id] = race.komT[id] || {};
+  if (r.s == null && d0 <= k.a && d1 >= k.a) r.s = at(k.a);
+  if (r.s != null && r.e == null && d0 < k.b && d1 >= k.b) { r.e = at(k.b); return r.e - r.s; }
+  return null;
+}
+function stepCPUsK(t, dt) {
+  const prev = race.kom ? race.cpus.map(c => c.d) : null;
+  Race.stepCPUs(race.cpus, race.course, maxI(), t, dt);
+  if (prev) race.cpus.forEach((c, i) => komCross(c.id, prev[i], c.d, t, t + dt));
+}
+function finishAllK() { let tt = race.t; while (race.cpus.some(c => c.time == null) && tt < race.t + 6 * 3600) { stepCPUsK(tt, 1); tt += 1; } }
+function komBoard() { // temps de montée de tout le monde (null si pas faite)
+  return Object.entries(race.komT || {}).filter(([, r]) => r.e != null).map(([id, r]) => ({ id, s: r.e - r.s })).sort((a, b) => a.s - b.s);
+}
+function komHUD() {
+  const k = race.kom; if (!k || race.state !== 'run') return '';
+  const r = (race.komT || {}).me || {};
+  if (race.d < k.a && k.a - race.d <= 400) return `<span style="color:#ffd84a">⏱ Montée chronométrée</span> dans ${fmtM(k.a - race.d)} <small>(${fmtM(k.len)} à ${Math.round(k.avg)} %)</small>`;
+  if (r.s != null && r.e == null) return `<span style="color:#ffd84a">⏱ Montée ${fmtTime(race.t - r.s)}</span> · encore ${fmtM(k.b - race.d)}${race.komBest ? ` <small>(record ${fmtTime(race.komBest)})</small>` : ''}`;
+  return '';
+}
+function komResult() {
+  const k = race.kom, me = (race.komT || {}).me; if (!k || !me || me.e == null) return '';
+  const b = komBoard(), pos = b.findIndex(x => x.id === 'me') + 1, my = me.e - me.s, rec = race.komBestOld;
+  return `<p>⏱ <b>Montée chronométrée</b> (${fmtM(k.len)} à ${Math.round(k.avg)} %) : <b>${fmtTime(my)}</b> · ${pos === 1 ? '<b style="color:#ffd84a">meilleur temps, roi de la montagne !</b>' : ord(pos) + ' temps sur ' + b.length}${rec ? (my < rec ? ' · nouveau record (' + fmtTime(rec) + ' avant)' : ' · ton record : ' + fmtTime(rec)) : ''}</p>`;
+}
+
 // relief à venir : la côte (ou le replat) qui s'en vient et ce qui reste de la pente actuelle
 function gradeRunFrom(c, d) { // pente moyenne et longueur de la portion homogène qui commence à d
   const S = c.sections; let i = S.indexOf(Race.secAt(c, d)), g0 = S[i].g, len = 0, gs = 0;
@@ -2235,7 +2278,9 @@ async function startRace(o) {
   if (!ctl.ready) return toast('Connecte d\'abord le tapis (ou lance le mode démo).');
   if (run.w || race.active) return toast('Une séance est déjà en cours.');
   const ghost = o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
-  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null });
+  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null, komT: {} });
+  race.kom = ['session', 'pacer'].includes(o.kind) ? null : safe2(() => komOf(o.course)) || null;
+  race.komBest = race.kom ? (store.get('komBest', {})[o.course.key] || null) : null; race.komBestOld = race.komBest;
   Voice.unlock(); HR.sum = 0; HR.n = 0; HR.max = 0; hrReset(); safe(recStart);
   if (AP.on) race.setS = race.apMode === 'race' ? Math.round(clampS(apSpeed('race', Race.gradeAt(o.course, 8), true, o.course.D, 0) * (race.goal === 'finish' ? 0.9 : 0.99)) * 10) / 10 : apSpeed(race.apMode, Race.gradeAt(o.course, 8));
   const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: 'Ton record', ghost: true, lane: 0.25 }] : [])];
@@ -2282,7 +2327,8 @@ function raceTick(dt) {
       race.t += sdt; race.v = v; const dd = v / 3.6 * sdt; race.d += dd; race.dplus += dd * Math.max(0, ctl.incline) / 100;
       safe(() => recTick(race.t, Math.min(race.d, race.course.D), Race.elevAt(race.course, race.d)));
       // pas d'une seconde au plus pour les CPU (utile après un retour d'arrière-plan)
-      for (let tt = t0; tt < race.t - 1e-6; tt += 1) Race.stepCPUs(race.cpus, race.course, maxI(), tt, Math.min(1, race.t - tt));
+      for (let tt = t0; tt < race.t - 1e-6; tt += 1) stepCPUsK(tt, Math.min(1, race.t - tt));
+      { const kt = komCross('me', d0, race.d, t0, race.t); if (kt != null) safe(() => { const b = komBoard(), pos = b.findIndex(x => x.id === 'me') + 1; toast('⏱ Montée bouclée en ' + fmtTime(kt) + (pos ? ' · ' + ord(pos) + ' temps' : ''), 5000); if (Voice.ok()) Voice.say('Montée bouclée en ' + sayDur(kt) + (pos === 1 ? '. Meilleur temps !' : pos ? '. ' + sayOrd(pos) + ' temps.' : '.')); }); }
       safe(() => pacerTick(sdt));
       while (race.track.length < Math.floor(race.t / 5) + 1) { const tk = race.track.length * 5; race.track.push(Math.round(d0 + (race.d - d0) * Math.max(0, Math.min(1, (tk - t0) / Math.max(1e-6, race.t - t0))))); }
       // anticipation : le tapis met du temps à changer d'inclinaison (~0,5 %/s + latence)
@@ -2354,7 +2400,7 @@ function raceHUD() {
   const k = pos - 1, near = all.slice(Math.max(0, k - 2), Math.min(all.length, k + 3));
   $('aBoard').innerHTML = near.map(x => `<div class="${x.me ? 'me' : ''}"><span>${all.indexOf(x) + 1}</span><i style="background:${x.color}"></i><span class="nm">${esc(x.name)}${x.arch ? `<small>${esc(x.arch)}</small>` : ''}</span><span class="gp">${x.me ? '' : (x.done ? 'arrivé' : gapTxt(x.d - race.d, race.v))}</span></div>`).join('');
   stripDots([...all.filter(x => !x.me).map(x => ({ d: x.d, color: x.color })), ...(gd != null ? [{ d: gd, color: 'rgba(255,255,255,.6)' }] : []), { d: race.d, color: '#ff8a3d', me: true }]);
-  const ah = race.state === 'done' ? '' : safe2(() => aheadHTML(race.course, race.d)); $('aNext').innerHTML = ah; $('aNext').classList.toggle('hide', !ah);
+  const ah = race.state === 'done' ? '' : safe2(komHUD) || safe2(() => aheadHTML(race.course, race.d)); $('aNext').innerHTML = ah; $('aNext').classList.toggle('hide', !ah);
   $('aSpeed').textContent = fmt1(toDisp(ctl.mode === 2 ? ctl.target : race.setS || 0));
   $('aAuto').classList.toggle('on', AP.on); $('aAuto').innerHTML = AP.on ? (race.manual ? '✋ Manuel<small>le pilote reprend à la prochaine pente</small>' : '🤖 Pilote auto<small>' + esc(race.goalTxt || 'vitesse selon la pente') + '</small>') : 'Pilote auto coupé<small>touche pour l\'activer</small>';
   $('aPause').textContent = race.paused ? 'Reprendre' : 'Pause';
@@ -2386,7 +2432,7 @@ function raceQuit() {
   closeArena();
 }
 function finishRows(myTime) {
-  Race.finishAll(race.cpus, race.course, maxI(), race.t);
+  finishAllK();
   const ranked = Race.rank([{ id: 'me', name: 'Toi', time: myTime }, ...race.cpus.map(c => ({ id: c.id, name: c.name, time: c.time, arch: c.archLabel, color: c.color }))]);
   const mult = race.o.kind === 'league' ? race.o.event.mult : 0;
   return ranked.map(r => ({ id: r.id, name: r.name, time: r.time, rank: r.rank, arch: r.arch, color: r.color, pts: r.rank && r.rank <= 10 ? Race.POINTS[r.rank - 1] * mult : 0 }));
@@ -2410,6 +2456,7 @@ function finishRace() {
   let pb = false;
   if (race.o.ghostKey && !isDemo()) { const g = ghosts[race.o.ghostKey]; if (!g || myTime < g.time) { ghosts[race.o.ghostKey] = { time: Math.round(myTime), track: race.track, date: new Date().toISOString() }; store.set('ghosts', ghosts); pb = !!g || true; } }
   const prevG = race.ghost;
+  safe(() => { const m = race.kom && race.komT.me; if (m && m.e != null && !isDemo()) { const kb = store.get('komBest', {}), v = Math.round(m.e - m.s); if (!kb[race.course.key] || v < kb[race.course.key]) { kb[race.course.key] = v; store.set('komBest', kb); } } });
   if (isDemo()) {} else {
   if (race.o.kind === 'league') { league.results.push({ eventId: race.o.event.id, date: new Date().toISOString(), rows }); store.set('league', league); }
   if (race.o.kind === 'session' && race.o.sessionId) { done[race.o.sessionId] = new Date().toISOString(); store.set('done', done); }
@@ -2423,6 +2470,7 @@ function finishRace() {
     <p>${esc(race.o.title)} · ${fmtTime(myTime)} · ${fmt1(toDisp(race.course.D / 1000))} ${uD()} · D+ ${Math.round(race.dplus)} m</p>
     ${prevG ? `<p>${myTime < prevG.time ? 'Nouveau record, ' + fmtTime(prevG.time - myTime) + ' de mieux que ton fantôme !' : 'Ton fantôme garde son record de ' + fmtTime(prevG.time) + ' (' + fmtTime(myTime - prevG.time) + ' de plus).'}</p>` : (race.o.ghostKey && !isDemo() ? '<p>Premier passage : tu affronteras ce temps comme fantôme la prochaine fois.</p>' : '')}
     ${safe2(pacerResult)}${!['session', 'pacer'].includes(race.o.kind) ? `<p>Ton niveau : ${fmt1(toDisp(old))} → <b>${fmt1(toDisp(newRating))}</b> ${uS()} équivalent à plat.${passed.length ? ` Tu dépasses ${esc(passed.join(', '))} dans l'échelle du peloton !` : ''}${fell.length ? ` ${esc(fell.join(', '))} repasse${fell.length > 1 ? 'nt' : ''} devant toi.` : ''}</p>` : ''}
+    ${safe2(komResult)}
     ${race.o.kind === 'league' || race.o.kind === 'free' ? safe2(() => rivalsResult(rows, me)) : ''}
     ${safe2(() => splitsHTML(race.track, myTime, race.course, prevG))}
     <table>${lines}</table>
