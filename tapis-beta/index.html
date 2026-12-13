@@ -2288,6 +2288,7 @@ async function openArena(course, runners, focus, mode) {
   return true;
 }
 function closeArena() {
+  if ($('aTip')) $('aTip').remove();
   if (arena.world) arena.world.dispose(); arena.world = null; arena.open = false;
   $('arena').classList.add('hide'); document.body.classList.remove('noscroll'); renderAll(); render();
 }
@@ -2551,6 +2552,7 @@ async function startRace(o) {
   const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: ghost.who ? 'Record de ' + ghost.who : 'Ton record', ghost: true, lane: 0.25 }] : [])];
   if (!await openArena(o.course, runners, 'me', 'race')) { race.active = false; return; }
   $('aTitle').textContent = o.title; wake(true);
+  safe(arenaTip);
   const wm = o.kind === 'session' ? 0 : (settings.warmMin ?? 5);
   if (wm > 0) {
     race.state = 'warm'; race.warmLeft = wm * 60; race.warmTot = wm * 60; race.warmStep = 0;
@@ -2688,6 +2690,16 @@ function racePause() {
   else { race.paused = false; queue.push(async () => { if (!await waitBeltStill(() => race.active && !race.paused && race.state === 'run')) return; await startBelt(); await setTarget(race.setS, incAt(race.d + 8)); race.lastInc = incAt(race.d + 8); lastT = performance.now(); }); }
   raceHUD();
 }
+// première course en 3D : petit mode d'emploi (une seule fois sur l'appareil)
+function arenaTip() {
+  if (gstore.get('arenaTip', false)) return;
+  const d = document.createElement('div'); d.className = 'glass'; d.id = 'aTip';
+  d.style.cssText = 'position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 200px);transform:translateX(-50%);width:min(420px,92vw);z-index:3;font-size:15px;line-height:1.45;padding:14px 16px';
+  d.innerHTML = `<b style="font-size:17px">Comment ça marche</b><div style="margin-top:6px">⛰ L'inclinaison suit le relief toute seule (0 à ${maxI()} %).<br>🤖 Le pilote auto règle la vitesse selon la pente ; − et + pour corriger, il retient ta préférence.<br>📈 En bas : le profil du parcours, ta position et ce qui s'en vient.<br>🎥 Change la caméra en haut à gauche.<br>🛑 Le bouton STOP du tapis marche toujours.</div><button style="margin-top:10px;width:100%;background:rgba(255,255,255,.16);color:#fff;font-weight:700">Compris !</button>`;
+  d.querySelector('button').onclick = () => { gstore.set('arenaTip', true); d.remove(); };
+  $('arena').append(d); setTimeout(() => { if (d.isConnected) { gstore.set('arenaTip', true); d.remove(); } }, 20000);
+}
+
 /* ---------- Reprise d'une course après un rechargement de la page ----------
    On garde un instantané toutes les 10 s. À la reprise, la course revient EN PAUSE :
    le tapis ne redémarre que quand tu touches « Reprendre ». */
