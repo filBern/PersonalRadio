@@ -2182,7 +2182,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ================= Mode course (CPU, fantôme, saison) et vue 3D ================= */
 const XRATE = +(new URLSearchParams(location.search).get('x') || 1); // accélère la simulation (tests en démo)
 const getRating = () => store.get('rating', null) || +(settings.p.race * 1.08).toFixed(2);
-let frSel = 'f_cretes';
+let frSel = (typeof settings !== 'undefined' && settings.free && settings.free.route) || 'f_cretes';
 let league = store.get('league', null) || { season: 1, baseline: null, results: [] };
 const ghosts = store.get('ghosts', {});
 const raceHist = store.get('raceHistory', []);
@@ -2884,6 +2884,12 @@ function renderRaces() {
   const drawProf = () => safe(() => { const rk = $('frRoute').value, r = Program.ROUTES[rk], dv = $('frDist').value, cut = dv && dv !== 'full' ? +dv.slice(1) : null;
     $('frProf').innerHTML = profileSVG(cut ? Race.courseFromRoute(r, rk, cut, 1, true) : Race.courseFromRoute(r, rk)); });
   $('frRoute').onchange = fillDist; $('frDist').onchange = drawProf; fillDist();
+  // on se souvient des derniers choix de course libre
+  safe(() => { const F = settings.free || {}; if (!Program.ROUTES[frSel]) { frSel = 'f_cretes'; $('frRoute').value = frSel; fillDist(); }
+    for (const [id, k] of [['frDist', 'dist'], ['frDiff', 'diff'], ['frN', 'n'], ['frFmt', 'fmt']]) if (F[k] != null && [...$(id).options].some(o => o.value === String(F[k]))) $(id).value = String(F[k]);
+    if (F.ghost != null) $('frGhost').checked = !!F.ghost; drawProf();
+    const save = () => { settings.free = { route: $('frRoute').value, dist: $('frDist').value, diff: $('frDiff').value, n: $('frN').value, fmt: $('frFmt').value, ghost: $('frGhost').checked }; saveSettings(); };
+    for (const id of ['frRoute', 'frDist', 'frDiff', 'frN', 'frFmt', 'frGhost']) $(id).addEventListener('change', save); });
   if ($('btnNewSeason')) $('btnNewSeason').onclick = () => {
     safe(() => { if (league.results.length && !isDemo()) { const stF = Race.standings(league), mi = stF.findIndex(x => x.me); const arc = store.get('seasons', []); arc.push({ season: league.season, rank: mi + 1, of: stF.length, pts: stF[mi].pts, wins: stF[mi].wins, top: stF.slice(0, 3).map(x => x.name), date: new Date().toISOString() }); store.set('seasons', arc); store.set('seasonsDone', store.get('seasonsDone', 0) + 1); } });
     league = { season: league.season + 1, baseline: null, results: [] }; store.set('league', league); renderRaces(); };
