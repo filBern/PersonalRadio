@@ -2501,7 +2501,7 @@ function finishRace() {
   let pb = false;
   if (race.o.ghostKey && !isDemo()) { const g = ghosts[race.o.ghostKey]; if (!g || myTime < g.time) { ghosts[race.o.ghostKey] = { time: Math.round(myTime), track: race.track, date: new Date().toISOString() }; store.set('ghosts', ghosts); pb = !!g || true; } }
   const prevG = race.ghost;
-  safe(() => { const m = race.kom && race.komT.me; if (m && m.e != null && !isDemo()) { const kb = store.get('komBest', {}), v = Math.round(m.e - m.s); if (!kb[race.course.key] || v < kb[race.course.key]) { kb[race.course.key] = v; store.set('komBest', kb); } } });
+  safe(() => { const m = race.kom && race.komT.me; if (m && m.e != null && !isDemo()) { const kb = store.get('komBest', {}), v = Math.round(m.e - m.s); if (!kb[race.course.key] || v < kb[race.course.key]) { kb[race.course.key] = v; store.set('komBest', kb); } if (komBoard()[0] && komBoard()[0].id === 'me') store.set('komWins', store.get('komWins', 0) + 1); } });
   if (isDemo()) {} else {
   if (race.o.kind === 'league') { league.results.push({ eventId: race.o.event.id, date: new Date().toISOString(), rows }); store.set('league', league); }
   if (race.o.kind === 'session' && race.o.sessionId) { done[race.o.sessionId] = new Date().toISOString(); store.set('done', done); }
@@ -2838,9 +2838,18 @@ const GEAR = {
   vest: [[1, '', 'Aucune'], [10, '#2b2f36', 'Veste de trail']],
   lamp: [[1, false, 'Aucune'], [12, true, 'Frontale']]
 };
+// équipement gagné par un exploit (plutôt que par le niveau)
+const ACH = {
+  kom: ['Signe le meilleur temps d\'une montée chronométrée', () => store.get('komWins', 0) >= 1],
+  podium: ['Finis dans le top 3 d\'une course', () => store.get('raceHistory', []).some(r => r.rank && r.rank <= 3 && r.kind !== 'pacer')],
+  remi: ['Bats Rémi G. dans une course', () => store.get('raceHistory', []).some(r => (r.beat || []).includes('remi'))],
+  champion: ['Termine une saison de ligue sur le podium', () => store.get('seasons', []).some(x => x.rank <= 3)]
+};
+GEAR.shirt.push(['kom', '#f7d117', 'Jaune du grimpeur']); GEAR.shoes.push(['podium', '#d4af37', 'Dorés']); GEAR.vest.push(['remi', '#7a1f1f', 'Veste du tombeur']); GEAR.hat.push(['champion', 'couronne', 'Couronne de champion']);
+const gearLocked = (lv0, n) => typeof lv0 === 'string' ? !(ACH[lv0] && ACH[lv0][1]()) : n < lv0;
 const GEAR_LBL = { shirt: 'Maillot', hat: 'Couvre-chef', shoes: 'Souliers', vest: 'Veste', lamp: 'Lampe' };
 function avatar() { return Object.assign({ shirt: '#ff8a3d', hat: '', shoes: '#f2f2f2', vest: '', lamp: false }, store.get('avatar', {})); }
-function playerDef() { const a = avatar(); return { id: 'me', name: 'Toi', color: a.shirt, player: true, gear: { hat: a.hat, hatColor: a.hat === 'tuque' ? '#c0392b' : a.hat === 'bandeau' ? '#ffffff' : '#222222', shoes: a.shoes, vest: a.vest, lamp: a.lamp } }; }
+function playerDef() { const a = avatar(); return { id: 'me', name: 'Toi', color: a.shirt, player: true, gear: { hat: a.hat, hatColor: a.hat === 'tuque' ? '#c0392b' : a.hat === 'bandeau' ? '#ffffff' : a.hat === 'couronne' ? '#e8c547' : '#222222', shoes: a.shoes, vest: a.vest, lamp: a.lamp } }; }
 function unlocksAt(n) { const o = []; for (const k in GEAR) for (const [lv, , lbl] of GEAR[k]) if (lv === n && lv > 1) o.push(GEAR_LBL[k] + ' : ' + lbl); return o; }
 
 /* ---------- Badges (calculés à partir de l'historique) ---------- */
@@ -2900,6 +2909,7 @@ function afterActivity() {
     const lv = levelOf(totalXP()), prev = store.get('lastLevel', null), seen = new Set(store.get('badgesSeen', [])), nb = badgeList().filter(b => b.ok && !seen.has(b.nm));
     if (prev != null && lv.n > prev) { const un = []; for (let n = prev + 1; n <= lv.n; n++) un.push(...unlocksAt(n)); toast('⬆️ Niveau ' + lv.n + ' !' + (un.length ? ' Débloqué : ' + un.join(', ') + '.' : ''), 8000); safe(() => Voice.say('Niveau ' + lv.n + ' atteint !')); }
     else if (nb.length) toast('🏅 Nouveau badge : ' + nb.map(b => b.nm).join(', '), 6000);
+    try { const seenA = store.get('achSeen', null), okA = Object.keys(ACH).filter(k => ACH[k][1]()); if (seenA) { const nw = okA.filter(k => !seenA.includes(k)); if (nw.length) setTimeout(() => toast('🏆 Équipement gagné : ' + nw.map(k => { for (const g in GEAR) for (const it of GEAR[g]) if (it[0] === k) return it[2]; return k; }).join(', ') + ' (onglet Courses › Équipement)', 7000), 3500); } store.set('achSeen', okA); } catch (e) {}
     store.set('lastLevel', lv.n); store.set('badgesSeen', badgeList().filter(b => b.ok).map(b => b.nm));
     renderAll();
   }, 300);
@@ -3061,7 +3071,7 @@ function renderGameCard() {
   $('btnBadges').onclick = () => { const p = $('gxPanel'); if (p.dataset.v === 'b') { p.innerHTML = ''; p.dataset.v = ''; return; } p.dataset.v = 'b'; p.innerHTML = `<div class="bgrid">${bl.map(b => `<div class="bdg ${b.ok ? '' : 'off'}"><div class="i">${b.ic}</div><b>${esc(b.nm)}</b><span>${esc(b.ds)}</span></div>`).join('')}</div>`; };
   $('btnAvatar').onclick = () => {
     const p = $('gxPanel'); if (p.dataset.v === 'a') { p.innerHTML = ''; p.dataset.v = ''; return; } p.dataset.v = 'a';
-    p.innerHTML = Object.entries(GEAR).map(([k, items]) => `<div style="margin-top:10px"><div class="stats">${GEAR_LBL[k]}</div><div class="chips">${items.map(([lv0, val, lbl]) => `<button class="chip ${String(a[k]) === String(val) ? 'on' : ''}" data-k="${k}" data-v="${val}" ${lv.n < lv0 ? 'disabled' : ''}>${k === 'shirt' || k === 'shoes' ? `<i style="background:${val}"></i>` : ''}${esc(lbl)}${lv.n < lv0 ? ' 🔒' + lv0 : ''}</button>`).join('')}</div></div>`).join('') + '<div class="stats" style="margin-top:8px">Ton équipement apparaît sur ton coureur en 3D.</div>';
+    p.innerHTML = Object.entries(GEAR).map(([k, items]) => `<div style="margin-top:10px"><div class="stats">${GEAR_LBL[k]}</div><div class="chips">${items.map(([lv0, val, lbl]) => { const lk = gearLocked(lv0, lv.n), ach = typeof lv0 === 'string'; return `<button class="chip ${String(a[k]) === String(val) ? 'on' : ''}" data-k="${k}" data-v="${val}" ${lk ? 'disabled' : ''} ${ach ? `title="${esc(ACH[lv0][0])}"` : ''}>${k === 'shirt' || k === 'shoes' ? `<i style="background:${val}"></i>` : ''}${ach ? '🏆 ' : ''}${esc(lbl)}${lk ? ' 🔒' + (ach ? '' : lv0) : ''}</button>`; }).join('')}</div></div>`).join('') + `<div class="stats" style="margin-top:8px">Ton équipement apparaît sur ton coureur en 3D. Les pièces 🏆 se gagnent par un exploit :</div><div class="stats">${Object.entries(ACH).map(([, [d, f]]) => (f() ? '✅ ' : '🔒 ') + esc(d)).join('<br>')}</div>`;
     p.querySelectorAll('.chip').forEach(b => b.onclick = () => { const av = avatar(), k = b.dataset.k; av[k] = k === 'lamp' ? b.dataset.v === 'true' : b.dataset.v; store.set('avatar', av); renderGameCard(); $('btnAvatar').click(); });
   };
 }
