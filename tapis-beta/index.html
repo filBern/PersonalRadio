@@ -150,6 +150,8 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 .ql{display:block;font-size:14px;margin:12px 0 4px}.qh{font-size:12px;color:var(--mut);margin-top:3px}
 .days7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days7 label{display:flex;flex-direction:column;align-items:center;font-size:12px;background:#14171a;border:1px solid var(--line);border-radius:9px;padding:6px 0;gap:4px}
 .days7 input{width:auto}
+.pbars{display:flex;align-items:flex-end;gap:2px;height:56px;padding:0 2px}.pbars button{flex:1;min-width:0;height:100%;padding:0;background:none;border:0;border-radius:3px;position:relative;display:flex;align-items:flex-end;cursor:pointer}
+.pbars i{display:block;width:100%;height:var(--h);background:var(--c);border-radius:3px 3px 1px 1px}.pbars .now i{box-shadow:0 0 0 2px #fff}.pbars .v{background:#ffffff14}.pbars em{position:absolute;top:-2px;left:0;right:0;font-size:9px;font-style:normal;color:var(--acc);text-align:center}
 .planHead{display:flex;align-items:center;gap:10px;margin:0 0 12px}.planHead>div{flex:1}.planHead b{display:block;font-size:16px}.planHead span{font-size:13px;color:var(--mut)}.planHead button{padding:8px 12px;font-size:14px}.planHead .jx{display:inline-block;font-style:normal;font-size:12px;font-weight:700;color:#1a1d21;background:var(--acc);border-radius:8px;padding:1px 7px;margin-left:4px;vertical-align:2px}
 #btnProf{color:var(--tx);cursor:pointer}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -273,6 +275,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
 <p class="hint" id="connHint" style="margin:-4px 4px 12px">Les boutons Démarrer s'activent une fois le tapis connecté (ou en mode démo), tout en haut.</p>
 <section id="t-prog">
   <div class="planHead" id="planHead"></div>
+  <div id="planBars"></div>
   <div class="wk"><button id="wkPrev">‹</button><div class="t"><b id="wkTitle"></b><span id="wkSub"></span></div><button id="wkNext">›</button></div>
   <div class="card" id="days"></div>
   <p class="hint">Sorties longues : profils inspirés de vrais sentiers (distance et D+ officiels, forme du tracé approximative), ajustés à la durée prévue et à la phase du plan. Les descentes se font à plat, un peu plus vite : ton tapis ne descend pas sous 0 %.</p>
@@ -359,8 +362,8 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   <div class="aBottom">
     <div style="text-align:center"><div id="aNext" class="glass hide"></div></div>
     <div id="aStrip"></div>
-    <div class="aCtl" id="aRaceCtl"><button class="big" id="aMinus">−</button><div class="sp"><b id="aSpeed">0.0</b><span class="unitS">km/h</span></div><button class="big" id="aPlus">+</button><button id="aPause">Pause</button><button id="aQuit">Quitter</button></div>
-    <div class="aCtl hide" id="aWorkCtl"><button class="big" id="aWMinus">−</button><button class="big" id="aWPlus">+</button><button id="aWPause">Pause</button><button id="aWSkip">Suivant</button><button id="aWStop" style="background:rgba(255,77,79,.85);font-weight:800">Stop</button></div>
+    <div class="aCtl" id="aRaceCtl"><button class="big" id="aMinus" aria-label="Ralentir">−</button><div class="sp"><b id="aSpeed">0.0</b><span class="unitS">km/h</span></div><button class="big" id="aPlus" aria-label="Accélérer">+</button><button id="aPause">Pause</button><button id="aQuit">Quitter</button></div>
+    <div class="aCtl hide" id="aWorkCtl"><button class="big" id="aWMinus" aria-label="Ralentir">−</button><button class="big" id="aWPlus" aria-label="Accélérer">+</button><button id="aWPause">Pause</button><button id="aWSkip">Suivant</button><button id="aWStop" style="background:rgba(255,77,79,.85);font-weight:800">Stop</button></div>
   </div>
   <div id="aConn" class="glass hide" role="alert"></div>
   <div id="aCount" class="hide">5</div>
@@ -1261,6 +1264,18 @@ const openSeg = {};
 $('wkPrev').onclick = () => { if (viewW > 1) { viewW--; renderProgram(); } };
 $('wkNext').onclick = () => { if (viewW < PLAN.WEEKS) { viewW++; renderProgram(); } };
 const TAGS = { longue: 'Sortie longue', dplus: 'D+', interval: 'Intervalles', facile: 'Facile', muscu: 'Muscu', velo: 'Vélo', repos: 'Repos', course: 'Course' };
+// vue d'ensemble : volume de chaque semaine du plan, phases en couleur ; toucher une barre ouvre la semaine
+function renderPlanBars() {
+  const el = $('planBars'); if (!el || !PLAN || !PLAN.weekInfo) return;
+  const N = PLAN.WEEKS, vols = [], phs = [], comp = [];
+  for (let w = 1; w <= N; w++) { const wi = PLAN.weekInfo(w); vols.push(wi ? wi.vol : 0); phs.push(PLAN.phaseOf(w).name);
+    let nT = 0, nD = 0; if (w <= todayWK.w) for (let k = 0; k < 7; k++) { const x = PLAN.session(w, k); if (x && x.segs) { nT++; if (done[x.id]) nD++; } } comp.push(nT ? nD / nT : null); }
+  const names = [...new Set(phs)], COL = ['#78aaa4', '#4ea1ff', '#ff8a3d', '#e66e60', '#3ddc84', '#b07cc6'], mx = Math.max(1, ...vols);
+  el.innerHTML = `<div class="pbars" role="group" aria-label="Volume par semaine">${vols.map((v, i) => { const w = i + 1, c = COL[names.indexOf(phs[i]) % COL.length];
+      return `<button data-w="${w}" class="${w === viewW ? 'v' : ''}${w === todayWK.w ? ' now' : ''}" aria-label="Semaine ${w} : ${v} km" style="--h:${Math.max(6, Math.round(v / mx * 100))}%;--c:${c};opacity:${w < todayWK.w ? 0.55 : 1}"><i></i>${comp[i] === 1 ? '<em>✓</em>' : ''}</button>`; }).join('')}</div>
+    <div class="stats" style="font-size:11px;display:flex;flex-wrap:wrap;gap:2px 10px;margin:2px 2px 8px">${names.map((n, k) => `<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${COL[k % COL.length]};margin-right:4px"></i>${esc(n)}</span>`).join('')}</div>`;
+  el.querySelectorAll('button[data-w]').forEach(b => b.onclick = () => { viewW = +b.dataset.w; renderProgram(); });
+}
 function renderProgram() {
   if (!PLAN) rebuildProgram();
   if (viewW == null || viewW > PLAN.WEEKS) viewW = Math.min(PLAN.WEEKS, Math.max(1, todayWK.w));
@@ -1270,6 +1285,7 @@ function renderProgram() {
     return n > 0 ? `<em class="jx" title="Jours avant l'objectif">J-${n}</em>` : n === 0 ? '<em class="jx">C\'est le jour J !</em>' : ''; });
   $('planHead').innerHTML = `<div><b>${esc(PLAN.title)} ${jx}</b><span>${esc(PROFILE.name)}${q && q.goalDate ? ' · objectif le ' + new Date(q.goalDate + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' }) : ''} · ${todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS ? 'semaine ' + todayWK.w + ' sur ' + PLAN.WEEKS : PLAN.WEEKS + ' semaines'}</span></div><button id="btnEditQ">Modifier</button>`;
   $('btnEditQ').onclick = () => openQuest(PID);
+  safe(renderPlanBars);
   const ph = PLAN.phaseOf(viewW), d0 = PLAN.dateOf(viewW, 0), d6 = PLAN.dateOf(viewW, 6), wd = PLAN.weekInfo(viewW);
   const fd = d => d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   $('wkTitle').textContent = 'Semaine ' + viewW + (viewW === todayWK.w ? ' · en cours' : '');
