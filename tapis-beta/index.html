@@ -1602,6 +1602,16 @@ function showSessionDetail(date) {
   $('endClose').onclick = () => $('endSheet').classList.add('hide');
   $('detTcx').onclick = () => shareFile(tcxOf(x), 'tapis-' + dayKey(x.date) + '.tcx', 'application/vnd.garmin.tcx+xml');
 }
+// meilleurs temps sur 1, 5, 10 et 21,1 km, cherchés n'importe où dans les traces enregistrées
+const BEST_D = [[1000, '1 km'], [5000, '5 km'], [10000, '10 km'], [21097, 'Demi-marathon']];
+function bestEfforts(h) {
+  const tr = store.get('tracks', {}), out = {};
+  for (const x of h) { const P = tr[x.date]; if (!P || P.length < 3) continue;
+    for (const [D] of BEST_D) { if (P[P.length - 1][1] < D) continue; let i = 0;
+      for (let j = 1; j < P.length; j++) { while (i + 1 < j && P[j][1] - P[i + 1][1] >= D) i++; const dd = P[j][1] - P[i][1]; if (dd < D) continue;
+        const t = (P[j][0] - P[i][0]) * D / dd; if (!out[D] || t < out[D].t) out[D] = { t, x }; } } }
+  return out;
+}
 function recordsOf(h) {
   const r = { km: null, dplus: null, sec: null };
   for (const x of h) { if (!r.km || x.km > r.km.km) r.km = x; if (!r.dplus || x.dplus > r.dplus.dplus) r.dplus = x; if (!r.sec || x.sec > r.sec.sec) r.sec = x; }
@@ -1638,6 +1648,7 @@ function renderHist() {
   <div class="card"><div class="wbars">${weeks.map((w, k) => `<div class="${k === 7 ? 'cur' : ''}"><em>${w.km ? fmt1(toDisp(w.km)) : ''}</em><i style="height:${Math.round(100 * w.km / mx)}%"></i><span>${w.a.getDate() + '/' + (w.a.getMonth() + 1)}</span></div>`).join('')}</div></div>
   <h2>Tes records</h2>
   <div class="card">${[['Plus longue distance', r.km, x => fmt1(toDisp(x.km)) + ' ' + uD()], ['Plus long effort', r.sec, x => fmtTime(x.sec)], ['Plus gros D+', r.dplus, x => x.dplus + ' m']].map(([l, x, f]) => x ? `<div class="hrow"><div class="t"><b>${l}</b><span>${esc(x.name)} · ${dshort(x.date)}</span></div><div class="r" style="color:var(--tx);font-weight:650">${f(x)}</div></div>` : '').join('')}</div>
+  ${safe2(() => { const be = bestEfforts(h), rows = BEST_D.filter(([D]) => be[D]); return rows.length ? `<h2>Meilleurs temps (sur le tapis)</h2><div class="card">${rows.map(([D, l]) => `<div class="hrow"><div class="t"><b>${l}</b><span>${esc(be[D].x.name)} · ${dshort(be[D].x.date)}</span></div><div class="r" style="color:var(--tx);font-weight:650">${fmtTime(be[D].t)}<br><small style="color:var(--mut);font-weight:400">${paceTxt(be[D].t, D / 1000)}</small></div></div>`).join('')}<div class="stats" style="font-size:12px;margin-top:6px">Cherchés n'importe où dans tes séances et courses (tes 25 dernières traces).</div></div>` : ''; })}
   <h2>Dernières séances</h2>
   <div class="card">${h.slice(0, 30).map(x => `<div class="hrow"><div class="t" ${tks[x.date] ? `data-det="${esc(x.date)}" role="button" style="cursor:pointer"` : ''}><b>${esc(x.name)}</b><span>${new Date(x.date).toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short' })}${x.rank ? ' · 🏁 ' + (x.rank === 1 ? '1er' : x.rank + 'e') + '/' + x.of : ''}${x.feel != null && FEEL[x.feel] ? ' · ' + FEEL[x.feel] : ''}${tks[x.date] ? ' · <span style="color:var(--blue)">détails ›</span>' : ''}</span></div><div class="r">${fmt1(toDisp(x.km))} ${uD()} · ${fmtTime(x.sec)}<br>${paceTxt(x.sec, x.km)} · D+ ${x.dplus} m</div><button class="x" data-tcx="${esc(x.date)}" aria-label="Exporter pour Strava" title="Exporter (TCX) pour Strava ou Garmin">${tks[x.date] ? '⇪<small>TCX</small>' : '⇪'}</button><button class="x" data-del="${esc(x.date)}" aria-label="Supprimer">✕</button></div>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button id="btnCSV">Exporter le journal (CSV)</button></div>
