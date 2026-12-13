@@ -208,6 +208,17 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
 <div class="card" id="connectCard">
   <div class="row"><button class="primary" id="btnConnect">Connecter le tapis</button></div>
   <div class="row" style="margin-top:10px"><button id="btnDemo">Essayer en mode démo</button></div>
+  <div class="row" style="margin-top:10px"><button id="btnAudioOpen">Vieux tapis iFit : brancher par câble audio</button></div>
+  <div id="audioBox" class="hide" style="margin-top:10px">
+    <p class="hint" style="margin:0 0 8px">Pour les anciens tapis iFit avec une prise audio (sans Bluetooth). Branche un câble audio 3,5 mm de la sortie casque de l'iPad (adaptateur USB-C ou Lightning au besoin) à la prise iFit de la console. Mets le volume de l'iPad <b>au maximum</b> et désactive le mode silencieux. Sur la console, appuie sur le bouton <b>iFit</b>, puis sur <b>START</b> pour lancer la courroie.<br><b>Important :</b> le tapis ne renvoie rien à l'app, et l'app ne peut pas l'arrêter. Pour arrêter, utilise toujours <b>STOP</b> sur la console (ou la clé de sécurité).</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <label style="flex:1;min-width:140px">Code de vitesse<select id="chSp"><option value="mph10">mi/h × 10 (le plus courant)</option><option value="kmh10">km/h × 10</option></select></label>
+      <label style="flex:1;min-width:140px">Code d'inclinaison<select id="chInc"><option value="10">% × 10</option><option value="1">% × 1</option><option value="2">% × 2</option></select></label>
+    </div>
+    <p class="hint" style="margin:8px 0">Test : courroie en marche à vitesse lente, touche un bouton et regarde l'affichage de la console.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button id="chT1">Test : 5 km/h, 0 %</button><button id="chT2">Test : 6,5 km/h, 3 %</button><button id="chT3">Test : 4 km/h, 1 %</button></div>
+    <div class="row" style="margin-top:10px"><button class="primary" id="btnAudio">Utiliser le câble audio</button></div>
+  </div>
   <p id="bleHint" class="hint"></p>
 </div>
 
@@ -1586,6 +1597,59 @@ class DemoTransport {
   close() { clearInterval(this.timer); }
 }
 
+
+/* ---------------- Câble audio (vieux tapis iFit à « chirps ») ----------------
+   Les anciens tapis iFit (avant le Bluetooth) changent vitesse et inclinaison quand on joue dans leur prise audio
+   un signal codé : 3 octets (vitesse, inclinaison, somme), chaque octet = « 01 » + 8 bits du poids faible au fort,
+   un bit = 88 échantillons à 44,1 kHz (1 = 4 périodes d'un son à ~2 kHz, 0 = silence), trame jouée 2 fois.
+   La console ne répond rien : on simule une console FitPro (comme la démo) et on traduit chaque consigne en signal. */
+const Chirp = {
+  cfg() { const c = (typeof settings !== 'undefined' && settings.chirp) || {}; return { sp: c.sp || 'mph10', inc: c.inc || 10 }; },
+  bits(v) { let s = '01'; for (let i = 0; i < 8; i++) { s += (v & 1) ? '1' : '0'; v >>= 1; } return s; },
+  frame(x, y) { return this.bits(x) + this.bits(y) + this.bits((x + y) & 255); },
+  wav(x, y) {
+    const f = this.frame(x, y), seq = [];
+    for (let r = 0; r < 2; r++) { seq.push(...f); for (let k = 0; k < 18; k++) seq.push('0'); }
+    const pre = 2205, n = pre + seq.length * 88, d = new Uint8Array(44 + n), v = new DataView(d.buffer), w = (o, s) => [...s].forEach((ch, i) => d[o + i] = ch.charCodeAt(0));
+    w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 44100, true); v.setUint32(28, 44100, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+    let p = 44; for (let i = 0; i < pre; i++) d[p++] = 128;
+    for (const b of seq) for (let j = 0; j < 88; j++) d[p++] = b === '1' ? Math.round(128 + 127 * Math.sin(Math.PI * (j % 22) / 11)) : 128;
+    return URL.createObjectURL(new Blob([d], { type: 'audio/wav' }));
+  },
+  // km/h et % -> valeurs envoyées à la console
+  enc(kmh, inc) {
+    const c = this.cfg();
+    const x = c.sp === 'kmh10' ? Math.round(kmh * 10) : Math.round(kmh / 1.609344 * 10);
+    return [Math.max(0, Math.min(255, x)), Math.max(0, Math.min(255, Math.round(Math.max(0, inc) * c.inc)))];
+  },
+  el: null, last: 0, timer: null, want: null, prevUrl: null,
+  unlock() { if (!this.el) { this.el = new Audio(); this.el.preload = 'auto'; } this.el.src = this.wav(0, 0); this.el.volume = 1; return this.el.play().catch(() => {}); },
+  send(kmh, inc, why) {
+    this.want = [kmh, inc, why];
+    const wait = Math.max(0, 1300 - (Date.now() - this.last));
+    clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), wait);
+  },
+  flush() {
+    if (!this.want) return; const [kmh, inc, why] = this.want; this.want = null; this.last = Date.now();
+    const [x, y] = this.enc(kmh, inc); if (!this.el) this.el = new Audio();
+    const url = this.wav(x, y); this.el.src = url; this.el.volume = 1;
+    this.el.play().catch(e => log('câble audio : lecture refusée (' + (e && e.message || e) + ')'));
+    if (this.prevUrl) URL.revokeObjectURL(this.prevUrl); this.prevUrl = url;
+    log('câble audio → ' + kmh.toFixed(1) + ' km/h, ' + inc.toFixed(1) + ' % (codes ' + x + ', ' + y + ')' + (why ? ' · ' + why : ''));
+  }
+};
+class AudioTransport extends DemoTransport {
+  async open(onChunk) { await super.open(onChunk); this.audio = true; this.prev = { s: -1, i: -1, m: 1 }; log('Câble audio : console iFit à « chirps » (aucun retour du tapis)'); }
+  async write(chunk) {
+    await super.write(chunk);
+    const s = this.f[0] / 100, i = FitPro.signedHundredths(this.f[1] || 0), m = this.f[12], p = this.prev;
+    if (m === 2 && (s !== p.s || i !== p.i || p.m !== 2)) Chirp.send(s, i);
+    else if ((m === 3 || m === 4) && p.m === 2) { Chirp.send(Math.max(1.6, (ctl.lim && ctl.lim.minS) || 1.6), 0, 'arrêt demandé'); toast('Câble audio : le tapis ne peut pas s\'arrêter tout seul. Appuie sur STOP sur la console.', 9000); }
+    this.prev = { s, i, m };
+  }
+}
+
 /* ---------------- Contrôleur FitPro ---------------- */
 const ctl = { t: null, asm: new FitPro.Assembler(), pending: null, ready: false, failed: false, armed: false, owned: false,
   lim: null, mode: 0, target: 0, actual: 0, incline: 0, unlock: null, info: {} };
@@ -1633,7 +1697,7 @@ function fail(msg) {
   render(); renderAll();
 }
 async function connect(demo) {
-  ctl.t = demo ? new DemoTransport() : new BleTransport();
+  ctl.t = demo === 'audio' ? new AudioTransport() : demo ? new DemoTransport() : new BleTransport();
   Object.assign(ctl, { asm: new FitPro.Assembler(), pending: null, ready: false, failed: false, armed: false, owned: false, mode: 0 });
   setStatus('Connexion…', 'busy');
   try {
@@ -1656,8 +1720,8 @@ async function connect(demo) {
     try { await tx(2, 0x95, [], false, 'numéro de série'); } catch (e) { log('n° de série ignoré : ' + e.message); ctl.failed = false; }
     await poll();
     ctl.ready = true;
-    setStatus(demo ? 'Démo' : 'Connecté', 'ok');
-    onConnected(demo);
+    setStatus(demo === 'audio' ? 'Câble audio' : demo ? 'Démo' : 'Connecté', 'ok');
+    onConnected(demo === true);
     loop();
   } catch (e) {
     log('Échec de connexion : ' + (e && e.message || e));
@@ -1873,6 +1937,13 @@ function render() {
 }
 $('btnConnect').onclick = () => { if (!navigator.bluetooth) { toast("Ce navigateur ne gère pas le Bluetooth. Sur iPhone/iPad, ouvre cette page dans l'app Bluefy.", 8000); return; } connect(false); };
 $('btnDemo').onclick = () => connect(true);
+{ const chSave = () => { settings.chirp = { sp: $('chSp').value, inc: +$('chInc').value }; store.set('settings', settings); };
+  $('btnAudioOpen').onclick = () => { const c = settings.chirp || {}; $('chSp').value = c.sp || 'mph10'; $('chInc').value = String(c.inc || 10); $('audioBox').classList.toggle('hide'); Chirp.unlock(); };
+  $('chSp').onchange = chSave; $('chInc').onchange = chSave;
+  $('chT1').onclick = () => { chSave(); Chirp.unlock(); Chirp.send(5, 0, 'test'); toast('Signal envoyé : 5 km/h (3,1 mi/h), 0 %'); };
+  $('chT2').onclick = () => { chSave(); Chirp.unlock(); Chirp.send(6.5, 3, 'test'); toast('Signal envoyé : 6,5 km/h (4,0 mi/h), 3 %'); };
+  $('chT3').onclick = () => { chSave(); Chirp.unlock(); Chirp.send(4, 1, 'test'); toast('Signal envoyé : 4 km/h (2,5 mi/h), 1 %'); };
+  $('btnAudio').onclick = () => { chSave(); Chirp.unlock(); connect('audio'); }; }
 let partial = null;
 function showPartial() {
   const b = $('partialBox'); if (!partial || run.w) { b.classList.add('hide'); return; }
@@ -1915,7 +1986,7 @@ let frSel = 'f_cretes';
 let league = store.get('league', null) || { season: 1, baseline: null, results: [] };
 const ghosts = store.get('ghosts', {});
 const raceHist = store.get('raceHistory', []);
-const isDemo = () => typeof DemoTransport !== 'undefined' && ctl.t instanceof DemoTransport;
+const isDemo = () => typeof DemoTransport !== 'undefined' && ctl.t instanceof DemoTransport && !ctl.t.audio;
 const seasonEvents = () => (league.season % 2 === 1 ? Race.SEASON : Race.SEASON2);
 const RCATS = [['fictif', 'Courses fictives (relief varié 0–10 %)'], ['parc', 'Sentiers des parcs nationaux'], ['trail', 'Courses de trail officielles'], ['route', 'Courses sur route officielles']];
 
@@ -1958,21 +2029,82 @@ const apDefault = () => ({ on: true, n: 0, race: { f: 1, m: [1, 1, 1, 1, 1, 1, 1
 let AP = Object.assign(apDefault(), store.get('autopace', {}));
 const apSave = () => store.set('autopace', AP);
 const apBucket = g => AP_BUCKETS.findIndex(([, lo, hi]) => g >= lo && g < hi);
-function apSpeed(mode, g, withLearn = true) {
+/* ---------- Stratège de course ----------
+   1. allure selon la distance (Riegel) à partir de ta forme réelle
+   2. effort constant en pente (coût énergétique de Minetti, adouci)
+   3. anticipation des changements de pente
+   4. objectif de course (record, top 10, podium, victoire, finir)
+   5. petite réserve puis sprint final
+   6. apprentissage lissé entre pentes voisines + forme mise à jour avec le pouls
+   7. fatigue prévue sur les longues courses */
+const GOALS = { auto: 'Effort optimal', ghost: 'Battre mon record', top10: 'Top 10', podium: 'Podium', win: 'Gagner', finish: 'Juste finir (facile)' };
+const minetti = g => { g = Math.max(-0.3, Math.min(0.3, g)); return 155.4 * g ** 5 - 30.4 * g ** 4 - 43.3 * g ** 3 + 46.3 * g ** 2 + 19.5 * g + 3.6; };
+// facteur de vitesse pour une pente (sur le tapis : les descentes sont à plat, on y va un peu plus vite pour suivre le peloton)
+function gradeFactor(g) {
+  if (g <= -0.5) return 1 + Math.min(0.07, 0.008 * -g);
+  const ge = Math.max(0, Math.min(g, maxI()));
+  return Math.pow(3.6 / minetti(ge / 100), 0.75);
+}
+const realRaces = () => raceHist.filter(r => !['session', 'pacer'].includes(r.kind)).length;
+// vitesse à plat tenable sur 10 km : ta forme mesurée si tu as couru, sinon ton allure de course réglée
+const v10 = () => realRaces() ? getRating() : settings.p.race * 1.05;
+const vForDist = D => v10() * Math.pow(10 / Math.max(1, Math.min(50, D / 1000)), 0.06);
+const fadeAt = (D, frac) => D > 8000 ? 1 - 0.02 * Math.min(2.5, D / 10000) * frac * frac : 1;
+function apSpeed(mode, g, withLearn = true, D = 10000, frac = 0) {
   const pr = AP[mode], b = apBucket(g);
-  const pace = mode === 'race' ? settings.p.race * 1.05 : settings.p.facile;
-  const hill = g > 0 ? 1 / (1 + 0.035 * Math.min(g, 15)) : 1 + Math.min(0.08, 0.012 * -g);
-  let v = pace * hill * (withLearn ? pr.f * pr.m[b] : 1);
+  const base = mode === 'race' ? vForDist(D) * fadeAt(D, frac) : settings.p.facile;
+  let v = base * gradeFactor(g) * (withLearn ? pr.f * pr.m[b] : 1);
   v = Math.max(v, (mode === 'race' ? settings.p.hike : settings.p.hike - 0.3) * (withLearn ? pr.m[b] : 1));
   const cl = ctl.lim ? clampS(v) : Math.min(settings.maxKmh, Math.max(1, v));
   return Math.round(cl * 10) / 10;
 }
+// temps prévu (s) pour finir depuis d à effort 1
+function planRemain(c, d) {
+  let T = 0; for (let x = d; x < c.D; x += 50) { const l = Math.min(50, c.D - x), g = Race.gradeAt(c, x + l / 2); T += l / (apSpeed('race', g, true, c.D, (x + l / 2) / c.D) / 3.6); } return T;
+}
+// temps visé selon l'objectif (null = pas de cible chiffrée)
+function goalTarget() {
+  const goal = race.goal;
+  if (goal === 'ghost') return race.ghost ? race.ghost.time : null;
+  const K = { win: 1, podium: 3, top10: 10 }[goal]; if (!K || !race.cpus.length) return null;
+  const proj = race.cpus.map(c => c.time != null ? c.time : race.t + (race.course.D - c.d) / (Math.max(1, race.t > 30 ? (c.d / race.t) * 3.6 : c.v || 8) / 3.6)).sort((a, b) => a - b);
+  return proj[Math.min(K, proj.length) - 1] - 3;
+}
+// multiplicateur d'effort, mis à jour toutes les 5 s
+function strategyTick() {
+  if (race.goal === 'finish') { race.goalM = 0.9; race.goalTxt = 'Rythme facile'; return; }
+  if (race.t - (race.goalT || -99) < 5 * XRATE) return; race.goalT = race.t;
+  const T = goalTarget(); let want = 1;
+  if (T != null && race.d > 150) {
+    const avail = T - race.t, need = planRemain(race.course, race.d);
+    want = avail > 5 ? need / avail : 1.08;
+    const raw = want; want = Math.max(0.92, Math.min(1.08, want));
+    const gap = Math.round(avail - need), lbl = GOALS[race.goal];
+    race.goalTxt = raw > 1.08 ? lbl + ' : hors de portée, on donne le max raisonnable' : raw < 0.92 ? lbl + ' : large avance, on gère' : lbl + (gap >= 0 ? ' : ' + gap + ' s de marge' : ' : ' + (-gap) + ' s à reprendre');
+    if (raw > 1.08 && !race.goalWarned) { race.goalWarned = true; safe(() => Voice.say('Objectif difficile. On garde un rythme soutenable.')); }
+  } else race.goalTxt = race.goal === 'auto' || T == null ? 'Effort optimal' : GOALS[race.goal];
+  race.goalM = (race.goalM || 1) + (want - (race.goalM || 1)) * 0.35;
+}
+// vitesse complète du pilote en course
+function raceAutoSpeed(g) {
+  const c = race.course, frac = race.d / c.D, left = c.D - race.d;
+  let v = apSpeed(race.apMode, g, true, c.D, frac);
+  if (race.apMode !== 'race') return v;
+  let m = race.goalM || 1;
+  if (race.goal !== 'finish') {
+    if (left > 600) m *= 0.99; // petite réserve
+    else { const thr = hrCfg().cap, b = hrNow(); if (!thr || !b || b < thr * 0.97) { m *= 1 + 0.06 * Math.min(1, (600 - left) / 400); if (!race.kickSaid) { race.kickSaid = true; safe(() => Voice.say('Sprint final, on accélère !')); } } }
+  }
+  return Math.round(clampS(Math.max(v * m, settings.p.hike * 0.95)) * 10) / 10;
+}
 // apprend : après une correction tenue quelques secondes, on retient le ratio voulu pour cette pente
 function apLearn(mode, g, wanted) {
-  const pr = AP[mode], b = apBucket(g), model = apSpeed(mode, g);
+  const pr = AP[mode], b = apBucket(g), model = (race.active && race.lastAuto) || apSpeed(mode, g);
   if (!(wanted > 0) || !(model > 0) || isDemo()) return null;
   const ratio = Math.max(0.75, Math.min(1.3, wanted / model));
   pr.m[b] = +Math.max(0.7, Math.min(1.45, pr.m[b] * (1 + 0.45 * (ratio - 1)))).toFixed(4);
+  // les pentes voisines suivent à moitié (sauf la descente, à part)
+  for (const nb of [b - 1, b + 1]) if (nb >= 1 && nb < pr.m.length && b >= 1) pr.m[nb] = +Math.max(0.7, Math.min(1.45, pr.m[nb] * (1 + 0.2 * (ratio - 1)))).toFixed(4);
   pr.f = +Math.max(0.8, Math.min(1.25, pr.f * (1 + 0.08 * (ratio - 1)))).toFixed(4);
   AP.n++; apSave(); log('pilote auto : ' + mode + ' ' + AP_BUCKETS[b][0] + ' → x' + pr.m[b] + ' (global x' + pr.f + ')');
   return b;
@@ -1986,9 +2118,9 @@ async function startRace(o) {
   if (!ctl.ready) return toast('Connecte d\'abord le tapis (ou lance le mode démo).');
   if (run.w || race.active) return toast('Une séance est déjà en cours.');
   const ghost = o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
-  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false });
+  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false });
   Voice.unlock(); HR.sum = 0; HR.n = 0; HR.max = 0; hrReset();
-  if (AP.on) race.setS = apSpeed(race.apMode, Race.gradeAt(o.course, 8));
+  if (AP.on) race.setS = race.apMode === 'race' ? Math.round(clampS(apSpeed('race', Race.gradeAt(o.course, 8), true, o.course.D, 0) * (race.goal === 'finish' ? 0.9 : 0.99)) * 10) / 10 : apSpeed(race.apMode, Race.gradeAt(o.course, 8));
   const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: 'Ton record', ghost: true, lane: 0.25 }] : [])];
   if (!await openArena(o.course, runners, 'me', 'race')) { race.active = false; return; }
   $('aTitle').textContent = o.title; wake(true);
@@ -2035,7 +2167,12 @@ function raceTick(dt) {
       for (let tt = t0; tt < race.t - 1e-6; tt += 1) Race.stepCPUs(race.cpus, race.course, maxI(), tt, Math.min(1, race.t - tt));
       safe(() => pacerTick(sdt));
       while (race.track.length < Math.floor(race.t / 5) + 1) { const tk = race.track.length * 5; race.track.push(Math.round(d0 + (race.d - d0) * Math.max(0, Math.min(1, (tk - t0) / Math.max(1e-6, race.t - t0))))); }
-      const inc = incAt(race.d + 8), gAhead = Race.gradeAt(race.course, Math.min(race.d + 8, race.course.D - 1)), bNow = apBucket(gAhead);
+      // anticipation : le tapis met du temps à changer d'inclinaison (~0,5 %/s + latence)
+      const gNow = Race.gradeAt(race.course, Math.min(race.d, race.course.D - 1)), probe = Race.gradeAt(race.course, Math.min(race.d + 25, race.course.D - 1));
+      const la = Math.max(6, Math.min(30, (Math.max(0.5, v) / 3.6) * (1 + Math.abs(Math.min(probe, maxI()) - Math.min(Math.max(0, ctl.incline), maxI())) / 0.5)));
+      const inc = incAt(race.d + la), gLook = Race.gradeAt(race.course, Math.min(race.d + la, race.course.D - 1));
+      const gAhead = gLook > gNow ? gLook : gNow, bNow = apBucket(gAhead); // on ralentit avant une côte, on n'accélère qu'une fois en haut
+      safe(strategyTick);
       // une vitesse changée sur la console compte comme une correction
       if (race.lastSentS != null && queue.length === 0 && race.t - race.lastSendT > 4 * XRATE && Math.abs(ctl.target - race.lastSentS) > 0.15 && (!race.manual || Math.abs(ctl.target - race.manual.v) > 0.15)) {
         race.manual = { b: bNow, g: gAhead, t: race.t, v: ctl.target, learned: false }; race.setS = ctl.target;
@@ -2046,7 +2183,7 @@ function raceTick(dt) {
       }
       let wantS = null;
       const hadj = (() => { try { hrSimTick(dt); return hrGovern(dt, 'race'); } catch (e) { return 0; } })();
-      const autoOn = AP.on && !race.manual, base = autoOn ? apSpeed(race.apMode, gAhead) : race.setS, des = hrApply(base, hadj);
+      const autoOn = AP.on && !race.manual, base = autoOn ? (race.lastAuto = raceAutoSpeed(gAhead)) : race.setS, des = hrApply(base, hadj);
       if (autoOn || hadj < 0 || race.hrWas) { if (Math.abs(des - (race.lastSentS || 0)) >= 0.25) wantS = des; }
       race.hrWas = hadj < 0;
       const incChange = Math.abs(inc - race.lastInc) >= 0.5;
@@ -2100,7 +2237,7 @@ function raceHUD() {
   $('aBoard').innerHTML = near.map(x => `<div class="${x.me ? 'me' : ''}"><span>${all.indexOf(x) + 1}</span><i style="background:${x.color}"></i><span class="nm">${esc(x.name)}${x.arch ? `<small>${esc(x.arch)}</small>` : ''}</span><span class="gp">${x.me ? '' : (x.done ? 'arrivé' : gapTxt(x.d - race.d, race.v))}</span></div>`).join('');
   stripDots([...all.filter(x => !x.me).map(x => ({ d: x.d, color: x.color })), ...(gd != null ? [{ d: gd, color: 'rgba(255,255,255,.6)' }] : []), { d: race.d, color: '#ff8a3d', me: true }]);
   $('aSpeed').textContent = fmt1(toDisp(ctl.mode === 2 ? ctl.target : race.setS || 0));
-  $('aAuto').classList.toggle('on', AP.on); $('aAuto').innerHTML = AP.on ? (race.manual ? '✋ Manuel<small>le pilote reprend à la prochaine pente</small>' : '🤖 Pilote auto<small>vitesse selon la pente</small>') : 'Pilote auto coupé<small>touche pour l\'activer</small>';
+  $('aAuto').classList.toggle('on', AP.on); $('aAuto').innerHTML = AP.on ? (race.manual ? '✋ Manuel<small>le pilote reprend à la prochaine pente</small>' : '🤖 Pilote auto<small>' + esc(race.goalTxt || 'vitesse selon la pente') + '</small>') : 'Pilote auto coupé<small>touche pour l\'activer</small>';
   $('aPause').textContent = race.paused ? 'Reprendre' : 'Pause';
 }
 function raceSpeed(delta) {
@@ -2147,7 +2284,7 @@ function finishRace() {
   const old = getRating(), eq = Race.equivalentV0(race.course, myTime, maxI());
   let newRating = old;
   const ladBefore = Race.ladder(old).map(x => x.id);
-  if (!['session', 'pacer'].includes(race.o.kind) && !isDemo()) { newRating = +(0.6 * old + 0.4 * eq).toFixed(2); store.set('rating', newRating); const rh = store.get('ratingHist', []); if (!rh.length) rh.push({ d: Date.now() - 1, v: old }); rh.push({ d: Date.now(), v: newRating }); store.set('ratingHist', rh.slice(-120)); }
+  if (!['session', 'pacer'].includes(race.o.kind) && !isDemo()) { let eqH = eq; try { const thr = hrCfg().cap, avg = HR.n > 60 ? HR.sum / HR.n : 0; if (thr && avg) eqH = eq * Math.max(0.97, Math.min(1.03, 1 + (thr * 0.93 - avg) / thr * 0.4)); } catch (e) {} newRating = +(0.6 * old + 0.4 * eqH).toFixed(2); store.set('rating', newRating); const rh = store.get('ratingHist', []); if (!rh.length) rh.push({ d: Date.now() - 1, v: old }); rh.push({ d: Date.now(), v: newRating }); store.set('ratingHist', rh.slice(-120)); }
   const ladAfter = Race.ladder(newRating), pb4 = ladBefore.indexOf('me'), pa = ladAfter.findIndex(x => x.me);
   const passed = pa < pb4 ? ladAfter.slice(pa + 1, pb4 + 1).map(x => x.name) : [], fell = pa > pb4 ? ladAfter.slice(pb4, pa).map(x => x.name) : [];
   // fantôme / record
@@ -2181,6 +2318,32 @@ function startLeagueRace() {
   const ev = seasonEvents()[idx], r = Program.ROUTES[ev.route];
   const course = Race.courseFromRoute(r, ev.route);
   startRace({ kind: 'league', event: ev, title: ev.title, course, cpus: Race.leagueField(idx), ghostKey: course.key, startKmh: clampS(settings.p.race) });
+}
+/* profil de dénivelé d'un parcours (SVG), coloré selon la pente */
+function gradeColor(g) { return g < 1 ? '#5b6b7a' : g < 4 ? '#4cc38a' : g < 6 ? '#e8c547' : g < 8 ? '#ff9b42' : '#ff5c5c'; }
+function profileSVG(course) {
+  const W = 600, H = 170, padL = 50, padB = 20, padT = 10, w = W - padL - 8, h = H - padB - padT, D = course.D;
+  const pts = [[0, course.sections[0].y0]]; for (const s of course.sections) pts.push([s.d0 + s.len, s.y0 + s.len * s.g / 100]);
+  let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
+  if (hi - lo < 30) hi = lo + 30; const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const X = d => padL + d / D * w, Y = y => padT + h - (y - lo) / (hi - lo) * h, f = v => v.toFixed(1), base = lo + pad;
+  // grille horizontale façon graphique boursier
+  const span = hi - lo, st = [10, 20, 25, 50, 100, 200, 250, 500].find(s => span / s <= 5) || 1000; let grid = '';
+  for (let r = Math.ceil((lo - base) / st) * st; r + base <= hi; r += st) { const v = r + base, y = f(Y(v)); grid += `<line x1="${padL}" x2="${W - 8}" y1="${y}" y2="${y}" stroke="#ffffff1c" stroke-dasharray="3 4"/><text x="${padL - 6}" y="${+y + 4}" fill="#cfd5db" font-size="11" text-anchor="end">${Math.round(v - base)} m</text>`; }
+  const km = D / 1000, step = km <= 4 ? 0.5 : km <= 10 ? 1 : km <= 25 ? 5 : 10; let ticks = '';
+  for (let k = 0; k <= km + 1e-6; k += step) ticks += `<text x="${f(X(k * 1000))}" y="${H - 4}" fill="#cfd5db" font-size="11" text-anchor="middle">${+k.toFixed(1)}${k === 0 ? ' km' : ''}</text>`;
+  const line = pts.map(p => f(X(p[0])) + ',' + f(Y(p[1]))).join(' ');
+  const area = `${f(X(0))},${f(padT + h)} ${line} ${f(X(D))},${f(padT + h)}`;
+  let segs = ''; course.sections.forEach((s, i) => { segs += `<line x1="${f(X(pts[i][0]))}" y1="${f(Y(pts[i][1]))}" x2="${f(X(pts[i + 1][0]))}" y2="${f(Y(pts[i + 1][1]))}" stroke="${gradeColor(s.g)}" stroke-width="2.6" stroke-linecap="round"/>`; });
+  const top = pts.reduce((m, p) => p[1] > m[1] ? p : m, pts[0]), end = pts[pts.length - 1];
+  const mx = Math.max(...course.sections.map(s => s.g));
+  const legend = [[0, '0 %'], [2, '1–3 %'], [5, '4–5 %'], [7, '6–7 %'], [9, '8 % +']].map(([g, t]) => `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px"><i style="width:12px;height:3px;border-radius:2px;background:${gradeColor(g)};display:inline-block"></i>${t}</span>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:#00000030;border-radius:10px">
+    <defs><linearGradient id="pgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd4ff" stop-opacity=".28"/><stop offset="1" stop-color="#7fd4ff" stop-opacity="0"/></linearGradient></defs>
+    ${grid}<polygon points="${area}" fill="url(#pgF)"/>${segs}
+    <circle cx="${f(X(top[0]))}" cy="${f(Y(top[1]))}" r="3.5" fill="#fff"/><circle cx="${f(X(end[0]))}" cy="${f(Y(end[1]))}" r="3.5" fill="#fff"/>${ticks}</svg>
+    <div class="stats" style="margin-top:6px;font-size:12px">${legend}</div>
+    <div class="stats" style="font-size:12px;margin-top:2px">${(D / 1000).toFixed(1)} km · ${Math.round(course.dplus)} m D+ · pente max ${Math.round(Math.min(mx, maxI()))} %${course.sections.some(s => s.g < 0) ? ' · les descentes se font tapis à plat' : ''}</div>`;
 }
 function startFreeRace() {
   const rk = $('frRoute').value, r = Program.ROUTES[rk], dv = $('frDist').value, mode = $('frDiff').value, n = +$('frN').value;
@@ -2255,6 +2418,7 @@ function renderRaces() {
   <div class="card">
     ${ev ? `<div class="stats">Prochaine épreuve</div><div style="font-size:19px;font-weight:700;margin:2px 0 4px">${esc(ev.title)}</div>
       <div class="stats">${esc(Program.ROUTES[ev.route].place)} · ${Program.ROUTES[ev.route].km} km · ${Program.ROUTES[ev.route].dplus} m D+${ghosts[Race.courseFromRoute(Program.ROUTES[ev.route], ev.route).key] ? ' · fantôme disponible' : ''}</div>
+      <div class="set" style="margin-top:8px;padding:0"><div><label>Objectif du pilote</label><select class="raceGoal">${Object.entries(GOALS).map(([k, l]) => `<option value="${k}" ${(settings.raceGoal || 'auto') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
       <div class="row" style="margin-top:10px"><button class="primary" id="btnLeague" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Courir l'épreuve</button></div>`
       : `<div style="font-size:19px;font-weight:700">Saison terminée : ${ord(meRank)} au classement final !</div><div class="row" style="margin-top:10px"><button id="btnNewSeason">Nouvelle saison</button></div>`}
     <h2 style="margin-top:16px">Classement</h2>
@@ -2263,12 +2427,13 @@ function renderRaces() {
   </div>
   <h2>Course libre</h2>
   <div class="card set">
-    <div class="full"><label>Tracé (${Object.keys(Program.ROUTES).length} parcours)</label><select id="frRoute">${RCATS.map(([c, lbl]) => `<optgroup label="${lbl}">${Object.entries(Program.ROUTES).filter(([, r]) => r.cat === c).sort((a, b) => a[1].km - b[1].km).map(([k, r]) => `<option value="${k}" ${k === frSel ? 'selected' : ''}>${esc(r.name)} · ${r.km} km · ${r.dplus} m D+</option>`).join('')}</optgroup>`).join('')}</select><div class="stats" id="frInfo" style="margin-top:4px"></div></div>
+    <div class="full"><label>Tracé (${Object.keys(Program.ROUTES).length} parcours)</label><select id="frRoute">${RCATS.map(([c, lbl]) => `<optgroup label="${lbl}">${Object.entries(Program.ROUTES).filter(([, r]) => r.cat === c).sort((a, b) => a[1].km - b[1].km).map(([k, r]) => `<option value="${k}" ${k === frSel ? 'selected' : ''}>${esc(r.name)} · ${r.km} km · ${r.dplus} m D+</option>`).join('')}</optgroup>`).join('')}</select><div class="stats" id="frInfo" style="margin-top:4px"></div><div id="frProf" style="margin-top:8px"></div></div>
     <div><label>Distance</label><select id="frDist"></select></div>
     <div><label>Peloton</label><select id="frDiff"><option value="near" selected>Autour de mon niveau</option><option value="all">Tout le monde (7–16)</option><option value="fast">Plus rapides que moi</option><option value="slow">Plus lents que moi</option><option value="elite">Élite (13–16 km/h)</option></select></div>
     <div><label>Adversaires (max)</label><select id="frN"><option>8</option><option selected>15</option><option>30</option></select></div>
     <div><label>Échauffement</label><select id="frWarm">${[0, 3, 5, 10].map(m => `<option value="${m}" ${(settings.warmMin ?? 5) === m ? 'selected' : ''}>${m ? m + ' min' : 'Aucun'}</option>`).join('')}</select></div>
     <div><label>Fantôme</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);padding-top:8px"><input type="checkbox" id="frGhost" checked style="width:auto"> Mon record</label></div>
+    <div><label>Objectif du pilote</label><select class="raceGoal">${Object.entries(GOALS).map(([k, l]) => `<option value="${k}" ${(settings.raceGoal || 'auto') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <div class="full"><button class="primary" id="btnFree" style="width:100%" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Lancer la course</button></div>
   </div>
   <h2>Ta progression</h2>
@@ -2276,6 +2441,7 @@ function renderRaces() {
   <p class="hint">En course, l'inclinaison suit le relief automatiquement (0 à ${maxI()} %) : c'est toi qui choisis la vitesse avec les boutons − et +, ou sur la console.</p>`;
   safe(renderGameCard);
   if ($('btnLeague')) $('btnLeague').onclick = startLeagueRace;
+  document.querySelectorAll('.raceGoal').forEach(s => s.onchange = () => { settings.raceGoal = s.value; store.set('settings', settings); document.querySelectorAll('.raceGoal').forEach(o => o.value = s.value); });
   if ($('btnFree')) $('btnFree').onclick = startFreeRace;
   if ($('frWarm')) $('frWarm').onchange = e => { settings.warmMin = +e.target.value; saveSettings(); };
   const fillDist = () => {
@@ -2283,8 +2449,11 @@ function renderRaces() {
     const opts = [['full', 'Parcours complet (' + r.km + ' km)']]; for (const k of [5, 10, 15, 21.1]) if (k < r.km - 1) opts.push(['c' + k, 'Les ' + k + ' premiers km']);
     $('frDist').innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
     $('frInfo').textContent = r.place + ' · source : ' + r.src + (Race.courseFromRoute(r, frSel).key in ghosts ? ' · ton record : ' + fmtTime(ghosts[Race.courseFromRoute(r, frSel).key].time) : '');
+    drawProf();
   };
-  $('frRoute').onchange = fillDist; fillDist();
+  const drawProf = () => safe(() => { const rk = $('frRoute').value, r = Program.ROUTES[rk], dv = $('frDist').value, cut = dv && dv !== 'full' ? +dv.slice(1) : null;
+    $('frProf').innerHTML = profileSVG(cut ? Race.courseFromRoute(r, rk, cut, 1, true) : Race.courseFromRoute(r, rk)); });
+  $('frRoute').onchange = fillDist; $('frDist').onchange = drawProf; fillDist();
   if ($('btnNewSeason')) $('btnNewSeason').onclick = () => { league = { season: league.season + 1, baseline: null, results: [] }; store.set('league', league); renderRaces(); };
   $('btnResetLevel').onclick = () => { if (confirm('Repartir de ton allure course (Réglages) et effacer l\'historique de niveau ?')) { store.set('rating', null); store.set('ratingHist', []); renderRaces(); } };
   $('btnResetSeason').onclick = () => { if (confirm('Effacer les résultats de la saison en cours ?')) { league = { season: league.season, baseline: null, results: [] }; store.set('league', league); renderRaces(); } };
@@ -2316,7 +2485,8 @@ function renderAutoCard() {
   el.innerHTML = `<label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="apOn" style="width:auto" ${AP.on ? 'checked' : ''}> Pilote automatique de la vitesse en course</label>
     <p class="stats" style="margin:8px 0">La vitesse suit la pente à partir de tes allures. Quand tu la corriges (boutons − / + ou console) et que tu la gardes 6 secondes, le pilote retient ta préférence pour ce type de pente. ${AP.n} correction${AP.n > 1 ? 's' : ''} apprise${AP.n > 1 ? 's' : ''} jusqu'ici.</p>
     <table class="stand"><tr><td style="color:var(--mut)">Pente</td><td style="color:var(--mut)">Course</td><td style="color:var(--mut)">Groupe facile</td><td style="color:var(--mut)">Appris</td></tr>${rows}</table>
-    <div class="stats">Vitesses en ${uS()}. Le tapis est à plat dans les descentes.</div>
+    <div class="stats">Vitesses en ${uS()} pour une course de 10 km. Le tapis est à plat dans les descentes.</div>
+    <p class="stats" style="margin:8px 0">Ta forme : <b>${fmt1(toDisp(v10()))} ${uS()}</b> à plat sur 10 km (${realRaces() ? 'mesurée sur tes courses' : 'd\'après ton allure de course réglée'}). Le pilote part plus vite sur 3 km (${fmt1(toDisp(vForDist(3000)))}) et plus prudemment sur un demi (${fmt1(toDisp(vForDist(21100)))}). En course, il ralentit un peu avant les côtes, garde une petite réserve, vise ton objectif (choisi avant le départ) et accélère dans les 600 derniers mètres si ton pouls le permet.</p>
     <div class="row" style="margin-top:10px"><button id="apReset">Oublier ce que le pilote a appris</button></div>`;
   $('apOn').onchange = e => { AP.on = e.target.checked; apSave(); };
   $('apReset').onclick = () => { if (confirm('Effacer les préférences apprises par le pilote automatique ?')) { const on = AP.on; AP = apDefault(); AP.on = on; apSave(); renderAutoCard(); } };
