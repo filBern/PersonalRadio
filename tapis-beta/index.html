@@ -1543,6 +1543,7 @@ function recSave(date, t, dm, alt) {
   recTick(t + 10, dm, alt); REC.pts[REC.pts.length - 1][0] = Math.round(t);
   const tr = store.get('tracks', {}); tr[date] = REC.pts; REC.pts = [];
   const keys = Object.keys(tr).sort(); while (keys.length > 25) delete tr[keys.shift()]; // les 25 dernières traces
+  while (keys.length > 5 && JSON.stringify(tr).length > 1200000) delete tr[keys.shift()]; // on laisse de la place au reste (journal, réglages)
   store.set('tracks', tr);
 }
 function tcxOf(x) {
