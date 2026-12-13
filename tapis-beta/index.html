@@ -2600,10 +2600,10 @@ function renderRaces() {
       <div class="stats">${esc(Program.ROUTES[ev.route].place)} · ${Program.ROUTES[ev.route].km} km · ${Program.ROUTES[ev.route].dplus} m D+${ghosts[Race.courseFromRoute(Program.ROUTES[ev.route], ev.route).key] ? ' · fantôme disponible' : ''}</div>
       <div class="set" style="margin-top:8px;padding:0"><div><label>Objectif du pilote</label><select class="raceGoal">${Object.entries(GOALS).map(([k, l]) => `<option value="${k}" ${(settings.raceGoal || 'auto') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
       <div class="row" style="margin-top:10px"><button class="primary" id="btnLeague" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Courir l'épreuve</button></div>`
-      : `<div style="font-size:19px;font-weight:700">Saison terminée : ${ord(meRank)} au classement final !</div><div class="row" style="margin-top:10px"><button id="btnNewSeason">Nouvelle saison</button></div>`}
+      : `<div style="font-size:19px;font-weight:700">Saison terminée : ${ord(meRank)} au classement final !</div>${safe2(() => awardsHTML(st))}<div class="row" style="margin-top:10px"><button class="primary" id="btnNewSeason">Nouvelle saison</button></div>`}
     <h2 style="margin-top:16px">Classement</h2>
     <table class="stand">${st.map((x, k) => ({ x, k })).filter(({ x, k }) => k < 5 || Math.abs(k - (meRank - 1)) <= 3).map(({ x, k }, j, arr) => (j > 0 && arr[j - 1].k !== k - 1 ? '<tr><td></td><td style="color:var(--mut)">…</td><td></td></tr>' : '') + `<tr class="${x.me ? 'me' : ''}"><td>${k + 1}</td><td><i style="background:${x.color}"></i>${esc(x.name)} ${x.arch ? `<small>${esc(x.arch)}</small>` : ''}</td><td>${x.pts} pts</td></tr>`).join('')}</table><div class="stats">${st.length} coureurs au classement.</div>
-    <h2 style="margin-top:16px">Calendrier</h2>${evHTML}
+    <h2 style="margin-top:16px">Calendrier</h2>${evHTML}${safe2(palmaresHTML)}
   </div>
   <h2>Course libre</h2>
   <div class="card set">
@@ -2634,11 +2634,40 @@ function renderRaces() {
   const drawProf = () => safe(() => { const rk = $('frRoute').value, r = Program.ROUTES[rk], dv = $('frDist').value, cut = dv && dv !== 'full' ? +dv.slice(1) : null;
     $('frProf').innerHTML = profileSVG(cut ? Race.courseFromRoute(r, rk, cut, 1, true) : Race.courseFromRoute(r, rk)); });
   $('frRoute').onchange = fillDist; $('frDist').onchange = drawProf; fillDist();
-  if ($('btnNewSeason')) $('btnNewSeason').onclick = () => { league = { season: league.season + 1, baseline: null, results: [] }; store.set('league', league); renderRaces(); };
+  if ($('btnNewSeason')) $('btnNewSeason').onclick = () => {
+    safe(() => { if (league.results.length && !isDemo()) { const stF = Race.standings(league), mi = stF.findIndex(x => x.me); const arc = store.get('seasons', []); arc.push({ season: league.season, rank: mi + 1, of: stF.length, pts: stF[mi].pts, wins: stF[mi].wins, top: stF.slice(0, 3).map(x => x.name), date: new Date().toISOString() }); store.set('seasons', arc); store.set('seasonsDone', store.get('seasonsDone', 0) + 1); } });
+    league = { season: league.season + 1, baseline: null, results: [] }; store.set('league', league); renderRaces(); };
   $('btnResetLevel').onclick = () => { if (confirm('Repartir de ton allure course (Réglages) et effacer l\'historique de niveau ?')) { store.set('rating', null); store.set('ratingHist', []); renderRaces(); } };
   $('btnResetSeason').onclick = () => { if (confirm('Effacer les résultats de la saison en cours ?')) { league = { season: league.season, baseline: null, results: [] }; store.set('league', league); renderRaces(); } };
 }
 
+/* ---------- Fin de saison : podium, prix et palmarès ---------- */
+function awardsHTML(st) {
+  const evs = seasonEvents(), res = league.results.filter(r => evs.some(e => e.id === r.eventId));
+  if (!res.length) return '';
+  const med = ['🥇', '🥈', '🥉'], nm = x => x.me ? '<b style="color:#ffb27a">Toi</b>' : esc(x.name);
+  const pod = st.slice(0, 3).map((x, k) => `<div style="flex:1;text-align:center;padding:8px 4px;border-radius:12px;background:#ffffff0d${x.me ? ';outline:2px solid #ff8a3d' : ''}"><div style="font-size:28px">${med[k]}</div><div style="font-size:14px">${nm(x)}</div><div class="stats">${x.pts} pts · ${x.wins} victoire${x.wins > 1 ? 's' : ''}</div></div>`).join('');
+  const prizes = [];
+  // roi des sommets : vainqueur de l'épreuve la plus exigeante en D+
+  const hardest = res.map(r => ({ r, dp: (Program.ROUTES[(evs.find(e => e.id === r.eventId) || {}).route] || {}).dplus || 0 })).sort((a, b) => b.dp - a.dp)[0];
+  if (hardest) { const w = hardest.r.rows.find(x => x.rank === 1); if (w) prizes.push(['🏔', 'Roi des sommets', (w.id === 'me' ? '<b style="color:#ffb27a">Toi</b>' : esc(w.name)) + ' · ' + esc((evs.find(e => e.id === hardest.r.eventId) || {}).title || '')]); }
+  // régularité : meilleur rang moyen parmi ceux qui ont fini toutes les épreuves
+  const avg = {}; for (const r of res) for (const x of r.rows) { const a = avg[x.id] = avg[x.id] || { id: x.id, name: x.name, s: 0, n: 0 }; if (x.rank) { a.s += x.rank; a.n++; } }
+  const reg = Object.values(avg).filter(a => a.n === res.length).sort((a, b) => a.s / a.n - b.s / b.n);
+  const regNoTop = reg.find(a => a.id !== (st[0] && st[0].id)) || reg[0];
+  if (regNoTop) prizes.push(['🎯', 'Prix de la régularité', (regNoTop.id === 'me' ? '<b style="color:#ffb27a">Toi</b>' : esc(regNoTop.name)) + ' · rang moyen ' + fmt1(regNoTop.s / regNoTop.n).replace('.', ',')]);
+  // ta meilleure course
+  const mine = res.map(r => ({ r, me: r.rows.find(x => x.id === 'me') })).filter(x => x.me && x.me.rank).sort((a, b) => a.me.rank - b.me.rank)[0];
+  if (mine) prizes.push(['⭐', 'Ta meilleure course', ord(mine.me.rank) + ' · ' + esc((evs.find(e => e.id === mine.r.eventId) || {}).title || '')]);
+  const meA = avg.me; if (meA && meA.n) prizes.push(['📈', 'Ton rang moyen', fmt1(meA.s / meA.n).replace('.', ',') + ' sur ' + res.length + ' épreuve' + (res.length > 1 ? 's' : '')]);
+  return `<h2 style="margin-top:14px">Remise des prix</h2><div style="display:flex;gap:8px;margin:8px 0">${pod}</div>
+    <div>${prizes.map(([ic, t, v]) => `<div class="hrow"><div style="font-size:22px;width:30px;text-align:center">${ic}</div><div class="t"><b>${t}</b><span>${v}</span></div></div>`).join('')}</div>
+    <div class="stats">Une nouvelle saison archive ce classement dans ton palmarès.</div>`;
+}
+function palmaresHTML() {
+  const arc = store.get('seasons', []); if (!arc.length) return '';
+  return `<h2 style="margin-top:16px">Palmarès</h2><table class="stand">${arc.slice().reverse().map(a => `<tr><td>Saison ${a.season}</td><td>${a.rank <= 3 ? ['🥇', '🥈', '🥉'][a.rank - 1] + ' ' : ''}${ord(a.rank)} / ${a.of} · ${a.pts} pts</td></tr>`).join('')}</table>`;
+}
 function levelCard() {
   const me = getRating(), lad = Race.ladder(me), pos = lad.findIndex(x => x.me), above = lad[pos - 1], below = lad[pos + 1];
   const hist = store.get('ratingHist', []);
