@@ -151,6 +151,7 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 .ql{display:block;font-size:14px;margin:12px 0 4px}.qh{font-size:12px;color:var(--mut);margin-top:3px}
 .days7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days7 label{display:flex;flex-direction:column;align-items:center;font-size:12px;background:#14171a;border:1px solid var(--line);border-radius:9px;padding:6px 0;gap:4px}
 .days7 input{width:auto}
+.movebox{margin-top:8px;padding:10px;border-radius:12px;background:#14171a}.movebox .chips{margin-top:6px}
 .pbars{display:flex;align-items:flex-end;gap:2px;height:56px;padding:0 2px}.pbars button{flex:1;min-width:0;height:100%;padding:0;background:none;border:0;border-radius:3px;position:relative;display:flex;align-items:flex-end;cursor:pointer}
 .pbars i{display:block;width:100%;height:var(--h);background:var(--c);border-radius:3px 3px 1px 1px}.pbars .now i{box-shadow:0 0 0 2px #fff}.pbars .v{background:#ffffff14}.pbars em{position:absolute;top:-2px;left:0;right:0;font-size:9px;font-style:normal;color:var(--acc);text-align:center}
 .planHead{display:flex;align-items:center;gap:10px;margin:0 0 12px}.planHead>div{flex:1}.planHead b{display:block;font-size:16px}.planHead span{font-size:13px;color:var(--mut)}.planHead button{padding:8px 12px;font-size:14px}.planHead .jx{display:inline-block;font-style:normal;font-size:12px;font-weight:700;color:#1a1d21;background:var(--acc);border-radius:8px;padding:1px 7px;margin-left:4px;vertical-align:2px}
@@ -1234,7 +1235,27 @@ function rebuildProgram() {
   const q = store.get('quest', null);
   PLAN = q && !q.keepTQ ? Coach.makePlan(q, Program) : TQ_PLAN;
   todayWK = PLAN.weekOfDate(new Date());
+  safe(applyMoves);
 }
+/* ---------- Déplacer une séance : on échange deux jours du plan (la séance garde son identité) ---------- */
+const planSig = () => (PLAN && PLAN.title || '') + ':' + (PLAN && PLAN.WEEKS);
+function getMoves() { const m = store.get('moves', null); return m && m.sig === planSig() && Array.isArray(m.pairs) ? m.pairs : []; }
+function setMoves(pairs) { store.set('moves', { sig: planSig(), pairs }); rebuildProgram(); }
+function applyMoves() {
+  const pairs = getMoves(); if (!pairs.length || !PLAN || PLAN.__moved) return;
+  const base = PLAN, P = Object.create(base), map = {};
+  for (const [a, b] of pairs) { map[a] = b; map[b] = a; }
+  P.session = (w, k) => { const a = (w - 1) * 7 + k, src = map[a]; if (src == null) return base.session(w, k); const s = base.session(Math.floor(src / 7) + 1, src % 7); return { ...s, movedFrom: src }; };
+  P.__moved = true; PLAN = P;
+}
+const slotAbs = (w, k) => (w - 1) * 7 + k;
+function moveTargets(w, k) { // aujourd'hui jusqu'à la fin de la semaine prochaine
+  const pairs = getMoves(), used = new Set(pairs.flat()), t0 = slotAbs(todayWK.w, todayWK.k), from = slotAbs(w, k), out = [];
+  if (from < t0 || used.has(from)) return out;
+  for (let a = t0; a <= slotAbs(todayWK.w + 1, 6) && a < PLAN.WEEKS * 7; a++) { if (a === from || used.has(a)) continue; const x = PLAN.session(Math.floor(a / 7) + 1, a % 7); if (x && done[x.id]) continue; out.push({ a, x }); }
+  return out;
+}
+let moveOpen = null;
 function applyUnits() {
   document.querySelectorAll('.unitS').forEach(e => e.textContent = uS());
   document.querySelectorAll('.unitD').forEach(e => e.textContent = uD());
@@ -1309,14 +1330,15 @@ function renderProgram() {
     const isToday = viewW === todayWK.w && k === todayWK.k, isDone = !!done[s.id];
     const el = document.createElement('div'); el.className = 'day' + (isToday ? ' today' : '');
     const dn = date.toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
-    let h = `<div class="dh"><span class="dn">${esc(dn)}</span><span class="tt">${esc(s.title)}</span><span class="tag ${isDone ? 'done' : s.type}">${isDone ? 'Fait ✓' : esc(TAGS[s.type] || s.type)}</span>${!isDone && s.segs && following && (viewW < todayWK.w || (viewW === todayWK.w && k < todayWK.k)) ? `<span class="tag" style="background:#ffffff12;color:var(--mut)">${skipped[s.id] ? 'Mise de côté' : 'Manquée'}</span>` : ''}</div>`;
+    let h = `<div class="dh"><span class="dn">${esc(dn)}</span><span class="tt">${esc(s.title)}</span><span class="tag ${isDone ? 'done' : s.type}">${isDone ? 'Fait ✓' : esc(TAGS[s.type] || s.type)}</span>${!isDone && s.segs && following && (viewW < todayWK.w || (viewW === todayWK.w && k < todayWK.k)) ? `<span class="tag" style="background:#ffffff12;color:var(--mut)">${skipped[s.id] ? 'Mise de côté' : 'Manquée'}</span>` : ''}${s.movedFrom != null ? `<span class="tag" style="background:#4ea1ff22;color:#8fc1ff">↔ ${esc(PLAN.dateOf(Math.floor(s.movedFrom / 7) + 1, s.movedFrom % 7).toLocaleDateString('fr-CA', { weekday: 'short', timeZone: 'UTC' }))}</span>` : ''}</div>`;
     if (s.detail) h += `<div class="dd">${esc(s.detail)}</div>`;
     if (s.segs) {
       h += `<div class="sess"><div class="stats"><b>${fmtDur(s.sec)}</b> · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ <b>${Math.round(s.dplus / 10) * 10} m</b> · max ${Math.max(...s.segs.map(x => x.i))} %</div>`;
       if (s.route) h += `<div class="route">⛰ ${esc(s.route.name)}${s.loops > 1 ? ' × ' + s.loops : ''} · ${esc(s.route.place)} (tracé réel : ${s.route.km} km, ${s.route.dplus} m D+, source ${esc(s.route.src)})${s.gf && s.gf < 0.99 ? ` · pentes à ${Math.round(s.gf * 100)} %` : ''}</div>`;
       if (s.note) h += `<div class="note">${esc(s.note)}</div>`;
       h += `<div class="prof">${profileHTML(s.segs)}</div>`;
-      h += `<div class="sbtn"><button data-a="see">${openSeg[s.id] ? 'Masquer' : 'Détails'}</button><button data-a="done">${isDone ? 'Pas fait' : 'Marquer fait'}</button><button class="primary" data-a="go" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Démarrer</button></div><div class="sbtn"><button data-a="go3d" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>▶ En 3D</button>${s.route && s.type === 'longue' ? `<button data-a="race" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>🏁 En course de groupe</button>` : ''}</div>`;
+      h += `<div class="sbtn"><button data-a="see">${openSeg[s.id] ? 'Masquer' : 'Détails'}</button><button data-a="done">${isDone ? 'Pas fait' : 'Marquer fait'}</button><button class="primary" data-a="go" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Démarrer</button></div><div class="sbtn"><button data-a="go3d" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>▶ En 3D</button>${s.route && s.type === 'longue' ? `<button data-a="race" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>🏁 En course de groupe</button>` : ''}${!isDone && s.movedFrom != null ? '<button data-a="unmove">↩ Remettre à son jour</button>' : !isDone && slotAbs(viewW, k) >= slotAbs(todayWK.w, todayWK.k) ? `<button data-a="move">${moveOpen === s.id ? 'Annuler' : '↔ Déplacer'}</button>` : ''}</div>`;
+      if (moveOpen === s.id) { const tg = moveTargets(viewW, k); h += `<div class="movebox"><div class="stats">Échanger avec quel jour ? (le contenu de ce jour prendra la place)</div><div class="chips">${tg.map(({ a, x }) => `<button class="chip" data-to="${a}">${esc(PLAN.dateOf(Math.floor(a / 7) + 1, a % 7).toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', timeZone: 'UTC' }))} · ${esc(x.segs ? x.title : (x.title || 'Repos'))}</button>`).join('') || '<span class="stats">Aucun jour libre d\'ici la fin de la semaine prochaine.</span>'}</div></div>`; }
       if (openSeg[s.id]) h += `<div class="seglist">${s.segs.map(x => `<div><span>${fmtTime(x.d)}</span><span>${esc(x.n || '')}</span><span>${fmt1(toDisp(x.s))} ${uS()} · ${x.i} %</span></div>`).join('')}</div>`;
       h += `</div>`;
     }
@@ -1327,7 +1349,10 @@ function renderProgram() {
       if (b.dataset.a === 'go') startWorkout({ id: s.id, name: s.name, segs: s.segs });
       if (b.dataset.a === 'go3d') startWorkout3D({ id: s.id, name: s.name, segs: s.segs });
       if (b.dataset.a === 'race') startSessionRace(s);
+      if (b.dataset.a === 'move') { moveOpen = moveOpen === s.id ? null : s.id; renderProgram(); }
+      if (b.dataset.a === 'unmove') { const a = slotAbs(viewW, k); setMoves(getMoves().filter(p => !p.includes(a))); toast('Séance remise à son jour.'); renderAll(); }
     });
+    el.querySelectorAll('button[data-to]').forEach(b => b.onclick = () => { const a = slotAbs(viewW, k), to = +b.dataset.to; moveOpen = null; setMoves([...getMoves(), [a, to]]); toast('Séance déplacée au ' + PLAN.dateOf(Math.floor(to / 7) + 1, to % 7).toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', timeZone: 'UTC' }) + '.'); renderAll(); });
     box.append(el);
   }
 }
