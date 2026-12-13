@@ -2486,7 +2486,7 @@ const apBucket = g => AP_BUCKETS.findIndex(([, lo, hi]) => g >= lo && g < hi);
    5. petite réserve puis sprint final
    6. apprentissage lissé entre pentes voisines + forme mise à jour avec le pouls
    7. fatigue prévue sur les longues courses */
-const GOALS = { auto: 'Effort optimal', ghost: 'Battre mon record', top10: 'Top 10', podium: 'Podium', win: 'Gagner', finish: 'Juste finir (facile)' };
+const GOALS = { auto: 'Effort optimal', ghost: 'Battre mon record', duel: 'Gagner mon duel (ligue)', top10: 'Top 10', podium: 'Podium', win: 'Gagner', finish: 'Juste finir (facile)' };
 const minetti = g => { g = Math.max(-0.3, Math.min(0.3, g)); return 155.4 * g ** 5 - 30.4 * g ** 4 - 43.3 * g ** 3 + 46.3 * g ** 2 + 19.5 * g + 3.6; };
 // facteur de vitesse pour une pente (sur le tapis : les descentes sont à plat, on y va un peu plus vite pour suivre le peloton)
 function gradeFactor(g) {
@@ -2515,6 +2515,7 @@ function planRemain(c, d) {
 function goalTarget() {
   const goal = race.goal;
   if (goal === 'ghost') return race.ghost ? race.ghost.time : null;
+  if (goal === 'duel') { const c = race.o.duel && race.cpus.find(x => x.id === race.o.duel); if (!c) return null; return (c.time != null ? c.time : race.t + (race.course.D - c.d) / (Math.max(1, race.t > 30 ? (c.d / race.t) * 3.6 : c.v || 8) / 3.6)) - 3; }
   const K = { win: 1, podium: 3, top10: 10 }[goal]; if (!K || !race.cpus.length) return null;
   const proj = race.cpus.map(c => c.time != null ? c.time : race.t + (race.course.D - c.d) / (Math.max(1, race.t > 30 ? (c.d / race.t) * 3.6 : c.v || 8) / 3.6)).sort((a, b) => a - b);
   return proj[Math.min(K, proj.length) - 1] - 3;
