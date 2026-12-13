@@ -3219,7 +3219,11 @@ function badgeList() {
     ['🐇', 'Collé au lièvre', 'Reste 90 % du temps avec un lièvre', pacer >= 0.9],
     ['🎯', 'Défi relevé', 'Réussis un défi de la semaine', chal >= 1],
     ['🤖', 'Pilote dressé', '10 préférences apprises par le pilote auto', (typeof AP !== 'undefined' ? AP.n : 0) >= 10],
-    ['🏅', 'Saison bouclée', 'Termine une saison de ligue', seasons >= 1 || (lg.results || []).length >= 5]
+    ['🏅', 'Saison bouclée', 'Termine une saison de ligue', seasons >= 1 || (lg.results || []).length >= 5],
+    ['👑', 'Roi de la montagne', 'Signe le meilleur temps d\'une montée chronométrée', store.get('komWins', 0) >= 1],
+    ['✂', 'Survivant', 'Finis dans le top 3 d\'une course à élimination', rh.some(r => r.elim && r.rank && r.rank <= 3)],
+    ['⚔', 'Duelliste', 'Gagne 5 duels de ligue', rh.filter(r => r.duel && r.duel.won).length >= 5],
+    ['📅', 'Semaine parfaite', 'Fais toutes les séances de tapis d\'une semaine du programme', (() => { try { const dn = store.get('done', {}); for (let w = 1; w <= PLAN.WEEKS; w++) { let nT = 0, nD = 0; for (let k = 0; k < 7; k++) { const x = PLAN.session(w, k); if (x && x.segs) { nT++; if (dn[x.id]) nD++; } } if (nT && nD === nT) return true; } } catch (e) {} return false; })()]
   ].map(([ic, nm, ds, ok]) => ({ ic, nm, ds, ok: !!ok }));
 }
 
