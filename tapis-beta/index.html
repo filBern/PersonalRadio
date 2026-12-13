@@ -1650,6 +1650,11 @@ function weekSummaryHTML(h) {
     <div class="kpi"><b>${cur.n}</b><span>séance${cur.n > 1 ? 's' : ''}${d(cur.n, prv.n, v => v)}</span></div>
     <div class="kpi"><b>${fmtDur(cur.sec)}</b><span>d'effort${d(cur.sec, prv.sec, v => fmtDur(v))}</span></div>
     <div class="kpi"><b>${Math.round(cur.dp)} m</b><span>D+${d(cur.dp, prv.dp, v => Math.round(v) + ' m')}</span></div></div>
+    ${(() => { // charge : 7 derniers jours comparés à la moyenne des 4 dernières semaines (temps d'effort)
+      const now = Date.now(), sum = (a, b) => h.filter(x => { const t = Date.parse(x.date); return t > now - b * 864e5 && t <= now - a * 864e5; }).reduce((s, x) => s + (x.sec || 0) + (x.dplus || 0) * 6, 0);
+      const acute = sum(0, 7), chronic = sum(0, 28) / 4; if (chronic < 1800 || h.filter(x => now - Date.parse(x.date) < 28 * 864e5).length < 4) return '';
+      const r = acute / chronic, lvl = r > 1.5 ? ['#ff8080', 'hausse rapide : garde des séances faciles et dors bien'] : r > 1.25 ? ['#ffd84a', 'en hausse, ça reste raisonnable'] : r < 0.6 ? ['#8fc1ff', 'semaine légère : parfait pour récupérer'] : ['#3ddc84', 'charge stable'];
+      return `<div class="stats" style="margin-top:8px">Charge des 7 derniers jours : <b style="color:${lvl[0]}">${Math.round(r * 100)} %</b> de ta moyenne des 4 semaines · ${lvl[1]}.</div>`; })()}
     <div class="stats" style="margin-top:8px">Semaine passée : ${prv.n} séance${prv.n > 1 ? 's' : ''} · ${fmt1(toDisp(prv.km))} ${uD()} · ${fmtDur(prv.sec)} · D+ ${Math.round(prv.dp)} m.</div>${plan}</div>`;
 }
 let histMetric = 'km';
