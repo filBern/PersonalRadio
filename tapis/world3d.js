@@ -18,10 +18,18 @@ function textSprite(text, { size = 46, color = '#fff', bg = 'rgba(15,18,20,.72)'
   return sp;
 }
 
-function makeRunner(color, { ghost = false } = {}) {
+function makeRunner(color, { ghost = false, gear = null } = {}) {
   const g = new THREE.Group();
   const mat = c => ghost ? new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.33, depthWrite: false }) : new THREE.MeshLambertMaterial({ color: c });
-  const shirt = mat(color), skin = mat(0xe0b89a), shorts = mat(0x24282e), shoe = mat(0xf2f2f2);
+  const shirt = mat(color), skin = mat(0xe0b89a), shorts = mat(gear && gear.shorts || 0x24282e), shoe = mat(gear && gear.shoes || 0xf2f2f2);
+  if (gear && !ghost) { // équipement débloqué par le joueur
+    const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
+    if (gear.hat === 'tuque') { add(new THREE.SphereGeometry(0.16, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(gear.hatColor || 0xc0392b), 0, 1.74, 0); add(new THREE.SphereGeometry(0.06, 8, 6), mat(0xffffff), 0, 1.92, 0); }
+    if (gear.hat === 'casquette') { add(new THREE.SphereGeometry(0.155, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(gear.hatColor || 0x222222), 0, 1.75, 0); add(new THREE.BoxGeometry(0.2, 0.02, 0.14), mat(gear.hatColor || 0x222222), 0, 1.76, 0.15); }
+    if (gear.hat === 'bandeau') add(new THREE.CylinderGeometry(0.155, 0.155, 0.05, 12), mat(gear.hatColor || 0xffffff), 0, 1.74, 0);
+    if (gear.vest) { add(new THREE.BoxGeometry(0.44, 0.4, 0.27), mat(gear.vest), 0, 1.3, 0); add(new THREE.BoxGeometry(0.12, 0.16, 0.06), mat(0x3a7bd5), -0.1, 1.28, 0.15); add(new THREE.BoxGeometry(0.12, 0.16, 0.06), mat(0x3a7bd5), 0.1, 1.28, 0.15); }
+    if (gear.lamp) { add(new THREE.CylinderGeometry(0.16, 0.16, 0.03, 12), mat(0x111111), 0, 1.7, 0); const l = add(new THREE.BoxGeometry(0.07, 0.05, 0.04), new THREE.MeshBasicMaterial({ color: 0xfff7c2 }), 0, 1.71, 0.16); l.userData.lamp = true; }
+  }
   const box = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
   const torso = box(0.42, 0.62, 0.24, shirt); torso.position.y = 1.22; g.add(torso);
   const hips = box(0.4, 0.22, 0.24, shorts); hips.position.y = 0.86; g.add(hips);
@@ -173,7 +181,7 @@ export class World3D {
     for (const [, r] of this.runners) this.scene.remove(r.obj);
     this.runners.clear();
     list.forEach((def, k) => {
-      const obj = makeRunner(def.color || '#ccc', { ghost: def.ghost });
+      const obj = makeRunner(def.color || '#ccc', { ghost: def.ghost, gear: def.gear });
       const LANES = [-0.7, 0.7, -1.15, 1.15, -0.4, 0.4]; const lane = def.lane != null ? def.lane : (def.player ? 0 : LANES[(k - 1 + LANES.length) % LANES.length]);
       let label = null;
       if (!def.player) { label = textSprite(def.name, { size: 44, scale: 0.75, color: def.ghost ? '#ddd' : '#fff' }); label.position.y = 2.25; obj.add(label); }
