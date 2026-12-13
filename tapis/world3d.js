@@ -68,6 +68,14 @@ export class World3D {
     const hemi = new THREE.HemisphereLight(this.dusk ? 0x8090b8 : 0xffffff, this.winter ? 0x9aa6b2 : 0x4a6a3a, this.dusk ? 0.9 : 1.6);
     this.scene.add(hemi);
     const sun = new THREE.DirectionalLight(this.dusk ? 0xffc59a : 0xfff4e0, this.dusk ? 0.6 : 1.6); sun.position.set(-40, 80, 30); this.scene.add(sun);
+    // neige qui tombe en hiver (léger : quelques centaines de points autour de la caméra)
+    if (this.winter && opts.snow !== false) {
+      const N = 600, pos = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 40; pos[i * 3 + 1] = Math.random() * 18; pos[i * 3 + 2] = (Math.random() - 0.5) * 40; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      this.snow = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.09, transparent: true, opacity: 0.85, depthWrite: false }));
+      this.scene.add(this.snow);
+    }
     this.runners = new Map();
     this.camPos = new THREE.Vector3(); this.camLook = new THREE.Vector3(); this.camInit = false;
     this.resize = () => { const w = this.el.clientWidth || 1, h = this.el.clientHeight || 1; this.renderer.setSize(w, h); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); };
@@ -224,8 +232,9 @@ export class World3D {
       if (id === this.focus) focus = r;
     }
     if (focus) {
-      const d = focus.shown, back = this.at(d - 6.5), ahead = this.at(d + 14);
-      const tp = new THREE.Vector3(back.x, Math.max(back.y, this.at(d).y) + 2.7, back.z), tl = new THREE.Vector3(ahead.x, ahead.y + 1.1, ahead.z);
+      const CM = [[6.5, 2.7, 14, 1.1], [13, 5.5, 22, 0.6], [3.2, 1.9, 18, 1.4]][this.camMode || 0]; // proche, large, épaule
+      const d = focus.shown, back = this.at(d - CM[0]), ahead = this.at(d + CM[2]);
+      const tp = new THREE.Vector3(back.x, Math.max(back.y, this.at(d).y) + CM[1], back.z), tl = new THREE.Vector3(ahead.x, ahead.y + CM[3], ahead.z);
       if (!this.camInit) { this.camPos.copy(tp); this.camLook.copy(tl); this.camInit = true; }
       this.camPos.lerp(tp, Math.min(1, dt * 3)); this.camLook.lerp(tl, Math.min(1, dt * 3));
       this.camera.position.copy(this.camPos); this.camera.lookAt(this.camLook);
@@ -233,9 +242,20 @@ export class World3D {
       const near = [...this.runners.values()].filter(r => r.label).map(r => [Math.abs(r.shown - d), r]).sort((a, b) => a[0] - b[0]);
       near.forEach(([gap, r], i) => { r.label.visible = gap < 60 && i < 4; });
     }
+    if (this.snow) {
+      if (this.lowQ) this.snow.visible = false;
+      else { const a = this.snow.geometry.attributes.position, arr = a.array, t = now / 1000;
+        for (let i = 0; i < arr.length; i += 3) { arr[i + 1] -= dt * 1.4; arr[i] += Math.sin(t + i) * dt * 0.25; if (arr[i + 1] < 0) arr[i + 1] += 18; }
+        a.needsUpdate = true; this.snow.position.set(this.camera.position.x, this.camera.position.y - 8, this.camera.position.z); }
+    }
     this.renderer.render(this.scene, this.camera);
   }
-  dispose() { this.running = false; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.renderer.dispose(); this.renderer.domElement.remove(); }
+  dispose() {
+    this.running = false; cancelAnimationFrame(this.raf); this.ro.disconnect();
+    // libère la mémoire graphique (important sur iPad après plusieurs courses)
+    try { this.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => { if (x.map) x.map.dispose(); x.dispose(); }); }); } catch (e) {}
+    this.renderer.dispose(); try { this.renderer.forceContextLoss(); } catch (e) {} this.renderer.domElement.remove();
+  }
 }
 window.World3D = World3D;
 window.dispatchEvent(new Event('world3d-ready'));
