@@ -159,6 +159,7 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .kpi{background:#14171a;border-radius:12px;padding:10px;text-align:center}
 .kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.15}.kpi span{font-size:12px;color:var(--mut)}
+.heat{display:flex;gap:4px}.heat div{flex:1;display:flex;flex-direction:column;gap:4px}.heat i{display:block;height:15px;border-radius:3px}
 .wbars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:6px}
 .wbars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mut)}
 .wbars i{display:block;width:100%;background:var(--blue);border-radius:4px 4px 0 0;min-height:2px}
@@ -1640,6 +1641,17 @@ function weekSummaryHTML(h) {
     <div class="stats" style="margin-top:8px">Semaine passée : ${prv.n} séance${prv.n > 1 ? 's' : ''} · ${fmt1(toDisp(prv.km))} ${uD()} · ${fmtDur(prv.sec)} · D+ ${Math.round(prv.dp)} m.</div>${plan}</div>`;
 }
 let histMetric = 'km';
+// calendrier des 12 dernières semaines : une case par jour, plus foncée quand tu as couru plus
+function heatHTML(h) {
+  const byDay = {}; for (const x of h) { const k = dayKey(x.date); byDay[k] = (byDay[k] || 0) + (x.km || 0); }
+  const m0 = mondayOf(new Date()); m0.setDate(m0.getDate() - 7 * 11);
+  const mx = Math.max(3, ...Object.values(byDay)), today = dayKey(new Date()); let cols = '';
+  for (let w = 0; w < 12; w++) { let c = ''; for (let k = 0; k < 7; k++) { const d = new Date(m0); d.setDate(d.getDate() + w * 7 + k); const key = dayKey(d), v = byDay[key] || 0, fut = key > today;
+      c += `<i title="${key} : ${fmt1(toDisp(v))} ${uD()}" style="background:${fut ? 'transparent' : v ? `rgba(61,220,132,${(0.25 + 0.75 * Math.min(1, v / mx)).toFixed(2)})` : '#ffffff10'}${key === today ? ';outline:1.5px solid #fff' : ''}"></i>`; }
+    cols += `<div>${c}</div>`; }
+  const n = Object.keys(byDay).filter(k => k >= dayKey(m0)).length;
+  return `<h2>Tes 12 dernières semaines</h2><div class="card"><div class="heat">${cols}</div><div class="stats" style="font-size:12px;margin-top:6px">${n} jour${n > 1 ? 's' : ''} actif${n > 1 ? 's' : ''} · une colonne par semaine (lundi en haut), plus vert = plus de km.</div></div>`;
+}
 function renderHist() {
   const el = $('t-hist'); const h = store.get('history', []);
   if (!h.length) { el.innerHTML = `<div class="card empty">Aucune séance enregistrée pour l'instant.<br>Termine une séance (ou une course) avec le tapis connecté et elle apparaîtra ici, avec tes séries et tes records.</div>`; return; }
@@ -1652,6 +1664,7 @@ function renderHist() {
   const dshort = d => new Date(d).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' }), tks = store.get('tracks', {});
   el.innerHTML = `<div class="card"><div class="kpis"><div class="kpi"><b>${fmt1(toDisp(cur.km))}</b><span>${uD()} cette semaine${planVol ? ' sur ' + fmt1(toDisp(planVol)).replace(/\.0$/, '') + ' prévus' : ''}</span></div><div class="kpi"><b>${st.days}</b><span>jour${st.days > 1 ? 's' : ''} de suite</span></div><div class="kpi"><b>${st.weeks}</b><span>semaine${st.weeks > 1 ? 's' : ''} active${st.weeks > 1 ? 's' : ''}</span></div></div></div>
   ${safe2(() => weekSummaryHTML(h))}
+  ${safe2(() => heatHTML(h))}
   <h2>${wm[0]} par semaine (${wm[3]})</h2>
   <div class="card"><div class="chips" style="margin:0 0 6px">${Object.entries(WM).map(([k, v]) => `<button class="chip ${k === histMetric ? 'on' : ''}" data-hm="${k}">${v[0]}</button>`).join('')}</div><div class="wbars">${weeks.map((w, k) => `<div class="${k === 7 ? 'cur' : ''}"><em>${wm[1](w) ? wm[2](wm[1](w)) : ''}</em><i style="height:${Math.round(100 * wm[1](w) / wmx)}%"></i><span>${w.a.getDate() + '/' + (w.a.getMonth() + 1)}</span></div>`).join('')}</div></div>
   <h2>Tes records</h2>
