@@ -164,6 +164,7 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 .toggle{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.toggle:first-child{border-top:0}
 .toggle span{flex:1}.toggle small{display:block;color:var(--mut);font-size:12px}
 .toggle input{width:26px;height:26px;flex:none;accent-color:var(--acc)}
+#upNext{display:none}
 body.focus #tabs,body.focus main>section:not(#live),body.focus #notice{display:none!important}
 body.focus .m .v{font-size:46px}body.focus .segnow .big{font-size:64px}body.focus #segTarget{font-size:20px;color:var(--tx);font-weight:650}
 body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm{font-size:20px}body.focus .next{font-size:15px}body.focus .ctrl button{padding:16px 0;font-size:17px}
@@ -175,6 +176,10 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   body.focus #live .m{padding:26px 20px}body.focus #live .m .v{font-size:64px}
   body.focus #live .card>*:not(.metrics){grid-column:2}
   body.focus #live .seg{margin-top:0}
+  body.focus #upNext:not(:empty){display:block;grid-column:1/-1;background:#0f1114;border-radius:14px;padding:16px 20px}
+  #upNext>div:not(.l):not(.bar){display:flex;gap:12px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+  #upNext>div>span:first-child{width:86px;flex:none;color:var(--mut);font-variant-numeric:tabular-nums}#upNext b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#upNext>div>span:last-child{color:var(--mut);white-space:nowrap}
+  #upNext .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}#upNext .bar{margin-top:8px}#upNext .more{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:7px}
 }
 .tbox{margin-top:12px;background:#14171a;border-radius:14px;padding:12px}
 .tbox .lb{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
@@ -189,7 +194,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   body.focus #live .card{padding:10px}body.focus #live .metrics{gap:8px}
   body.focus #live .m{padding:8px 12px}body.focus #live .m .v{font-size:42px}
   body.focus .segnow .big{font-size:44px}body.focus .segnm{font-size:16px}body.focus #segTarget{font-size:17px}
-  body.focus #prof{display:none}body.focus .bar{margin:4px 0}body.focus .next{font-size:13px}
+  body.focus #prof,body.focus #upNext{display:none!important}body.focus .bar{margin:4px 0}body.focus .next{font-size:13px}
   body.focus .ctrl{margin-top:6px}body.focus .ctrl button{padding:10px 0}body.focus #pauseRow{margin-top:6px!important}body.focus #pauseRow button{padding:9px}
   body.focus .stop{padding:12px;margin-top:6px}body.focus #btnFocus{margin-top:0;padding:4px}
   body.focus .toast{bottom:auto;top:calc(6px + env(safe-area-inset-top))}
@@ -238,6 +243,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
       <div class="m in"><div class="l">Inclinaison</div><div class="v"><span id="vInc">0.0</span><small>%</small></div></div>
       <div class="m"><div class="l">Temps</div><div class="v" id="vTime">0:00</div></div>
       <div class="m"><div class="l">Distance · D+</div><div class="v"><span id="vDist">0.00</span><small class="unitD">km</small> <small id="vDplus">0 m</small></div></div>
+      <div id="upNext"></div>
     </div>
     <div id="todayBox" class="hide"></div>
     <div class="seg">
@@ -2025,10 +2031,17 @@ function render() {
     const n = run.w.segs[run.idx + 1];
     $('segNext').textContent = n ? 'Ensuite : ' + (n.n ? n.n + ', ' : '') + fmtTime(n.d) + ' à ' + fmt1(toDisp(clampS(n.s + run.adjS))) + ' ' + uS() + ', ' + fmt1(clampI(n.i + run.adjI)) + ' %' : 'Dernier segment';
     $('prof').innerHTML = profileHTML(run.w.segs, run.idx);
+    safe(() => { // panneau « À venir » (iPad à l'horizontale)
+      const tot = run.w.segs.reduce((a, x) => a + x.d, 0), pct = Math.min(100, 100 * (tot - remain) / tot);
+      let at = s.d - run.segT; const nx = [];
+      for (let k = run.idx + 1; k < run.w.segs.length && nx.length < 4; k++) { const x = run.w.segs[k]; nx.push(`<div><span>dans ${fmtTime(at)}</span><b>${esc(x.n || 'Segment ' + (k + 1))}</b><span>${fmtTime(x.d)} · ${fmt1(toDisp(clampS(segSpeed(x))))} ${uS()} · ${fmt1(clampI(segInc(x)))} %</span></div>`); at += x.d; }
+      const more = run.w.segs.length - run.idx - 1 - nx.length;
+      $('upNext').innerHTML = `<div class="l">Séance · ${Math.round(pct)} % · reste ${fmtTime(remain)}</div><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>${nx.length ? '<div class="l" style="margin-top:12px">À venir</div>' + nx.join('') + (more > 0 ? `<div class="more">+ ${more} autre${more > 1 ? 's' : ''} segment${more > 1 ? 's' : ''}</div>` : '') : '<div class="more">Dernier segment : tiens bon !</div>'}`;
+    });
     $('btnPause').textContent = run.paused ? '▶ Reprendre' : 'Pause'; $('btnPause').classList.toggle('primary', run.paused);
   } else {
     $('segName').textContent = ctl.ready ? "Choisis la séance du jour plus bas" : 'Aucun entraînement';
-    $('segLabel').textContent = ''; $('segLeft').textContent = '–'; $('segLeft').classList.remove('soon'); $('segTarget').textContent = ''; $('segBar').style.width = 0; $('segNext').textContent = ''; $('prof').innerHTML = '';
+    $('upNext').innerHTML = ''; $('segLabel').textContent = ''; $('segLeft').textContent = '–'; $('segLeft').classList.remove('soon'); $('segTarget').textContent = ''; $('segBar').style.width = 0; $('segNext').textContent = ''; $('prof').innerHTML = '';
     $('btnPause').textContent = 'Pause'; $('btnPause').classList.remove('primary');
   }
   document.body.classList.toggle('focus', !!run.w && !run.unfocus);
