@@ -145,7 +145,7 @@ export class World3D {
       for (let i = a; i < b; i += 1) {
         for (let s = 0; s < 3; s++) {
           if (r() > 0.75) continue;
-          const side = r() < 0.5 ? -1 : 1, lat = side * ((this.course.cat === 'route' ? 6 : 3) + Math.pow(r(), 1.6) * 45);
+          const side = r() < 0.5 ? -1 : 1, lat = side * ((this.course.cat === 'route' ? 6 : 4.6) + Math.pow(r(), 1.6) * 45); // pas trop près du sentier : la caméra voit mieux dans les courbes
           const h = P.h[i], far = Math.abs(lat);
           const jj = LAT.findIndex(l => l >= lat); const y = P.y[i] - 0.1 + (far > EDGE ? (nz(i, Math.max(0, jj)) * 0.6 + 0.8) * Math.min(far, 60) * 0.12 * 0.85 : 0);
           v.set(P.x[i] + Math.cos(h) * lat + (r() - 0.5) * 3, y, P.z[i] - Math.sin(h) * lat + (r() - 0.5) * 3);
