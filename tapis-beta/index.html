@@ -3144,6 +3144,7 @@ function renderRaces() {
     box.prepend(nav); });
   if ($('btnLeague')) $('btnLeague').onclick = startLeagueRace;
   if ($('btnCotw')) $('btnCotw').onclick = startCotw;
+  if ($('btnRehearse')) $('btnRehearse').onclick = () => { const r = Program.ROUTES.duchesnay, course = Race.courseFromRoute(r, 'duchesnay'), me = getRating(); startRace({ kind: 'free', title: r.name, course, cpus: Race.pickField(me - 1.6, me + 1.6, 15, Math.floor(Math.random() * 1e6)), ghostKey: course.key, startKmh: clampS(settings.p.race) }); };
   document.querySelectorAll('.raceGoal').forEach(s => s.onchange = () => { settings.raceGoal = s.value; store.set('settings', settings); document.querySelectorAll('.raceGoal').forEach(o => o.value = s.value); });
   if ($('btnFree')) $('btnFree').onclick = startFreeRace;
   if ($('frWarm')) $('frWarm').onchange = e => { settings.warmMin = +e.target.value; saveSettings(); };
@@ -3195,7 +3196,7 @@ function racePlanHTML(rk, rating) {
 function goalPredHTML() {
   if (!(typeof PLAN !== 'undefined' && PLAN && PLAN.kind === 'tq')) return '';
   const now = predictTime('duchesnay', getRating()), rh = store.get('ratingHist', []), first = rh.length > 1 ? predictTime('duchesnay', rh[0].v) : null;
-  return `<div class="hrow" style="margin-top:10px;border-top:1px solid var(--line)"><div style="font-size:24px">🏁</div><div class="t"><b>Coureur des Bois 18 km : ${fmtHM(now)}</b><span>Temps estimé le jour de la course, à ton niveau actuel (relief réel, ${Program.ROUTES.duchesnay.dplus} m D+)${first && Math.abs(first - now) >= 30 ? ' · ' + (now < first ? '−' : '+') + fmtDur(Math.abs(first - now)) + ' depuis ta première course' : ''}.</span>${safe2(() => racePlanHTML('duchesnay', getRating()))}</div></div>`;
+  return `<div class="hrow" style="margin-top:10px;border-top:1px solid var(--line)"><div style="font-size:24px">🏁</div><div class="t"><b>Coureur des Bois 18 km : ${fmtHM(now)}</b><span>Temps estimé le jour de la course, à ton niveau actuel (relief réel, ${Program.ROUTES.duchesnay.dplus} m D+)${first && Math.abs(first - now) >= 30 ? ' · ' + (now < first ? '−' : '+') + fmtDur(Math.abs(first - now)) + ' depuis ta première course' : ''}.</span>${safe2(() => racePlanHTML('duchesnay', getRating()))}<div class="row" style="margin-top:8px"><button id="btnRehearse" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>🏁 Répétition sur le vrai parcours</button></div></div></div>`;
 }
 
 /* ---------- Fin de saison : podium, prix et palmarès ---------- */
