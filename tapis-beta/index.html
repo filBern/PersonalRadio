@@ -3359,11 +3359,21 @@ function openNot100(s) {
 /* ---------- Allures qui s'adaptent au ressenti (comme Runna / SmartAdjust) ---------- */
 function paceAdvice() {
   const h = store.get('history', []).filter(x => x.feel != null && x.id).slice(0, 5), last = store.get('adaptAt', 0);
-  if (h.length < 3 || (h[0] && Date.parse(h[0].date) <= last)) return null;
+  if (h.length < 3 || (h[0] && Date.parse(h[0].date) <= last)) return raceAdvice();
   const avg = h.reduce((a, x) => a + x.feel, 0) / h.length;
   if (avg >= 2.3) return { f: 0.97, txt: 'Tes ' + h.length + ' dernières séances t\'ont semblé dures. On baisse tes allures de 3 % pour la suite ?' };
   if (avg <= 0.4) return { f: 1.02, txt: 'Tes ' + h.length + ' dernières séances t\'ont semblé faciles. On monte tes allures de 2 % ?' };
-  return null;
+  return raceAdvice();
+}
+// tes courses contre le peloton mesurent ta forme : si elle s'écarte nettement de tes allures, on propose d'ajuster
+function raceAdvice() {
+  try {
+    const rh = store.get('raceHistory', []).filter(r => !['session', 'pacer'].includes(r.kind)), last = store.get('adaptAt', 0), rating = store.get('rating', null);
+    if (rh.length < 3 || !rating || Date.parse(rh[0].date) <= last) return null;
+    const f = rating / (settings.p.race * 1.08); if (Math.abs(f - 1) < 0.04) return null;
+    const ff = +Math.max(0.95, Math.min(1.05, f)).toFixed(3), pc = Math.round(Math.abs(ff - 1) * 100);
+    return { f: ff, txt: 'Tes ' + rh.length + ' courses montrent une forme ' + (ff > 1 ? 'meilleure' : 'un peu moins bonne') + ' que tes allures actuelles (niveau ' + fmt1(toDisp(rating)) + ' ' + uS() + '). On ' + (ff > 1 ? 'monte' : 'baisse') + ' tes allures de ' + pc + ' % ?' };
+  } catch (e) { return null; }
 }
 function applyAdvice(f) { for (const k of ['facile', 'race', 'tempo', 'inter', 'sprint']) settings.p[k] = +(settings.p[k] * f).toFixed(2); saveSettings(); store.set('adaptAt', Date.now()); rebuildProgram(); applyUnits(); toast('Allures ajustées : le programme est recalculé.'); }
 
