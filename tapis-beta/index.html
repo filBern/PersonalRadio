@@ -1617,7 +1617,8 @@ function showSessionDetail(date) {
     <div class="row" style="margin-top:14px"><button id="detTcx">⇪ Exporter (TCX)</button><button class="primary" id="endClose">Fermer</button></div>`;
   $('endSheet').classList.remove('hide');
   $('endClose').onclick = () => $('endSheet').classList.add('hide');
-  $('detNote').onchange = e => { const hh = store.get('history', []), y = hh.find(z => z.date === date); if (!y) return; y.note = e.target.value.trim().slice(0, 300) || undefined; store.set('history', hh); toast('Note enregistrée.'); safe(renderHist); };
+  const saveNote = () => { const hh = store.get('history', []), y = hh.find(z => z.date === date), v = $('detNote').value.trim().slice(0, 300) || undefined; if (!y || v === y.note) return; y.note = v; store.set('history', hh); toast('Note enregistrée.'); safe(renderHist); };
+  $('detNote').onchange = saveNote; $('endClose').onclick = () => { safe(saveNote); $('endSheet').classList.add('hide'); };
   $('detTcx').onclick = () => shareFile(tcxOf(x), 'tapis-' + dayKey(x.date) + '.tcx', 'application/vnd.garmin.tcx+xml');
 }
 // meilleurs temps sur 1, 5, 10 et 21,1 km, cherchés n'importe où dans les traces enregistrées
