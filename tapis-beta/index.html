@@ -2324,7 +2324,10 @@ function komHUD() {
   const k = race.kom; if (!k || race.state !== 'run') return '';
   const r = (race.komT || {}).me || {};
   if (race.d < k.a && k.a - race.d <= 400) return `<span style="color:#ffd84a">⏱ Montée chronométrée</span> dans ${fmtM(k.a - race.d)} <small>(${fmtM(k.len)} à ${Math.round(k.avg)} %)</small>`;
-  if (r.s != null && r.e == null) return `<span style="color:#ffd84a">⏱ Montée ${fmtTime(race.t - r.s)}</span> · encore ${fmtM(k.b - race.d)}${race.komBest ? ` <small>(record ${fmtTime(race.komBest)})</small>` : ''}`;
+  if (r.s != null && r.e == null) {
+    const el = race.t - r.s, proj = el + (k.b - race.d) / Math.max(0.5, (race.v || 1) / 3.6), done = komBoard(), pr = done.filter(x => x.s < proj).length + 1;
+    return `<span style="color:#ffd84a">⏱ Montée ${fmtTime(el)}</span> · encore ${fmtM(k.b - race.d)}${el > 20 && done.length ? ` · rythme du ${ord(pr)} temps` : ''}${race.komBest ? ` <small>(record ${fmtTime(race.komBest)})</small>` : ''}`;
+  }
   return '';
 }
 function komResult() {
