@@ -1493,6 +1493,22 @@ function recordsOf(h) {
   for (const x of h) { if (!r.km || x.km > r.km.km) r.km = x; if (!r.dplus || x.dplus > r.dplus.dplus) r.dplus = x; if (!r.sec || x.sec > r.sec.sec) r.sec = x; }
   return r;
 }
+// bilan de la semaine en cours comparé à la précédente, et respect du plan
+function weekSummaryHTML(h) {
+  const m0 = mondayOf(new Date()); m0.setHours(0, 0, 0, 0); const m1 = new Date(m0); m1.setDate(m1.getDate() - 7);
+  const agg = (a, b) => { const xs = h.filter(x => { const t = Date.parse(x.date); return t >= a && t < b; }); return { n: xs.length, km: xs.reduce((s, x) => s + (x.km || 0), 0), sec: xs.reduce((s, x) => s + (x.sec || 0), 0), dp: xs.reduce((s, x) => s + (x.dplus || 0), 0) }; };
+  const cur = agg(+m0, Infinity), prv = agg(+m1, +m0);
+  if (!cur.n && !prv.n) return '';
+  let plan = '';
+  try { if (PLAN && todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS) { let nT = 0, nD = 0, left = []; for (let k = 0; k < 7; k++) { const x = PLAN.session(todayWK.w, k); if (x.segs) { nT++; if (done[x.id]) nD++; else if (k >= todayWK.k) left.push(['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'][k]); } }
+    if (nT) plan = `<div class="stats" style="margin-top:8px">Programme : <b style="color:var(--tx)">${nD}/${nT}</b> séance${nT > 1 ? 's' : ''} de tapis faite${nT > 1 ? 's' : ''} cette semaine${left.length ? ' · encore ' + left.join(', ') : nD === nT ? ' · semaine complète ✓' : ''}.</div>`; } } catch (e) {}
+  const d = (a, b, f) => { if (!prv.n) return ''; const x = a - b; if (Math.abs(x) < 1e-6) return '<small style="color:var(--mut)"> =</small>'; return `<small style="color:${x > 0 ? 'var(--acc)' : 'var(--mut)'}"> ${x > 0 ? '▲' : '▼'} ${f(Math.abs(x))}</small>`; };
+  return `<h2>Bilan de la semaine</h2><div class="card"><div class="kpis">
+    <div class="kpi"><b>${cur.n}</b><span>séance${cur.n > 1 ? 's' : ''}${d(cur.n, prv.n, v => v)}</span></div>
+    <div class="kpi"><b>${fmtDur(cur.sec)}</b><span>d'effort${d(cur.sec, prv.sec, v => fmtDur(v))}</span></div>
+    <div class="kpi"><b>${Math.round(cur.dp)} m</b><span>D+${d(cur.dp, prv.dp, v => Math.round(v) + ' m')}</span></div></div>
+    <div class="stats" style="margin-top:8px">Semaine passée : ${prv.n} séance${prv.n > 1 ? 's' : ''} · ${fmt1(toDisp(prv.km))} ${uD()} · ${fmtDur(prv.sec)} · D+ ${Math.round(prv.dp)} m.</div>${plan}</div>`;
+}
 function renderHist() {
   const el = $('t-hist'); const h = store.get('history', []);
   if (!h.length) { el.innerHTML = `<div class="card empty">Aucune séance enregistrée pour l'instant.<br>Termine une séance (ou une course) avec le tapis connecté et elle apparaîtra ici, avec tes séries et tes records.</div>`; return; }
@@ -1503,6 +1519,7 @@ function renderHist() {
   let planVol = 0; try { const wi = PLAN && todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS ? PLAN.weekInfo(todayWK.w) : null; planVol = wi ? wi.vol : 0; } catch (e) {}
   const dshort = d => new Date(d).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' }), tks = store.get('tracks', {});
   el.innerHTML = `<div class="card"><div class="kpis"><div class="kpi"><b>${fmt1(toDisp(cur.km))}</b><span>${uD()} cette semaine${planVol ? ' sur ' + fmt1(toDisp(planVol)).replace(/\.0$/, '') + ' prévus' : ''}</span></div><div class="kpi"><b>${st.days}</b><span>jour${st.days > 1 ? 's' : ''} de suite</span></div><div class="kpi"><b>${st.weeks}</b><span>semaine${st.weeks > 1 ? 's' : ''} active${st.weeks > 1 ? 's' : ''}</span></div></div></div>
+  ${safe2(() => weekSummaryHTML(h))}
   <h2>Distance par semaine (${uD()})</h2>
   <div class="card"><div class="wbars">${weeks.map((w, k) => `<div class="${k === 7 ? 'cur' : ''}"><em>${w.km ? fmt1(toDisp(w.km)) : ''}</em><i style="height:${Math.round(100 * w.km / mx)}%"></i><span>${w.a.getDate() + '/' + (w.a.getMonth() + 1)}</span></div>`).join('')}</div></div>
   <h2>Tes records</h2>
