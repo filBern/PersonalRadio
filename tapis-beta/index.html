@@ -3135,6 +3135,7 @@ function renderRaces() {
     <div><label>Format</label><select id="frFmt"><option value="classic">Classique</option><option value="elim">Élimination : le dernier saute</option></select></div>
     <div><label>Objectif du pilote</label><select class="raceGoal">${Object.entries(GOALS).map(([k, l]) => `<option value="${k}" ${(settings.raceGoal || 'auto') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <div class="full"><button class="primary" id="btnFree" style="width:100%" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Lancer la course</button></div>
+    <div class="full"><button id="btnRandom" style="width:100%" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>🎲 Surprends-moi (parcours et format au hasard)</button></div>
   </div>
   <h2>Ta progression</h2>
   <div class="card">${levelCard()}</div>
@@ -3148,6 +3149,11 @@ function renderRaces() {
     box.prepend(nav); });
   if ($('btnLeague')) $('btnLeague').onclick = startLeagueRace;
   if ($('btnCotw')) $('btnCotw').onclick = startCotw;
+  if ($('btnRandom')) $('btnRandom').onclick = () => { // parcours fictif de 4 à 10 km, élimination une fois sur quatre
+    const keys = Object.keys(Program.ROUTES).filter(k => Program.ROUTES[k].cat === 'fictif' && Program.ROUTES[k].km >= 4 && Program.ROUTES[k].km <= 10), rk = keys[Math.floor(Math.random() * keys.length)], r = Program.ROUTES[rk];
+    const course = Race.courseFromRoute(r, rk), me = getRating(), elim = Math.random() < 0.25;
+    toast('🎲 ' + r.name + (elim ? ' en élimination' : '') + ' !', 3000);
+    startRace({ kind: 'free', elim, title: (elim ? 'Élimination · ' : '') + r.name, course, cpus: Race.pickField(me - 1.6, me + 1.6, 12, Math.floor(Math.random() * 1e6)), ghostKey: course.key, startKmh: clampS(settings.p.race) }); };
   if ($('btnRehearse')) $('btnRehearse').onclick = () => { const r = Program.ROUTES.duchesnay, course = Race.courseFromRoute(r, 'duchesnay'), me = getRating(); startRace({ kind: 'free', title: r.name, course, cpus: Race.pickField(me - 1.6, me + 1.6, 15, Math.floor(Math.random() * 1e6)), ghostKey: course.key, startKmh: clampS(settings.p.race) }); };
   document.querySelectorAll('.raceGoal').forEach(s => s.onchange = () => { settings.raceGoal = s.value; store.set('settings', settings); document.querySelectorAll('.raceGoal').forEach(o => o.value = s.value); });
   if ($('btnFree')) $('btnFree').onclick = startFreeRace;
