@@ -2623,6 +2623,17 @@ function raceQuit() {
     if (!confirm('Annuler la course ?')) return;
     race.active = false; wake(false); queue.length = 0; queue.push(() => stopBelt(false)); $('aWarm').classList.add('hide'); return closeArena();
   }
+  if (race.elim && isOut('me') && race.state === 'run') { // éliminé : on peut s'arrêter là, le rang est gardé
+    const o = race.elim.out.find(x => x.id === 'me');
+    if (!confirm('Terminer ici ? Tu gardes ton rang d\'élimination (' + ord(o.rank) + ') et ta séance va au journal.')) return;
+    race.active = false; wake(false); queue.length = 0; queue.push(() => stopBelt(false));
+    safe(() => { if (isDemo()) return; const rows = finishRows(null), me = rows.find(r => r.id === 'me'), dt = new Date().toISOString();
+      raceHist.unshift({ date: dt, title: race.o.title, kind: race.o.kind, km: +(race.d / 1000).toFixed(1), time: Math.round(race.t), rank: me.rank, of: rows.length, dplus: Math.round(race.dplus), beat: rows.filter(r => r.id !== 'me' && (!r.rank || r.rank > me.rank)).map(r => r.id), lost: rows.filter(r => r.id !== 'me' && r.rank && r.rank < me.rank).map(r => r.id), elim: true, hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('raceHistory', raceHist.slice(0, 100));
+      if (race.d >= 300) { const h = store.get('history', []); h.unshift({ date: dt, name: race.o.title + ' (éliminé)', sec: Math.round(race.t), km: +(race.d / 1000).toFixed(2), dplus: Math.round(race.dplus), hr: HR.n ? Math.round(HR.sum / HR.n) : undefined, rank: me.rank, of: rows.length }); store.set('history', h.slice(0, 300)); recSave(dt, race.t, race.d, Race.elevAt(race.course, race.d)); }
+      setTimeout(() => safe(afterActivity), 50); });
+    toast('Course terminée : ' + ord(o.rank) + ' à l\'élimination.', 5000);
+    return closeArena();
+  }
   if (!confirm('Abandonner la course ? Elle comptera comme non terminée.')) return;
   race.active = false; wake(false); queue.length = 0; queue.push(() => stopBelt(false));
   if (race.o.kind === 'league' && !isDemo()) { league.results.push({ eventId: race.o.event.id, date: new Date().toISOString(), rows: finishRows(null) }); store.set('league', league); }
@@ -3383,7 +3394,7 @@ const NEWS = [
   ['⛰', 'Relief à venir en course', 'En bas de l\'écran : « Côte de 8 % dans 200 m », ce qui reste de la pente actuelle, et une annonce vocale avant les grosses côtes. Le profil est coloré selon la pente.'],
   ['⏱', 'Montée chronométrée', 'Chaque course a sa plus grosse côte chronométrée (bande jaune sur le profil). Ton temps, ton rang et ton record de montée sont au bilan.'],
   ['🗺', 'Quatre nouveaux parcours', 'La Boucle des Lucioles (4 km), Les Raidillons de Saint-Pothier (5 km, petits murs à 10 %), La Montée du Mont-Orignal (6 km de longues côtes) et le Marathon des Sept Sommets (42,2 km).'],
-  ['✂', 'Format élimination', 'Course libre › Format : à chaque trait rouge, le dernier saute. Tu continues jusqu\'à l\'arrivée même si tu es éliminé.'],
+  ['✂', 'Format élimination', 'Course libre › Format : à chaque trait rouge, le dernier saute. Une fois éliminé, continue jusqu\'à l\'arrivée pour l\'entraînement, ou touche Quitter : ton rang est gardé et la séance va au journal.'],
   ['📊', 'Temps de passage et détails', 'Au bilan d\'une course ou d\'une séance : chaque km avec l\'allure, la pente et l\'écart avec ton record. Dans le Journal, touche une séance (« détails › ») pour revoir vitesse, relief et pouls.'],
   ['📣', 'Partager', 'Au bilan d\'une course ou d\'une séance : partage ton résultat en un toucher, ou exporte-le pour Strava. Au bilan de course, Arrêter le tapis et Fermer restent toujours visibles.'],
   ['⏱', 'Tes records de montée', 'Onglet Courses › Ta progression : tes meilleurs temps de montée chronométrée, avec ta vitesse ascensionnelle (m D+/h).'],
