@@ -2133,7 +2133,7 @@ function tick() {
 /* ---------- Reprise après une fermeture imprévue de la page ---------- */
 let resumeT = 0;
 function saveResume() {
-  if (!run.w || isDemo() || w3.on) return;
+  if (!run.w || isDemo()) return; // une séance en 3D reprend en vue normale
   const now = Date.now(); if (now - resumeT < 5000) return; resumeT = now;
   store.set('resume', { w: run.w, idx: run.idx, segT: Math.round(run.segT), total: Math.round(run.total), dist: run.dist, dplus: run.dplus, adjS: run.adjS, adjI: run.adjI, t: now });
 }
