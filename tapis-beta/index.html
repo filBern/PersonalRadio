@@ -101,7 +101,7 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 .glass{background:rgba(12,14,16,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px;padding:8px 12px}
 #aTitle{font-size:13px;color:#cfd5db;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #aClock{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
-#aPos{font-size:34px;font-weight:900;line-height:1;text-align:right}#aPos span{font-size:15px;color:#cfd5db;font-weight:600;margin-left:4px}
+#aPos{font-size:34px;font-weight:900;line-height:1;text-align:right;white-space:nowrap}#aPause.go{background:rgba(61,220,132,.88);color:#06210f;font-weight:800}#aPos span{font-size:15px;color:#cfd5db;font-weight:600;margin-left:4px}
 .aSide{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 92px);display:flex;flex-direction:column;gap:8px;max-width:62vw}
 #aInfo{font-size:14px;line-height:1.45}#aInfo b{font-size:16px}
 #aInfo .small,.small{font-size:12px;color:#cfd5db}
@@ -1726,6 +1726,13 @@ function bindMissed() {
 }
 function renderToday() {
   const box = $('todayBox'); if (!ctl.ready) { box.innerHTML = ''; return; }
+  const rr = !run.w && !race.active && typeof pendingRace === 'function' && pendingRace();
+  if (rr) {
+    box.innerHTML = `<div class="tbox"><div class="lb">Course interrompue</div><div class="nm">${esc(rr.o.title)}</div><div class="st">Arrêtée à ${fmt1(toDisp(rr.d / 1000))} ${uD()} sur ${fmt1(toDisp(rr.o.course.D / 1000))} (${fmtTime(rr.t)}). Elle reprendra en pause : le tapis repart seulement quand tu touches « Reprendre ».</div>
+      <div class="sbtn"><button class="primary" id="rrGo">Reprendre la course</button><button id="rrNo">Non, oublier</button></div></div>`;
+    $('rrGo').onclick = () => safe(resumeRace); $('rrNo').onclick = () => { clearRaceSnap(); renderToday(); render(); };
+    return;
+  }
   const rs = !run.w && pendingResume();
   if (rs) {
     box.innerHTML = `<div class="tbox"><div class="lb">Séance interrompue</div><div class="nm">${esc(rs.w.name)}</div><div class="st">Arrêtée à ${fmtTime(rs.total)} (segment ${rs.idx + 1}/${rs.w.segs.length}) · ${fmt1(toDisp(rs.dist))} ${uD()}. Tu veux continuer où tu étais ?</div>
@@ -2579,6 +2586,7 @@ function raceTick(dt) {
         queue.push(() => setTarget(wantS, incChange ? inc : null));
       }
       safe(() => raceCues(dt)); if (dt <= 2.5) safe(climbCue);
+      safe(saveRaceSnap);
       if (race.d >= race.course.D) finishRace();
     } else if (!race.paused && ctl.mode !== 2 && queue.length === 0) { race.paused = true; toast('Le tapis s\'est arrêté : course en pause.'); }
   }
@@ -2617,7 +2625,7 @@ function raceHUD() {
   const gd = race.ghost ? Race.ghostAt(race.ghost.track, race.t) : null;
   arena.world.update([{ id: 'me', d: race.d, v: race.paused ? 0 : race.v, paused: race.paused }, ...race.cpus.map(c => ({ id: c.id, d: c.d, v: c.time != null ? 0 : c.v })), ...(gd != null ? [{ id: 'ghost', d: gd, v: race.v }] : [])], 'me');
   $('aClock').textContent = fmtTime(race.t);
-  $('aPos').innerHTML = race.o.kind === 'pacer' ? `<b>🐇</b><span>${Math.abs(race.d - race.cpus[0].d) <= 15 ? 'avec' : 'seul'}</span>` : `<b>${meOut && race.state !== 'done' ? '✂ ' : ''}${ord(pos)}</b><span>/ ${race.elim && race.state !== 'done' && !meOut ? L.length : all.length}</span>`;
+  $('aPos').innerHTML = race.o.kind === 'pacer' ? `<b>🐇</b><span>${Math.abs(race.d - race.cpus[0].d) <= 15 ? 'avec' : 'seul'}</span>` : `<b>${meOut && race.state !== 'done' ? '<small style="font-size:.6em">✂</small>' : ''}${ord(pos)}</b><span>/ ${race.elim && race.state !== 'done' && !meOut ? L.length : all.length}</span>`;
   const left = Math.max(0, race.course.D - race.d);
   $('aInfo').innerHTML = `<div><b>${fmt1(toDisp(race.v))}</b> ${uS()}</div><div><b>${fmt1(Race.gradeAt(race.course, race.d))} %</b> pente · tapis ${fmt1(ctl.incline)} %</div><div><b>${(toDisp(left / 1000)).toFixed(2)}</b> ${uD()} restants · D+ ${Math.round(race.dplus)} m</div>` + safe2(hrLine) + (gd != null ? `<div>${race.ghost.who ? esc(race.ghost.who) : 'Record'} : ${gapTxt(race.d - gd, race.v)}</div>` : '') + safe2(pacerLine);
   const BL = race.elim && race.state !== 'done' ? L : all, k = meOut ? 0 : BL.findIndex(x => x.me), near = BL.slice(Math.max(0, k - 2), Math.min(BL.length, Math.max(0, k - 2) + 5));
@@ -2626,7 +2634,7 @@ function raceHUD() {
   const ah = race.state === 'done' ? '' : (race.state === 'warm' || race.state === 'count') ? safe2(briefHTML) : (race.elim && (safe2(elimUrgent) || Math.floor(performance.now() / 6000) % 2 === 0) ? safe2(elimHUD) : '') || safe2(komHUD) || safe2(() => aheadHTML(race.course, race.d)); $('aNext').innerHTML = ah; $('aNext').classList.toggle('hide', !ah);
   $('aSpeed').textContent = fmt1(toDisp(ctl.mode === 2 ? ctl.target : race.setS || 0));
   $('aAuto').classList.toggle('on', AP.on); $('aAuto').innerHTML = AP.on ? (race.manual ? '✋ Manuel<small>le pilote reprend à la prochaine pente</small>' : '🤖 Pilote auto<small>' + esc(race.goalTxt || 'vitesse selon la pente') + '</small>') : 'Pilote auto coupé<small>touche pour l\'activer</small>';
-  $('aPause').textContent = race.paused ? 'Reprendre' : 'Pause';
+  $('aPause').textContent = race.paused ? 'Reprendre' : 'Pause'; $('aPause').classList.toggle('go', !!race.paused);
 }
 function raceSpeed(delta) {
   if (race.active && race.state === 'warm' && ctl.mode === 2) { const v = clampS(ctl.target + delta); race.lastSentS = v; queue.push(() => setTarget(v, null)); $('aSpeed').textContent = fmt1(toDisp(v)); return; }
@@ -2642,7 +2650,32 @@ function racePause() {
   else { race.paused = false; queue.push(async () => { if (!await waitBeltStill(() => race.active && !race.paused && race.state === 'run')) return; await startBelt(); await setTarget(race.setS, incAt(race.d + 8)); race.lastInc = incAt(race.d + 8); lastT = performance.now(); }); }
   raceHUD();
 }
+/* ---------- Reprise d'une course après un rechargement de la page ----------
+   On garde un instantané toutes les 10 s. À la reprise, la course revient EN PAUSE :
+   le tapis ne redémarre que quand tu touches « Reprendre ». */
+let snapT = 0;
+function saveRaceSnap() {
+  if (!race.active || race.state !== 'run' || isDemo()) return;
+  const now = Date.now(); if (now - snapT < 10000) return; snapT = now;
+  const o = { ...race.o, cpus: race.cpus };
+  store.set('raceResume', { at: now, o, t: race.t, d: race.d, dplus: race.dplus, track: race.track, setS: race.setS, goal: race.goal, apMode: race.apMode, komT: race.komT, kom: race.kom, komBest: race.komBest, elim: race.elim, kickSaid: race.kickSaid, lastKmSaid: race.lastKmSaid, rec: REC.pts });
+}
+function clearRaceSnap() { if (store.get('raceResume', null)) store.set('raceResume', null); }
+function pendingRace() { const r = store.get('raceResume', null); if (!r || !r.o || !r.o.course || Date.now() - r.at > 45 * 60 * 1000 || r.d >= r.o.course.D) return null; return r; }
+async function resumeRace() {
+  const sn = pendingRace(); if (!sn || !ctl.ready || run.w || race.active) return;
+  clearRaceSnap();
+  const o = sn.o, ghost = o.ghostOther ? o.ghostOther : o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
+  Object.assign(race, { active: true, state: 'run', o, course: o.course, cpus: o.cpus, ghost, t: sn.t, d: sn.d, v: 0, cd: 0, track: sn.track || [], lastInc: -1, lastIncT: -99, setS: sn.setS, paused: true, dplus: sn.dplus || 0, apMode: sn.apMode, goal: sn.goal, goalM: 1, goalT: -99, goalTxt: '', goalWarned: true, kickSaid: !!sn.kickSaid, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: Math.floor(sn.t / XRATE / 1200), cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: !!sn.lastKmSaid, finalRank: null, climbSaid: null, komT: sn.komT || {}, briefTxt: '', nem: undefined, nemSaid: false, nemAhead: undefined, kom: sn.kom || null, komBest: sn.komBest || null, komBestOld: sn.komBest || null, elim: sn.elim || null });
+  HR.sum = 0; HR.n = 0; HR.max = 0; safe(hrReset); recStart(); REC.pts = sn.rec || []; REC.lastT = REC.pts.length ? REC.pts[REC.pts.length - 1][0] : -99;
+  const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: ghost.who ? 'Record de ' + ghost.who : 'Ton record', ghost: true, lane: 0.25 }] : [])];
+  if (!await openArena(o.course, runners, 'me', 'race')) { race.active = false; return; }
+  $('aTitle').textContent = o.title; wake(true); raceHUD();
+  toast('Course reprise en pause à ' + fmt1(toDisp(race.d / 1000)) + ' ' + uD() + '. Touche « Reprendre » quand tu es prêt.', 7000);
+}
+
 function raceQuit() {
+  clearRaceSnap();
   if (!race.active) return closeArena();
   if (race.state === 'done') { race.active = false; return closeArena(); }
   if (race.state === 'warm' || race.state === 'count') { // pas encore parti : on annule sans résultat
@@ -2674,7 +2707,7 @@ function finishRows(myTime) {
 }
 function finishRace() {
   const over = race.d - race.course.D, myTime = race.t - (race.v > 0 ? over / (race.v / 3.6) : 0);
-  race.state = 'done'; race.d = race.course.D; wake(false);
+  race.state = 'done'; race.d = race.course.D; wake(false); safe(clearRaceSnap);
   setTimeout(() => safe(afterActivity), 50);
   queue.length = 0; queue.push(() => setTarget(Math.min(4, clampS(4)), 0));
   beep(); setTimeout(beep, 400);
