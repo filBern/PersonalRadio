@@ -3239,6 +3239,9 @@ function afterActivity() {
     const lv = levelOf(totalXP()), prev = store.get('lastLevel', null), seen = new Set(store.get('badgesSeen', [])), nb = badgeList().filter(b => b.ok && !seen.has(b.nm));
     if (prev != null && lv.n > prev) { const un = []; for (let n = prev + 1; n <= lv.n; n++) un.push(...unlocksAt(n)); toast('⬆️ Niveau ' + lv.n + ' !' + (un.length ? ' Débloqué : ' + un.join(', ') + '.' : ''), 8000); safe(() => Voice.say('Niveau ' + lv.n + ' atteint !')); }
     else if (nb.length) toast('🏅 Nouveau badge : ' + nb.map(b => b.nm).join(', '), 6000);
+    try { const be = bestEfforts(store.get('history', [])), seen = store.get('bestSeen', null), now = {}, nw = [];
+      for (const [D, l] of BEST_D) if (be[D]) { now[D] = Math.round(be[D].t); if (seen && (!seen[D] || now[D] < seen[D])) nw.push(l + ' en ' + fmtTime(now[D])); }
+      store.set('bestSeen', now); if (nw.length) setTimeout(() => { toast('⚡ Nouveau meilleur temps : ' + nw.join(', ') + ' !', 7000); safe(() => Voice.say('Nouveau meilleur temps sur ' + nw[0].split(' en ')[0] + ' !')); }, 2000); } catch (e) {}
     try { const seenA = store.get('achSeen', null), okA = Object.keys(ACH).filter(k => ACH[k][1]()); if (seenA) { const nw = okA.filter(k => !seenA.includes(k)); if (nw.length) setTimeout(() => toast('🏆 Équipement gagné : ' + nw.map(k => { for (const g in GEAR) for (const it of GEAR[g]) if (it[0] === k) return it[2]; return k; }).join(', ') + ' (onglet Courses › Équipement)', 7000), 3500); } store.set('achSeen', okA); } catch (e) {}
     store.set('lastLevel', lv.n); store.set('badgesSeen', badgeList().filter(b => b.ok).map(b => b.nm));
     renderAll();
