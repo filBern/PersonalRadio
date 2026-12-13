@@ -1751,11 +1751,12 @@ function renderToday() {
   box.innerHTML = `<div class="tbox">${pre}<div class="lb">${nx.off === 0 ? 'Séance du jour' : 'Prochaine séance · ' + esc(when)}</div><div class="nm">${esc(s.title)}${s.detail ? ' <span class="st">· ' + esc(s.detail) + '</span>' : ''}</div>
     <div class="st">${fmtDur(s.sec)} · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ ${Math.round(s.dplus / 10) * 10} m${s.route ? ' · ⛰ ' + esc(s.route.name) : ''}${nx.off === 0 ? ' · fin vers ' + new Date(Date.now() + (s.sec + 60) * 1000).toLocaleTimeString('fr-CA', { hour: 'numeric', minute: '2-digit' }) + ' si tu pars maintenant' : ''}</div>
     <div class="prof">${profileHTML(s.segs)}</div>
-    <div class="sbtn"><button class="primary" data-a="go">Démarrer</button><button data-a="go3d">▶ En 3D</button><button data-a="n100">Pas à 100 %</button></div></div>${(() => { const adv = paceAdvice(); return adv ? `<div class="tbox" style="margin-top:10px"><div class="lb">Tes allures</div><div class="st" style="margin:4px 0 8px">${esc(adv.txt)}</div><div class="sbtn"><button class="primary" id="advYes">Oui, ajuster</button><button id="advNo">Non merci</button></div></div>` : ''; })()}`;
+    <div class="sbtn"><button class="primary" data-a="go">Démarrer</button><button data-a="go3d">▶ En 3D</button><button data-a="n100">Pas à 100 %</button></div>${nx.off === 0 && safe2(() => moveTargets(todayWK.w, todayWK.k).some(t => t.a === slotAbs(todayWK.w, todayWK.k) + 1) ? 'y' : '') ? '<div class="sbtn"><button data-a="tmr">↔ Pas aujourd\'hui : la déplacer à demain</button></div>' : ''}</div>${(() => { const adv = paceAdvice(); return adv ? `<div class="tbox" style="margin-top:10px"><div class="lb">Tes allures</div><div class="st" style="margin:4px 0 8px">${esc(adv.txt)}</div><div class="sbtn"><button class="primary" id="advYes">Oui, ajuster</button><button id="advNo">Non merci</button></div></div>` : ''; })()}`;
   if ($('advYes')) { const adv = paceAdvice(); $('advYes').onclick = () => applyAdvice(adv.f); $('advNo').onclick = () => { store.set('adaptAt', Date.now()); renderToday(); }; }
   box.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
     if (run.w || race.active) return;
     if (b.dataset.a === 'n100') return openNot100(s);
+    if (b.dataset.a === 'tmr') { const a = slotAbs(todayWK.w, todayWK.k); setMoves([...getMoves(), [a, a + 1]]); toast('Séance déplacée à demain. Tu peux la remettre dans le Programme.'); renderAll(); render(); return; }
     if (b.dataset.a === 'go') startWorkout({ id: s.id, name: s.name, segs: s.segs });
     if (b.dataset.a === 'go3d') startWorkout3D({ id: s.id, name: s.name, segs: s.segs });
   });
