@@ -26,6 +26,7 @@ function makeRunner(color, { ghost = false, gear = null } = {}) {
     const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
     if (gear.hat === 'tuque') { add(new THREE.SphereGeometry(0.16, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(gear.hatColor || 0xc0392b), 0, 1.74, 0); add(new THREE.SphereGeometry(0.06, 8, 6), mat(0xffffff), 0, 1.92, 0); }
     if (gear.hat === 'casquette') { add(new THREE.SphereGeometry(0.155, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(gear.hatColor || 0x222222), 0, 1.75, 0); add(new THREE.BoxGeometry(0.2, 0.02, 0.14), mat(gear.hatColor || 0x222222), 0, 1.76, 0.15); }
+    if (gear.hat === 'couronne') { const gm = mat(gear.hatColor || 0xe8c547); add(new THREE.CylinderGeometry(0.15, 0.15, 0.07, 14, 1, true), gm, 0, 1.79, 0); for (let i = 0; i < 6; i++) { const an = i / 6 * Math.PI * 2; add(new THREE.ConeGeometry(0.03, 0.09, 6), gm, Math.sin(an) * 0.145, 1.865, Math.cos(an) * 0.145); } }
     if (gear.hat === 'bandeau') add(new THREE.CylinderGeometry(0.155, 0.155, 0.05, 12), mat(gear.hatColor || 0xffffff), 0, 1.74, 0);
     if (gear.vest) { add(new THREE.BoxGeometry(0.44, 0.4, 0.27), mat(gear.vest), 0, 1.3, 0); add(new THREE.BoxGeometry(0.12, 0.16, 0.06), mat(0x3a7bd5), -0.1, 1.28, 0.15); add(new THREE.BoxGeometry(0.12, 0.16, 0.06), mat(0x3a7bd5), 0.1, 1.28, 0.15); }
     if (gear.lamp) { add(new THREE.CylinderGeometry(0.16, 0.16, 0.03, 12), mat(0x111111), 0, 1.7, 0); const l = add(new THREE.BoxGeometry(0.07, 0.05, 0.04), new THREE.MeshBasicMaterial({ color: 0xfff7c2 }), 0, 1.71, 0.16); l.userData.lamp = true; }
@@ -144,7 +145,7 @@ export class World3D {
       for (let i = a; i < b; i += 1) {
         for (let s = 0; s < 3; s++) {
           if (r() > 0.75) continue;
-          const side = r() < 0.5 ? -1 : 1, lat = side * ((this.course.cat === 'route' ? 6 : 3) + Math.pow(r(), 1.6) * 45);
+          const side = r() < 0.5 ? -1 : 1, lat = side * ((this.course.cat === 'route' ? 6 : 4.6) + Math.pow(r(), 1.6) * 45); // pas trop près du sentier : la caméra voit mieux dans les courbes
           const h = P.h[i], far = Math.abs(lat);
           const jj = LAT.findIndex(l => l >= lat); const y = P.y[i] - 0.1 + (far > EDGE ? (nz(i, Math.max(0, jj)) * 0.6 + 0.8) * Math.min(far, 60) * 0.12 * 0.85 : 0);
           v.set(P.x[i] + Math.cos(h) * lat + (r() - 0.5) * 3, y, P.z[i] - Math.sin(h) * lat + (r() - 0.5) * 3);
@@ -196,7 +197,13 @@ export class World3D {
     if (focusId) this.focus = focusId;
   }
   frame() {
-    const now = performance.now(), dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
+    const now = performance.now(), raw = (now - this.last) / 1000, dt = Math.min(0.1, raw); this.last = now;
+    // qualité adaptative : si l'appareil peine (moins de ~35 images/s), on réduit la résolution de rendu
+    if (raw < 0.5) { this.fN = (this.fN || 0) + 1; this.fS = (this.fS || 0) + raw; }
+    if (this.fN >= 90 || this.fS > 3) {
+      const avg = this.fS / this.fN, pr = this.renderer.getPixelRatio(); this.fN = 0; this.fS = 0;
+      if (avg > 0.029 && pr > 1) { this.renderer.setPixelRatio(Math.max(1, pr - 0.5)); this.resize(); this.lowQ = true; }
+    }
     if (!this.P) { this.renderer.render(this.scene, this.camera); return; }
     let focus = null;
     for (const [id, r] of this.runners) {
