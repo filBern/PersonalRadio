@@ -250,7 +250,12 @@ export class World3D {
     }
     this.renderer.render(this.scene, this.camera);
   }
-  dispose() { this.running = false; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.renderer.dispose(); this.renderer.domElement.remove(); }
+  dispose() {
+    this.running = false; cancelAnimationFrame(this.raf); this.ro.disconnect();
+    // libère la mémoire graphique (important sur iPad après plusieurs courses)
+    try { this.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(x => { if (x.map) x.map.dispose(); x.dispose(); }); }); } catch (e) {}
+    this.renderer.dispose(); try { this.renderer.forceContextLoss(); } catch (e) {} this.renderer.domElement.remove();
+  }
 }
 window.World3D = World3D;
 window.dispatchEvent(new Event('world3d-ready'));
