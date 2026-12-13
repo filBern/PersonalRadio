@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-12",
-  "motDuDj": "Fresh this week: Noah Kahan's new live album, the expanded Mermaid Avenue sessions and a Turnstiles reissue, plus new soul and holiday picks in your suggestions.",
+  "maj": "2026-12-13",
+  "motDuDj": "Three new suggestions today: a full Vulfpeck album, Lake Street Dive's retro soul, and A Charlie Brown Christmas for the season. New releases are quiet this weekend, so last Friday's picks stay up.",
   "nouveautes": [
     {
       "artiste": "Noah Kahan",
@@ -27,31 +27,6 @@
       "yt": "F5LkGKJDc3Q",
       "ytListe": "OLAK5uy_l91ZsrgK4Gvn-mXCity7SjLGWtHChZtB4",
       "categorie": "Indie & Dreamy"
-    },
-    {
-      "artiste": "SOAK",
-      "titre": "decembers",
-      "sortie": "2026-12-04",
-      "pourquoi": "Soft, wintry folk-pop from Northern Irish songwriter Bridie Monds-Watson, out on Rough Trade. A perfect title for December, and the kind of record that sits right next to your Noah Kahan.",
-      "yt": "2vYfSUGA63c",
-      "categorie": "Indie & Dreamy"
-    },
-    {
-      "artiste": "Ghost Funk Orchestra",
-      "titre": "Yours In The Ranks Of Death",
-      "sortie": "2026-12-04",
-      "pourquoi": "70s-tinted soul-funk with strutting horns. If you love Parcels' groove, \"King Of The Lower East Side\" will get your shoulders moving.",
-      "yt": "zLjLiNjw6RQ",
-      "categorie": "Groove & Disco"
-    },
-    {
-      "artiste": "John Coltrane",
-      "titre": "Soultrane (Remastered 2026)",
-      "sortie": "2026-12-04",
-      "pourquoi": "A fresh remaster of Coltrane's warmest 1958 record, with Red Garland on piano. Pure vinyl-collector territory, and a cozy cousin to the Guaraldi you already love.",
-      "categorie": "Jazz & Soul",
-      "yt": "g47VzDZDtnw",
-      "ytListe": "OLAK5uy_krhXIZHQXZP2aaOz8ORWF1RFnHVjfuIic"
     }
   ],
   "suggestions": [
@@ -62,14 +37,6 @@
       "yt": "1xdVwJx5naI",
       "ytListe": "OLAK5uy_mLufCB8NvJFw7v_kKWH6PGxXWj_93iaSo",
       "categorie": "Jazz & Soul"
-    },
-    {
-      "artiste": "Chic",
-      "titre": "Risqué",
-      "pourquoi": "Nile Rodgers' guitar at its finest, with \"Good Times\" leading the way. The disco root of everything you love in Parcels and Jungle.",
-      "yt": "oQT9rT74WYM",
-      "ytListe": "OLAK5uy_mfbZJU-PBvLQafgAEYdSEPS2IDvPp1LVU",
-      "categorie": "Groove & Disco"
     },
     {
       "artiste": "Ella Fitzgerald",
@@ -88,14 +55,6 @@
       "categorie": "Jazz & Soul"
     },
     {
-      "artiste": "James Taylor",
-      "titre": "Sweet Baby James",
-      "pourquoi": "Gentle 1970 folk with \"Fire and Rain\". Since you liked Jim Croce, this is a perfect snowy-morning companion.",
-      "yt": "EbD7lfrsY2s",
-      "ytListe": "OLAK5uy_nN2dwnkmHvgUw4ns3H2M_5KHJEVFOdI5s",
-      "categorie": "Folk & Fireside"
-    },
-    {
       "artiste": "Jalen Ngonda",
       "titre": "Come Around and Love Me",
       "pourquoi": "Sweet, falsetto-led modern soul on Daptone. Right between Durand Jones and Thee Sacred Souls, both of which got your thumbs-up.",
@@ -104,12 +63,25 @@
       "categorie": "Jazz & Soul"
     },
     {
-      "artiste": "Fleet Foxes",
-      "titre": "Fleet Foxes",
-      "pourquoi": "Lush harmony-folk with a wintry, woodsy feel. Made for the cabin.",
-      "yt": "kWCVNyZOfzg",
-      "ytListe": "OLAK5uy_lRQ89ovennKBS-kt3NXlpfjRgW-zHHb3U",
-      "categorie": "Folk & Fireside"
+      "artiste": "Vince Guaraldi Trio",
+      "titre": "A Charlie Brown Christmas",
+      "pourquoi": "Since you loved Jazz Impressions of Black Orpheus, here is the trio's most famous record, just in time for the holidays. \"Christmas Time Is Here\" and \"Linus and Lucy\" belong on every December turntable.",
+      "ytListe": "OLAK5uy_lhEZLf275riqtg4I_pGTEbBoJcTiyKO7I",
+      "categorie": "Holidays & Cartoons"
+    },
+    {
+      "artiste": "Vulfpeck",
+      "titre": "Schvitz",
+      "pourquoi": "You gave Dean Town a thumbs-up, so here is a full Vulfpeck album: tight, playful minimal funk with the band's signature bass lines. Great running tempo, too.",
+      "ytListe": "OLAK5uy_nfH8a0FkCg0M9Crp709bkaFPja59g078Q",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Lake Street Dive",
+      "titre": "Bad Self Portraits",
+      "pourquoi": "Rachael Price's big soul voice over retro pop-soul grooves. If you enjoyed Durand Jones and Thee Sacred Souls, this one is warm, catchy and sing-along friendly.",
+      "ytListe": "OLAK5uy_lsiEkE8Wee2rNSc9tW9QkvVm3SSXIbaSA",
+      "categorie": "Jazz & Soul"
     }
   ],
   "playlists": [
@@ -382,6 +354,18 @@
   ],
   "historique": [
     {
+      "semaine": "2026-12-13",
+      "titres": [
+        "Leon Bridges — Coming Home",
+        "Ella Fitzgerald — Ella Wishes You a Swinging Christmas",
+        "Michael Kiwanuka — Love & Hate",
+        "Jalen Ngonda — Come Around and Love Me",
+        "Vince Guaraldi Trio — A Charlie Brown Christmas",
+        "Vulfpeck — Schvitz",
+        "Lake Street Dive — Bad Self Portraits"
+      ]
+    },
+    {
       "semaine": "2026-12-12",
       "titres": [
         "Leon Bridges — Coming Home",
@@ -468,10 +452,10 @@
     },
     {
       "artiste": "Bahamas",
-      "titre": "Earthtones",
-      "pourquoi": "Laid-back Canadian folk with a groovy R&B rhythm section. A bridge between your folk side and your Parcels side.",
-      "yt": "wtICamnGIw0",
-      "categorie": "Folk & Fireside"
+      "titre": "My Second Last Album",
+      "pourquoi": "Afie Jurvanen's easygoing Canadian folk-soul, with sly grooves and gentle humour. A bridge between your folk side and your Parcels side.",
+      "categorie": "Folk & Fireside",
+      "ytListe": "OLAK5uy_kRK1DP_gkcICQtpP4gomAgwLXxxl0BnZU"
     },
     {
       "artiste": "Durand Jones & The Indications",
