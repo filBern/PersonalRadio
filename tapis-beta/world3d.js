@@ -224,8 +224,9 @@ export class World3D {
       if (id === this.focus) focus = r;
     }
     if (focus) {
-      const d = focus.shown, back = this.at(d - 6.5), ahead = this.at(d + 14);
-      const tp = new THREE.Vector3(back.x, Math.max(back.y, this.at(d).y) + 2.7, back.z), tl = new THREE.Vector3(ahead.x, ahead.y + 1.1, ahead.z);
+      const CM = [[6.5, 2.7, 14, 1.1], [13, 5.5, 22, 0.6], [3.2, 1.9, 18, 1.4]][this.camMode || 0]; // proche, large, épaule
+      const d = focus.shown, back = this.at(d - CM[0]), ahead = this.at(d + CM[2]);
+      const tp = new THREE.Vector3(back.x, Math.max(back.y, this.at(d).y) + CM[1], back.z), tl = new THREE.Vector3(ahead.x, ahead.y + CM[3], ahead.z);
       if (!this.camInit) { this.camPos.copy(tp); this.camLook.copy(tl); this.camInit = true; }
       this.camPos.lerp(tp, Math.min(1, dt * 3)); this.camLook.lerp(tl, Math.min(1, dt * 3));
       this.camera.position.copy(this.camPos); this.camera.lookAt(this.camLook);
