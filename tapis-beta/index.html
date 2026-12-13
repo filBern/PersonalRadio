@@ -1525,6 +1525,28 @@ function wkSplitsHTML(pts, T, D) {
   const best = out.filter(r => r.len > U * 0.9).reduce((m, r) => !m || r.dt < m.dt ? r : m, null);
   return `<details class="endNote"><summary style="color:var(--tx)">Temps de passage par ${uD()} (${out.length})</summary><table class="stand">${out.map((r, k) => `<tr${r === best ? ' style="color:var(--acc)"' : ''}><td>${r.len < U * 0.9 ? '+' + fmt1(toDisp(r.len / 1000)) : k + 1}</td><td>${pace(r)} /${uD()}</td><td>D+ ${Math.round(r.dp)} m</td></tr>`).join('')}</table></details>`;
 }
+// détail d'une séance passée : vitesse et relief au fil du temps, temps de passage
+function showSessionDetail(date) {
+  const x = store.get('history', []).find(y => y.date === date), pts = store.get('tracks', {})[date]; if (!x || !pts || pts.length < 3) return;
+  const W = 600, H = 150, T = Math.max(1, pts[pts.length - 1][0]);
+  const sp = []; for (let k = 1; k < pts.length; k++) { const dt = pts[k][0] - pts[k - 1][0]; if (dt > 0) sp.push([pts[k][0], (pts[k][1] - pts[k - 1][1]) / dt * 3.6]); }
+  // lissage sur ~30 s
+  const sm = sp.map((p, k) => { const a = sp.slice(Math.max(0, k - 1), k + 2); return [p[0], a.reduce((s, q) => s + q[1], 0) / a.length]; });
+  const vmax = Math.max(4, ...sm.map(p => p[1])) * 1.08, alts = pts.map(p => p[2]), lo = Math.min(...alts), hi = Math.max(lo + 20, ...alts);
+  const X = t => (t / T * W).toFixed(1), Ys = v => (H - 4 - v / vmax * (H - 14)).toFixed(1), Ya = a => (H - 2 - (a - lo) / (hi - lo) * (H * 0.55)).toFixed(1);
+  const area = `0,${H} ` + pts.map(p => X(p[0]) + ',' + Ya(p[2])).join(' ') + ` ${W},${H}`, line = sm.map(p => X(p[0]) + ',' + Ys(p[1])).join(' ');
+  const hrs = pts.filter(p => p[3] > 0), hmax = hrs.length ? Math.max(...hrs.map(p => p[3])) : 0, hmin = hrs.length ? Math.min(...hrs.map(p => p[3])) : 0;
+  const hrLineS = hrs.length > 2 ? `<polyline points="${hrs.map(p => X(p[0]) + ',' + (H - 4 - (p[3] - hmin + 5) / (hmax - hmin + 10) * (H - 14)).toFixed(1)).join(' ')}" fill="none" stroke="#ff6b6b" stroke-width="1.5" stroke-opacity=".8" vector-effect="non-scaling-stroke"/>` : '';
+  $('endBox').innerHTML = `<h3>${esc(x.name)}</h3><div class="endSub">${new Date(x.date).toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+    <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${fmt1(toDisp(x.km))}</b><span>${uD()}</span></div><div class="kpi"><b>${fmtTime(x.sec)}</b><span>Durée</span></div><div class="kpi"><b>${x.dplus || 0}</b><span>D+ (m)</span></div></div>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:150px;margin-top:12px;background:#14171a;border-radius:12px"><polygon points="${area}" fill="#5ea88340"/><polyline points="${line}" fill="none" stroke="#3ddc84" stroke-width="2" vector-effect="non-scaling-stroke"/>${hrLineS}</svg>
+    <div class="stats" style="font-size:12px;margin-top:4px"><span style="color:#3ddc84">━</span> vitesse (max ${fmt1(toDisp(Math.max(...sm.map(p => p[1]))))} ${uS()}) · <span style="color:#5ea883">▇</span> relief${hrs.length > 2 ? ` · <span style="color:#ff6b6b">━</span> pouls (${hmin}–${hmax})` : ''}</div>
+    ${wkSplitsHTML(pts, x.sec, x.km * 1000)}
+    <div class="row" style="margin-top:14px"><button id="detTcx">⇪ Exporter (TCX)</button><button class="primary" id="endClose">Fermer</button></div>`;
+  $('endSheet').classList.remove('hide');
+  $('endClose').onclick = () => $('endSheet').classList.add('hide');
+  $('detTcx').onclick = () => shareFile(tcxOf(x), 'tapis-' + dayKey(x.date) + '.tcx', 'application/vnd.garmin.tcx+xml');
+}
 function recordsOf(h) {
   const r = { km: null, dplus: null, sec: null };
   for (const x of h) { if (!r.km || x.km > r.km.km) r.km = x; if (!r.dplus || x.dplus > r.dplus.dplus) r.dplus = x; if (!r.sec || x.sec > r.sec.sec) r.sec = x; }
@@ -1562,9 +1584,10 @@ function renderHist() {
   <h2>Tes records</h2>
   <div class="card">${[['Plus longue distance', r.km, x => fmt1(toDisp(x.km)) + ' ' + uD()], ['Plus long effort', r.sec, x => fmtTime(x.sec)], ['Plus gros D+', r.dplus, x => x.dplus + ' m']].map(([l, x, f]) => x ? `<div class="hrow"><div class="t"><b>${l}</b><span>${esc(x.name)} · ${dshort(x.date)}</span></div><div class="r" style="color:var(--tx);font-weight:650">${f(x)}</div></div>` : '').join('')}</div>
   <h2>Dernières séances</h2>
-  <div class="card">${h.slice(0, 30).map(x => `<div class="hrow"><div class="t"><b>${esc(x.name)}</b><span>${new Date(x.date).toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short' })}${x.feel != null && FEEL[x.feel] ? ' · ' + FEEL[x.feel] : ''}</span></div><div class="r">${fmt1(toDisp(x.km))} ${uD()} · ${fmtTime(x.sec)}<br>${paceTxt(x.sec, x.km)} · D+ ${x.dplus} m</div><button class="x" data-tcx="${esc(x.date)}" aria-label="Exporter pour Strava" title="Exporter (TCX) pour Strava ou Garmin">${tks[x.date] ? '⇪<small>TCX</small>' : '⇪'}</button><button class="x" data-del="${esc(x.date)}" aria-label="Supprimer">✕</button></div>`).join('')}</div>
+  <div class="card">${h.slice(0, 30).map(x => `<div class="hrow"><div class="t" ${tks[x.date] ? `data-det="${esc(x.date)}" role="button" style="cursor:pointer"` : ''}><b>${esc(x.name)}</b><span>${new Date(x.date).toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short' })}${x.feel != null && FEEL[x.feel] ? ' · ' + FEEL[x.feel] : ''}${tks[x.date] ? ' · <span style="color:var(--blue)">détails ›</span>' : ''}</span></div><div class="r">${fmt1(toDisp(x.km))} ${uD()} · ${fmtTime(x.sec)}<br>${paceTxt(x.sec, x.km)} · D+ ${x.dplus} m</div><button class="x" data-tcx="${esc(x.date)}" aria-label="Exporter pour Strava" title="Exporter (TCX) pour Strava ou Garmin">${tks[x.date] ? '⇪<small>TCX</small>' : '⇪'}</button><button class="x" data-del="${esc(x.date)}" aria-label="Supprimer">✕</button></div>`).join('')}</div>
   <div class="row" style="margin-top:10px"><button id="btnCSV">Exporter le journal (CSV)</button></div>
   <p class="hint">⇪ crée un fichier TCX de la séance (durée, distance, relief et pouls si la ceinture était connectée) à importer dans Strava (Téléverser une activité › Fichier) ou Garmin Connect. Le tracé détaillé est gardé pour tes 25 dernières séances.</p>`;
+  el.querySelectorAll('[data-det]').forEach(b => b.onclick = () => safe(() => showSessionDetail(b.dataset.det)));
   $('btnCSV').onclick = () => shareFile(histCSV(store.get('history', [])), 'journal-tapis-' + dayKey(new Date()) + '.csv', 'text/csv');
   el.querySelectorAll('button[data-tcx]').forEach(b => b.onclick = () => { const x = store.get('history', []).find(y => y.date === b.dataset.tcx); if (!x) return; shareFile(tcxOf(x), 'tapis-' + dayKey(x.date) + '-' + x.name.replace(/[^\w\u00C0-\u017F-]+/g, '_').slice(0, 40) + '.tcx', 'application/vnd.garmin.tcx+xml'); });
   el.querySelectorAll('button[data-del]').forEach(b => b.onclick = () => {
