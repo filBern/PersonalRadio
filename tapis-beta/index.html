@@ -176,7 +176,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
 .segnow .big.soon{color:var(--inc)}
 #edRows input.nm{font-size:14px;padding:6px 8px;color:#cfd5db}
 #edRows tr.nmr td{padding-top:0;border-bottom:1px solid var(--line);padding-bottom:8px}
-.hrow .x{background:none;color:var(--mut);padding:2px 6px;min-width:40px;min-height:40px;font-size:13px;align-self:center}
+.hrow .x{background:none;color:var(--mut);padding:2px 6px;min-width:40px;min-height:40px;font-size:13px;align-self:center}.hrow .x small{display:block;font-size:9px}.hrow .x+.x{margin-left:-8px}
 @media (min-width:640px) and (orientation:landscape) and (max-height:540px){
   body.focus main{padding-top:4px;padding-bottom:8px}body.focus header{margin:0 2px 6px}body.focus h1{font-size:17px}
   body.focus #live .card{padding:10px}body.focus #live .metrics{gap:8px}
@@ -1433,6 +1433,50 @@ function showEndSheet(w, res, prev) {
   $('endClose').onclick = () => $('endSheet').classList.add('hide');
   $('endHist').onclick = () => { $('endSheet').classList.add('hide'); document.querySelector('#tabs button[data-t=hist]').click(); $('tabs').scrollIntoView({ behavior: 'smooth' }); };
 }
+/* ---------- Trace des séances (un point aux 10 s) pour l'export Strava (TCX) ---------- */
+const REC = { pts: [], lastT: -99 };
+function recStart() { REC.pts = []; REC.lastT = -99; }
+function recTick(t, dm, alt) {
+  if (t - REC.lastT < 10 && REC.pts.length) return; REC.lastT = t;
+  let hr = 0; try { hr = hrNow() || 0; } catch (e) {}
+  REC.pts.push([Math.round(t), Math.round(dm), Math.round(alt * 10) / 10, hr]);
+  if (REC.pts.length > 3000) REC.pts = REC.pts.filter((p, k) => k % 2 === 0); // très longue sortie : on garde un point sur deux
+}
+function recSave(date, t, dm, alt) {
+  if (isDemo() || !date || REC.pts.length < 2) return;
+  recTick(t + 10, dm, alt); REC.pts[REC.pts.length - 1][0] = Math.round(t);
+  const tr = store.get('tracks', {}); tr[date] = REC.pts; REC.pts = [];
+  const keys = Object.keys(tr).sort(); while (keys.length > 25) delete tr[keys.shift()]; // les 25 dernières traces
+  store.set('tracks', tr);
+}
+function tcxOf(x) {
+  const sec = Math.max(1, x.sec || 0), start = Date.parse(x.date) - sec * 1000, D = (x.km || 0) * 1000;
+  const raw = store.get('tracks', {})[x.date];
+  const pts = raw && raw.length >= 2 ? raw : [[0, 0, 0, 0], [sec, Math.round(D), x.dplus || 0, x.hr || 0]];
+  const iso = ms => new Date(ms).toISOString().replace(/\.\d+Z$/, 'Z'), hrs = pts.map(p => p[3]).filter(v => v > 0);
+  const hrEl = v => `<HeartRateBpm><Value>${Math.round(v)}</Value></HeartRateBpm>`;
+  const avgHr = x.hr || (hrs.length ? hrs.reduce((a, b) => a + b, 0) / hrs.length : 0);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">
+<Activities><Activity Sport="Running"><Id>${iso(start)}</Id><Lap StartTime="${iso(start)}"><TotalTimeSeconds>${sec}</TotalTimeSeconds><DistanceMeters>${D.toFixed(1)}</DistanceMeters><Calories>0</Calories>${avgHr ? '<AverageHeartRateBpm><Value>' + Math.round(avgHr) + '</Value></AverageHeartRateBpm>' + (hrs.length ? '<MaximumHeartRateBpm><Value>' + Math.max(...hrs) + '</Value></MaximumHeartRateBpm>' : '') : ''}<Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>
+${pts.map(p => `<Trackpoint><Time>${iso(start + p[0] * 1000)}</Time><AltitudeMeters>${(+p[2]).toFixed(1)}</AltitudeMeters><DistanceMeters>${(+p[1]).toFixed(1)}</DistanceMeters>${p[3] > 0 ? hrEl(p[3]) : ''}</Trackpoint>`).join('\n')}
+</Track></Lap><Notes>${esc(x.name)} (tapis)</Notes></Activity></Activities></TrainingCenterDatabase>`;
+}
+async function shareFile(txt, name, mime) {
+  try {
+    const file = new File([txt], name, { type: mime });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: mime })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('Fichier créé : ' + name);
+}
+function histCSV(h) {
+  const n = v => v == null ? '' : String(v).replace('.', ','), q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const rows = [['Date', 'Heure', 'Séance', 'Durée', 'Secondes', 'Distance (km)', 'Allure (min/km)', 'D+ (m)', 'FC moy.', 'Ressenti'].map(q).join(';')];
+  for (const x of h) { const d = new Date(x.date), p = x.km > 0.05 ? x.sec / x.km : 0;
+    rows.push([q(dayKey(d)), q(d.toTimeString().slice(0, 5)), q(x.name), q(fmtTime(x.sec)), x.sec, n(x.km), q(p ? Math.floor(p / 60) + ':' + String(Math.round(p % 60)).padStart(2, '0') : ''), x.dplus ?? '', x.hr ?? '', q(x.feel != null ? FEEL[x.feel] || '' : '')].join(';')); }
+  return '\ufeff' + rows.join('\r\n');
+}
 function recordsOf(h) {
   const r = { km: null, dplus: null, sec: null };
   for (const x of h) { if (!r.km || x.km > r.km.km) r.km = x; if (!r.dplus || x.dplus > r.dplus.dplus) r.dplus = x; if (!r.sec || x.sec > r.sec.sec) r.sec = x; }
@@ -1446,14 +1490,18 @@ function renderHist() {
   for (const x of h) { const m = dayKey(mondayOf(x.date)); const w = weeks.find(w => dayKey(w.a) === m); if (w) { w.km += x.km || 0; w.n++; } }
   const mx = Math.max(1, ...weeks.map(w => w.km)), cur = weeks[7], r = recordsOf(h);
   let planVol = 0; try { const wi = PLAN && todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS ? PLAN.weekInfo(todayWK.w) : null; planVol = wi ? wi.vol : 0; } catch (e) {}
-  const dshort = d => new Date(d).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' });
+  const dshort = d => new Date(d).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' }), tks = store.get('tracks', {});
   el.innerHTML = `<div class="card"><div class="kpis"><div class="kpi"><b>${fmt1(toDisp(cur.km))}</b><span>${uD()} cette semaine${planVol ? ' sur ' + fmt1(toDisp(planVol)).replace(/\.0$/, '') + ' prévus' : ''}</span></div><div class="kpi"><b>${st.days}</b><span>jour${st.days > 1 ? 's' : ''} de suite</span></div><div class="kpi"><b>${st.weeks}</b><span>semaine${st.weeks > 1 ? 's' : ''} active${st.weeks > 1 ? 's' : ''}</span></div></div></div>
   <h2>Distance par semaine (${uD()})</h2>
   <div class="card"><div class="wbars">${weeks.map((w, k) => `<div class="${k === 7 ? 'cur' : ''}"><em>${w.km ? fmt1(toDisp(w.km)) : ''}</em><i style="height:${Math.round(100 * w.km / mx)}%"></i><span>${w.a.getDate() + '/' + (w.a.getMonth() + 1)}</span></div>`).join('')}</div></div>
   <h2>Tes records</h2>
   <div class="card">${[['Plus longue distance', r.km, x => fmt1(toDisp(x.km)) + ' ' + uD()], ['Plus long effort', r.sec, x => fmtTime(x.sec)], ['Plus gros D+', r.dplus, x => x.dplus + ' m']].map(([l, x, f]) => x ? `<div class="hrow"><div class="t"><b>${l}</b><span>${esc(x.name)} · ${dshort(x.date)}</span></div><div class="r" style="color:var(--tx);font-weight:650">${f(x)}</div></div>` : '').join('')}</div>
   <h2>Dernières séances</h2>
-  <div class="card">${h.slice(0, 30).map(x => `<div class="hrow"><div class="t"><b>${esc(x.name)}</b><span>${new Date(x.date).toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short' })}${x.feel != null && FEEL[x.feel] ? ' · ' + FEEL[x.feel] : ''}</span></div><div class="r">${fmt1(toDisp(x.km))} ${uD()} · ${fmtTime(x.sec)}<br>${paceTxt(x.sec, x.km)} · D+ ${x.dplus} m</div><button class="x" data-del="${esc(x.date)}" aria-label="Supprimer">✕</button></div>`).join('')}</div>`;
+  <div class="card">${h.slice(0, 30).map(x => `<div class="hrow"><div class="t"><b>${esc(x.name)}</b><span>${new Date(x.date).toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short' })}${x.feel != null && FEEL[x.feel] ? ' · ' + FEEL[x.feel] : ''}</span></div><div class="r">${fmt1(toDisp(x.km))} ${uD()} · ${fmtTime(x.sec)}<br>${paceTxt(x.sec, x.km)} · D+ ${x.dplus} m</div><button class="x" data-tcx="${esc(x.date)}" aria-label="Exporter pour Strava" title="Exporter (TCX) pour Strava ou Garmin">${tks[x.date] ? '⇪<small>TCX</small>' : '⇪'}</button><button class="x" data-del="${esc(x.date)}" aria-label="Supprimer">✕</button></div>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><button id="btnCSV">Exporter le journal (CSV)</button></div>
+  <p class="hint">⇪ crée un fichier TCX de la séance (durée, distance, relief et pouls si la ceinture était connectée) à importer dans Strava (Téléverser une activité › Fichier) ou Garmin Connect. Le tracé détaillé est gardé pour tes 25 dernières séances.</p>`;
+  $('btnCSV').onclick = () => shareFile(histCSV(store.get('history', [])), 'journal-tapis-' + dayKey(new Date()) + '.csv', 'text/csv');
+  el.querySelectorAll('button[data-tcx]').forEach(b => b.onclick = () => { const x = store.get('history', []).find(y => y.date === b.dataset.tcx); if (!x) return; shareFile(tcxOf(x), 'tapis-' + dayKey(x.date) + '-' + x.name.replace(/[^\w\u00C0-\u017F-]+/g, '_').slice(0, 40) + '.tcx', 'application/vnd.garmin.tcx+xml'); });
   el.querySelectorAll('button[data-del]').forEach(b => b.onclick = () => {
     const hh = store.get('history', []), k = hh.findIndex(x => x.date === b.dataset.del); if (k < 0) return;
     if (!confirm('Retirer « ' + hh[k].name + ' » du journal ?')) return;
@@ -1835,7 +1883,7 @@ async function startWorkout(w) {
   HR.sum = 0; HR.n = 0; HR.max = 0;
   if (!ctl.ready || run.w) return;
   Object.assign(run, { w, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, adjS: 0, adjI: 0, cd: -1, kmSaid: 0, kmT: 0, waterSaid: 0, unfocus: false, halfSaid: false, fiveSaid: false });
-  Voice.unlock(); partial = null; showPartial();
+  Voice.unlock(); partial = null; showPartial(); recStart();
   wake(true); render(); renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
   queue.push(async () => { toast('Démarrage du tapis… tiens-toi prêt.'); await startBelt(); const s = curSeg(); await setTarget(segSpeed(s), segInc(s)); lastT = performance.now(); run.wasRunning = true; safe(() => Voice.ok() && Voice.say(segSpeech(s, true))); });
@@ -1854,6 +1902,7 @@ function endWorkout(ok) {
       if (w.id && /^(tq|gp)-/.test(w.id)) { done[w.id] = new Date().toISOString(); store.set('done', done); }
       res.date = new Date().toISOString();
       h.unshift({ date: res.date, id: w.id || null, name: w.name, sec: res.sec, km: res.km, dplus: res.dplus, hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('history', h.slice(0, 300));
+      safe(() => recSave(res.date, run.total, run.dist * 1000, run.dplus));
       safe(afterActivity);
     }
     toast('Bravo ! « ' + w.name + ' » terminé : ' + fmt1(toDisp(run.dist)) + ' ' + uD() + ', D+ ' + Math.round(run.dplus) + ' m.', 7000);
@@ -1871,7 +1920,7 @@ function tick() {
   if (run.w) {
     const running = ctl.mode === 2 && ctl.owned;
     if (running && !run.paused) {
-      run.segT += dt; run.total += dt;
+      run.segT += dt; run.total += dt; safe(() => recTick(run.total, run.dist * 1000, run.dplus));
       let changed = false;
       while (run.w && run.segT >= curSeg().d) {
         run.segT -= curSeg().d; run.idx++; changed = true;
@@ -1951,7 +2000,7 @@ let partial = null;
 function showPartial() {
   const b = $('partialBox'); if (!partial || run.w) { b.classList.add('hide'); return; }
   b.className = 'endNote'; b.innerHTML = `Séance arrêtée : ${fmtTime(partial.sec)} · ${fmt1(toDisp(partial.km))} ${uD()} · D+ ${partial.dplus} m.<div class="row" style="margin-top:8px"><button id="pSave">Garder au journal</button><button id="pDrop">Non merci</button></div>`;
-  $('pSave').onclick = () => { const h = store.get('history', []); h.unshift(partial); store.set('history', h.slice(0, 300)); partial = null; showPartial(); toast('Séance partielle ajoutée au journal.'); };
+  $('pSave').onclick = () => { const h = store.get('history', []); h.unshift(partial); store.set('history', h.slice(0, 300)); safe(() => recSave(partial.date, partial.sec, partial.km * 1000, partial.dplus)); partial = null; showPartial(); toast('Séance partielle ajoutée au journal.'); };
   $('pDrop').onclick = () => { partial = null; showPartial(); };
 }
 $('btnStop').onclick = () => { try { partial = run.w && run.total >= 120 && !isDemo() ? { date: new Date().toISOString(), id: run.w.id || null, name: run.w.name + (run.w.id === 'p-free' ? '' : ' (partielle)'), sec: Math.round(run.total), km: +run.dist.toFixed(2), dplus: Math.round(run.dplus) } : null; } catch (e) { partial = null; } if (run.w) { run.w = null; run.paused = false; wake(false); toast('Entraînement arrêté.'); } queue.length = 0; queue.push(() => stopBelt(false)); render(); renderAll(); try { clearResume(); showPartial(); } catch (e) {} };
@@ -2157,7 +2206,7 @@ async function startRace(o) {
   if (run.w || race.active) return toast('Une séance est déjà en cours.');
   const ghost = o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
   Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null });
-  Voice.unlock(); HR.sum = 0; HR.n = 0; HR.max = 0; hrReset();
+  Voice.unlock(); HR.sum = 0; HR.n = 0; HR.max = 0; hrReset(); safe(recStart);
   if (AP.on) race.setS = race.apMode === 'race' ? Math.round(clampS(apSpeed('race', Race.gradeAt(o.course, 8), true, o.course.D, 0) * (race.goal === 'finish' ? 0.9 : 0.99)) * 10) / 10 : apSpeed(race.apMode, Race.gradeAt(o.course, 8));
   const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: 'Ton record', ghost: true, lane: 0.25 }] : [])];
   if (!await openArena(o.course, runners, 'me', 'race')) { race.active = false; return; }
@@ -2201,6 +2250,7 @@ function raceTick(dt) {
     if (moving) {
       const sdt = dt * XRATE, v = ctl.speed || 0, d0 = race.d, t0 = race.t;
       race.t += sdt; race.v = v; const dd = v / 3.6 * sdt; race.d += dd; race.dplus += dd * Math.max(0, ctl.incline) / 100;
+      safe(() => recTick(race.t, Math.min(race.d, race.course.D), Race.elevAt(race.course, race.d)));
       // pas d'une seconde au plus pour les CPU (utile après un retour d'arrière-plan)
       for (let tt = t0; tt < race.t - 1e-6; tt += 1) Race.stepCPUs(race.cpus, race.course, maxI(), tt, Math.min(1, race.t - tt));
       safe(() => pacerTick(sdt));
@@ -2334,7 +2384,8 @@ function finishRace() {
   if (race.o.kind === 'league') { league.results.push({ eventId: race.o.event.id, date: new Date().toISOString(), rows }); store.set('league', league); }
   if (race.o.kind === 'session' && race.o.sessionId) { done[race.o.sessionId] = new Date().toISOString(); store.set('done', done); }
   raceHist.unshift({ date: new Date().toISOString(), title: race.o.title, kind: race.o.kind, km: +(race.course.D / 1000).toFixed(1), time: Math.round(myTime), rank: race.o.kind === 'pacer' ? null : me.rank, of: rows.length, dplus: Math.round(race.dplus), beat: rows.filter(r => r.id !== 'me' && (!r.rank || (me.rank && r.rank > me.rank))).map(r => r.id), lost: rows.filter(r => r.id !== 'me' && r.rank && (!me.rank || r.rank < me.rank)).map(r => r.id), hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('raceHistory', raceHist.slice(0, 100));
-  const h = store.get('history', []); h.unshift({ date: new Date().toISOString(), name: race.o.title, sec: Math.round(myTime), km: +(race.course.D / 1000).toFixed(2), dplus: Math.round(race.dplus) }); store.set('history', h.slice(0, 300));
+  const h = store.get('history', []), hd = new Date().toISOString(); h.unshift({ date: hd, name: race.o.title, sec: Math.round(myTime), km: +(race.course.D / 1000).toFixed(2), dplus: Math.round(race.dplus), hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('history', h.slice(0, 300));
+  safe(() => recSave(hd, myTime, race.course.D, Race.elevAt(race.course, race.course.D)));
   }
   // écran de résultats
   const lines = rows.map(r => `<tr class="${r.id === 'me' ? 'me' : ''}"><td>${r.rank || '–'}</td><td><i style="background:${r.id === 'me' ? '#ff8a3d' : r.color}"></i>${esc(r.name)}${r.arch ? ` <small>${esc(r.arch)}</small>` : ''}</td><td>${r.time != null ? fmtTime(r.time) : 'abandon'}</td>${race.o.kind === 'league' ? `<td>${r.pts ? '+' + r.pts : ''}</td>` : ''}</tr>`).join('');
