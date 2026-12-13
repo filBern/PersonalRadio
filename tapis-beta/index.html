@@ -3061,10 +3061,19 @@ function predictTime(rk, rating) {
   return predCache[rk] * 10 / Math.max(3, rating);
 }
 const fmtHM = s => { s = Math.round(s / 60); return Math.floor(s / 60) + ' h ' + String(s % 60).padStart(2, '0'); };
+// plan de course au km pour le jour J (modèle du peloton, pentes réelles, à ton niveau actuel)
+function racePlanHTML(rk, rating) {
+  const c = Race.courseFromRoute(Program.ROUTES[rk], rk), r = Race.makeCPU({ id: 'ref', name: 'ref', arch: 'regulier' }, rating, 1); r.a = { ...Race.ARCH.regulier, noise: 0 };
+  const cross = []; let t = 0, nextK = 1000;
+  while (r.time == null && t < 6 * 3600) { const d0 = r.d; Race.stepCPUs([r], c, 25, t, 1); while (nextK <= Math.min(r.d, c.D) + 1e-6) { cross.push(t + (nextK - d0) / Math.max(0.1, r.d - d0)); nextK += 1000; } t += 1; }
+  if (r.time != null && c.D - (cross.length * 1000) > 50) cross.push(r.time);
+  const rows = cross.map((T, k) => { const a = k * 1000, b = Math.min(c.D, a + 1000), up = Math.max(0, Race.elevAt(c, b) - Race.elevAt(c, a)), down = Math.max(0, Race.elevAt(c, a) - Race.elevAt(c, b)); let dp = 0; for (let x = a; x < b; x += 20) { const g = Race.gradeAt(c, x); if (g > 0) dp += Math.min(20, b - x) * g / 100; } return { k, T, dt: T - (k ? cross[k - 1] : 0), len: b - a, dp }; });
+  return `<details style="margin-top:6px"><summary style="font-size:14px">Plan de course au km</summary><table class="stand">${rows.map(x => `<tr><td>${x.len < 990 ? fmt1(x.k + x.len / 1000) : x.k + 1} km</td><td>${Math.floor(x.dt / (x.len / 1000) / 60)}:${String(Math.round(x.dt / (x.len / 1000) % 60)).padStart(2, '0')} /km${x.dp >= 15 ? ` <small>D+ ${Math.round(x.dp)} m</small>` : ''}</td><td>${fmtTime(x.T)}</td></tr>`).join('')}</table><div class="stats" style="font-size:12px">Allure par km et temps de passage cumulé, à effort régulier. Pars un peu en dedans : les côtes coûtent cher.</div></details>`;
+}
 function goalPredHTML() {
   if (!(typeof PLAN !== 'undefined' && PLAN && PLAN.kind === 'tq')) return '';
   const now = predictTime('duchesnay', getRating()), rh = store.get('ratingHist', []), first = rh.length > 1 ? predictTime('duchesnay', rh[0].v) : null;
-  return `<div class="hrow" style="margin-top:10px;border-top:1px solid var(--line)"><div style="font-size:24px">🏁</div><div class="t"><b>Coureur des Bois 18 km : ${fmtHM(now)}</b><span>Temps estimé le jour de la course, à ton niveau actuel (relief réel, ${Program.ROUTES.duchesnay.dplus} m D+)${first && Math.abs(first - now) >= 30 ? ' · ' + (now < first ? '−' : '+') + fmtDur(Math.abs(first - now)) + ' depuis ta première course' : ''}.</span></div></div>`;
+  return `<div class="hrow" style="margin-top:10px;border-top:1px solid var(--line)"><div style="font-size:24px">🏁</div><div class="t"><b>Coureur des Bois 18 km : ${fmtHM(now)}</b><span>Temps estimé le jour de la course, à ton niveau actuel (relief réel, ${Program.ROUTES.duchesnay.dplus} m D+)${first && Math.abs(first - now) >= 30 ? ' · ' + (now < first ? '−' : '+') + fmtDur(Math.abs(first - now)) + ' depuis ta première course' : ''}.</span>${safe2(() => racePlanHTML('duchesnay', getRating()))}</div></div>`;
 }
 
 /* ---------- Fin de saison : podium, prix et palmarès ---------- */
