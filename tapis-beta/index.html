@@ -647,6 +647,8 @@ const Program = (() => {
       russes: (R, n) => { const o = []; for (let k = 0; k < n; k++) o.push(k % 2 ? [0.12 + R() * 0.2, Math.round(R() * 2)] : [0.15 + R() * 0.25, 6 + Math.round(R() * 4)]); return o; },
       escalier: (R, n) => { const o = []; while (o.length < n) { for (const g of [2, 4, 6, 8, 10]) o.push([0.12 + R() * 0.12, g]); o.push([0.3 + R() * 0.2, 0]); } return o.slice(0, n); },
       pyramide: (R, n) => { const o = []; while (o.length < n) { for (const g of [3, 6, 9, 6, 3]) o.push([0.15 + R() * 0.15, g]); o.push([0.25 + R() * 0.2, 1]); } return o.slice(0, n); },
+      longue: (R, n) => { const o = []; for (let k = 0; k < n; k++) o.push(k % 2 ? [0.15 + R() * 0.15, Math.round(R() * 2)] : [0.5 + R() * 0.4, 5 + Math.round(R() * 3)]); return o; },
+      fartlek: (R, n) => { const o = []; for (let k = 0; k < n; k++) o.push(k % 2 ? [0.06 + R() * 0.05, 9 + Math.round(R())] : [0.2 + R() * 0.25, Math.round(R() * 2)]); return o; },
       mixte: (R, n) => { const o = []; let g = 2; for (let k = 0; k < n; k++) { let ng; do ng = Math.round(R() * 10); while (Math.abs(ng - g) < 3); g = ng; o.push([(g >= 8 ? 0.1 : 0.15) + R() * (g >= 8 ? 0.2 : 0.35), g]); } return o; }
     };
     const FICT = [
@@ -659,7 +661,12 @@ const Program = (() => {
       ['f_dragon', 'Le Dos du Dragon', 10, 67, ['mixte', 'escalier', 'russes']],
       ['f_cent', 'Grand Tour des Cent Côtes', 12, 78, ['roulant', 'russes', 'escalier', 'mixte', 'pyramide']],
       ['f_ultra', 'Ultra-bosses de la Vallée Perdue', 15, 89, ['mixte', 'roulant', 'russes', 'pyramide']],
-      ['f_demi', 'Demi des Mille Côtes', 21.1, 91, ['roulant', 'mixte', 'russes', 'escalier', 'roulant', 'pyramide']]
+      ['f_demi', 'Demi des Mille Côtes', 21.1, 91, ['roulant', 'mixte', 'russes', 'escalier', 'roulant', 'pyramide']],
+      // ajoutés en décembre 2026 (préfixe g_ : hors du défi de la semaine pour ne pas le changer en cours de route)
+      ['g_lucioles', 'La Boucle des Lucioles', 4, 104, ['russes', 'fartlek']],
+      ['g_coups', 'Les Raidillons de Saint-Pothier', 5, 102, ['fartlek', 'roulant']],
+      ['g_orignal', 'La Montée du Mont-Orignal', 6, 101, ['longue', 'roulant']],
+      ['g_sommets', 'Marathon des Sept Sommets', 42.2, 105, ['longue', 'roulant', 'mixte', 'fartlek', 'russes']]
     ];
     for (const [key, name, km, seed, styles] of FICT) {
       const R = rng(seed); let secs = [[0.3, 0]];
@@ -2946,7 +2953,7 @@ function badgeList() {
 /* ---------- Défi de la semaine ---------- */
 const mondayKey = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
 function weekChallenge() {
-  const wk = mondayKey(new Date()), hv = Race.hash(wk) % 6, rkeys = Object.keys(Program.ROUTES).filter(k => Program.ROUTES[k].km <= 30);
+  const wk = mondayKey(new Date()), hv = Race.hash(wk) % 6, rkeys = Object.keys(Program.ROUTES).filter(k => Program.ROUTES[k].km <= 30 && !k.startsWith('g_'));
   const since = Date.parse(wk + 'T00:00'), h = store.get('history', []).filter(x => Date.parse(x.date) >= since), rh = store.get('raceHistory', []).filter(x => Date.parse(x.date) >= since);
   const lad = Race.ladder(getRating()), me = lad.findIndex(x => x.me), rival = lad[Math.max(0, me - 1)];
   const route = Program.ROUTES[rkeys[Race.hash(wk + 'r') % rkeys.length]];
@@ -3231,6 +3238,7 @@ const NEWS_V = '2026-12-13';
 const NEWS = [
   ['⛰', 'Relief à venir en course', 'En bas de l\'écran : « Côte de 8 % dans 200 m », ce qui reste de la pente actuelle, et une annonce vocale avant les grosses côtes. Le profil est coloré selon la pente.'],
   ['⏱', 'Montée chronométrée', 'Chaque course a sa plus grosse côte chronométrée (bande jaune sur le profil). Ton temps, ton rang et ton record de montée sont au bilan.'],
+  ['🗺', 'Quatre nouveaux parcours', 'La Boucle des Lucioles (4 km), Les Raidillons de Saint-Pothier (5 km, petits murs à 10 %), La Montée du Mont-Orignal (6 km de longues côtes) et le Marathon des Sept Sommets (42,2 km).'],
   ['✂', 'Format élimination', 'Course libre › Format : à chaque trait rouge, le dernier saute. Tu continues jusqu\'à l\'arrivée même si tu es éliminé.'],
   ['📊', 'Temps de passage', 'Au bilan d\'une course : chaque km avec l\'allure, la pente moyenne et l\'écart avec ton record.'],
   ['⚔', 'Rivalités', 'Ton bilan victoires–défaites contre chaque coureur du peloton, ta bête noire, et un peloton « Mes rivaux » en course libre.'],
