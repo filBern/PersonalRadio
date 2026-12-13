@@ -2404,6 +2404,7 @@ const fmtM = m => isMph() ? (m >= 400 ? (m / 1609.344).toFixed(2) + ' mi' : Math
 const gTxt = g => Math.round(Math.min(g, 99)) + ' %';
 function aheadHTML(c, d) {
   const a = gradeAhead(c, d); if (!a) return '';
+  if (c.D - d <= 500) return `<span style="color:#3ddc84">🏁 Arrivée dans ${fmtM(c.D - d)}</span>${a.cur.g >= 2 ? ` · pente ${gTxt(Math.min(a.cur.g, maxI()))}` : ''}`;
   const cap = maxI(), parts = [];
   if (a.cur.g >= 2) parts.push(`Pente <span style="color:${gradeColor(a.cur.g)}">${gTxt(Math.min(a.cur.g, cap))}</span> encore ${fmtM(a.cur.len)}`);
   if (a.next) { const n = a.next; parts.push(n.g >= 2 ? `<span style="color:${gradeColor(n.g)}">▲ Côte de ${gTxt(Math.min(n.g, cap))}</span> dans ${fmtM(n.in)} <small>(${fmtM(n.len)})</small>` : n.g <= -1 ? `<span style="color:#7fd4ff">▼ Descente</span> dans ${fmtM(n.in)}` : `<span style="color:#cfd5db">▬ Replat</span> dans ${fmtM(n.in)}`); }
