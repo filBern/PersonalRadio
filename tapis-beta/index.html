@@ -1293,7 +1293,8 @@ function renderProgram() {
   const jx = safe2(() => { const g = q && q.goalDate ? new Date(q.goalDate + 'T12:00') : PLAN.dateOf(PLAN.WEEKS, 6), t = new Date(); t.setHours(12, 0, 0, 0);
     const n = Math.round((Date.UTC(g.getUTCFullYear(), g.getUTCMonth(), g.getUTCDate()) - Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
     return n > 0 ? `<em class="jx" title="Jours avant l'objectif">J-${n}</em>` : n === 0 ? '<em class="jx">C\'est le jour J !</em>' : ''; });
-  $('planHead').innerHTML = `<div><b>${esc(PLAN.title)} ${jx}</b><span>${esc(PROFILE.name)}${q && q.goalDate ? ' · objectif le ' + new Date(q.goalDate + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' }) : ''} · ${todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS ? 'semaine ' + todayWK.w + ' sur ' + PLAN.WEEKS : PLAN.WEEKS + ' semaines'}</span></div><button id="btnEditQ">Modifier</button>`;
+  const streakW = safe2(() => { let n = 0; for (let w = todayWK.w - 1; w >= 1; w--) { let nT = 0, nD = 0; for (let k = 0; k < 7; k++) { const x = PLAN.session(w, k); if (x && x.segs) { nT++; if (done[x.id]) nD++; } } if (!nT) continue; if (nD < nT) break; n++; } return n >= 2 ? ` · 🔥 ${n} semaines complètes d'affilée` : ''; });
+  $('planHead').innerHTML = `<div><b>${esc(PLAN.title)} ${jx}</b><span>${esc(PROFILE.name)}${q && q.goalDate ? ' · objectif le ' + new Date(q.goalDate + 'T12:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' }) : ''} · ${todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS ? 'semaine ' + todayWK.w + ' sur ' + PLAN.WEEKS : PLAN.WEEKS + ' semaines'}${streakW}</span></div><button id="btnEditQ">Modifier</button>`;
   $('btnEditQ').onclick = () => openQuest(PID);
   safe(renderPlanBars);
   const ph = PLAN.phaseOf(viewW), d0 = PLAN.dateOf(viewW, 0), d6 = PLAN.dateOf(viewW, 6), wd = PLAN.weekInfo(viewW);
