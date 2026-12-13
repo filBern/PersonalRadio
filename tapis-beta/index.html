@@ -1576,6 +1576,10 @@ async function poll() {
   if (!v) throw new Error('télémétrie illisible : ' + hex(fr));
   const prevMode = ctl.mode;
   ctl.mode = v[12]; ctl.target = v[0] / 100; ctl.actual = v[16] / 100; ctl.incline = FitPro.signedHundredths(v[1]);
+  // certaines consoles ne renvoient pas la vitesse réelle (0) pendant que la courroie tourne : on prend alors la vitesse demandée, comme QZ
+  const running = [2, 10, 11, 13].includes(ctl.mode);
+  ctl.speed = ctl.actual > 0 ? ctl.actual : (running ? ctl.target : 0);
+  if (running && ctl.actual === 0 && ctl.target > 0 && !ctl.noActualLogged) { ctl.noActualLogged = true; log('la console ne fournit pas la vitesse réelle : on utilise la vitesse demandée (' + ctl.target + ' km/h)'); }
   if (prevMode !== ctl.mode) log('mode console : ' + prevMode + ' → ' + ctl.mode);
 }
 function fail(msg) {
@@ -1757,7 +1761,7 @@ function tick() {
   const now = performance.now(), raw = (now - lastT) / 1000, dt = ctl.mode === 2 ? Math.min(raw, 4 * 3600) : Math.min(2, raw); lastT = now;
   if (raw > 3 && ctl.mode === 2) log('rattrapage de ' + Math.round(raw) + ' s');
   if (race.active) { raceTick(dt); render(); return; }
-  if (run.w && ctl.actual > 0) { const dk = ctl.actual * dt / 3600; run.dist += dk; run.dplus += dk * 10 * Math.max(0, ctl.incline); }
+  if (run.w && ctl.speed > 0) { const dk = ctl.speed * dt / 3600; run.dist += dk; run.dplus += dk * 10 * Math.max(0, ctl.incline); }
   if (run.w) {
     const running = ctl.mode === 2 && ctl.owned;
     if (running && !run.paused) {
@@ -1795,9 +1799,9 @@ function resumeWorkout() {
   render();
 }
 function render() {
-  $('vSpeed').textContent = fmt1(toDisp(ctl.actual || (ctl.mode === 2 ? ctl.target : 0)));
+  $('vSpeed').textContent = fmt1(toDisp(ctl.speed || 0));
   $('vInc').textContent = fmt1(ctl.incline);
-  { const v = ctl.actual || 0; $('vPace').textContent = v >= 3 ? '· ' + paceTxt(3600, v) : ''; }
+  { const v = ctl.speed || 0; $('vPace').textContent = v >= 3 ? '· ' + paceTxt(3600, v) : ''; }
   $('vTime').textContent = fmtTime(run.total);
   $('vDist').textContent = toDisp(run.dist).toFixed(2);
   $('vDplus').textContent = Math.round(run.dplus) + ' m';
@@ -1986,7 +1990,7 @@ function raceTick(dt) {
   } else if (race.state === 'run') {
     const moving = ctl.mode === 2 && ctl.owned && !race.paused;
     if (moving) {
-      const sdt = dt * XRATE, v = ctl.actual || 0, d0 = race.d, t0 = race.t;
+      const sdt = dt * XRATE, v = ctl.speed || 0, d0 = race.d, t0 = race.t;
       race.t += sdt; race.v = v; const dd = v / 3.6 * sdt; race.d += dd; race.dplus += dd * Math.max(0, ctl.incline) / 100;
       // pas d'une seconde au plus pour les CPU (utile après un retour d'arrière-plan)
       for (let tt = t0; tt < race.t - 1e-6; tt += 1) Race.stepCPUs(race.cpus, race.course, maxI(), tt, Math.min(1, race.t - tt));
@@ -2176,7 +2180,7 @@ function plannedDist(t) { // distance prévue par le plan après t secondes
 }
 function workout3DTick() {
   if (!w3.on || !arena.open) return;
-  const t = run.total, pd = plannedDist(t), v = ctl.actual || 0;
+  const t = run.total, pd = plannedDist(t), v = ctl.speed || 0;
   if (w3.track.length < Math.floor(t / 5) + 1) w3.track.push(Math.round(run.dist * 1000));
   const gd = w3.gtrack ? Race.ghostAt(w3.gtrack, t) : null;
   const md = w3.mates.map((m, k) => ({ id: m.id, d: Math.max(0, pd * (1 + m.f) + Math.sin(t / 23 + k * 2) * 4), v: curSeg() ? curSeg().s : 0 }));
@@ -2477,7 +2481,7 @@ function hrNow() { return HR.bpm && Date.now() - (HR.t || 0) < 10000 ? HR.bpm : 
 function hrReset() { Object.assign(HRG, { ema: 0, hiT: 0, loT: 0, cool: 0, adj: 0 }); }
 function hrSimTick(dt) { // en démo seulement, sans ceinture : pouls simulé pour essayer le régulateur
   if (!isDemo() || HR.dev) return;
-  const target = 62 + (ctl.actual || 0) * 8.5 + Math.max(0, ctl.incline) * 4;
+  const target = 62 + (ctl.speed || 0) * 8.5 + Math.max(0, ctl.incline) * 4;
   HR.sim = (HR.sim || 70) + (target - (HR.sim || 70)) * Math.min(1, dt / 25); HR.bpm = Math.round(HR.sim); HR.t = Date.now(); paintHR();
 }
 function hrGovern(dt, kind) {
