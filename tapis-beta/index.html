@@ -208,6 +208,17 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
 <div class="card" id="connectCard">
   <div class="row"><button class="primary" id="btnConnect">Connecter le tapis</button></div>
   <div class="row" style="margin-top:10px"><button id="btnDemo">Essayer en mode démo</button></div>
+  <div class="row" style="margin-top:10px"><button id="btnAudioOpen">Vieux tapis iFit : brancher par câble audio</button></div>
+  <div id="audioBox" class="hide" style="margin-top:10px">
+    <p class="hint" style="margin:0 0 8px">Pour les anciens tapis iFit avec une prise audio (sans Bluetooth). Branche un câble audio 3,5 mm de la sortie casque de l'iPad (adaptateur USB-C ou Lightning au besoin) à la prise iFit de la console. Mets le volume de l'iPad <b>au maximum</b> et désactive le mode silencieux. Sur la console, appuie sur le bouton <b>iFit</b>, puis sur <b>START</b> pour lancer la courroie.<br><b>Important :</b> le tapis ne renvoie rien à l'app, et l'app ne peut pas l'arrêter. Pour arrêter, utilise toujours <b>STOP</b> sur la console (ou la clé de sécurité).</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <label style="flex:1;min-width:140px">Code de vitesse<select id="chSp"><option value="mph10">mi/h × 10 (le plus courant)</option><option value="kmh10">km/h × 10</option></select></label>
+      <label style="flex:1;min-width:140px">Code d'inclinaison<select id="chInc"><option value="10">% × 10</option><option value="1">% × 1</option><option value="2">% × 2</option></select></label>
+    </div>
+    <p class="hint" style="margin:8px 0">Test : courroie en marche à vitesse lente, touche un bouton et regarde l'affichage de la console.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button id="chT1">Test : 5 km/h, 0 %</button><button id="chT2">Test : 6,5 km/h, 3 %</button><button id="chT3">Test : 4 km/h, 1 %</button></div>
+    <div class="row" style="margin-top:10px"><button class="primary" id="btnAudio">Utiliser le câble audio</button></div>
+  </div>
   <p id="bleHint" class="hint"></p>
 </div>
 
@@ -1586,6 +1597,59 @@ class DemoTransport {
   close() { clearInterval(this.timer); }
 }
 
+
+/* ---------------- Câble audio (vieux tapis iFit à « chirps ») ----------------
+   Les anciens tapis iFit (avant le Bluetooth) changent vitesse et inclinaison quand on joue dans leur prise audio
+   un signal codé : 3 octets (vitesse, inclinaison, somme), chaque octet = « 01 » + 8 bits du poids faible au fort,
+   un bit = 88 échantillons à 44,1 kHz (1 = 4 périodes d'un son à ~2 kHz, 0 = silence), trame jouée 2 fois.
+   La console ne répond rien : on simule une console FitPro (comme la démo) et on traduit chaque consigne en signal. */
+const Chirp = {
+  cfg() { const c = (typeof settings !== 'undefined' && settings.chirp) || {}; return { sp: c.sp || 'mph10', inc: c.inc || 10 }; },
+  bits(v) { let s = '01'; for (let i = 0; i < 8; i++) { s += (v & 1) ? '1' : '0'; v >>= 1; } return s; },
+  frame(x, y) { return this.bits(x) + this.bits(y) + this.bits((x + y) & 255); },
+  wav(x, y) {
+    const f = this.frame(x, y), seq = [];
+    for (let r = 0; r < 2; r++) { seq.push(...f); for (let k = 0; k < 18; k++) seq.push('0'); }
+    const pre = 2205, n = pre + seq.length * 88, d = new Uint8Array(44 + n), v = new DataView(d.buffer), w = (o, s) => [...s].forEach((ch, i) => d[o + i] = ch.charCodeAt(0));
+    w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 44100, true); v.setUint32(28, 44100, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+    let p = 44; for (let i = 0; i < pre; i++) d[p++] = 128;
+    for (const b of seq) for (let j = 0; j < 88; j++) d[p++] = b === '1' ? Math.round(128 + 127 * Math.sin(Math.PI * (j % 22) / 11)) : 128;
+    return URL.createObjectURL(new Blob([d], { type: 'audio/wav' }));
+  },
+  // km/h et % -> valeurs envoyées à la console
+  enc(kmh, inc) {
+    const c = this.cfg();
+    const x = c.sp === 'kmh10' ? Math.round(kmh * 10) : Math.round(kmh / 1.609344 * 10);
+    return [Math.max(0, Math.min(255, x)), Math.max(0, Math.min(255, Math.round(Math.max(0, inc) * c.inc)))];
+  },
+  el: null, last: 0, timer: null, want: null, prevUrl: null,
+  unlock() { if (!this.el) { this.el = new Audio(); this.el.preload = 'auto'; } this.el.src = this.wav(0, 0); this.el.volume = 1; return this.el.play().catch(() => {}); },
+  send(kmh, inc, why) {
+    this.want = [kmh, inc, why];
+    const wait = Math.max(0, 1300 - (Date.now() - this.last));
+    clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), wait);
+  },
+  flush() {
+    if (!this.want) return; const [kmh, inc, why] = this.want; this.want = null; this.last = Date.now();
+    const [x, y] = this.enc(kmh, inc); if (!this.el) this.el = new Audio();
+    const url = this.wav(x, y); this.el.src = url; this.el.volume = 1;
+    this.el.play().catch(e => log('câble audio : lecture refusée (' + (e && e.message || e) + ')'));
+    if (this.prevUrl) URL.revokeObjectURL(this.prevUrl); this.prevUrl = url;
+    log('câble audio → ' + kmh.toFixed(1) + ' km/h, ' + inc.toFixed(1) + ' % (codes ' + x + ', ' + y + ')' + (why ? ' · ' + why : ''));
+  }
+};
+class AudioTransport extends DemoTransport {
+  async open(onChunk) { await super.open(onChunk); this.audio = true; this.prev = { s: -1, i: -1, m: 1 }; log('Câble audio : console iFit à « chirps » (aucun retour du tapis)'); }
+  async write(chunk) {
+    await super.write(chunk);
+    const s = this.f[0] / 100, i = FitPro.signedHundredths(this.f[1] || 0), m = this.f[12], p = this.prev;
+    if (m === 2 && (s !== p.s || i !== p.i || p.m !== 2)) Chirp.send(s, i);
+    else if ((m === 3 || m === 4) && p.m === 2) { Chirp.send(Math.max(1.6, (ctl.lim && ctl.lim.minS) || 1.6), 0, 'arrêt demandé'); toast('Câble audio : le tapis ne peut pas s\'arrêter tout seul. Appuie sur STOP sur la console.', 9000); }
+    this.prev = { s, i, m };
+  }
+}
+
 /* ---------------- Contrôleur FitPro ---------------- */
 const ctl = { t: null, asm: new FitPro.Assembler(), pending: null, ready: false, failed: false, armed: false, owned: false,
   lim: null, mode: 0, target: 0, actual: 0, incline: 0, unlock: null, info: {} };
@@ -1633,7 +1697,7 @@ function fail(msg) {
   render(); renderAll();
 }
 async function connect(demo) {
-  ctl.t = demo ? new DemoTransport() : new BleTransport();
+  ctl.t = demo === 'audio' ? new AudioTransport() : demo ? new DemoTransport() : new BleTransport();
   Object.assign(ctl, { asm: new FitPro.Assembler(), pending: null, ready: false, failed: false, armed: false, owned: false, mode: 0 });
   setStatus('Connexion…', 'busy');
   try {
@@ -1656,8 +1720,8 @@ async function connect(demo) {
     try { await tx(2, 0x95, [], false, 'numéro de série'); } catch (e) { log('n° de série ignoré : ' + e.message); ctl.failed = false; }
     await poll();
     ctl.ready = true;
-    setStatus(demo ? 'Démo' : 'Connecté', 'ok');
-    onConnected(demo);
+    setStatus(demo === 'audio' ? 'Câble audio' : demo ? 'Démo' : 'Connecté', 'ok');
+    onConnected(demo === true);
     loop();
   } catch (e) {
     log('Échec de connexion : ' + (e && e.message || e));
@@ -1873,6 +1937,13 @@ function render() {
 }
 $('btnConnect').onclick = () => { if (!navigator.bluetooth) { toast("Ce navigateur ne gère pas le Bluetooth. Sur iPhone/iPad, ouvre cette page dans l'app Bluefy.", 8000); return; } connect(false); };
 $('btnDemo').onclick = () => connect(true);
+{ const chSave = () => { settings.chirp = { sp: $('chSp').value, inc: +$('chInc').value }; store.set('settings', settings); };
+  $('btnAudioOpen').onclick = () => { const c = settings.chirp || {}; $('chSp').value = c.sp || 'mph10'; $('chInc').value = String(c.inc || 10); $('audioBox').classList.toggle('hide'); Chirp.unlock(); };
+  $('chSp').onchange = chSave; $('chInc').onchange = chSave;
+  $('chT1').onclick = () => { chSave(); Chirp.unlock(); Chirp.send(5, 0, 'test'); toast('Signal envoyé : 5 km/h (3,1 mi/h), 0 %'); };
+  $('chT2').onclick = () => { chSave(); Chirp.unlock(); Chirp.send(6.5, 3, 'test'); toast('Signal envoyé : 6,5 km/h (4,0 mi/h), 3 %'); };
+  $('chT3').onclick = () => { chSave(); Chirp.unlock(); Chirp.send(4, 1, 'test'); toast('Signal envoyé : 4 km/h (2,5 mi/h), 1 %'); };
+  $('btnAudio').onclick = () => { chSave(); Chirp.unlock(); connect('audio'); }; }
 let partial = null;
 function showPartial() {
   const b = $('partialBox'); if (!partial || run.w) { b.classList.add('hide'); return; }
@@ -1915,7 +1986,7 @@ let frSel = 'f_cretes';
 let league = store.get('league', null) || { season: 1, baseline: null, results: [] };
 const ghosts = store.get('ghosts', {});
 const raceHist = store.get('raceHistory', []);
-const isDemo = () => typeof DemoTransport !== 'undefined' && ctl.t instanceof DemoTransport;
+const isDemo = () => typeof DemoTransport !== 'undefined' && ctl.t instanceof DemoTransport && !ctl.t.audio;
 const seasonEvents = () => (league.season % 2 === 1 ? Race.SEASON : Race.SEASON2);
 const RCATS = [['fictif', 'Courses fictives (relief varié 0–10 %)'], ['parc', 'Sentiers des parcs nationaux'], ['trail', 'Courses de trail officielles'], ['route', 'Courses sur route officielles']];
 
