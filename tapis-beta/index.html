@@ -1241,13 +1241,14 @@ function renderProgram() {
   $('wkTitle').textContent = 'Semaine ' + viewW + (viewW === todayWK.w ? ' · en cours' : '');
   $('wkSub').textContent = ph.name + ' · ' + fd(d0) + ' au ' + fd(d6) + (wd ? ' · ' + wd.vol + ' km prévus' + (wd.deload ? ' · allégée' : '') : '');
   { let nT = 0, nD = 0; for (let k = 0; k < 7; k++) { const x = PLAN.session(viewW, k); if (x.segs) { nT++; if (done[x.id]) nD++; } } if (nT) $('wkSub').textContent += ' · ' + nD + '/' + nT + ' faites' + (nD === nT ? ' ✓' : ''); }
-  const box = $('days'); box.innerHTML = '';
+  const box = $('days'); box.innerHTML = ''; const skipped = store.get('skipped', {});
+  { const mh = safe2(missedHTML); if (mh) { const mb = document.createElement('div'); mb.style.marginBottom = '10px'; mb.innerHTML = mh; box.append(mb); safe(bindMissed); } }
   for (let k = 0; k < 7; k++) {
     const s = PLAN.session(viewW, k), date = PLAN.dateOf(viewW, k);
     const isToday = viewW === todayWK.w && k === todayWK.k, isDone = !!done[s.id];
     const el = document.createElement('div'); el.className = 'day' + (isToday ? ' today' : '');
     const dn = date.toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
-    let h = `<div class="dh"><span class="dn">${esc(dn)}</span><span class="tt">${esc(s.title)}</span><span class="tag ${isDone ? 'done' : s.type}">${isDone ? 'Fait ✓' : esc(TAGS[s.type] || s.type)}</span></div>`;
+    let h = `<div class="dh"><span class="dn">${esc(dn)}</span><span class="tt">${esc(s.title)}</span><span class="tag ${isDone ? 'done' : s.type}">${isDone ? 'Fait ✓' : esc(TAGS[s.type] || s.type)}</span>${!isDone && s.segs && (viewW < todayWK.w || (viewW === todayWK.w && k < todayWK.k)) ? `<span class="tag" style="background:#ffffff12;color:var(--mut)">${skipped[s.id] ? 'Mise de côté' : 'Manquée'}</span>` : ''}</div>`;
     if (s.detail) h += `<div class="dd">${esc(s.detail)}</div>`;
     if (s.segs) {
       h += `<div class="sess"><div class="stats"><b>${fmtDur(s.sec)}</b> · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ <b>${Math.round(s.dplus / 10) * 10} m</b> · max ${Math.max(...s.segs.map(x => x.i))} %</div>`;
@@ -1554,6 +1555,32 @@ function nextTapisSession() {
     if (s && s.segs && !done[s.id]) return { s, off };
   }
   return null;
+}
+// séances du tapis manquées dans les 6 derniers jours (pas faites, pas mises de côté)
+function missedSessions() {
+  if (!PLAN) return [];
+  // seulement si tu suis le programme (au moins une séance faite dans les 14 derniers jours)
+  if (!Object.values(done).some(d => Date.now() - Date.parse(d) < 14 * 864e5)) return [];
+  const skip = store.get('skipped', {}), out = [];
+  for (let off = 1; off <= 6; off++) {
+    let w = todayWK.w, k = todayWK.k - off; while (k < 0) { k += 7; w--; }
+    if (w < 1 || w > PLAN.WEEKS) continue;
+    const s = PLAN.session(w, k);
+    if (s && s.segs && !done[s.id] && !skip[s.id]) out.push({ s, off, w, k });
+  }
+  return out;
+}
+function missedHTML() {
+  const m = missedSessions(); if (!m.length) return '';
+  const x = m[0], s = x.s, day = x.off === 1 ? 'hier' : PLAN.dateOf(x.w, x.k).toLocaleDateString('fr-CA', { weekday: 'long', timeZone: 'UTC' });
+  return `<div class="tbox"><div class="lb">${m.length > 1 ? 'Séances manquées (' + m.length + ')' : 'Séance manquée'}</div><div class="nm">${esc(s.title)} <span class="st">· prévue ${esc(day)}</span></div>
+    <div class="st">${fmtDur(s.sec)} · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ ${Math.round(s.dplus / 10) * 10} m. Tu peux la rattraper aujourd'hui (à la place de la séance du jour, pas en plus) ou la laisser tomber : le programme continue.</div>
+    <div class="sbtn"><button class="primary" id="msGo" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>La faire maintenant</button><button id="msSkip">Laisser tomber</button></div></div>`;
+}
+function bindMissed() {
+  const m = missedSessions(); if (!m.length || !$('msGo')) return; const s = m[0].s;
+  $('msGo').onclick = () => { if (run.w || race.active) return; startWorkout({ id: s.id, name: s.name, segs: s.segs }); };
+  $('msSkip').onclick = () => { const sk = store.get('skipped', {}); sk[s.id] = new Date().toISOString(); store.set('skipped', sk); toast('C\'est noté, on passe à la suite.'); renderProgram(); };
 }
 function renderToday() {
   const box = $('todayBox'); if (!ctl.ready) { box.innerHTML = ''; return; }
