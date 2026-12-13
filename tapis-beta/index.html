@@ -1486,8 +1486,9 @@ function showEndSheet(w, res, prev) {
     ${rec}${cmp}${safe2(() => wkSplitsHTML(res.pts, res.sec, res.km * 1000))}
     ${res.demo ? '' : `<div class="endNote">Comment tu l'as trouvée ?<div class="sbtn" id="feelBtns">${FEEL.map((f, k) => `<button data-f="${k}">${f}</button>`).join('')}</div></div>`}
     ${res.demo ? '<div class="endNote">Mode démo : rien n\'est enregistré.</div>' : `<div class="endNote">🔥 Série : <b>${st.days}</b> jour${st.days > 1 ? 's' : ''} de suite · <b>${st.weeks}</b> semaine${st.weeks > 1 ? 's' : ''} active${st.weeks > 1 ? 's' : ''} d'affilée</div>`}
-    <div class="row" style="margin-top:14px"><button id="endHist">Voir le journal</button><button class="primary" id="endClose">Fermer</button></div>`;
+    <div class="row" style="margin-top:14px"><button id="endShare">📣 Partager</button><button id="endHist">Voir le journal</button><button class="primary" id="endClose">Fermer</button></div>`;
   $('endSheet').classList.remove('hide');
+  $('endShare').onclick = async () => { const t = `🏃 ${w.name} : ${fmt1(toDisp(res.km))} ${uD()} en ${fmtTime(res.sec)}, ${res.dplus} m de D+ sur mon tapis.${st.days >= 2 ? ' 🔥 ' + st.days + ' jours de suite !' : ''}`; try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(t); toast('Résumé copié : colle-le dans un message.'); } catch (e) { toast(t, 8000); } };
   $('endBox').querySelectorAll('#feelBtns button').forEach(b => b.onclick = () => {
     const hh = store.get('history', []); if (hh[0] && hh[0].date === res.date) { hh[0].feel = +b.dataset.f; store.set('history', hh); }
     $('endBox').querySelectorAll('#feelBtns button').forEach(x => x.classList.toggle('primary', x === b));
@@ -3381,15 +3382,16 @@ const NEWS = [
   ['🗺', 'Quatre nouveaux parcours', 'La Boucle des Lucioles (4 km), Les Raidillons de Saint-Pothier (5 km, petits murs à 10 %), La Montée du Mont-Orignal (6 km de longues côtes) et le Marathon des Sept Sommets (42,2 km).'],
   ['✂', 'Format élimination', 'Course libre › Format : à chaque trait rouge, le dernier saute. Tu continues jusqu\'à l\'arrivée même si tu es éliminé.'],
   ['📊', 'Temps de passage et détails', 'Au bilan d\'une course ou d\'une séance : chaque km avec l\'allure, la pente et l\'écart avec ton record. Dans le Journal, touche une séance (« détails › ») pour revoir vitesse, relief et pouls.'],
-  ['📣', 'Partager', 'Au bilan d\'une course : partage ton résultat en un toucher, ou exporte-le pour Strava. Les boutons Arrêter le tapis et Fermer restent toujours visibles.'],
+  ['📣', 'Partager', 'Au bilan d\'une course ou d\'une séance : partage ton résultat en un toucher, ou exporte-le pour Strava. Au bilan de course, Arrêter le tapis et Fermer restent toujours visibles.'],
+  ['⏱', 'Tes records de montée', 'Onglet Courses › Ta progression : tes meilleurs temps de montée chronométrée, avec ta vitesse ascensionnelle (m D+/h).'],
   ['⚔', 'Rivalités', 'Ton bilan victoires–défaites contre chaque coureur du peloton, ta bête noire (annoncée quand tu la dépasses) et un peloton « Mes rivaux » en course libre.'],
   ['👻', 'Contre le record d\'un autre profil', 'En course libre, si un autre profil de l\'iPad a un record sur ce parcours, tu peux courir contre son fantôme (« Fantôme d\'un autre profil »).'],
   ['🏆', 'Coupe des raidillons', 'Un 3e circuit de ligue avec les nouveaux parcours, après les courses officielles. Le profil de la prochaine épreuve est visible avant de partir.'],
   ['🏆', 'Fin de saison et exploits', 'Remise des prix et palmarès à la fin d\'une saison. Nouvel équipement gagné par exploit : couronne, maillot du grimpeur, souliers dorés, veste du tombeur.'],
   ['🏁', 'Objectif Duchesnay', 'Compte à rebours J-x dans le Programme et temps estimé au Coureur des Bois selon ton niveau (onglet Courses).'],
-  ['📅', 'Programme plus clair', 'Vue d\'ensemble des 37 semaines (touche une barre pour ouvrir la semaine), séances manquées à rattraper ou laisser tomber, et bilan de la semaine dans le Journal.'],
+  ['📅', 'Programme plus clair', 'Vue d\'ensemble des 37 semaines (touche une barre pour ouvrir la semaine), série de semaines complètes, séances manquées à rattraper ou laisser tomber, heure de fin prévue de la séance du jour, et bilan de la semaine dans le Journal.'],
   ['⇪', 'Export Strava', 'Journal : ⇪ crée un fichier TCX (durée, distance, relief, pouls) à téléverser dans Strava ou Garmin Connect. Export CSV de tout le journal.'],
-  ['📱', 'iPad', 'HUD de course plus gros, panneau « À venir » pendant les séances à l\'horizontale, 3D plus légère si l\'iPad peine, et bandeau bien visible si la connexion au tapis saute.']
+  ['📱', 'iPad', 'HUD de course plus gros, prochain segment bien visible en séance 3D, panneau « À venir » pendant les séances à l\'horizontale, 3D plus légère si l\'iPad peine, et bandeau bien visible si la connexion au tapis saute.']
 ];
 function showNews() {
   $('newsBox').innerHTML = `<h3>Quoi de neuf ? ✨</h3>${NEWS.map(([ic, t, d]) => `<div class="hrow"><div style="font-size:22px;width:30px;text-align:center;flex:none">${ic}</div><div class="t" style="white-space:normal"><b>${t}</b><span>${d}</span></div></div>`).join('')}<div class="row" style="margin-top:12px"><button class="primary" id="btnNews">Super !</button></div>`;
