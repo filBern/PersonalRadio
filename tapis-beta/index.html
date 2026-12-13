@@ -1633,19 +1633,21 @@ function weekSummaryHTML(h) {
     <div class="kpi"><b>${Math.round(cur.dp)} m</b><span>D+${d(cur.dp, prv.dp, v => Math.round(v) + ' m')}</span></div></div>
     <div class="stats" style="margin-top:8px">Semaine passée : ${prv.n} séance${prv.n > 1 ? 's' : ''} · ${fmt1(toDisp(prv.km))} ${uD()} · ${fmtDur(prv.sec)} · D+ ${Math.round(prv.dp)} m.</div>${plan}</div>`;
 }
+let histMetric = 'km';
 function renderHist() {
   const el = $('t-hist'); const h = store.get('history', []);
   if (!h.length) { el.innerHTML = `<div class="card empty">Aucune séance enregistrée pour l'instant.<br>Termine une séance (ou une course) avec le tapis connecté et elle apparaîtra ici, avec tes séries et tes records.</div>`; return; }
   const st = streaks(h), m0 = mondayOf(new Date()), weeks = [];
-  for (let k = 7; k >= 0; k--) { const a = new Date(m0); a.setDate(a.getDate() - 7 * k); weeks.push({ a: a, km: 0, n: 0 }); }
-  for (const x of h) { const m = dayKey(mondayOf(x.date)); const w = weeks.find(w => dayKey(w.a) === m); if (w) { w.km += x.km || 0; w.n++; } }
+  for (let k = 7; k >= 0; k--) { const a = new Date(m0); a.setDate(a.getDate() - 7 * k); weeks.push({ a: a, km: 0, n: 0, sec: 0, dp: 0 }); }
+  for (const x of h) { const m = dayKey(mondayOf(x.date)); const w = weeks.find(w => dayKey(w.a) === m); if (w) { w.km += x.km || 0; w.n++; w.sec += x.sec || 0; w.dp += x.dplus || 0; } }
+  const WM = { km: ['Distance', w => w.km, v => fmt1(toDisp(v)), uD()], sec: ['Temps', w => w.sec, v => v ? Math.round(v / 60) + '' : '', 'min'], dp: ['D+', w => w.dp, v => Math.round(v) + '', 'm'] }, wm = WM[histMetric] || WM.km, wmx = Math.max(1, ...weeks.map(wm[1]));
   const mx = Math.max(1, ...weeks.map(w => w.km)), cur = weeks[7], r = recordsOf(h);
   let planVol = 0; try { const wi = PLAN && todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS ? PLAN.weekInfo(todayWK.w) : null; planVol = wi ? wi.vol : 0; } catch (e) {}
   const dshort = d => new Date(d).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' }), tks = store.get('tracks', {});
   el.innerHTML = `<div class="card"><div class="kpis"><div class="kpi"><b>${fmt1(toDisp(cur.km))}</b><span>${uD()} cette semaine${planVol ? ' sur ' + fmt1(toDisp(planVol)).replace(/\.0$/, '') + ' prévus' : ''}</span></div><div class="kpi"><b>${st.days}</b><span>jour${st.days > 1 ? 's' : ''} de suite</span></div><div class="kpi"><b>${st.weeks}</b><span>semaine${st.weeks > 1 ? 's' : ''} active${st.weeks > 1 ? 's' : ''}</span></div></div></div>
   ${safe2(() => weekSummaryHTML(h))}
-  <h2>Distance par semaine (${uD()})</h2>
-  <div class="card"><div class="wbars">${weeks.map((w, k) => `<div class="${k === 7 ? 'cur' : ''}"><em>${w.km ? fmt1(toDisp(w.km)) : ''}</em><i style="height:${Math.round(100 * w.km / mx)}%"></i><span>${w.a.getDate() + '/' + (w.a.getMonth() + 1)}</span></div>`).join('')}</div></div>
+  <h2>${wm[0]} par semaine (${wm[3]})</h2>
+  <div class="card"><div class="chips" style="margin:0 0 6px">${Object.entries(WM).map(([k, v]) => `<button class="chip ${k === histMetric ? 'on' : ''}" data-hm="${k}">${v[0]}</button>`).join('')}</div><div class="wbars">${weeks.map((w, k) => `<div class="${k === 7 ? 'cur' : ''}"><em>${wm[1](w) ? wm[2](wm[1](w)) : ''}</em><i style="height:${Math.round(100 * wm[1](w) / wmx)}%"></i><span>${w.a.getDate() + '/' + (w.a.getMonth() + 1)}</span></div>`).join('')}</div></div>
   <h2>Tes records</h2>
   <div class="card">${[['Plus longue distance', r.km, x => fmt1(toDisp(x.km)) + ' ' + uD()], ['Plus long effort', r.sec, x => fmtTime(x.sec)], ['Plus gros D+', r.dplus, x => x.dplus + ' m']].map(([l, x, f]) => x ? `<div class="hrow"><div class="t"><b>${l}</b><span>${esc(x.name)} · ${dshort(x.date)}</span></div><div class="r" style="color:var(--tx);font-weight:650">${f(x)}</div></div>` : '').join('')}</div>
   ${safe2(() => { const be = bestEfforts(h), rows = BEST_D.filter(([D]) => be[D]); return rows.length ? `<h2>Meilleurs temps (sur le tapis)</h2><div class="card">${rows.map(([D, l]) => `<div class="hrow"><div class="t"><b>${l}</b><span>${esc(be[D].x.name)} · ${dshort(be[D].x.date)}</span></div><div class="r" style="color:var(--tx);font-weight:650">${fmtTime(be[D].t)}<br><small style="color:var(--mut);font-weight:400">${paceTxt(be[D].t, D / 1000)}</small></div></div>`).join('')}<div class="stats" style="font-size:12px;margin-top:6px">Cherchés n'importe où dans tes séances et courses (tes 25 dernières traces).</div></div>` : ''; })}
@@ -1654,6 +1656,7 @@ function renderHist() {
   <div class="row" style="margin-top:10px"><button id="btnCSV">Exporter le journal (CSV)</button></div>
   <p class="hint">⇪ crée un fichier TCX de la séance (durée, distance, relief et pouls si la ceinture était connectée) à importer dans Strava (Téléverser une activité › Fichier) ou Garmin Connect. Le tracé détaillé est gardé pour tes 25 dernières séances.</p>`;
   el.querySelectorAll('[data-det]').forEach(b => b.onclick = () => safe(() => showSessionDetail(b.dataset.det)));
+  el.querySelectorAll('button[data-hm]').forEach(b => b.onclick = () => { histMetric = b.dataset.hm; renderHist(); });
   $('btnCSV').onclick = () => shareFile(histCSV(store.get('history', [])), 'journal-tapis-' + dayKey(new Date()) + '.csv', 'text/csv');
   el.querySelectorAll('button[data-tcx]').forEach(b => b.onclick = () => { const x = store.get('history', []).find(y => y.date === b.dataset.tcx); if (!x) return; shareFile(tcxOf(x), 'tapis-' + dayKey(x.date) + '-' + x.name.replace(/[^\w\u00C0-\u017F-]+/g, '_').slice(0, 40) + '.tcx', 'application/vnd.garmin.tcx+xml'); });
   el.querySelectorAll('button[data-del]').forEach(b => b.onclick = () => {
