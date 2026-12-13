@@ -2525,7 +2525,12 @@ function startFreeRace() {
   const cutKm = dv === 'full' ? null : +dv.slice(1);
   const course = cutKm ? Race.courseFromRoute(r, rk, cutKm, 1, true) : Race.courseFromRoute(r, rk), me = getRating(), seed = Math.floor(Math.random() * 1e6);
   const [lo, hi] = ({ near: [me - 1.6, me + 1.6], all: [0, 99], slow: [0, me], fast: [me, 99], elite: [13, 99] })[mode] || [0, 99];
-  const cpus = Race.pickField(lo, hi, n, seed);
+  let cpus = Race.pickField(lo, hi, n, seed);
+  if (mode === 'rivals') { // tes rivaux (les plus souvent croisés) + des coureurs de ton niveau pour compléter
+    const st = Object.values(rivalryStats(raceHist)).sort((a, b) => (b.w + b.l) - (a.w + a.l)).slice(0, Math.min(n, 10)).map(x => x.id);
+    const near = Race.pickField(me - 1.6, me + 1.6, n, seed).filter(c => !st.includes(c.id));
+    cpus = [...st.map(id => Race.makeCPU(RIV[id], RIV[id].v0, seed + Race.hash(id))), ...near].slice(0, n);
+  }
   if (!cpus.length) return toast('Aucun coureur dans cette plage : choisis un autre peloton.');
   startRace({ kind: 'free', title: r.name + (cutKm ? ' (' + cutKm + ' premiers km)' : ''), course, cpus, ghostKey: $('frGhost').checked ? course.key : null, startKmh: clampS(settings.p.race) });
 }
@@ -2604,7 +2609,7 @@ function renderRaces() {
   <div class="card set">
     <div class="full"><label>Tracé (${Object.keys(Program.ROUTES).length} parcours)</label><select id="frRoute">${RCATS.map(([c, lbl]) => `<optgroup label="${lbl}">${Object.entries(Program.ROUTES).filter(([, r]) => r.cat === c).sort((a, b) => a[1].km - b[1].km).map(([k, r]) => `<option value="${k}" ${k === frSel ? 'selected' : ''}>${esc(r.name)} · ${r.km} km · ${r.dplus} m D+</option>`).join('')}</optgroup>`).join('')}</select><div class="stats" id="frInfo" style="margin-top:4px"></div><div id="frProf" style="margin-top:8px"></div></div>
     <div><label>Distance</label><select id="frDist"></select></div>
-    <div><label>Peloton</label><select id="frDiff"><option value="near" selected>Autour de mon niveau</option><option value="all">Tout le monde (7–16)</option><option value="fast">Plus rapides que moi</option><option value="slow">Plus lents que moi</option><option value="elite">Élite (13–16 km/h)</option></select></div>
+    <div><label>Peloton</label><select id="frDiff"><option value="near" selected>Autour de mon niveau</option><option value="all">Tout le monde (7–16)</option><option value="fast">Plus rapides que moi</option><option value="slow">Plus lents que moi</option><option value="elite">Élite (13–16 km/h)</option>${Object.keys(safe2(() => rivalryStats(raceHist)) || {}).length ? '<option value="rivals">Mes rivaux</option>' : ''}</select></div>
     <div><label>Adversaires (max)</label><select id="frN"><option>8</option><option selected>15</option><option>30</option></select></div>
     <div><label>Échauffement</label><select id="frWarm">${[0, 3, 5, 10].map(m => `<option value="${m}" ${(settings.warmMin ?? 5) === m ? 'selected' : ''}>${m ? m + ' min' : 'Aucun'}</option>`).join('')}</select></div>
     <div><label>Fantôme</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);padding-top:8px"><input type="checkbox" id="frGhost" checked style="width:auto"> Mon record</label></div>

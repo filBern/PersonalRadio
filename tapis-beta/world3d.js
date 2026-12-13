@@ -196,7 +196,13 @@ export class World3D {
     if (focusId) this.focus = focusId;
   }
   frame() {
-    const now = performance.now(), dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
+    const now = performance.now(), raw = (now - this.last) / 1000, dt = Math.min(0.1, raw); this.last = now;
+    // qualité adaptative : si l'appareil peine (moins de ~35 images/s), on réduit la résolution de rendu
+    if (raw < 0.5) { this.fN = (this.fN || 0) + 1; this.fS = (this.fS || 0) + raw; }
+    if (this.fN >= 90 || this.fS > 3) {
+      const avg = this.fS / this.fN, pr = this.renderer.getPixelRatio(); this.fN = 0; this.fS = 0;
+      if (avg > 0.029 && pr > 1) { this.renderer.setPixelRatio(Math.max(1, pr - 0.5)); this.resize(); this.lowQ = true; }
+    }
     if (!this.P) { this.renderer.render(this.scene, this.camera); return; }
     let focus = null;
     for (const [id, r] of this.runners) {
