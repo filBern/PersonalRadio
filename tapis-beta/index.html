@@ -115,7 +115,8 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 #aBoard .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#aBoard small{color:#9aa3ac;margin-left:5px;font-size:11px}
 #aBoard .gp{font-variant-numeric:tabular-nums;margin-left:8px}
 .aBottom{position:absolute;left:0;right:0;bottom:0;padding:0 12px calc(env(safe-area-inset-bottom) + 12px)}
-#aStrip{height:60px;margin-bottom:8px}#aStrip svg{width:100%;height:100%;display:block}
+#aNext{display:inline-block;font-size:14px;font-weight:600;padding:6px 12px;margin-bottom:6px;max-width:100%}#aNext small{color:#cfd5db;font-weight:400}
+#aStrip{height:60px;margin-bottom:8px;background:rgba(12,14,16,.45);border-radius:10px;overflow:hidden}#aStrip svg{width:100%;height:100%;display:block}
 .aCtl{display:flex;gap:8px;align-items:stretch}
 .aCtl button{background:rgba(12,14,16,.7);color:#fff;font-size:17px;padding:14px 10px;flex:1;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .aCtl .big{flex:1.4;font-size:30px;font-weight:800}
@@ -124,6 +125,7 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 #aCount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:900;text-shadow:0 4px 30px rgba(0,0,0,.5);pointer-events:none}
 #aResults{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .rbox{background:#1a1d21;border:1px solid #2a2e34;border-radius:18px;padding:18px;max-width:460px;width:100%;max-height:90vh;overflow:auto}
+.splits{margin:8px 0}.splits summary{color:#d5dade;font-size:14px;font-weight:650}.splits table td{font-variant-numeric:tabular-nums}.rbox .splits td:nth-child(n+2){text-align:right}
 .rbox h3{margin:0 0 6px;font-size:26px}.rbox p{margin:6px 0;color:#d5dade;font-size:14px}
 .rbox table,.stand{width:100%;font-size:14px;margin:10px 0;border-collapse:collapse}
 .rbox td,.stand td{padding:5px 4px;border-top:1px solid #2a2e34}
@@ -338,6 +340,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   <div class="aTop"><button class="glass" id="aFull" title="Plein écran" style="color:#fff;font-size:18px;padding:8px 11px">⛶</button><div class="glass"><div id="aTitle"></div><div id="aClock">0:00</div></div><div class="glass" id="aPos"></div></div>
   <div class="aSide"><div class="glass" id="aInfo"></div><div class="glass" id="aBoard"></div><button class="glass hide" id="aAuto"></button><button class="glass" id="aHR" style="color:#ff6b6b">❤ Connecter la ceinture</button></div>
   <div class="aBottom">
+    <div style="text-align:center"><div id="aNext" class="glass hide"></div></div>
     <div id="aStrip"></div>
     <div class="aCtl" id="aRaceCtl"><button class="big" id="aMinus">−</button><div class="sp"><b id="aSpeed">0.0</b><span class="unitS">km/h</span></div><button class="big" id="aPlus">+</button><button id="aPause">Pause</button><button id="aQuit">Quitter</button></div>
     <div class="aCtl hide" id="aWorkCtl"><button class="big" id="aWMinus">−</button><button class="big" id="aWPlus">+</button><button id="aWPause">Pause</button><button id="aWSkip">Suivant</button><button id="aWStop" style="background:rgba(255,77,79,.85);font-weight:800">Stop</button></div>
@@ -2001,7 +2004,7 @@ async function openArena(course, runners, focus, mode) {
   arena.world.setCourse(course); arena.world.setRunners(runners); arena.world.update([{ id: focus, d: 0, v: 0 }], focus);
   arena.open = true; arena.mode = mode; arena.course = course;
   drawStrip(course);
-  $('aResults').classList.add('hide'); $('aCount').classList.add('hide');
+  $('aResults').classList.add('hide'); $('aCount').classList.add('hide'); $('aNext').classList.add('hide');
   $('aRaceCtl').classList.toggle('hide', mode !== 'race'); $('aWorkCtl').classList.toggle('hide', mode !== 'workout'); $('aAuto').classList.toggle('hide', mode !== 'race'); safe2(() => { paintHR(); });
   return true;
 }
@@ -2013,11 +2016,46 @@ function drawStrip(c) {
   const N = 160, ys = []; for (let k = 0; k <= N; k++) ys.push(Race.elevAt(c, c.D * k / N));
   const lo = Math.min(...ys), hi = Math.max(...ys, lo + 20);
   const pts = ys.map((y, k) => (k / N * 1000).toFixed(1) + ',' + (56 - (y - lo) / (hi - lo) * 46).toFixed(1)).join(' ');
-  $('aStrip').innerHTML = `<svg viewBox="0 0 1000 60" preserveAspectRatio="none"><polygon points="0,60 ${pts} 1000,60" fill="rgba(255,255,255,.14)"/><polyline points="${pts}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" vector-effect="non-scaling-stroke"/><g id="aDots"></g></svg>`;
+  const Yy = y => (56 - (y - lo) / (hi - lo) * 46).toFixed(1), X = d => (d / c.D * 1000).toFixed(1);
+  const segs = c.sections.map(s => `<line x1="${X(s.d0)}" y1="${Yy(s.y0)}" x2="${X(s.d0 + s.len)}" y2="${Yy(s.y0 + s.len * s.g / 100)}" stroke="${gradeColor(s.g)}" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('');
+  $('aStrip').innerHTML = `<svg viewBox="0 0 1000 60" preserveAspectRatio="none"><polygon points="0,60 ${pts} 1000,60" fill="rgba(255,255,255,.14)"/>${segs}<rect id="aDone" x="0" y="0" width="0" height="60" fill="rgba(0,0,0,.35)"/><g id="aDots"></g></svg>`;
   arena.strip = { lo, hi };
+}
+// relief à venir : la côte (ou le replat) qui s'en vient et ce qui reste de la pente actuelle
+function gradeRunFrom(c, d) { // pente moyenne et longueur de la portion homogène qui commence à d
+  const S = c.sections; let i = S.indexOf(Race.secAt(c, d)), g0 = S[i].g, len = 0, gs = 0;
+  for (let k = i; k < S.length && Math.abs(S[k].g - g0) <= 1.5; k++) { const l = k === i ? S[k].d0 + S[k].len - d : S[k].len; len += l; gs += l * S[k].g; }
+  return { g: len ? gs / len : g0, len };
+}
+function gradeAhead(c, d, look = 800) {
+  if (d >= c.D - 5) return null;
+  const S = c.sections, cur = gradeRunFrom(c, d), gN = Race.gradeAt(c, d);
+  let nx = null;
+  for (let k = S.indexOf(Race.secAt(c, d)) + 1; k < S.length && S[k].d0 - d <= look; k++) if (Math.abs(S[k].g - gN) >= 2) { nx = { in: S[k].d0 - d, ...gradeRunFrom(c, S[k].d0 + 0.01) }; break; }
+  return { cur, next: nx };
+}
+const fmtM = m => isMph() ? Math.round(m * 3.28084 / 10) * 10 + ' pi' : (m >= 1000 ? (Math.round(m / 100) / 10).toFixed(1).replace('.', ',') + ' km' : Math.max(10, Math.round(m / 10) * 10) + ' m');
+const gTxt = g => Math.round(Math.min(g, 99)) + ' %';
+function aheadHTML(c, d) {
+  const a = gradeAhead(c, d); if (!a) return '';
+  const cap = maxI(), parts = [];
+  if (a.cur.g >= 2) parts.push(`Pente <span style="color:${gradeColor(a.cur.g)}">${gTxt(Math.min(a.cur.g, cap))}</span> encore ${fmtM(a.cur.len)}`);
+  if (a.next) { const n = a.next; parts.push(n.g >= 2 ? `<span style="color:${gradeColor(n.g)}">▲ Côte de ${gTxt(Math.min(n.g, cap))}</span> dans ${fmtM(n.in)} <small>(${fmtM(n.len)})</small>` : n.g <= -1 ? `<span style="color:#7fd4ff">▼ Descente</span> dans ${fmtM(n.in)}` : `<span style="color:#cfd5db">▬ Replat</span> dans ${fmtM(n.in)}`); }
+  else if (a.cur.g < 2) parts.push(`<span style="color:#cfd5db">▬ ${a.cur.g <= -1 ? 'Descente' : 'Plat'}</span> pour ${fmtM(Math.min(a.cur.len, c.D - d))}`);
+  return parts.join(' · ');
+}
+// annonce vocale une fois par côte importante
+function climbCue() {
+  if (!Voice.ok() || race.state !== 'run') return;
+  const a = gradeAhead(race.course, race.d, 260); if (!a || !a.next) return;
+  const n = a.next, key = Math.round(race.d + n.in);
+  if (n.g >= 4 && n.len >= 150 && n.in <= 220 && n.in >= 60 && race.climbSaid !== key && performance.now() - Voice.last > 4000) {
+    race.climbSaid = key; Voice.say('Côte de ' + Math.round(Math.min(n.g, maxI())) + ' pour cent dans ' + (Math.round(n.in / 50) * 50) + ' mètres, sur ' + (n.len >= 1000 ? (Math.round(n.len / 100) / 10).toString().replace('.', ',') + ' kilomètre' : Math.round(n.len / 50) * 50 + ' mètres') + '.');
+  }
 }
 function stripDots(list) { // [{d,color,me}]
   const c = arena.course, s = arena.strip; if (!c || !s) return;
+  const me = list.find(o => o.me); if (me && $('aDone')) $('aDone').setAttribute('width', Math.min(1000, me.d / c.D * 1000).toFixed(1));
   $('aDots').innerHTML = list.map(o => { const x = Math.min(1000, o.d / c.D * 1000), y = 56 - (Race.elevAt(c, o.d) - s.lo) / (s.hi - s.lo) * 46; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${o.me ? 7 : 4.5}" fill="${o.color}" stroke="${o.me ? '#fff' : 'none'}" stroke-width="2" vector-effect="non-scaling-stroke"/>`; }).join('');
 }
 const ord = n => n === 1 ? '1er' : n + 'e';
@@ -2118,7 +2156,7 @@ async function startRace(o) {
   if (!ctl.ready) return toast('Connecte d\'abord le tapis (ou lance le mode démo).');
   if (run.w || race.active) return toast('Une séance est déjà en cours.');
   const ghost = o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
-  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false });
+  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null });
   Voice.unlock(); HR.sum = 0; HR.n = 0; HR.max = 0; hrReset();
   if (AP.on) race.setS = race.apMode === 'race' ? Math.round(clampS(apSpeed('race', Race.gradeAt(o.course, 8), true, o.course.D, 0) * (race.goal === 'finish' ? 0.9 : 0.99)) * 10) / 10 : apSpeed(race.apMode, Race.gradeAt(o.course, 8));
   const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: 'Ton record', ghost: true, lane: 0.25 }] : [])];
@@ -2192,7 +2230,7 @@ function raceTick(dt) {
         if (wantS != null) { race.setS = wantS; race.lastSentS = wantS; race.lastSendT = race.t; }
         queue.push(() => setTarget(wantS, incChange ? inc : null));
       }
-      safe(() => raceCues(dt));
+      safe(() => raceCues(dt)); if (dt <= 2.5) safe(climbCue);
       if (race.d >= race.course.D) finishRace();
     } else if (!race.paused && ctl.mode !== 2 && queue.length === 0) { race.paused = true; toast('Le tapis s\'est arrêté : course en pause.'); }
   }
@@ -2226,7 +2264,7 @@ function raceHUD() {
   const me = { id: 'me', name: 'Toi', d: race.d, color: '#ff8a3d', me: true };
   const all = [me, ...race.cpus.map(c => ({ id: c.id, name: c.name, d: c.d, v: c.v, color: c.color, arch: c.archLabel, done: c.time != null }))];
   all.sort((a, b) => b.d - a.d);
-  const pos = all.findIndex(x => x.me) + 1;
+  const pos = race.state === 'done' && race.finalRank ? race.finalRank : all.findIndex(x => x.me) + 1;
   const gd = race.ghost ? Race.ghostAt(race.ghost.track, race.t) : null;
   arena.world.update([{ id: 'me', d: race.d, v: race.paused ? 0 : race.v, paused: race.paused }, ...race.cpus.map(c => ({ id: c.id, d: c.d, v: c.time != null ? 0 : c.v })), ...(gd != null ? [{ id: 'ghost', d: gd, v: race.v }] : [])], 'me');
   $('aClock').textContent = fmtTime(race.t);
@@ -2236,6 +2274,7 @@ function raceHUD() {
   const k = pos - 1, near = all.slice(Math.max(0, k - 2), Math.min(all.length, k + 3));
   $('aBoard').innerHTML = near.map(x => `<div class="${x.me ? 'me' : ''}"><span>${all.indexOf(x) + 1}</span><i style="background:${x.color}"></i><span class="nm">${esc(x.name)}${x.arch ? `<small>${esc(x.arch)}</small>` : ''}</span><span class="gp">${x.me ? '' : (x.done ? 'arrivé' : gapTxt(x.d - race.d, race.v))}</span></div>`).join('');
   stripDots([...all.filter(x => !x.me).map(x => ({ d: x.d, color: x.color })), ...(gd != null ? [{ d: gd, color: 'rgba(255,255,255,.6)' }] : []), { d: race.d, color: '#ff8a3d', me: true }]);
+  const ah = race.state === 'done' ? '' : safe2(() => aheadHTML(race.course, race.d)); $('aNext').innerHTML = ah; $('aNext').classList.toggle('hide', !ah);
   $('aSpeed').textContent = fmt1(toDisp(ctl.mode === 2 ? ctl.target : race.setS || 0));
   $('aAuto').classList.toggle('on', AP.on); $('aAuto').innerHTML = AP.on ? (race.manual ? '✋ Manuel<small>le pilote reprend à la prochaine pente</small>' : '🤖 Pilote auto<small>' + esc(race.goalTxt || 'vitesse selon la pente') + '</small>') : 'Pilote auto coupé<small>touche pour l\'activer</small>';
   $('aPause').textContent = race.paused ? 'Reprendre' : 'Pause';
@@ -2278,7 +2317,7 @@ function finishRace() {
   setTimeout(() => safe(afterActivity), 50);
   queue.length = 0; queue.push(() => setTarget(Math.min(4, clampS(4)), 0));
   beep(); setTimeout(beep, 400);
-  const rows = finishRows(myTime), me = rows.find(r => r.id === 'me');
+  const rows = finishRows(myTime), me = rows.find(r => r.id === 'me'); race.finalRank = me.rank;
   safe(() => Voice.say('Arrivée ! Tu termines ' + (me.rank === 1 ? 'premier' : 'au ' + sayOrd(me.rank) + ' rang') + ', en ' + sayDur(myTime) + '.', true));
   // ton niveau : vitesse à plat équivalente
   const old = getRating(), eq = Race.equivalentV0(race.course, myTime, maxI());
@@ -2303,12 +2342,43 @@ function finishRace() {
     <p>${esc(race.o.title)} · ${fmtTime(myTime)} · ${fmt1(toDisp(race.course.D / 1000))} ${uD()} · D+ ${Math.round(race.dplus)} m</p>
     ${prevG ? `<p>${myTime < prevG.time ? 'Nouveau record, ' + fmtTime(prevG.time - myTime) + ' de mieux que ton fantôme !' : 'Ton fantôme garde son record de ' + fmtTime(prevG.time) + ' (' + fmtTime(myTime - prevG.time) + ' de plus).'}</p>` : (race.o.ghostKey && !isDemo() ? '<p>Premier passage : tu affronteras ce temps comme fantôme la prochaine fois.</p>' : '')}
     ${safe2(pacerResult)}${!['session', 'pacer'].includes(race.o.kind) ? `<p>Ton niveau : ${fmt1(toDisp(old))} → <b>${fmt1(toDisp(newRating))}</b> ${uS()} équivalent à plat.${passed.length ? ` Tu dépasses ${esc(passed.join(', '))} dans l'échelle du peloton !` : ''}${fell.length ? ` ${esc(fell.join(', '))} repasse${fell.length > 1 ? 'nt' : ''} devant toi.` : ''}</p>` : ''}
+    ${safe2(() => splitsHTML(race.track, myTime, race.course, prevG))}
     <table>${lines}</table>
     ${race.learned ? `<p class="small">Pilote auto : ${race.learned} préférence${race.learned > 1 ? 's' : ''} apprise${race.learned > 1 ? 's' : ''} pendant cette course.</p>` : ''}${isDemo() ? '<p class="small">Mode démo : rien n\'est enregistré (niveau, saison, record).</p>' : ''}<p class="small">Le tapis ralentit à 4 km/h pour la récupération.</p>
     <div class="row"><button id="aStopBelt">Arrêter le tapis</button><button class="primary" id="aClose">Fermer</button></div></div>`;
   $('aResults').classList.remove('hide');
   $('aStopBelt').onclick = () => { queue.push(() => stopBelt(false)); toast('Arrêt du tapis.'); };
   $('aClose').onclick = () => { race.active = false; queue.push(() => stopBelt(false)); closeArena(); };
+}
+
+/* ---------- Temps de passage (km ou mille) : allure, pente moyenne, écart avec le record ---------- */
+function crossTimes(track, T, D, U) { // temps où la trace (un point aux 5 s) franchit chaque unité
+  const pts = track.map((d, k) => [k * 5, d]).filter(p => p[0] < T); pts.push([T, D]);
+  const out = []; let u = U;
+  for (let k = 1; k < pts.length && u <= D + 1e-6; k++) { const [t0, d0] = pts[k - 1], [t1, d1] = pts[k]; while (u <= d1 + 1e-6 && u <= D + 1e-6) { out.push(d1 > d0 ? t0 + (t1 - t0) * (u - d0) / (d1 - d0) : t1); u += U; } }
+  return out;
+}
+function splitsHTML(track, T, course, ghost) {
+  if (!track || track.length < 3 || !(T > 0)) return '';
+  const U = isMph() ? 1609.344 : 1000, D = course.D, ts = crossTimes(track, T, D, U);
+  if (D - ts.length * U > U * 0.15) ts.push(T); // dernier bout partiel
+  if (ts.length < 2) return '';
+  const gts = ghost && ghost.track ? crossTimes(ghost.track, ghost.time, D, U) : null;
+  const rows = ts.map((t, k) => {
+    const a = k * U, b = Math.min(D, (k + 1) * U), dt = t - (k ? ts[k - 1] : 0), len = b - a;
+    let gs = 0; for (let x = a; x < b; x += 25) gs += Race.gradeAt(course, Math.min(x + 12.5, D - 1)) * Math.min(25, b - x); const g = gs / len;
+    const up = (Race.elevAt(course, b) - Race.elevAt(course, a));
+    return { k, t, dt, len, g, v: len / dt * 3.6, up, gh: gts && gts[k] != null ? t - gts[k] : null };
+  });
+  const vs = rows.map(r => r.v), vmax = Math.max(...vs), vmin = Math.min(...vs) * 0.85, best = rows.filter(r => r.len > U * 0.9).reduce((m, r) => !m || r.dt < m.dt ? r : m, null);
+  const W = 300, H = 70, bw = W / rows.length;
+  const bars = rows.map((r, k) => { const h = 8 + (r.v - vmin) / Math.max(0.1, vmax - vmin) * (H - 22); return `<rect x="${(k * bw + 1.5).toFixed(1)}" y="${(H - 12 - h).toFixed(1)}" width="${Math.max(2, bw - 3).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${gradeColor(r.g)}"/>` + (rows.length <= 25 ? `<text x="${(k * bw + bw / 2).toFixed(1)}" y="${H - 2}" fill="#9aa3ac" font-size="8" text-anchor="middle">${k + 1}</text>` : ''); }).join('');
+  const pace = (dt, len) => { const s = dt / (len / U); return Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0'); };
+  return `<details class="splits"><summary>Temps de passage par ${uD()} (${rows.length})</summary>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:6px">${bars}</svg>
+    <div class="small" style="margin-bottom:4px">Hauteur = vitesse, couleur = pente moyenne du ${uD()}.</div>
+    <table><tr style="color:#9aa3ac"><td>${uD()}</td><td>Temps</td><td>Allure</td><td>Pente</td>${gts ? '<td>Record</td>' : ''}</tr>${rows.map(r => `<tr${best && r === best ? ' style="color:#3ddc84"' : ''}><td>${r.len < U * 0.9 ? '+' + fmt1(toDisp(r.len / 1000)) : r.k + 1}</td><td>${fmtTime(r.t)}</td><td>${pace(r.dt, r.len)}/${uD()}</td><td><span style="color:${gradeColor(r.g)}">${fmt1(r.g)} %</span></td>${gts ? `<td>${r.gh == null ? '' : (r.gh <= 0 ? '−' : '+') + fmtTime(Math.abs(r.gh))}</td>` : ''}</tr>`).join('')}</table>
+    ${best ? `<div class="small">En vert : ton ${uD()} le plus rapide.</div>` : ''}</details>`;
 }
 
 /* ---------- Lancement : saison, course libre, séance du programme ---------- */
