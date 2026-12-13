@@ -1305,6 +1305,8 @@ let viewW = null;
 const openSeg = {};
 $('wkPrev').onclick = () => { if (viewW > 1) { viewW--; renderProgram(); } };
 $('wkNext').onclick = () => { if (viewW < PLAN.WEEKS) { viewW++; renderProgram(); } };
+// pourquoi cette séance ? (une phrase, pour comprendre le plan)
+const WHY = { longue: 'Bâtit l\'endurance et habitue les jambes à la durée de la course. Garde une allure où tu peux parler.', dplus: 'Renforce les jambes en montée : c\'est là que se gagne un trail. Marche vite dans les pentes raides, sans honte.', interval: 'Monte ta vitesse et ton cardio (VO2max). Les récupérations comptent autant que les efforts.', facile: 'Récupère tout en ajoutant du volume. Si c\'est trop facile, c\'est parfait.', course: 'Le jour J ou une répétition : pars prudemment, finis fort.' };
 const TAGS = { longue: 'Sortie longue', dplus: 'D+', interval: 'Intervalles', facile: 'Facile', muscu: 'Muscu', velo: 'Vélo', repos: 'Repos', course: 'Course' };
 // vue d'ensemble : volume de chaque semaine du plan, phases en couleur ; toucher une barre ouvre la semaine
 function renderPlanBars() {
@@ -1347,6 +1349,7 @@ function renderProgram() {
       h += `<div class="sess"><div class="stats"><b>${fmtDur(s.sec)}</b> · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ <b>${Math.round(s.dplus / 10) * 10} m</b> · max ${Math.max(...s.segs.map(x => x.i))} %</div>`;
       if (s.route) h += `<div class="route">⛰ ${esc(s.route.name)}${s.loops > 1 ? ' × ' + s.loops : ''} · ${esc(s.route.place)} (tracé réel : ${s.route.km} km, ${s.route.dplus} m D+, source ${esc(s.route.src)})${s.gf && s.gf < 0.99 ? ` · pentes à ${Math.round(s.gf * 100)} %` : ''}</div>`;
       if (s.note) h += `<div class="note">${esc(s.note)}</div>`;
+      if (WHY[s.type] && (isToday || openSeg[s.id])) h += `<div class="stats" style="font-size:12px;margin-top:4px">💡 ${esc(WHY[s.type])}</div>`;
       h += `<div class="prof">${profileHTML(s.segs)}</div>`;
       h += `<div class="sbtn"><button data-a="see">${openSeg[s.id] ? 'Masquer' : 'Détails'}</button><button data-a="done">${isDone ? 'Pas fait' : 'Marquer fait'}</button><button class="primary" data-a="go" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Démarrer</button></div><div class="sbtn"><button data-a="go3d" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>▶ En 3D</button>${s.route && s.type === 'longue' ? `<button data-a="race" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>🏁 En course de groupe</button>` : ''}${!isDone && s.movedFrom != null ? '<button data-a="unmove">↩ Remettre à son jour</button>' : !isDone && slotAbs(viewW, k) >= slotAbs(todayWK.w, todayWK.k) ? `<button data-a="move">${moveOpen === s.id ? 'Annuler' : '↔ Déplacer'}</button>` : ''}</div>`;
       if (moveOpen === s.id) { const tg = moveTargets(viewW, k); h += `<div class="movebox"><div class="stats">Échanger avec quel jour ? (le contenu de ce jour prendra la place)</div><div class="chips">${tg.map(({ a, x }) => `<button class="chip" data-to="${a}">${esc(PLAN.dateOf(Math.floor(a / 7) + 1, a % 7).toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', timeZone: 'UTC' }))} · ${esc(x.segs ? x.title : (x.title || 'Repos'))}</button>`).join('') || '<span class="stats">Aucun jour libre d\'ici la fin de la semaine prochaine.</span>'}</div></div>`; }
