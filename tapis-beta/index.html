@@ -125,12 +125,12 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 #aCount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:900;text-shadow:0 4px 30px rgba(0,0,0,.5);pointer-events:none}
 #aConn{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 86px);transform:translateX(-50%);background:rgba(160,30,30,.88);font-weight:700;font-size:16px;text-align:center;z-index:2;max-width:90vw}#aConn small{display:block;font-weight:400;font-size:13px}
 #aResults{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
-@media (min-width:900px) and (min-height:600px){ /* iPad : HUD lisible à un mètre de l'écran */
+@media (min-width:740px) and (min-height:600px){ /* iPad : HUD lisible à un mètre de l'écran */
  #aInfo{font-size:17px}#aInfo b{font-size:22px}#aInfo .small{font-size:14px}
  #aBoard{font-size:16px}#aBoard small{font-size:12px}#aBoard i{width:11px;height:11px}
  #aClock{font-size:40px}#aTitle{font-size:15px}#aPos{font-size:46px}#aPos span{font-size:18px}
  #aNext{font-size:18px;padding:8px 16px}#aAuto{font-size:16px}#aAuto small{font-size:13px}
- .aSide{top:calc(env(safe-area-inset-top) + 104px);max-width:36vw}#aStrip{height:76px}
+ .aSide{top:calc(env(safe-area-inset-top) + 104px);max-width:max(36vw,310px)}#aStrip{height:76px}
 }
 .rbox{background:#1a1d21;border:1px solid #2a2e34;border-radius:18px;padding:18px;max-width:460px;width:100%;max-height:90vh;overflow:auto}
 .rAct{position:sticky;bottom:-18px;margin:8px -18px -18px;padding:10px 18px 18px;background:#1a1d21;border-top:1px solid #2a2e34}
@@ -3330,11 +3330,13 @@ const NEWS = [
   ['⏱', 'Montée chronométrée', 'Chaque course a sa plus grosse côte chronométrée (bande jaune sur le profil). Ton temps, ton rang et ton record de montée sont au bilan.'],
   ['🗺', 'Quatre nouveaux parcours', 'La Boucle des Lucioles (4 km), Les Raidillons de Saint-Pothier (5 km, petits murs à 10 %), La Montée du Mont-Orignal (6 km de longues côtes) et le Marathon des Sept Sommets (42,2 km).'],
   ['✂', 'Format élimination', 'Course libre › Format : à chaque trait rouge, le dernier saute. Tu continues jusqu\'à l\'arrivée même si tu es éliminé.'],
-  ['📊', 'Temps de passage', 'Au bilan d\'une course : chaque km avec l\'allure, la pente moyenne et l\'écart avec ton record.'],
-  ['⚔', 'Rivalités', 'Ton bilan victoires–défaites contre chaque coureur du peloton, ta bête noire, et un peloton « Mes rivaux » en course libre.'],
+  ['📊', 'Temps de passage et détails', 'Au bilan d\'une course ou d\'une séance : chaque km avec l\'allure, la pente et l\'écart avec ton record. Dans le Journal, touche une séance (« détails › ») pour revoir vitesse, relief et pouls.'],
+  ['📣', 'Partager', 'Au bilan d\'une course : partage ton résultat en un toucher, ou exporte-le pour Strava. Les boutons Arrêter le tapis et Fermer restent toujours visibles.'],
+  ['⚔', 'Rivalités', 'Ton bilan victoires–défaites contre chaque coureur du peloton, ta bête noire (annoncée quand tu la dépasses) et un peloton « Mes rivaux » en course libre.'],
+  ['🏆', 'Coupe des raidillons', 'Un 3e circuit de ligue avec les nouveaux parcours, après les courses officielles. Le profil de la prochaine épreuve est visible avant de partir.'],
   ['🏆', 'Fin de saison et exploits', 'Remise des prix et palmarès à la fin d\'une saison. Nouvel équipement gagné par exploit : couronne, maillot du grimpeur, souliers dorés, veste du tombeur.'],
   ['🏁', 'Objectif Duchesnay', 'Compte à rebours J-x dans le Programme et temps estimé au Coureur des Bois selon ton niveau (onglet Courses).'],
-  ['📅', 'Séances manquées', 'Le Programme te propose de rattraper une séance manquée ou de la laisser tomber. Bilan de la semaine dans le Journal.'],
+  ['📅', 'Programme plus clair', 'Vue d\'ensemble des 37 semaines (touche une barre pour ouvrir la semaine), séances manquées à rattraper ou laisser tomber, et bilan de la semaine dans le Journal.'],
   ['⇪', 'Export Strava', 'Journal : ⇪ crée un fichier TCX (durée, distance, relief, pouls) à téléverser dans Strava ou Garmin Connect. Export CSV de tout le journal.'],
   ['📱', 'iPad', 'HUD de course plus gros, panneau « À venir » pendant les séances à l\'horizontale, 3D plus légère si l\'iPad peine, et bandeau bien visible si la connexion au tapis saute.']
 ];
