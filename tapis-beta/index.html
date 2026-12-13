@@ -1719,8 +1719,9 @@ function onConnected(demo) {
 /* ---------------- Déroulement ---------------- */
 const run = { w: null, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, wasRunning: false, adjS: 0, adjI: 0 };
 const curSeg = () => run.w && run.w.segs[run.idx];
-const segSpeed = s => s.s + run.adjS, segInc = s => s.i + run.adjI;
+const segSpeed = s => hrApply(s.s + run.adjS, run.hrAdj || 0), segInc = s => s.i + run.adjI;
 async function startWorkout(w) {
+  run.hrAdj = 0; try { hrReset(); } catch (e) {}
   HR.sum = 0; HR.n = 0; HR.max = 0;
   if (!ctl.ready || run.w) return;
   Object.assign(run, { w, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, adjS: 0, adjI: 0, cd: -1, kmSaid: 0, kmT: 0, waterSaid: 0, unfocus: false, halfSaid: false, fiveSaid: false });
@@ -1768,6 +1769,7 @@ function tick() {
       }
       if (changed) { const n = curSeg(); queue.push(() => setTarget(segSpeed(n), segInc(n))); beep(); if (dt <= 2.5) safe(() => Voice.ok() && Voice.say((run.idx === run.w.segs.length - 1 ? 'Dernier segment. ' : '') + segSpeech(n), true)); }
       safe(() => workoutCues(dt));
+      safe(() => { hrSimTick(dt); const ha = hrGovern(dt, 'run'); if (ha !== (run.hrAdj || 0)) { run.hrAdj = ha; const s = curSeg(); if (s) queue.push(() => setTarget(segSpeed(s), null)); } });
     } else if (run.wasRunning && !running && !run.paused && queue.length === 0) {
       run.paused = true; log('tapis arrêté depuis la console ou la clé de sécurité'); toast("Le tapis s'est arrêté. Entraînement en pause.", 5000);
     }
@@ -1805,7 +1807,7 @@ function render() {
     $('segName').textContent = (run.paused ? '⏸ En pause · ' : '') + run.w.name + ' · ' + (run.idx + 1) + '/' + run.w.segs.length + ' · fin dans ' + fmtTime(remain);
     $('segLabel').textContent = s.n || '';
     $('segLeft').textContent = fmtTime(s.d - run.segT); $('segLeft').classList.toggle('soon', s.d - run.segT <= 5.5 && !!run.w.segs[run.idx + 1]);
-    $('segTarget').innerHTML = fmt1(toDisp(clampS(segSpeed(s)))) + ' ' + uS() + '<br>' + fmt1(clampI(segInc(s))) + ' %';
+    $('segTarget').innerHTML = fmt1(toDisp(clampS(segSpeed(s)))) + ' ' + uS() + '<br>' + fmt1(clampI(segInc(s))) + ' %' + (typeof hrLine === 'function' ? hrLine() : '');
     $('segBar').style.width = (100 * run.segT / s.d) + '%';
     const n = run.w.segs[run.idx + 1];
     $('segNext').textContent = n ? 'Ensuite : ' + (n.n ? n.n + ', ' : '') + fmtTime(n.d) + ' à ' + fmt1(toDisp(clampS(n.s + run.adjS))) + ' ' + uS() + ', ' + fmt1(clampI(n.i + run.adjI)) + ' %' : 'Dernier segment';
@@ -1942,7 +1944,7 @@ async function startRace(o) {
   if (run.w || race.active) return toast('Une séance est déjà en cours.');
   const ghost = o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
   Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false });
-  Voice.unlock(); HR.sum = 0; HR.n = 0; HR.max = 0;
+  Voice.unlock(); HR.sum = 0; HR.n = 0; HR.max = 0; hrReset();
   if (AP.on) race.setS = apSpeed(race.apMode, Race.gradeAt(o.course, 8));
   const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: 'Ton record', ghost: true, lane: 0.25 }] : [])];
   if (!await openArena(o.course, runners, 'me', 'race')) { race.active = false; return; }
@@ -1996,11 +1998,14 @@ function raceTick(dt) {
         race.manual = { b: bNow, g: gAhead, t: race.t, v: ctl.target, learned: false }; race.setS = ctl.target;
       }
       if (race.manual) {
-        if (!race.manual.learned && race.t - race.manual.t > 6 * XRATE && AP.on) { if (apLearn(race.apMode, race.manual.g, ctl.target || race.setS) != null) race.learned++; race.manual.learned = true; toast(isDemo() ? 'Pilote auto : en démo, rien n\'est appris.' : 'Pilote auto : préférence retenue pour ' + AP_BUCKETS[race.manual.b][0] + '.', 2500); }
+        if (!race.manual.learned && race.t - race.manual.t > 6 * XRATE && AP.on && !(HRG.adj < 0)) { if (apLearn(race.apMode, race.manual.g, ctl.target || race.setS) != null) race.learned++; race.manual.learned = true; toast(isDemo() ? 'Pilote auto : en démo, rien n\'est appris.' : 'Pilote auto : préférence retenue pour ' + AP_BUCKETS[race.manual.b][0] + '.', 2500); }
         if (bNow !== race.manual.b && race.manual.learned) race.manual = null; // nouvelle pente : le pilote reprend
       }
       let wantS = null;
-      if (AP.on && !race.manual) { const v = apSpeed(race.apMode, gAhead); if (Math.abs(v - (race.lastSentS || 0)) >= 0.25) wantS = v; }
+      const hadj = (() => { try { hrSimTick(dt); return hrGovern(dt, 'race'); } catch (e) { return 0; } })();
+      const autoOn = AP.on && !race.manual, base = autoOn ? apSpeed(race.apMode, gAhead) : race.setS, des = hrApply(base, hadj);
+      if (autoOn || hadj < 0 || race.hrWas) { if (Math.abs(des - (race.lastSentS || 0)) >= 0.25) wantS = des; }
+      race.hrWas = hadj < 0;
       const incChange = Math.abs(inc - race.lastInc) >= 0.5;
       if ((incChange || wantS != null) && race.t - race.lastIncT > 4 * XRATE && queue.length === 0) {
         race.lastIncT = race.t; if (incChange) race.lastInc = inc;
@@ -2047,7 +2052,7 @@ function raceHUD() {
   $('aClock').textContent = fmtTime(race.t);
   $('aPos').innerHTML = race.o.kind === 'pacer' ? `<b>🐇</b><span>${Math.abs(race.d - race.cpus[0].d) <= 15 ? 'avec' : 'seul'}</span>` : `<b>${ord(pos)}</b><span>/ ${all.length}</span>`;
   const left = Math.max(0, race.course.D - race.d);
-  $('aInfo').innerHTML = `<div><b>${fmt1(toDisp(race.v))}</b> ${uS()}</div><div><b>${fmt1(Race.gradeAt(race.course, race.d))} %</b> pente · tapis ${fmt1(ctl.incline)} %</div><div><b>${(toDisp(left / 1000)).toFixed(2)}</b> ${uD()} restants · D+ ${Math.round(race.dplus)} m${HR.bpm ? ' · ❤ ' + HR.bpm : ''}</div>` + (gd != null ? `<div>Record : ${gapTxt(race.d - gd, race.v)}</div>` : '') + safe2(pacerLine);
+  $('aInfo').innerHTML = `<div><b>${fmt1(toDisp(race.v))}</b> ${uS()}</div><div><b>${fmt1(Race.gradeAt(race.course, race.d))} %</b> pente · tapis ${fmt1(ctl.incline)} %</div><div><b>${(toDisp(left / 1000)).toFixed(2)}</b> ${uD()} restants · D+ ${Math.round(race.dplus)} m</div>` + safe2(hrLine) + (gd != null ? `<div>Record : ${gapTxt(race.d - gd, race.v)}</div>` : '') + safe2(pacerLine);
   const k = pos - 1, near = all.slice(Math.max(0, k - 2), Math.min(all.length, k + 3));
   $('aBoard').innerHTML = near.map(x => `<div class="${x.me ? 'me' : ''}"><span>${all.indexOf(x) + 1}</span><i style="background:${x.color}"></i><span class="nm">${esc(x.name)}${x.arch ? `<small>${esc(x.arch)}</small>` : ''}</span><span class="gp">${x.me ? '' : (x.done ? 'arrivé' : gapTxt(x.d - race.d, race.v))}</span></div>`).join('');
   stripDots([...all.filter(x => !x.me).map(x => ({ d: x.d, color: x.color })), ...(gd != null ? [{ d: gd, color: 'rgba(255,255,255,.6)' }] : []), { d: race.d, color: '#ff8a3d', me: true }]);
@@ -2058,7 +2063,7 @@ function raceHUD() {
 function raceSpeed(delta) {
   if (race.active && race.state === 'warm' && ctl.mode === 2) { const v = clampS(ctl.target + delta); race.lastSentS = v; queue.push(() => setTarget(v, null)); $('aSpeed').textContent = fmt1(toDisp(v)); return; }
   if (!race.active || race.state !== 'run' || race.paused) return;
-  const base = ctl.mode === 2 ? ctl.target : race.setS; race.setS = clampS(base + delta);
+  const base = race.manual || !AP.on ? race.setS : (ctl.mode === 2 ? ctl.target - (HRG.adj || 0) : race.setS); race.setS = clampS(base + delta);
   const g = Race.gradeAt(race.course, Math.min(race.d + 8, race.course.D - 1));
   race.manual = { b: apBucket(g), g, t: race.t, v: race.setS, learned: false }; race.lastSentS = race.setS; race.lastSendT = race.t;
   queue.push(() => setTarget(race.setS, null)); $('aSpeed').textContent = fmt1(toDisp(race.setS));
@@ -2447,13 +2452,49 @@ async function connectHR() {
   try {
     const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
     const ch = await (await (await dev.gatt.connect()).getPrimaryService('heart_rate')).getCharacteristic('heart_rate_measurement');
-    ch.addEventListener('characteristicvaluechanged', e => { const v = e.target.value, f = v.getUint8(0); HR.bpm = f & 1 ? v.getUint16(1, true) : v.getUint8(1); if (run.w || race.active) { HR.sum += HR.bpm; HR.n++; HR.max = Math.max(HR.max, HR.bpm); } paintHR(); });
+    ch.addEventListener('characteristicvaluechanged', e => { const v = e.target.value, f = v.getUint8(0); HR.bpm = f & 1 ? v.getUint16(1, true) : v.getUint8(1); HR.t = Date.now(); if (run.w || race.active) { HR.sum += HR.bpm; HR.n++; HR.max = Math.max(HR.max, HR.bpm); } paintHR(); });
     await ch.startNotifications(); HR.dev = dev; dev.addEventListener('gattserverdisconnected', () => { HR.bpm = 0; paintHR(); toast('Ceinture cardio déconnectée.'); });
-    toast('Ceinture cardio connectée : ' + (dev.name || '')); renderHRCard();
-  } catch (e) { if (e && e.name !== 'NotFoundError') toast('Connexion cardio impossible : ' + (e.message || e)); }
+    toast('Ceinture cardio connectée : ' + (dev.name || ''));   } catch (e) { if (e && e.name !== 'NotFoundError') toast('Connexion cardio impossible : ' + (e.message || e)); }
 }
 function paintHR() { const t = HR.bpm ? '❤ ' + HR.bpm : ''; document.querySelectorAll('.hrChip').forEach(el => { el.textContent = t; el.classList.toggle('hide', !HR.bpm); }); }
-function renderHRCard() { const el = $('hrCard'); if (!el) return; el.innerHTML = `<div class="stats">Affiche ta fréquence cardiaque pendant les séances et les courses (elle ne pilote pas le tapis).</div><div class="row" style="margin-top:8px"><button id="btnHR">${HR.dev ? '❤ Connectée' + (HR.bpm ? ' · ' + HR.bpm + ' bpm' : '') : 'Connecter une ceinture cardio'}</button></div>`; $('btnHR').onclick = connectHR; }
+function renderHRCard() {
+  const el = $('hrCard'); if (!el) return; const c = hrCfg();
+  el.innerHTML = `<div class="stats">Ta fréquence cardiaque s'affiche pendant les séances et les courses. Avec un seuil, elle peut aussi régler ta vitesse.</div>
+    <div class="row" style="margin-top:8px"><button id="btnHR">${HR.dev ? '❤ Connectée' + (HR.bpm ? ' · ' + HR.bpm + ' bpm' : '') : 'Connecter une ceinture cardio'}</button></div>
+    <h4 style="margin:14px 0 4px;font-size:14px">Régulateur cardio</h4>
+    <div class="set"><div><label>Seuil de ${esc(PROFILE.name)} (bpm)</label><input id="hrCap" type="number" inputmode="numeric" min="100" max="220" placeholder="Aucun" value="${c.cap || ''}"></div>
+      <div><label>S'applique</label><label style="display:flex;gap:6px;align-items:center;color:var(--tx)"><input type="checkbox" id="hrRace" style="width:auto" ${c.race ? 'checked' : ''}> En course</label><label style="display:flex;gap:6px;align-items:center;color:var(--tx);margin-top:4px"><input type="checkbox" id="hrRun" style="width:auto" ${c.run ? 'checked' : ''}> En séance</label></div></div>
+    <div class="stats" style="margin-top:8px">Si ton pouls reste au-dessus du seuil environ 8 secondes, la vitesse baisse de 0,3 km/h, puis encore toutes les 10 secondes s'il le faut (jusqu'à −4 km/h). Quand il redescend 5 bpm sous le seuil, elle remonte doucement jusqu'à ta vitesse prévue. Le régulateur ne fait jamais accélérer au-delà de ce qui est prévu. C'est toi qui choisis ton seuil : ce n'est pas un avis médical.</div>`;
+  $('btnHR').onclick = connectHR;
+  const save = () => { const v = parseInt($('hrCap').value, 10); settings.hr = { cap: v >= 100 && v <= 220 ? v : null, race: $('hrRace').checked, run: $('hrRun').checked }; saveSettings(); };
+  $('hrCap').onchange = () => { save(); if ($('hrCap').value && !hrCfg().cap) toast('Seuil entre 100 et 220 bpm.'); };
+  $('hrRace').onchange = save; $('hrRun').onchange = save;
+}
+/* ---------- Régulateur cardio : baisse la vitesse si le pouls dépasse le seuil du profil ---------- */
+const HRG = { ema: 0, hiT: 0, loT: 0, cool: 0, adj: 0, said: 0 };
+function hrCfg() { return Object.assign({ cap: null, race: true, run: true }, settings.hr || {}); }
+function hrNow() { return HR.bpm && Date.now() - (HR.t || 0) < 10000 ? HR.bpm : 0; }
+function hrReset() { Object.assign(HRG, { ema: 0, hiT: 0, loT: 0, cool: 0, adj: 0 }); }
+function hrSimTick(dt) { // en démo seulement, sans ceinture : pouls simulé pour essayer le régulateur
+  if (!isDemo() || HR.dev) return;
+  const target = 62 + (ctl.actual || 0) * 8.5 + Math.max(0, ctl.incline) * 4;
+  HR.sim = (HR.sim || 70) + (target - (HR.sim || 70)) * Math.min(1, dt / 25); HR.bpm = Math.round(HR.sim); HR.t = Date.now(); paintHR();
+}
+function hrGovern(dt, kind) {
+  const c = hrCfg(); if (!c.cap || !c[kind]) { HRG.adj = 0; return 0; }
+  const bpm = hrNow(); if (!bpm) return HRG.adj; // signal perdu : on garde la correction actuelle
+  HRG.ema = HRG.ema ? HRG.ema + (bpm - HRG.ema) * Math.min(1, dt / 6) : bpm;
+  HRG.cool -= dt;
+  if (HRG.ema > c.cap) { HRG.hiT += dt; HRG.loT = 0; } else if (HRG.ema < c.cap - 5) { HRG.loT += dt; HRG.hiT = 0; } else { HRG.hiT = 0; HRG.loT = 0; }
+  if (HRG.hiT >= 8 && HRG.cool <= 0 && HRG.adj > -4) {
+    HRG.adj = +(HRG.adj - 0.3).toFixed(1); HRG.cool = 10; log('régulateur cardio : ' + Math.round(HRG.ema) + ' bpm > ' + c.cap + ' → ' + HRG.adj + ' km/h');
+    if (Date.now() - HRG.said > 90000) { HRG.said = Date.now(); safe(() => Voice.say('Pouls au-dessus de ton seuil : on ralentit un peu.')); }
+  } else if (HRG.loT >= 15 && HRG.adj < 0 && HRG.cool <= 0) { HRG.adj = Math.min(0, +(HRG.adj + 0.2).toFixed(1)); HRG.cool = 15; log('régulateur cardio : retour vers la vitesse prévue (' + HRG.adj + ')'); }
+  return HRG.adj;
+}
+const hrApply = (base, adj) => adj < 0 ? Math.round(Math.max(Math.min(base, 4.5), base + adj) * 10) / 10 : base;
+function hrLine() { const c = hrCfg(), b = hrNow(); if (!b) return ''; return `<div style="font-size:13px;margin-top:2px;color:${HRG.adj < 0 ? '#ffb27a' : '#ff6b6b'}">❤ ${b}${c.cap ? ' / ' + c.cap : ''}${HRG.adj < 0 ? ' · ralenti de ' + fmt1(toDisp(-HRG.adj)) : ''}${isDemo() && !HR.dev ? ' (simulé)' : ''}</div>`; }
+
 
 /* ---------- Carte « jeu » en haut de l'onglet Courses ---------- */
 function renderGameCard() {
@@ -2480,6 +2521,7 @@ function renderGameCard() {
     p.querySelectorAll('.chip').forEach(b => b.onclick = () => { const av = avatar(), k = b.dataset.k; av[k] = k === 'lamp' ? b.dataset.v === 'true' : b.dataset.v; store.set('avatar', av); renderGameCard(); $('btnAvatar').click(); });
   };
 }
+
 renderHRCard();
 
 /* ================= Profils et questionnaire ================= */
