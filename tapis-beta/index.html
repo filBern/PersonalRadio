@@ -2505,7 +2505,7 @@ async function startRace(o) {
   if (!ctl.ready) return toast('Connecte d\'abord le tapis (ou lance le mode démo).');
   if (run.w || race.active) return toast('Une séance est déjà en cours.');
   const ghost = o.ghostOther ? o.ghostOther : o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
-  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null, komT: {}, briefTxt: null, nem: undefined, nemSaid: false, nemAhead: undefined });
+  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null, komT: {}, briefTxt: null, duelAhead: undefined, duelT: 0, nem: undefined, nemSaid: false, nemAhead: undefined });
   race.kom = ['session', 'pacer'].includes(o.kind) ? null : safe2(() => komOf(o.course)) || null;
   race.elim = o.elim ? elimSetup(o.course, o.cpus.length) : null;
   race.komBest = race.kom ? (store.get('komBest', {})[o.course.key] || null) : null; race.komBestOld = race.komBest;
@@ -2556,7 +2556,7 @@ function raceTick(dt) {
       safe(() => recTick(race.t, Math.min(race.d, race.course.D), Race.elevAt(race.course, race.d)));
       // pas d'une seconde au plus pour les CPU (utile après un retour d'arrière-plan)
       for (let tt = t0; tt < race.t - 1e-6; tt += 1) stepCPUsK(tt, Math.min(1, race.t - tt));
-      safe(elimTick); safe(nemesisCue);
+      safe(elimTick); safe(nemesisCue); safe(duelCue);
       safe(() => { const hadS = race.komT.me && race.komT.me.s != null, kt = komCross('me', d0, race.d, t0, race.t);
         if (!hadS && race.komT.me && race.komT.me.s != null && race.komT.me.e == null && Voice.ok()) safe(() => Voice.say('Début de la montée chronométrée. ' + (race.kom.len >= 1000 ? (Math.round(race.kom.len / 100) / 10).toString().replace('.', ',') + ' kilomètre' : Math.round(race.kom.len / 50) * 50 + ' mètres') + ' à ' + Math.round(race.kom.avg) + ' pour cent.')); if (kt != null) safe(() => { const b = komBoard(), pos = b.findIndex(x => x.id === 'me') + 1; toast('⏱ Montée bouclée en ' + fmtTime(kt) + (pos ? ' · ' + ord(pos) + ' temps' : ''), 5000); if (Voice.ok()) Voice.say('Montée bouclée en ' + sayDur(kt) + (pos === 1 ? '. Meilleur temps !' : pos ? '. ' + sayOrd(pos) + ' temps.' : '.')); }); });
       safe(() => pacerTick(sdt));
@@ -2776,6 +2776,17 @@ function rivalsResult(rows, me) {
   return `<p class="small">⚔ Bilan face à tes voisins d'arrivée (victoires–défaites) : ${near.map(r => rivTxt(st[r.id])).join(' · ')}</p>`;
 }
 // en course : petit moment de gloire quand tu dépasses ta bête noire
+function duelCue() {
+  const id = race.o.duel; if (!id || race.state !== 'run') return;
+  const c = race.cpus.find(x => x.id === id); if (!c || c.time != null) return;
+  const ahead = c.d > race.d; if (race.duelAhead === undefined) { race.duelAhead = ahead; return; }
+  if (ahead !== race.duelAhead && race.d > 150 && performance.now() - (race.duelT || 0) > 30000) {
+    race.duelT = performance.now();
+    if (!ahead) { toast('⚔ Tu passes devant ' + c.name + ' (duel) !', 4000); if (Voice.ok()) safe(() => Voice.say('Tu passes devant ' + c.name.split(' ')[0] + '. Duel en ta faveur !')); }
+    else { toast('⚔ ' + c.name + ' repasse devant (duel).', 4000); if (Voice.ok() && performance.now() - Voice.last > 4000) safe(() => Voice.say(c.name.split(' ')[0] + ' repasse devant toi.')); }
+  }
+  race.duelAhead = ahead;
+}
 function nemesisCue() {
   if (!['free', 'league'].includes(race.o.kind) || race.state !== 'run') return;
   if (race.nem === undefined) { const st = Object.values(rivalryStats(raceHist)).filter(x => x.l > x.w && race.cpus.some(c => c.id === x.id)).sort((a, b) => (b.l - b.w) - (a.l - a.w)); race.nem = st[0] ? st[0].id : null; }
