@@ -2329,7 +2329,7 @@ function gradeAhead(c, d, look = 800) {
   for (let k = S.indexOf(Race.secAt(c, d)) + 1; k < S.length && S[k].d0 - d <= look; k++) if (Math.abs(S[k].g - gN) >= 2) { nx = { in: S[k].d0 - d, ...gradeRunFrom(c, S[k].d0 + 0.01) }; break; }
   return { cur, next: nx };
 }
-const fmtM = m => isMph() ? Math.round(m * 3.28084 / 10) * 10 + ' pi' : (m >= 1000 ? (Math.round(m / 100) / 10).toFixed(1).replace('.', ',') + ' km' : Math.max(10, Math.round(m / 10) * 10) + ' m');
+const fmtM = m => isMph() ? (m >= 400 ? (m / 1609.344).toFixed(2) + ' mi' : Math.round(m * 3.28084 / 10) * 10 + ' pi') : (m >= 1000 ? (Math.round(m / 100) / 10).toFixed(1) + ' km' : Math.max(10, Math.round(m / 10) * 10) + ' m');
 const gTxt = g => Math.round(Math.min(g, 99)) + ' %';
 function aheadHTML(c, d) {
   const a = gradeAhead(c, d); if (!a) return '';
