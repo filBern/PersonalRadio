@@ -133,6 +133,7 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
  .aSide{top:calc(env(safe-area-inset-top) + 104px);max-width:36vw}#aStrip{height:76px}
 }
 .rbox{background:#1a1d21;border:1px solid #2a2e34;border-radius:18px;padding:18px;max-width:460px;width:100%;max-height:90vh;overflow:auto}
+.rAct{position:sticky;bottom:-18px;margin:8px -18px -18px;padding:10px 18px 18px;background:#1a1d21;border-top:1px solid #2a2e34}
 .splits{margin:8px 0}.splits summary{color:#d5dade;font-size:14px;font-weight:650}.splits table td{font-variant-numeric:tabular-nums}.rbox .splits td:nth-child(n+2){text-align:right}
 .rbox h3{margin:0 0 6px;font-size:26px}.rbox p{margin:6px 0;color:#d5dade;font-size:14px}
 .rbox table,.stand{width:100%;font-size:14px;margin:10px 0;border-collapse:collapse}
@@ -2625,11 +2626,12 @@ function finishRace() {
   if (race.o.ghostKey && !isDemo()) { const g = ghosts[race.o.ghostKey]; if (!g || myTime < g.time) { ghosts[race.o.ghostKey] = { time: Math.round(myTime), track: race.track, date: new Date().toISOString() }; store.set('ghosts', ghosts); pb = !!g || true; } }
   const prevG = race.ghost;
   safe(() => { const m = race.kom && race.komT.me; if (m && m.e != null && !isDemo()) { const kb = store.get('komBest', {}), v = Math.round(m.e - m.s); if (!kb[race.course.key] || v < kb[race.course.key]) { kb[race.course.key] = v; store.set('komBest', kb); } if (komBoard()[0] && komBoard()[0].id === 'me') store.set('komWins', store.get('komWins', 0) + 1); } });
+  let hd = null;
   if (isDemo()) {} else {
   if (race.o.kind === 'league') { league.results.push({ eventId: race.o.event.id, date: new Date().toISOString(), rows }); store.set('league', league); }
   if (race.o.kind === 'session' && race.o.sessionId) { done[race.o.sessionId] = new Date().toISOString(); store.set('done', done); }
   raceHist.unshift({ date: new Date().toISOString(), title: race.o.title, kind: race.o.kind, km: +(race.course.D / 1000).toFixed(1), time: Math.round(myTime), rank: race.o.kind === 'pacer' ? null : me.rank, of: rows.length, dplus: Math.round(race.dplus), beat: rows.filter(r => r.id !== 'me' && (!r.rank || (me.rank && r.rank > me.rank))).map(r => r.id), lost: rows.filter(r => r.id !== 'me' && r.rank && (!me.rank || r.rank < me.rank)).map(r => r.id), hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('raceHistory', raceHist.slice(0, 100));
-  const h = store.get('history', []), hd = new Date().toISOString(); h.unshift({ date: hd, name: race.o.title, sec: Math.round(myTime), km: +(race.course.D / 1000).toFixed(2), dplus: Math.round(race.dplus), hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('history', h.slice(0, 300));
+  const h = store.get('history', []); hd = new Date().toISOString(); h.unshift({ date: hd, name: race.o.title, sec: Math.round(myTime), km: +(race.course.D / 1000).toFixed(2), dplus: Math.round(race.dplus), hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('history', h.slice(0, 300));
   safe(() => recSave(hd, myTime, race.course.D, Race.elevAt(race.course, race.course.D)));
   }
   // écran de résultats
@@ -2644,7 +2646,11 @@ function finishRace() {
     ${safe2(() => splitsHTML(race.track, myTime, race.course, prevG))}
     <table>${lines}</table>
     ${race.learned ? `<p class="small">Pilote auto : ${race.learned} préférence${race.learned > 1 ? 's' : ''} apprise${race.learned > 1 ? 's' : ''} pendant cette course.</p>` : ''}${isDemo() ? '<p class="small">Mode démo : rien n\'est enregistré (niveau, saison, record).</p>' : ''}<p class="small">Le tapis ralentit à 4 km/h pour la récupération.</p>
-    <div class="row"><button id="aStopBelt">Arrêter le tapis</button><button class="primary" id="aClose">Fermer</button></div></div>`;
+    <div class="row"><button id="aShare">📣 Partager</button>${hd ? '<button id="aTcx">⇪ Strava (TCX)</button>' : ''}</div>
+    <div class="row rAct"><button id="aStopBelt">Arrêter le tapis</button><button class="primary" id="aClose">Fermer</button></div></div>`;
+  const shareTxt = `🏃 ${race.o.title} : ${race.o.kind === 'pacer' ? '' : (me.rank ? ord(me.rank) + ' sur ' + rows.length + ', ' : '')}${fmtTime(myTime)} pour ${fmt1(toDisp(race.course.D / 1000))} ${uD()} et ${Math.round(race.dplus)} m de D+ sur mon tapis.${prevG && myTime < prevG.time ? ' Nouveau record !' : ''}`;
+  $('aShare').onclick = async () => { try { if (navigator.share) { await navigator.share({ text: shareTxt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(shareTxt); toast('Résultat copié : colle-le dans un message.'); } catch (e) { toast(shareTxt, 8000); } };
+  if ($('aTcx')) $('aTcx').onclick = () => { const x = store.get('history', []).find(y => y.date === hd); if (x) shareFile(tcxOf(x), 'tapis-' + dayKey(x.date) + '.tcx', 'application/vnd.garmin.tcx+xml'); };
   $('aResults').classList.remove('hide');
   $('aStopBelt').onclick = () => { queue.push(() => stopBelt(false)); toast('Arrêt du tapis.'); };
   $('aClose').onclick = () => { race.active = false; queue.push(() => stopBelt(false)); closeArena(); };
