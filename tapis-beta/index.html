@@ -2228,6 +2228,16 @@ function drawStrip(c) {
   $('aStrip').innerHTML = `<svg viewBox="0 0 1000 60" preserveAspectRatio="none"><polygon points="0,60 ${pts} 1000,60" fill="rgba(255,255,255,.14)"/>${segs}${(() => { const k = arena.mode === 'race' && race.active && race.kom; return k ? `<rect x="${X(k.a)}" y="0" width="${(k.len / c.D * 1000).toFixed(1)}" height="60" fill="rgba(255,216,74,.16)"/><line x1="${X(k.a)}" x2="${X(k.a)}" y1="0" y2="60" stroke="#ffd84a" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><line x1="${X(k.b)}" x2="${X(k.b)}" y1="0" y2="60" stroke="#ffd84a" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : ''; })()}${arena.mode === 'race' && race.active && race.elim ? race.elim.cps.map(x => `<line x1="${X(x)}" x2="${X(x)}" y1="0" y2="60" stroke="#ff6b6b" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`).join('') : ''}<rect id="aDone" x="0" y="0" width="0" height="60" fill="rgba(0,0,0,.35)"/><g id="aDots"></g></svg>`;
   arena.strip = { lo, hi };
 }
+/* ---------- Fantômes des autres profils de l'appareil (ex. courir contre le record d'un autre profil) ---------- */
+function otherGhosts(key) {
+  const out = [];
+  for (const p of (typeof profiles !== 'undefined' ? profiles : [])) {
+    if (p.id === PID) continue;
+    try { const g = JSON.parse(localStorage.getItem(pfxOf(p.id) + 'ghosts') || '{}')[key]; if (g && g.track && g.time) out.push({ id: p.id, name: p.name, g }); } catch (e) {}
+  }
+  return out;
+}
+
 /* ---------- Format élimination : à chaque point de contrôle, le dernier coureur encore en course est éliminé ---------- */
 function elimSetup(c, n) {
   const K = Math.max(1, Math.min(n, Math.floor(c.D / 300))), cps = [];
@@ -2451,14 +2461,14 @@ function maxI() { return ctl.lim ? Math.min(ctl.lim.maxI, 15) : 10; }
 async function startRace(o) {
   if (!ctl.ready) return toast('Connecte d\'abord le tapis (ou lance le mode démo).');
   if (run.w || race.active) return toast('Une séance est déjà en cours.');
-  const ghost = o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
+  const ghost = o.ghostOther ? o.ghostOther : o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
   Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null, komT: {}, briefTxt: null, nem: undefined, nemSaid: false, nemAhead: undefined });
   race.kom = ['session', 'pacer'].includes(o.kind) ? null : safe2(() => komOf(o.course)) || null;
   race.elim = o.elim ? elimSetup(o.course, o.cpus.length) : null;
   race.komBest = race.kom ? (store.get('komBest', {})[o.course.key] || null) : null; race.komBestOld = race.komBest;
   Voice.unlock(); HR.sum = 0; HR.n = 0; HR.max = 0; hrReset(); safe(recStart);
   if (AP.on) race.setS = race.apMode === 'race' ? Math.round(clampS(apSpeed('race', Race.gradeAt(o.course, 8), true, o.course.D, 0) * (race.goal === 'finish' ? 0.9 : 0.99)) * 10) / 10 : apSpeed(race.apMode, Race.gradeAt(o.course, 8));
-  const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: 'Ton record', ghost: true, lane: 0.25 }] : [])];
+  const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: ghost.who ? 'Record de ' + ghost.who : 'Ton record', ghost: true, lane: 0.25 }] : [])];
   if (!await openArena(o.course, runners, 'me', 'race')) { race.active = false; return; }
   $('aTitle').textContent = o.title; wake(true);
   const wm = o.kind === 'session' ? 0 : (settings.warmMin ?? 5);
@@ -2574,7 +2584,7 @@ function raceHUD() {
   $('aClock').textContent = fmtTime(race.t);
   $('aPos').innerHTML = race.o.kind === 'pacer' ? `<b>🐇</b><span>${Math.abs(race.d - race.cpus[0].d) <= 15 ? 'avec' : 'seul'}</span>` : `<b>${meOut && race.state !== 'done' ? '✂ ' : ''}${ord(pos)}</b><span>/ ${race.elim && race.state !== 'done' && !meOut ? L.length : all.length}</span>`;
   const left = Math.max(0, race.course.D - race.d);
-  $('aInfo').innerHTML = `<div><b>${fmt1(toDisp(race.v))}</b> ${uS()}</div><div><b>${fmt1(Race.gradeAt(race.course, race.d))} %</b> pente · tapis ${fmt1(ctl.incline)} %</div><div><b>${(toDisp(left / 1000)).toFixed(2)}</b> ${uD()} restants · D+ ${Math.round(race.dplus)} m</div>` + safe2(hrLine) + (gd != null ? `<div>Record : ${gapTxt(race.d - gd, race.v)}</div>` : '') + safe2(pacerLine);
+  $('aInfo').innerHTML = `<div><b>${fmt1(toDisp(race.v))}</b> ${uS()}</div><div><b>${fmt1(Race.gradeAt(race.course, race.d))} %</b> pente · tapis ${fmt1(ctl.incline)} %</div><div><b>${(toDisp(left / 1000)).toFixed(2)}</b> ${uD()} restants · D+ ${Math.round(race.dplus)} m</div>` + safe2(hrLine) + (gd != null ? `<div>${race.ghost.who ? esc(race.ghost.who) : 'Record'} : ${gapTxt(race.d - gd, race.v)}</div>` : '') + safe2(pacerLine);
   const BL = race.elim && race.state !== 'done' ? L : all, k = meOut ? 0 : BL.findIndex(x => x.me), near = BL.slice(Math.max(0, k - 2), Math.min(BL.length, Math.max(0, k - 2) + 5));
   $('aBoard').innerHTML = near.map(x => `<div class="${x.me ? 'me' : ''}"><span>${BL.indexOf(x) + 1}</span><i style="background:${x.color}"></i><span class="nm">${esc(x.name)}${x.arch ? `<small>${esc(x.arch)}</small>` : ''}</span><span class="gp">${x.me ? '' : (x.done ? 'arrivé' : gapTxt(x.d - race.d, race.v))}</span></div>`).join('');
   stripDots([...all.filter(x => !x.me).map(x => ({ d: x.d, color: race.elim && isOut(x.id) ? 'rgba(255,255,255,.22)' : x.color })), ...(gd != null ? [{ d: gd, color: 'rgba(255,255,255,.6)' }] : []), { d: race.d, color: '#ff8a3d', me: true }]);
@@ -2648,7 +2658,7 @@ function finishRace() {
   const lines = rows.map(r => `<tr class="${r.id === 'me' ? 'me' : ''}"><td>${r.rank || '–'}</td><td><i style="background:${r.id === 'me' ? '#ff8a3d' : r.color}"></i>${esc(r.name)}${r.arch ? ` <small>${esc(r.arch)}</small>` : ''}</td><td>${r.out ? '✂ ' + (r.id === 'me' || r.time != null ? fmtTime(r.time) : '') : r.time != null ? fmtTime(r.time) : 'abandon'}</td>${race.o.kind === 'league' ? `<td>${r.pts ? '+' + r.pts : ''}</td>` : ''}</tr>`).join('');
   $('aResults').innerHTML = `<div class="rbox"><h3>${race.o.kind === 'pacer' ? 'Sortie avec le lièvre terminée' : me.rank === 1 ? 'Victoire !' : ord(me.rank) + ' sur ' + rows.length}</h3>
     <p>${esc(race.o.title)} · ${fmtTime(myTime)} · ${fmt1(toDisp(race.course.D / 1000))} ${uD()} · D+ ${Math.round(race.dplus)} m</p>
-    ${prevG ? `<p>${myTime < prevG.time ? 'Nouveau record, ' + fmtTime(prevG.time - myTime) + ' de mieux que ton fantôme !' : 'Ton fantôme garde son record de ' + fmtTime(prevG.time) + ' (' + fmtTime(myTime - prevG.time) + ' de plus).'}</p>` : (race.o.ghostKey && !isDemo() ? '<p>Premier passage : tu affronteras ce temps comme fantôme la prochaine fois.</p>' : '')}
+    ${prevG && prevG.who ? `<p>${myTime < prevG.time ? 'Tu bats le record de ' + esc(prevG.who) + ' de ' + fmtTime(prevG.time - myTime) + ' !' : esc(prevG.who) + ' garde l\'avantage : ' + fmtTime(prevG.time) + ' (' + fmtTime(myTime - prevG.time) + ' de plus pour toi).'}</p>` : ''}    ${prevG && !prevG.who ? `<p>${myTime < prevG.time ? 'Nouveau record, ' + fmtTime(prevG.time - myTime) + ' de mieux que ton fantôme !' : 'Ton fantôme garde son record de ' + fmtTime(prevG.time) + ' (' + fmtTime(myTime - prevG.time) + ' de plus).'}</p>` : (race.o.ghostKey && !isDemo() ? '<p>Premier passage : tu affronteras ce temps comme fantôme la prochaine fois.</p>' : '')}
     ${safe2(pacerResult)}${!['session', 'pacer'].includes(race.o.kind) ? `<p>Ton niveau : ${fmt1(toDisp(old))} → <b>${fmt1(toDisp(newRating))}</b> ${uS()} équivalent à plat.${passed.length ? ` Tu dépasses ${esc(passed.join(', '))} dans l'échelle du peloton !` : ''}${fell.length ? ` ${esc(fell.join(', '))} repasse${fell.length > 1 ? 'nt' : ''} devant toi.` : ''}${PLAN && PLAN.kind === 'tq' && !isDemo() ? safe2(() => { const a = predictTime('duchesnay', old), b = predictTime('duchesnay', newRating); return Math.abs(a - b) >= 20 ? ` Coureur des Bois estimé : ${fmtHM(a)} → <b>${fmtHM(b)}</b>.` : ''; }) : ''}</p>` : ''}
     ${race.elim ? safe2(() => { const o = race.elim.out.find(x => x.id === 'me'); return `<p>✂ ${o ? `Éliminé au ${fmt1(toDisp(o.at / 1000))} ${uD()}, au ${ord(o.rank)} rang. Tu as quand même couru jusqu'au bout !` : race.finalRank === 1 ? 'Dernier survivant : tu gagnes l\'élimination !' : 'Tu as survécu à toutes les éliminations !'} (${race.elim.out.length} élimination${race.elim.out.length > 1 ? 's' : ''})</p>`; }) : ''}
     ${safe2(komResult)}
@@ -2781,7 +2791,8 @@ function startFreeRace() {
   }
   if (!cpus.length) return toast('Aucun coureur dans cette plage : choisis un autre peloton.');
   const elim = $('frFmt') && $('frFmt').value === 'elim';
-  startRace({ kind: 'free', elim, title: (elim ? 'Élimination · ' : '') + r.name + (cutKm ? ' (' + cutKm + ' premiers km)' : ''), course, cpus, ghostKey: $('frGhost').checked ? course.key : null, startKmh: clampS(settings.p.race) });
+  const gp = $('frGhostP') && $('frGhostP').value ? safe2(() => otherGhosts(course.key).find(x => x.id === $('frGhostP').value)) : null;
+  startRace({ kind: 'free', elim, title: (elim ? 'Élimination · ' : '') + r.name + (cutKm ? ' (' + cutKm + ' premiers km)' : ''), course, cpus, ghostOther: gp ? { ...gp.g, who: gp.name } : null, ghostKey: $('frGhost').checked || gp ? course.key : null, startKmh: clampS(settings.p.race) });
 }
 function startSessionRace(s) {
   const course = Race.courseFromRoute(s.route, Object.keys(Program.ROUTES).find(k => Program.ROUTES[k] === s.route), s.km, s.gf || 1);
@@ -2863,6 +2874,7 @@ function renderRaces() {
     <div><label>Adversaires (max)</label><select id="frN"><option>8</option><option selected>15</option><option>30</option></select></div>
     <div><label>Échauffement</label><select id="frWarm">${[0, 3, 5, 10].map(m => `<option value="${m}" ${(settings.warmMin ?? 5) === m ? 'selected' : ''}>${m ? m + ' min' : 'Aucun'}</option>`).join('')}</select></div>
     <div><label>Fantôme</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);padding-top:8px"><input type="checkbox" id="frGhost" checked style="width:auto"> Mon record</label></div>
+    <div class="full" id="frGPbox" style="display:none"><label>Fantôme d'un autre profil</label><select id="frGhostP"></select></div>
     <div><label>Format</label><select id="frFmt"><option value="classic">Classique</option><option value="elim">Élimination : le dernier saute</option></select></div>
     <div><label>Objectif du pilote</label><select class="raceGoal">${Object.entries(GOALS).map(([k, l]) => `<option value="${k}" ${(settings.raceGoal || 'auto') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <div class="full"><button class="primary" id="btnFree" style="width:100%" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Lancer la course</button></div>
@@ -2883,7 +2895,12 @@ function renderRaces() {
     drawProf();
   };
   const drawProf = () => safe(() => { const rk = $('frRoute').value, r = Program.ROUTES[rk], dv = $('frDist').value, cut = dv && dv !== 'full' ? +dv.slice(1) : null;
-    $('frProf').innerHTML = profileSVG(cut ? Race.courseFromRoute(r, rk, cut, 1, true) : Race.courseFromRoute(r, rk)); });
+    const crs = cut ? Race.courseFromRoute(r, rk, cut, 1, true) : Race.courseFromRoute(r, rk);
+    $('frProf').innerHTML = profileSVG(crs);
+    const og = safe2(() => otherGhosts(crs.key)) || [], cur = $('frGhostP').value;
+    $('frGPbox').style.display = og.length ? '' : 'none';
+    $('frGhostP').innerHTML = '<option value="">Personne</option>' + og.map(x => `<option value="${esc(x.id)}">Record de ${esc(x.name)} · ${fmtTime(x.g.time)}</option>`).join('');
+    if (og.some(x => x.id === cur)) $('frGhostP').value = cur; });
   $('frRoute').onchange = fillDist; $('frDist').onchange = drawProf; fillDist();
   // on se souvient des derniers choix de course libre
   safe(() => { const F = settings.free || {}; if (!Program.ROUTES[frSel]) { frSel = 'f_cretes'; $('frRoute').value = frSel; fillDist(); }
@@ -3352,6 +3369,7 @@ const NEWS = [
   ['📊', 'Temps de passage et détails', 'Au bilan d\'une course ou d\'une séance : chaque km avec l\'allure, la pente et l\'écart avec ton record. Dans le Journal, touche une séance (« détails › ») pour revoir vitesse, relief et pouls.'],
   ['📣', 'Partager', 'Au bilan d\'une course : partage ton résultat en un toucher, ou exporte-le pour Strava. Les boutons Arrêter le tapis et Fermer restent toujours visibles.'],
   ['⚔', 'Rivalités', 'Ton bilan victoires–défaites contre chaque coureur du peloton, ta bête noire (annoncée quand tu la dépasses) et un peloton « Mes rivaux » en course libre.'],
+  ['👻', 'Contre le record d'un autre profil', 'En course libre, si un autre profil de l\'iPad a un record sur ce parcours, tu peux courir contre son fantôme (« Fantôme d\'un autre profil »).'],
   ['🏆', 'Coupe des raidillons', 'Un 3e circuit de ligue avec les nouveaux parcours, après les courses officielles. Le profil de la prochaine épreuve est visible avant de partir.'],
   ['🏆', 'Fin de saison et exploits', 'Remise des prix et palmarès à la fin d\'une saison. Nouvel équipement gagné par exploit : couronne, maillot du grimpeur, souliers dorés, veste du tombeur.'],
   ['🏁', 'Objectif Duchesnay', 'Compte à rebours J-x dans le Programme et temps estimé au Coureur des Bois selon ton niveau (onglet Courses).'],
