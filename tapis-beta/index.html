@@ -1764,15 +1764,22 @@ function missedSessions() {
   }
   return out;
 }
+// un jour sans séance de tapis d'ici une semaine, où replacer une séance manquée
+function freeSlotFor(x) {
+  const used = new Set(getMoves().flat()), from = slotAbs(x.w, x.k); if (used.has(from)) return null;
+  for (let a = slotAbs(todayWK.w, todayWK.k) + 1; a <= slotAbs(todayWK.w, todayWK.k) + 6 && a < PLAN.WEEKS * 7; a++) { if (used.has(a)) continue; const y = PLAN.session(Math.floor(a / 7) + 1, a % 7); if (y && !y.segs) return { a, y }; }
+  return null;
+}
 function missedHTML() {
   const m = missedSessions(); if (!m.length) return '';
   const x = m[0], s = x.s, day = x.off === 1 ? 'hier' : PLAN.dateOf(x.w, x.k).toLocaleDateString('fr-CA', { weekday: 'long', timeZone: 'UTC' });
   return `<div class="tbox"><div class="lb">${m.length > 1 ? 'Séances manquées (' + m.length + ')' : 'Séance manquée'}</div><div class="nm">${esc(s.title)} <span class="st">· prévue ${esc(day)}</span></div>
     <div class="st">${fmtDur(s.sec)} · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ ${Math.round(s.dplus / 10) * 10} m. Tu peux la rattraper aujourd'hui (à la place de la séance du jour, pas en plus) ou la laisser tomber : le programme continue.</div>
-    <div class="sbtn"><button class="primary" id="msGo" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>La faire maintenant</button><button id="msSkip">Laisser tomber</button></div></div>`;
+    <div class="sbtn"><button class="primary" id="msGo" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>La faire maintenant</button><button id="msSkip">Laisser tomber</button></div>${(() => { const f = safe2(() => freeSlotFor(m[0])); return f ? `<div class="sbtn"><button id="msMove" data-to="${f.a}">↔ La replacer ${esc(PLAN.dateOf(Math.floor(f.a / 7) + 1, f.a % 7).toLocaleDateString('fr-CA', { weekday: 'long', timeZone: 'UTC' }))} (${esc(f.y.title || 'repos')})</button></div>` : ''; })()}</div>`;
 }
 function bindMissed() {
   const m = missedSessions(); if (!m.length || !$('msGo')) return; const s = m[0].s;
+  if ($('msMove')) $('msMove').onclick = () => { const to = +$('msMove').dataset.to; setMoves([...getMoves(), [slotAbs(m[0].w, m[0].k), to]]); toast('Séance replacée. Tu peux la remettre à son jour dans le Programme.'); renderAll(); };
   $('msGo').onclick = () => { if (run.w || race.active) return; startWorkout({ id: s.id, name: s.name, segs: s.segs }); };
   $('msSkip').onclick = () => { const sk = store.get('skipped', {}); sk[s.id] = new Date().toISOString(); store.set('skipped', sk); toast('C\'est noté, on passe à la suite.'); renderProgram(); };
 }
