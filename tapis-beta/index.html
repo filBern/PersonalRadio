@@ -341,7 +341,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
     <div class="row"><button id="btnExport">Exporter (fichier)</button><button id="btnImport">Importer…</button></div>
     <input type="file" id="fImport" accept=".json,application/json" class="hide">
   </div>
-  <div class="row" style="margin-top:14px"><button id="btnShowNews">✨ Quoi de neuf ?</button></div>
+  <div class="row" style="margin-top:14px"><button id="btnShowNews">✨ Quoi de neuf ?</button><button id="btnTipAgain">Revoir l'aide de la 3D</button></div>
   <details><summary>Journal technique (à m'envoyer si ça ne marche pas)</summary>
     <div class="row" style="margin-top:8px"><button id="btnCopyLog">Copier le journal</button></div>
     <div id="log"></div></details>
@@ -3687,6 +3687,7 @@ function showNews() {
   $('btnNews').onclick = () => { gstore.set('news', NEWS_V); $('newsSheet').classList.add('hide'); safe(newsBanner); };
 }
 $('btnShowNews').onclick = showNews;
+$('btnTipAgain').onclick = () => { gstore.set('arenaTip', false); toast('L\'aide s\'affichera au début de ta prochaine course en 3D.'); };
 // petite carte non bloquante (jamais par-dessus le bouton STOP) : la feuille s'ouvre seulement sur demande
 function newsBanner() {
   const b = $('newsBan'); if (!b) return;
