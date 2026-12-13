@@ -169,7 +169,11 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 .toggle{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.toggle:first-child{border-top:0}
 .toggle span{flex:1}.toggle small{display:block;color:var(--mut);font-size:12px}
 .toggle input{width:26px;height:26px;flex:none;accent-color:var(--acc)}
-#upNext{display:none}
+#upNext,#upNext2{display:none}
+#upNext2>div:not(.l):not(.bar){display:flex;gap:12px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+#upNext2>div>span:first-child{width:86px;flex:none;color:var(--mut);font-variant-numeric:tabular-nums}#upNext2 b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#upNext2>div>span:last-child{color:var(--mut);white-space:nowrap}
+#upNext2 .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}#upNext2 .bar{margin-top:8px}#upNext2 .more{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:7px}
+@media (orientation:portrait) and (min-width:700px) and (min-height:900px){body.focus #upNext2:not(:empty){display:block;margin-top:14px;background:#0f1114;border-radius:14px;padding:16px 20px}}
 body.focus #newsBan,body.focus #tabs,body.focus main>section:not(#live),body.focus #notice{display:none!important}
 body.focus .m .v{font-size:46px}body.focus .segnow .big{font-size:64px}body.focus #segTarget{font-size:20px;color:var(--tx);font-weight:650}
 body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm{font-size:20px}body.focus .next{font-size:15px}body.focus .ctrl button{padding:16px 0;font-size:17px}
@@ -265,6 +269,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
     <div class="row" id="pauseRow" style="margin-top:8px"><button id="btnPause" disabled>Pause</button><button id="btnSkip" disabled>Segment suivant</button></div>
     <button class="danger stop" id="btnStop">STOP</button>
     <button id="btnFocus" class="hide"></button>
+    <div id="upNext2"></div>
     <div id="partialBox" class="hide"></div>
   </div>
 </section>
@@ -2170,11 +2175,12 @@ function render() {
       for (let k = run.idx + 1; k < run.w.segs.length && nx.length < 4; k++) { const x = run.w.segs[k]; nx.push(`<div><span>dans ${fmtTime(at)}</span><b>${esc(x.n || 'Segment ' + (k + 1))}</b><span>${fmtTime(x.d)} · ${fmt1(toDisp(clampS(segSpeed(x))))} ${uS()} · ${fmt1(clampI(segInc(x)))} %</span></div>`); at += x.d; }
       const more = run.w.segs.length - run.idx - 1 - nx.length;
       $('upNext').innerHTML = `<div class="l">Séance · ${Math.round(pct)} % · reste ${fmtTime(remain)}</div><div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>${nx.length ? '<div class="l" style="margin-top:12px">À venir</div>' + nx.join('') + (more > 0 ? `<div class="more">+ ${more} autre${more > 1 ? 's' : ''} segment${more > 1 ? 's' : ''}</div>` : '') : '<div class="more">Dernier segment : tiens bon !</div>'}`;
+      $('upNext2').innerHTML = $('upNext').innerHTML;
     });
     $('btnPause').textContent = run.paused ? '▶ Reprendre' : 'Pause'; $('btnPause').classList.toggle('primary', run.paused);
   } else {
     $('segName').textContent = ctl.ready ? "Choisis la séance du jour plus bas" : 'Aucun entraînement';
-    $('upNext').innerHTML = ''; $('segLabel').textContent = ''; $('segLeft').textContent = '–'; $('segLeft').classList.remove('soon'); $('segTarget').textContent = ''; $('segBar').style.width = 0; $('segNext').textContent = ''; $('prof').innerHTML = '';
+    $('upNext').innerHTML = ''; $('upNext2').innerHTML = ''; $('segLabel').textContent = ''; $('segLeft').textContent = '–'; $('segLeft').classList.remove('soon'); $('segTarget').textContent = ''; $('segBar').style.width = 0; $('segNext').textContent = ''; $('prof').innerHTML = '';
     $('btnPause').textContent = 'Pause'; $('btnPause').classList.remove('primary');
   }
   document.body.classList.toggle('focus', !!run.w && !run.unfocus);
