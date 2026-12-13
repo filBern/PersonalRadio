@@ -1689,7 +1689,7 @@ function renderHist() {
   el.querySelectorAll('button[data-del]').forEach(b => b.onclick = () => {
     const hh = store.get('history', []), k = hh.findIndex(x => x.date === b.dataset.del); if (k < 0) return;
     if (!confirm('Retirer « ' + hh[k].name + ' » du journal ?')) return;
-    hh.splice(k, 1); store.set('history', hh); renderHist();
+    const dd = hh[k].date; hh.splice(k, 1); store.set('history', hh); safe(() => { const tr = store.get('tracks', {}); if (tr[dd]) { delete tr[dd]; store.set('tracks', tr); } }); renderHist();
   });
 }
 
