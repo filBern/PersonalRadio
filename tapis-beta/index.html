@@ -1456,7 +1456,7 @@ function showEndSheet(w, res, prev) {
   $('endBox').innerHTML = `<h3>Bravo ${esc(PROFILE.name)} !</h3><div class="endSub">${esc(w.name)}</div>
     <div class="endBig">${fmt1(toDisp(res.km))} <small style="font-size:20px;color:var(--mut)">${uD()}</small></div>
     <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${fmtTime(res.sec)}</b><span>Durée</span></div><div class="kpi"><b>${paceTxt(res.sec, res.km).replace(' /' + uD(), '')}</b><span>Allure /${uD()}</span></div><div class="kpi"><b>${res.dplus}</b><span>D+ (m)</span></div></div>
-    ${rec}${cmp}
+    ${rec}${cmp}${safe2(() => wkSplitsHTML(res.pts, res.sec, res.km * 1000))}
     ${res.demo ? '' : `<div class="endNote">Comment tu l'as trouvée ?<div class="sbtn" id="feelBtns">${FEEL.map((f, k) => `<button data-f="${k}">${f}</button>`).join('')}</div></div>`}
     ${res.demo ? '<div class="endNote">Mode démo : rien n\'est enregistré.</div>' : `<div class="endNote">🔥 Série : <b>${st.days}</b> jour${st.days > 1 ? 's' : ''} de suite · <b>${st.weeks}</b> semaine${st.weeks > 1 ? 's' : ''} active${st.weeks > 1 ? 's' : ''} d'affilée</div>`}
     <div class="row" style="margin-top:14px"><button id="endHist">Voir le journal</button><button class="primary" id="endClose">Fermer</button></div>`;
@@ -1511,6 +1511,19 @@ function histCSV(h) {
   for (const x of h) { const d = new Date(x.date), p = x.km > 0.05 ? x.sec / x.km : 0;
     rows.push([q(dayKey(d)), q(d.toTimeString().slice(0, 5)), q(x.name), q(fmtTime(x.sec)), x.sec, n(x.km), q(p ? Math.floor(p / 60) + ':' + String(Math.round(p % 60)).padStart(2, '0') : ''), x.dplus ?? '', x.hr ?? '', q(x.feel != null ? FEEL[x.feel] || '' : '')].join(';')); }
   return '\ufeff' + rows.join('\r\n');
+}
+// temps de passage d'une séance à partir de sa trace (un point aux 10 s : [t, d, D+ cumulé, pouls])
+function wkSplitsHTML(pts, T, D) {
+  if (!pts || pts.length < 4 || D < 1500) return '';
+  const U = isMph() ? 1609.344 : 1000, P = pts.concat([[T, D, pts[pts.length - 1][2], 0]]), out = [];
+  const at = (u, i) => { const a = P[i - 1], b = P[i], f = b[1] > a[1] ? (u - a[1]) / (b[1] - a[1]) : 1; return [a[0] + (b[0] - a[0]) * f, a[2] + (b[2] - a[2]) * f]; };
+  let u = U, prev = [P[0][0], P[0][2]], i = 1;
+  while (u <= D + 1e-6) { while (i < P.length && P[i][1] < u) i++; if (i >= P.length) break; const c = at(u, i); out.push({ len: U, dt: c[0] - prev[0], dp: c[1] - prev[1] }); prev = c; u += U; }
+  if (D - (u - U) > U * 0.15) out.push({ len: D - (u - U), dt: T - prev[0], dp: P[P.length - 1][2] - prev[1] });
+  if (out.length < 2) return '';
+  const pace = r => { const s = Math.round(r.dt / (r.len / U)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const best = out.filter(r => r.len > U * 0.9).reduce((m, r) => !m || r.dt < m.dt ? r : m, null);
+  return `<details class="endNote"><summary style="color:var(--tx)">Temps de passage par ${uD()} (${out.length})</summary><table class="stand">${out.map((r, k) => `<tr${r === best ? ' style="color:var(--acc)"' : ''}><td>${r.len < U * 0.9 ? '+' + fmt1(toDisp(r.len / 1000)) : k + 1}</td><td>${pace(r)} /${uD()}</td><td>D+ ${Math.round(r.dp)} m</td></tr>`).join('')}</table></details>`;
 }
 function recordsOf(h) {
   const r = { km: null, dplus: null, sec: null };
@@ -1973,7 +1986,7 @@ function endWorkout(ok) {
   if (ok && w) {
     safe(() => Voice.say('Bravo ! Séance terminée. ' + sayNum(toDisp(run.dist)) + (isMph() ? ' milles' : (toDisp(run.dist) >= 2 ? ' kilomètres' : ' kilomètre')) + ' en ' + sayDur(run.total) + '.', true));
     const demo = isDemo(), h = store.get('history', []);
-    const res = { sec: Math.round(run.total), km: +run.dist.toFixed(2), dplus: Math.round(run.dplus), demo, recs: [] };
+    const res = { sec: Math.round(run.total), km: +run.dist.toFixed(2), dplus: Math.round(run.dplus), demo, recs: [], pts: REC.pts.slice() };
     const prev = h.find(x => (w.id && x.id === w.id) || x.name === w.name);
     if (h.length >= 3) try { const r = recordsOf(h); if (res.km > r.km.km) res.recs.push('plus longue distance'); if (res.dplus > r.dplus.dplus && res.dplus >= 50) res.recs.push('plus gros D+'); if (res.sec > r.sec.sec) res.recs.push('plus long effort'); } catch (e) {}
     if (!demo) {
@@ -2423,7 +2436,8 @@ function raceTick(dt) {
       // pas d'une seconde au plus pour les CPU (utile après un retour d'arrière-plan)
       for (let tt = t0; tt < race.t - 1e-6; tt += 1) stepCPUsK(tt, Math.min(1, race.t - tt));
       safe(elimTick);
-      { const kt = komCross('me', d0, race.d, t0, race.t); if (kt != null) safe(() => { const b = komBoard(), pos = b.findIndex(x => x.id === 'me') + 1; toast('⏱ Montée bouclée en ' + fmtTime(kt) + (pos ? ' · ' + ord(pos) + ' temps' : ''), 5000); if (Voice.ok()) Voice.say('Montée bouclée en ' + sayDur(kt) + (pos === 1 ? '. Meilleur temps !' : pos ? '. ' + sayOrd(pos) + ' temps.' : '.')); }); }
+      { const hadS = race.komT.me && race.komT.me.s != null, kt = komCross('me', d0, race.d, t0, race.t);
+        if (!hadS && race.komT.me && race.komT.me.s != null && race.komT.me.e == null && Voice.ok()) safe(() => Voice.say('Début de la montée chronométrée. ' + (race.kom.len >= 1000 ? (Math.round(race.kom.len / 100) / 10).toString().replace('.', ',') + ' kilomètre' : Math.round(race.kom.len / 50) * 50 + ' mètres') + ' à ' + Math.round(race.kom.avg) + ' pour cent.')); if (kt != null) safe(() => { const b = komBoard(), pos = b.findIndex(x => x.id === 'me') + 1; toast('⏱ Montée bouclée en ' + fmtTime(kt) + (pos ? ' · ' + ord(pos) + ' temps' : ''), 5000); if (Voice.ok()) Voice.say('Montée bouclée en ' + sayDur(kt) + (pos === 1 ? '. Meilleur temps !' : pos ? '. ' + sayOrd(pos) + ' temps.' : '.')); }); }
       safe(() => pacerTick(sdt));
       while (race.track.length < Math.floor(race.t / 5) + 1) { const tk = race.track.length * 5; race.track.push(Math.round(d0 + (race.d - d0) * Math.max(0, Math.min(1, (tk - t0) / Math.max(1e-6, race.t - t0))))); }
       // anticipation : le tapis met du temps à changer d'inclinaison (~0,5 %/s + latence)
