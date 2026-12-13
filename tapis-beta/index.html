@@ -3525,8 +3525,14 @@ rebuildProgram(); applyUnits();
 if (!gstore.get('welcomed', false)) { $('welcomeSheet').classList.remove('hide'); }
 $('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news', NEWS_V); $('welcomeSheet').classList.add('hide'); };
 /* ---------- Nouveautés (une fois par version) ---------- */
-const NEWS_V = '2026-12-13';
+const NEWS_V = '2026-12-13b';
 const NEWS = [
+  ['↔', 'Déplacer une séance', 'Programme › ↔ Déplacer : échange la séance avec un autre jour (jusqu\'à la fin de la semaine prochaine). « Pas aujourd\'hui » la repousse à demain en un toucher. ↩ la remet à son jour.'],
+  ['⏯', 'Reprise d\'une course', 'Si la page se recharge pendant une course, elle t\'est proposée au retour. Elle reprend en pause : le tapis repart seulement quand tu touches « Reprendre ». Une séance en 3D peut aussi être reprise.'],
+  ['⚔', 'Duel de l\'épreuve', 'En ligue, un adversaire désigné (juste devant toi au classement) : +30 XP si tu finis devant, et une annonce quand tu le dépasses.'],
+  ['⚡', 'Meilleurs temps', 'Journal : tes meilleurs 1 km, 5 km, 10 km et demi, trouvés n\'importe où dans tes séances, avec une annonce quand tu en bats un. Graphique par semaine en distance, temps ou D+.'],
+  ['📋', 'Plan de course Duchesnay', 'Onglet Courses › Coureur des Bois › Plan de course au km : allure visée et temps de passage selon ton niveau.'],
+  ['🎥', 'Caméra', 'En 3D, le bouton 🎥 change la vue : derrière toi, large ou par-dessus l\'épaule.'],
   ['⛰', 'Relief à venir en course', 'En bas de l\'écran : « Côte de 8 % dans 200 m », ce qui reste de la pente actuelle, et une annonce vocale avant les grosses côtes. Le profil est coloré selon la pente.'],
   ['⏱', 'Montée chronométrée', 'Chaque course a sa plus grosse côte chronométrée (bande jaune sur le profil). Ton temps, ton rang et ton record de montée sont au bilan.'],
   ['🗺', 'Quatre nouveaux parcours', 'La Boucle des Lucioles (4 km), Les Raidillons de Saint-Pothier (5 km, petits murs à 10 %), La Montée du Mont-Orignal (6 km de longues côtes) et le Marathon des Sept Sommets (42,2 km).'],
@@ -3554,7 +3560,7 @@ $('btnShowNews').onclick = showNews;
 function newsBanner() {
   const b = $('newsBan'); if (!b) return;
   if (gstore.get('news', '') === NEWS_V || !gstore.get('welcomed', false)) { b.classList.add('hide'); return; }
-  b.classList.remove('hide'); b.innerHTML = `<div style="flex:1">✨ <b>Nouveautés</b> : relief à venir, montée chronométrée, élimination, course de la semaine, export Strava…</div><button id="newsGo" class="primary">Voir</button><button id="newsX" aria-label="Fermer">✕</button>`;
+  b.classList.remove('hide'); b.innerHTML = `<div style="flex:1">✨ <b>Nouveautés</b> : déplacer une séance, reprise de course, duels, meilleurs temps, caméra…</div><button id="newsGo" class="primary">Voir</button><button id="newsX" aria-label="Fermer">✕</button>`;
   $('newsGo').onclick = () => { showNews(); }; $('newsX').onclick = () => { gstore.set('news', NEWS_V); newsBanner(); };
 }
 safe(newsBanner);
