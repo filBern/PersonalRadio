@@ -2842,7 +2842,7 @@ function finishRace() {
   let pb = false;
   if (race.o.ghostKey && !isDemo()) { const g = ghosts[race.o.ghostKey]; if (!g || myTime < g.time) { ghosts[race.o.ghostKey] = { time: Math.round(myTime), track: race.track, date: new Date().toISOString() }; store.set('ghosts', ghosts); pb = !!g || true; } }
   const prevG = race.ghost;
-  safe(() => { const m = race.spr && race.sprT.me; if (m && m.e != null && !isDemo()) { const sb = store.get('sprBest', {}), v = Math.round((m.e - m.s) * 10) / 10; race.sprBestOld = sb[race.course.key] || null; if (!sb[race.course.key] || v < sb[race.course.key]) { sb[race.course.key] = v; store.set('sprBest', sb); } } });
+  safe(() => { const m = race.spr && race.sprT.me; if (m && m.e != null && !isDemo()) { const sb = store.get('sprBest', {}), v = Math.round((m.e - m.s) * 10) / 10; race.sprBestOld = sb[race.course.key] || null; if (!sb[race.course.key] || v < sb[race.course.key]) { sb[race.course.key] = v; store.set('sprBest', sb); } if (sprBoard()[0] && sprBoard()[0].id === 'me') store.set('sprWins', store.get('sprWins', 0) + 1); } });
   safe(() => { if (race.o.cotw && !isDemo()) { const cw = store.get('cotw', {}); if (!cw[race.o.cotw] || myTime < cw[race.o.cotw]) { cw[race.o.cotw] = Math.round(myTime); store.set('cotw', cw); } } });
   safe(() => { const m = race.kom && race.komT.me; if (m && m.e != null && !isDemo()) { const kb = store.get('komBest', {}), v = Math.round(m.e - m.s); if (!kb[race.course.key] || v < kb[race.course.key]) { kb[race.course.key] = v; store.set('komBest', kb); } if (komBoard()[0] && komBoard()[0].id === 'me') store.set('komWins', store.get('komWins', 0) + 1); } });
   let hd = null;
@@ -3298,9 +3298,10 @@ const ACH = {
   kom: ['Signe le meilleur temps d\'une montée chronométrée', () => store.get('komWins', 0) >= 1],
   podium: ['Finis dans le top 3 d\'une course', () => store.get('raceHistory', []).some(r => r.rank && r.rank <= 3 && r.kind !== 'pacer')],
   remi: ['Bats Rémi G. dans une course', () => store.get('raceHistory', []).some(r => (r.beat || []).includes('remi'))],
+  sprint: ['Signe le meilleur temps d\'un sprint chronométré', () => store.get('sprWins', 0) >= 1],
   champion: ['Termine une saison de ligue sur le podium', () => store.get('seasons', []).some(x => x.rank <= 3)]
 };
-GEAR.shirt.push(['kom', '#f7d117', 'Jaune du grimpeur']); GEAR.shoes.push(['podium', '#d4af37', 'Dorés']); GEAR.vest.push(['remi', '#7a1f1f', 'Veste du tombeur']); GEAR.hat.push(['champion', 'couronne', 'Couronne de champion']);
+GEAR.shirt.push(['kom', '#f7d117', 'Jaune du grimpeur'], ['sprint', '#2fb4ff', 'Bleu éclair']); GEAR.shoes.push(['podium', '#d4af37', 'Dorés']); GEAR.vest.push(['remi', '#7a1f1f', 'Veste du tombeur']); GEAR.hat.push(['champion', 'couronne', 'Couronne de champion']);
 const gearLocked = (lv0, n) => typeof lv0 === 'string' ? !(ACH[lv0] && ACH[lv0][1]()) : n < lv0;
 const GEAR_LBL = { shirt: 'Maillot', hat: 'Couvre-chef', shoes: 'Souliers', vest: 'Veste', lamp: 'Lampe' };
 function avatar() { return Object.assign({ shirt: '#ff8a3d', hat: '', shoes: '#f2f2f2', vest: '', lamp: false }, store.get('avatar', {})); }
