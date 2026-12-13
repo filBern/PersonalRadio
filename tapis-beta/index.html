@@ -2185,19 +2185,26 @@ function startLeagueRace() {
 /* profil de dénivelé d'un parcours (SVG), coloré selon la pente */
 function gradeColor(g) { return g < 1 ? '#5b6b7a' : g < 4 ? '#4cc38a' : g < 6 ? '#e8c547' : g < 8 ? '#ff9b42' : '#ff5c5c'; }
 function profileSVG(course) {
-  const W = 600, H = 150, padL = 56, padB = 20, padT = 8, w = W - padL - 6, h = H - padB - padT, D = course.D;
-  let lo = 0, hi = 0; for (const s of course.sections) { const y1 = s.y0 + s.len * s.g / 100; lo = Math.min(lo, s.y0, y1); hi = Math.max(hi, s.y0, y1); }
-  if (hi - lo < 30) hi = lo + 30;
-  const X = d => padL + d / D * w, Y = y => padT + h - (y - lo) / (hi - lo) * h, f = v => v.toFixed(1);
-  let polys = '';
-  for (const s of course.sections) { const y1 = s.y0 + s.len * s.g / 100, x0 = X(s.d0), x1 = X(s.d0 + s.len) + 0.4, b = padT + h;
-    polys += `<polygon points="${f(x0)},${f(b)} ${f(x0)},${f(Y(s.y0))} ${f(x1)},${f(Y(y1))} ${f(x1)},${f(b)}" fill="${gradeColor(s.g)}"/>`; }
+  const W = 600, H = 170, padL = 50, padB = 20, padT = 10, w = W - padL - 8, h = H - padB - padT, D = course.D;
+  const pts = [[0, course.sections[0].y0]]; for (const s of course.sections) pts.push([s.d0 + s.len, s.y0 + s.len * s.g / 100]);
+  let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
+  if (hi - lo < 30) hi = lo + 30; const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const X = d => padL + d / D * w, Y = y => padT + h - (y - lo) / (hi - lo) * h, f = v => v.toFixed(1), base = lo + pad;
+  // grille horizontale façon graphique boursier
+  const span = hi - lo, st = [10, 20, 25, 50, 100, 200, 250, 500].find(s => span / s <= 5) || 1000; let grid = '';
+  for (let r = Math.ceil((lo - base) / st) * st; r + base <= hi; r += st) { const v = r + base, y = f(Y(v)); grid += `<line x1="${padL}" x2="${W - 8}" y1="${y}" y2="${y}" stroke="#ffffff1c" stroke-dasharray="3 4"/><text x="${padL - 6}" y="${+y + 4}" fill="#cfd5db" font-size="11" text-anchor="end">${Math.round(v - base)} m</text>`; }
   const km = D / 1000, step = km <= 4 ? 0.5 : km <= 10 ? 1 : km <= 25 ? 5 : 10; let ticks = '';
-  for (let k = 0; k <= km + 1e-6; k += step) { const x = f(X(k * 1000)); ticks += `<line x1="${x}" x2="${x}" y1="${padT}" y2="${padT + h}" stroke="#ffffff18"/><text x="${x}" y="${H - 5}" fill="#cfd5db" font-size="11" text-anchor="middle">${+k.toFixed(1)}${k === 0 ? ' km' : ''}</text>`; }
-  const lab = (y, t) => `<text x="${padL - 5}" y="${f(Y(y) + 4)}" fill="#cfd5db" font-size="11" text-anchor="end">${t}</text>`;
+  for (let k = 0; k <= km + 1e-6; k += step) ticks += `<text x="${f(X(k * 1000))}" y="${H - 4}" fill="#cfd5db" font-size="11" text-anchor="middle">${+k.toFixed(1)}${k === 0 ? ' km' : ''}</text>`;
+  const line = pts.map(p => f(X(p[0])) + ',' + f(Y(p[1]))).join(' ');
+  const area = `${f(X(0))},${f(padT + h)} ${line} ${f(X(D))},${f(padT + h)}`;
+  let segs = ''; course.sections.forEach((s, i) => { segs += `<line x1="${f(X(pts[i][0]))}" y1="${f(Y(pts[i][1]))}" x2="${f(X(pts[i + 1][0]))}" y2="${f(Y(pts[i + 1][1]))}" stroke="${gradeColor(s.g)}" stroke-width="2.6" stroke-linecap="round"/>`; });
+  const top = pts.reduce((m, p) => p[1] > m[1] ? p : m, pts[0]), end = pts[pts.length - 1];
   const mx = Math.max(...course.sections.map(s => s.g));
-  const legend = [[0, '0 %'], [2, '1–3 %'], [5, '4–5 %'], [7, '6–7 %'], [9, '8 % +']].map(([g, t]) => `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px"><i style="width:10px;height:10px;border-radius:2px;background:${gradeColor(g)};display:inline-block"></i>${t}</span>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:#00000030;border-radius:10px">${ticks}${polys}${`<text x="${padL - 5}" y="${f(Y(hi) + 10)}" fill="#cfd5db" font-size="11" text-anchor="end">+${Math.round(hi - lo)} m</text>`}${lab(lo, '0 m')}</svg>
+  const legend = [[0, '0 %'], [2, '1–3 %'], [5, '4–5 %'], [7, '6–7 %'], [9, '8 % +']].map(([g, t]) => `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:10px"><i style="width:12px;height:3px;border-radius:2px;background:${gradeColor(g)};display:inline-block"></i>${t}</span>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:#00000030;border-radius:10px">
+    <defs><linearGradient id="pgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd4ff" stop-opacity=".28"/><stop offset="1" stop-color="#7fd4ff" stop-opacity="0"/></linearGradient></defs>
+    ${grid}<polygon points="${area}" fill="url(#pgF)"/>${segs}
+    <circle cx="${f(X(top[0]))}" cy="${f(Y(top[1]))}" r="3.5" fill="#fff"/><circle cx="${f(X(end[0]))}" cy="${f(Y(end[1]))}" r="3.5" fill="#fff"/>${ticks}</svg>
     <div class="stats" style="margin-top:6px;font-size:12px">${legend}</div>
     <div class="stats" style="font-size:12px;margin-top:2px">${(D / 1000).toFixed(1)} km · ${Math.round(course.dplus)} m D+ · pente max ${Math.round(Math.min(mx, maxI()))} %${course.sections.some(s => s.g < 0) ? ' · les descentes se font tapis à plat' : ''}</div>`;
 }
