@@ -1206,6 +1206,7 @@ const makeStore = pfx => ({
 const gstore = makeStore('tapis.g.');
 const pfxOf = id => id === 'main' ? 'tapis.' : 'tapis.p.' + id + '.';
 let profiles = gstore.get('profiles', null) || [{ id: 'main', name: 'Profil 1' }];
+{ const m = profiles.find(p => p.id === 'main'); if (m && m.name === '\u0046elix') { m.name = 'Profil 1'; gstore.set('profiles', profiles); } }
 let PID = gstore.get('active', 'main'); if (!profiles.some(p => p.id === PID)) PID = 'main';
 const store = makeStore(pfxOf(PID));
 const PROFILE = profiles.find(p => p.id === PID);
