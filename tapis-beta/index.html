@@ -1246,6 +1246,7 @@ function applyMoves() {
   const base = PLAN, P = Object.create(base), map = {};
   for (const [a, b] of pairs) { map[a] = b; map[b] = a; }
   P.session = (w, k) => { const a = (w - 1) * 7 + k, src = map[a]; if (src == null) return base.session(w, k); const s = base.session(Math.floor(src / 7) + 1, src % 7); return { ...s, movedFrom: src }; };
+  if (base.weekInfo) P.weekInfo = w => { const wi = base.weekInfo(w); if (!wi) return wi; let dk = 0; for (let k = 0; k < 7; k++) { const a = (w - 1) * 7 + k; if (map[a] == null) continue; const n = P.session(w, k), o = base.session(w, k); dk += ((n && n.segs && n.km) || 0) - ((o && o.segs && o.km) || 0); } return dk ? { ...wi, vol: Math.max(0, Math.round(wi.vol + dk)) } : wi; };
   P.__moved = true; PLAN = P;
 }
 const slotAbs = (w, k) => (w - 1) * 7 + k;
