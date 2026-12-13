@@ -2774,7 +2774,10 @@ function finishRows(myTime) {
   const ranked = Race.rank([{ id: 'me', name: 'Toi', time: myTime }, ...race.cpus.map(c => ({ id: c.id, name: c.name, time: c.time, arch: c.archLabel, color: c.color }))]);
   const mult = race.o.kind === 'league' ? race.o.event.mult : 0;
   if (race.elim) return elimRows(ranked).map(r => ({ id: r.id, name: r.name, time: r.time, rank: r.rank, arch: r.arch, color: r.color, pts: 0, out: r.out }));
-  return ranked.map(r => ({ id: r.id, name: r.name, time: r.time, rank: r.rank, arch: r.arch, color: r.color, pts: r.rank && r.rank <= 10 ? Race.POINTS[r.rank - 1] * mult : 0 }));
+  const rows = ranked.map(r => ({ id: r.id, name: r.name, time: r.time, rank: r.rank, arch: r.arch, color: r.color, pts: r.rank && r.rank <= 10 ? Race.POINTS[r.rank - 1] * mult : 0 }));
+  // ligue : prime de la montagne, +3 points au meilleur temps de la montée chronométrée
+  if (mult && race.kom) safe(() => { const w = komBoard().find(x => x.id !== 'me' || myTime != null), row = w && rows.find(r => r.id === w.id); if (row && row.rank) { row.pts += 3; row.kom = true; } });
+  return rows;
 }
 function finishRace() {
   const over = race.d - race.course.D, myTime = race.t - (race.v > 0 ? over / (race.v / 3.6) : 0);
@@ -2806,7 +2809,7 @@ function finishRace() {
   safe(() => recSave(hd, myTime, race.course.D, Race.elevAt(race.course, race.course.D)));
   }
   // écran de résultats
-  const lines = rows.map(r => `<tr class="${r.id === 'me' ? 'me' : ''}"><td>${r.rank || '–'}</td><td><i style="background:${r.id === 'me' ? '#ff8a3d' : r.color}"></i>${esc(r.name)}${r.arch ? ` <small>${esc(r.arch)}</small>` : ''}</td><td>${r.out ? '✂ ' + (r.id === 'me' || r.time != null ? fmtTime(r.time) : '') : r.time != null ? fmtTime(r.time) : 'abandon'}</td>${race.o.kind === 'league' ? `<td>${r.pts ? '+' + r.pts : ''}</td>` : ''}</tr>`).join('');
+  const lines = rows.map(r => `<tr class="${r.id === 'me' ? 'me' : ''}"><td>${r.rank || '–'}</td><td><i style="background:${r.id === 'me' ? '#ff8a3d' : r.color}"></i>${esc(r.name)}${r.kom ? ' <span title="Prime de la montagne">⏱</span>' : ''}${r.arch ? ` <small>${esc(r.arch)}</small>` : ''}</td><td>${r.out ? '✂ ' + (r.id === 'me' || r.time != null ? fmtTime(r.time) : '') : r.time != null ? fmtTime(r.time) : 'abandon'}</td>${race.o.kind === 'league' ? `<td>${r.pts ? '+' + r.pts : ''}</td>` : ''}</tr>`).join('');
   $('aResults').innerHTML = `<div class="rbox"><h3>${race.o.kind === 'pacer' ? 'Sortie avec le lièvre terminée' : me.rank === 1 ? 'Victoire !' : ord(me.rank) + ' sur ' + rows.length}</h3>
     <p>${esc(race.o.title)} · ${fmtTime(myTime)} · ${fmt1(toDisp(race.course.D / 1000))} ${uD()} · D+ ${Math.round(race.dplus)} m</p>
     ${prevG && prevG.who ? `<p>${myTime < prevG.time ? 'Tu bats le record de ' + esc(prevG.who) + ' de ' + fmtTime(prevG.time - myTime) + ' !' : esc(prevG.who) + ' garde l\'avantage : ' + fmtTime(prevG.time) + ' (' + fmtTime(myTime - prevG.time) + ' de plus pour toi).'}</p>` : ''}    ${prevG && !prevG.who ? `<p>${myTime < prevG.time ? 'Nouveau record, ' + fmtTime(prevG.time - myTime) + ' de mieux que ton fantôme !' : 'Ton fantôme garde son record de ' + fmtTime(prevG.time) + ' (' + fmtTime(myTime - prevG.time) + ' de plus).'}</p>` : (race.o.ghostKey && !isDemo() ? '<p>Premier passage : tu affronteras ce temps comme fantôme la prochaine fois.</p>' : '')}
@@ -2814,6 +2817,7 @@ function finishRace() {
     ${race.elim ? safe2(() => { const o = race.elim.out.find(x => x.id === 'me'); return `<p>✂ ${o ? `Éliminé au ${fmt1(toDisp(o.at / 1000))} ${uD()}, au ${ord(o.rank)} rang. Tu as quand même couru jusqu'au bout !` : race.finalRank === 1 ? 'Dernier survivant : tu gagnes l\'élimination !' : 'Tu as survécu à toutes les éliminations !'} (${race.elim.out.length} élimination${race.elim.out.length > 1 ? 's' : ''})</p>`; }) : ''}
     ${race.o.duel ? safe2(() => { const d = rows.find(r => r.id === race.o.duel); if (!d) return ''; const won = me.rank && (!d.rank || d.rank > me.rank); return `<p>⚔ Duel contre <b>${esc(d.name)}</b> : ${won ? '<b style="color:#3ddc84">gagné !</b>' + (isDemo() ? '' : ' +30 XP') : 'perdu (' + ord(d.rank) + ' contre ' + ord(me.rank || 0) + '). Revanche à la prochaine épreuve !'}</p>`; }) : ''}
     ${race.o.kind === 'league' ? safe2(() => { const before = Race.standings(isDemo() ? league : { ...league, results: league.results.slice(0, -1) }), after = Race.standings(isDemo() ? { ...league, results: [...league.results, { eventId: race.o.event.id, rows }] } : league), b = before.findIndex(x => x.me) + 1, a = after.findIndex(x => x.me) + 1, m = after[a - 1]; return `<p>🏆 Classement de la saison : <b>${ord(a)}</b>${a < b ? ' <span style="color:#3ddc84">▲' + (b - a) + '</span>' : a > b ? ' <span style="color:#ff8080">▼' + (a - b) + '</span>' : ''} · ${m.pts} pts${isDemo() ? ' (démo : non enregistré)' : ''}</p>`; }) : ''}
+    ${safe2(() => { const k = rows.find(r => r.kom); return k ? `<p>⏱ Prime de la montagne : <b>${k.id === 'me' ? 'toi' : esc(k.name)}</b> (+3 pts au classement)</p>` : ''; })}
     ${safe2(komResult)}
     ${race.o.kind === 'league' || race.o.kind === 'free' ? safe2(() => rivalsResult(rows, me)) : ''}
     ${safe2(() => splitsHTML(race.track, myTime, race.course, prevG))}
