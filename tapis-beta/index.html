@@ -2514,7 +2514,7 @@ function finishRace() {
   $('aResults').innerHTML = `<div class="rbox"><h3>${race.o.kind === 'pacer' ? 'Sortie avec le lièvre terminée' : me.rank === 1 ? 'Victoire !' : ord(me.rank) + ' sur ' + rows.length}</h3>
     <p>${esc(race.o.title)} · ${fmtTime(myTime)} · ${fmt1(toDisp(race.course.D / 1000))} ${uD()} · D+ ${Math.round(race.dplus)} m</p>
     ${prevG ? `<p>${myTime < prevG.time ? 'Nouveau record, ' + fmtTime(prevG.time - myTime) + ' de mieux que ton fantôme !' : 'Ton fantôme garde son record de ' + fmtTime(prevG.time) + ' (' + fmtTime(myTime - prevG.time) + ' de plus).'}</p>` : (race.o.ghostKey && !isDemo() ? '<p>Premier passage : tu affronteras ce temps comme fantôme la prochaine fois.</p>' : '')}
-    ${safe2(pacerResult)}${!['session', 'pacer'].includes(race.o.kind) ? `<p>Ton niveau : ${fmt1(toDisp(old))} → <b>${fmt1(toDisp(newRating))}</b> ${uS()} équivalent à plat.${passed.length ? ` Tu dépasses ${esc(passed.join(', '))} dans l'échelle du peloton !` : ''}${fell.length ? ` ${esc(fell.join(', '))} repasse${fell.length > 1 ? 'nt' : ''} devant toi.` : ''}</p>` : ''}
+    ${safe2(pacerResult)}${!['session', 'pacer'].includes(race.o.kind) ? `<p>Ton niveau : ${fmt1(toDisp(old))} → <b>${fmt1(toDisp(newRating))}</b> ${uS()} équivalent à plat.${passed.length ? ` Tu dépasses ${esc(passed.join(', '))} dans l'échelle du peloton !` : ''}${fell.length ? ` ${esc(fell.join(', '))} repasse${fell.length > 1 ? 'nt' : ''} devant toi.` : ''}${PLAN && PLAN.kind === 'tq' && !isDemo() ? safe2(() => { const a = predictTime('duchesnay', old), b = predictTime('duchesnay', newRating); return Math.abs(a - b) >= 20 ? ` Coureur des Bois estimé : ${fmtHM(a)} → <b>${fmtHM(b)}</b>.` : ''; }) : ''}</p>` : ''}
     ${safe2(komResult)}
     ${race.o.kind === 'league' || race.o.kind === 'free' ? safe2(() => rivalsResult(rows, me)) : ''}
     ${safe2(() => splitsHTML(race.track, myTime, race.course, prevG))}
@@ -2737,6 +2737,19 @@ function renderRaces() {
   $('btnResetSeason').onclick = () => { if (confirm('Effacer les résultats de la saison en cours ?')) { league = { season: league.season, baseline: null, results: [] }; store.set('league', league); renderRaces(); } };
 }
 
+/* ---------- Temps estimé sur la course objectif (Duchesnay) à partir de ton niveau ---------- */
+const predCache = {};
+function predictTime(rk, rating) {
+  if (!predCache[rk]) { const c = Race.courseFromRoute(Program.ROUTES[rk], rk), r = Race.makeCPU({ id: 'ref', name: 'ref', arch: 'regulier' }, 10, 1); r.a = { ...Race.ARCH.regulier, noise: 0 }; Race.finishAll([r], c, 25, 0); predCache[rk] = r.time; }
+  return predCache[rk] * 10 / Math.max(3, rating);
+}
+const fmtHM = s => { s = Math.round(s / 60); return Math.floor(s / 60) + ' h ' + String(s % 60).padStart(2, '0'); };
+function goalPredHTML() {
+  if (!(typeof PLAN !== 'undefined' && PLAN && PLAN.kind === 'tq')) return '';
+  const now = predictTime('duchesnay', getRating()), rh = store.get('ratingHist', []), first = rh.length > 1 ? predictTime('duchesnay', rh[0].v) : null;
+  return `<div class="hrow" style="margin-top:10px;border-top:1px solid var(--line)"><div style="font-size:24px">🏁</div><div class="t"><b>Coureur des Bois 18 km : ${fmtHM(now)}</b><span>Temps estimé le jour de la course, à ton niveau actuel (relief réel, ${Program.ROUTES.duchesnay.dplus} m D+)${first && Math.abs(first - now) >= 30 ? ' · ' + (now < first ? '−' : '+') + fmtDur(Math.abs(first - now)) + ' depuis ta première course' : ''}.</span></div></div>`;
+}
+
 /* ---------- Fin de saison : podium, prix et palmarès ---------- */
 function awardsHTML(st) {
   const evs = seasonEvents(), res = league.results.filter(r => evs.some(e => e.id === r.eventId));
@@ -2778,7 +2791,7 @@ function levelCard() {
     <div class="stats" style="display:flex;justify-content:space-between"><span>${fmt1(toDisp(7))}</span><span>${fmt1(toDisp(16))} ${uS()}</span></div>
     ${above ? `<p style="margin:12px 0 4px">Prochain coureur à rattraper : <b>${esc(above.name)}</b> <small style="color:var(--mut)">${esc(above.arch)}</small>, ${fmt1(toDisp(above.v0))} ${uS()} (encore ${fmt1(toDisp(above.v0 - me))} ${uS()}).</p>` : '<p style="margin:12px 0 4px"><b>Tu es au sommet du peloton !</b></p>'}
     ${below ? `<div class="stats">Juste derrière toi : ${esc(below.name)}, ${fmt1(toDisp(below.v0))} ${uS()}.</div>` : ''}
-    ${spark}
+    ${spark}${safe2(goalPredHTML)}
     <div class="stats" style="margin-top:8px">Ton niveau se met à jour après chaque course. Les ${lad.length - 1} coureurs du peloton gardent leur vitesse : chaque progrès te fait monter dans l'échelle.</div>
     ${safe2(rivalsCard)}
     ${raceHist.length ? `<table class="stand" style="margin-top:10px">${raceHist.slice(0, 8).map(h => `<tr><td>${new Date(h.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' })}</td><td>${esc(h.title)}</td><td>${h.rank ? ord(h.rank) + '/' + h.of : ''} · ${fmtTime(h.time)}</td></tr>`).join('')}</table>` : ''}
