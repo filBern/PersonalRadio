@@ -1533,9 +1533,9 @@ async function shareFile(txt, name, mime) {
 }
 function histCSV(h) {
   const n = v => v == null ? '' : String(v).replace('.', ','), q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const rows = [['Date', 'Heure', 'Séance', 'Durée', 'Secondes', 'Distance (km)', 'Allure (min/km)', 'D+ (m)', 'FC moy.', 'Ressenti'].map(q).join(';')];
+  const rows = [['Date', 'Heure', 'Séance', 'Durée', 'Secondes', 'Distance (km)', 'Allure (min/km)', 'D+ (m)', 'FC moy.', 'Ressenti', 'Rang'].map(q).join(';')];
   for (const x of h) { const d = new Date(x.date), p = x.km > 0.05 ? x.sec / x.km : 0;
-    rows.push([q(dayKey(d)), q(d.toTimeString().slice(0, 5)), q(x.name), q(fmtTime(x.sec)), x.sec, n(x.km), q(p ? Math.floor(p / 60) + ':' + String(Math.round(p % 60)).padStart(2, '0') : ''), x.dplus ?? '', x.hr ?? '', q(x.feel != null ? FEEL[x.feel] || '' : '')].join(';')); }
+    rows.push([q(dayKey(d)), q(d.toTimeString().slice(0, 5)), q(x.name), q(fmtTime(x.sec)), x.sec, n(x.km), q(p ? Math.floor(p / 60) + ':' + String(Math.round(p % 60)).padStart(2, '0') : ''), x.dplus ?? '', x.hr ?? '', q(x.feel != null ? FEEL[x.feel] || '' : ''), q(x.rank ? x.rank + '/' + x.of : '')].join(';')); }
   return '\ufeff' + rows.join('\r\n');
 }
 // temps de passage d'une séance à partir de sa trace (un point aux 10 s : [t, d, D+ cumulé, pouls])
@@ -2837,6 +2837,9 @@ function workout3DTick() {
   $('aInfo').innerHTML = s ? `<div><b>${esc(s.n || '')}</b></div><div>Cible ${fmt1(toDisp(clampS(segSpeed(s))))} ${uS()} · ${fmt1(clampI(segInc(s)))} %</div><div>${fmt1(toDisp(v))} ${uS()} · ${(toDisp(run.dist)).toFixed(2)} ${uD()} · D+ ${Math.round(run.dplus)} m</div>${n ? `<div class="small">Ensuite : ${esc(n.n || '')} · ${fmtTime(n.d)}</div>` : ''}${safe2(hrLine)}` : '';
   $('aBoard').innerHTML = gd != null ? `<div><span></span><i style="background:#ddd"></i><span class="nm">Ta dernière fois</span><span class="gp">${gapTxt(gd - run.dist * 1000, v)}</span></div>` : '';
   stripDots([...md.map((m, k) => ({ d: m.d, color: w3.mates[k].color })), ...(gd != null ? [{ d: gd, color: 'rgba(255,255,255,.6)' }] : []), { d: run.dist * 1000, color: '#ff8a3d', me: true }]);
+  safe(() => { // prochain changement, bien visible en bas de l'écran
+    const left = s ? s.d - run.segT : 0, nx = n ? `${n.i > (s.i || 0) + 0.5 ? '▲' : n.i < (s.i || 0) - 0.5 ? '▼' : n.s > s.s + 0.2 ? '⏩' : n.s < s.s - 0.2 ? '⏪' : '▬'} <span style="color:${left <= 10 ? '#ff8a3d' : '#fff'}">${esc(n.n || 'Segment suivant')}</span> dans ${fmtTime(left)} <small>(${fmtTime(n.d)} · ${fmt1(toDisp(clampS(segSpeed(n))))} ${uS()} · ${fmt1(clampI(segInc(n)))} %)</small>` : s ? `🏁 Dernier segment : ${fmtTime(left)}` : '';
+    $('aNext').innerHTML = nx; $('aNext').classList.toggle('hide', !nx); });
   $('aWPause').textContent = run.paused ? 'Reprendre' : 'Pause';
 }
 function endWorkout3D(ok) {
