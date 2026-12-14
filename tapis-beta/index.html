@@ -1363,6 +1363,7 @@ function renderProgram() {
     }
     el.innerHTML = h;
     el.querySelectorAll('button[data-mgo]').forEach(b => b.onclick = () => musStart(b.dataset.mgo, null, b.dataset.light === '1'));
+    el.querySelectorAll('button[data-pila]').forEach(b => b.onclick = () => safe(() => musLogPilates(b.dataset.pila)));
     el.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
       if (b.dataset.a === 'see') { openSeg[s.id] = !openSeg[s.id]; renderProgram(); }
       if (b.dataset.a === 'done') { if (done[s.id]) delete done[s.id]; else done[s.id] = new Date().toISOString(); store.set('done', done); renderProgram(); renderToday(); render(); }
@@ -3831,7 +3832,7 @@ function renderMus() {
   const el = $('t-mus'); if (!el) return;
   const ph = musPhase(), lg = musLog();
   let nx = MSESS.find(s => s.id === musNext()), fromPlan = null;
-  try { if (PLAN && todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS) { const s = PLAN.session(todayWK.w, todayWK.k), r = musForDay(s, todayWK.w, PLAN.dateOf(todayWK.w, todayWK.k)), mn = r.list.find(x => x[1] === 'main') || r.list[0]; if (mn) { nx = MSESS.find(x => x.id === mn[0]); fromPlan = { light: r.light && mn[1] === 'main', title: s.title, done: lg.some(x => x.id === mn[0] && dayKey(x.date) === r.key) }; } } } catch (e) {}
+  try { if (PLAN && todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS) { const s = PLAN.session(todayWK.w, todayWK.k), r = musForDay(s, todayWK.w, PLAN.dateOf(todayWK.w, todayWK.k)), mn = r.list.filter(x => MSESS.some(y => y.id === x[0])).find(x => x[1] === 'main') || r.list.filter(x => MSESS.some(y => y.id === x[0]))[0]; if (mn) { nx = MSESS.find(x => x.id === mn[0]); fromPlan = { light: r.light && mn[1] === 'main', title: s.title, done: lg.some(x => x.id === mn[0] && dayKey(x.date) === r.key) }; } } } catch (e) {}
   const wk = dayKey(mondayOf(new Date())), thisWk = lg.filter(x => dayKey(mondayOf(x.date)) === wk);
   const live = store.get('musLive', null);
   el.innerHTML = `
@@ -3897,7 +3898,7 @@ function musWeekWarnings(W) {
   return out;
 }
 function musWeekHTML() {
-  const W = store.get('musWeek', {}) || {}, on = !!musWeek(), opts = [['', '—'], ...MSESS.map(x => [x.id, x.ico + ' ' + x.nm])];
+  const W = store.get('musWeek', {}) || {}, on = !!musWeek(), opts = [['', '—'], ...MSESS.map(x => [x.id, x.ico + ' ' + x.nm]), ['pilates', '🧘 Pilates (ton cours)']];
   const warn = on ? safe2(() => musWeekWarnings(W)) || [] : [];
   return `<h2>Ma semaine de muscu</h2><div class="card">
     <p class="stats" style="margin:0 0 8px">${on ? 'Tes séances apparaissent ces jours-là dans le calendrier du Programme (à la place des séances de muscu prévues).' : 'Choisis tes jours de renforcement. Tant que rien n\'est choisi, l\'app suit les séances de muscu du programme.'}</p>
@@ -3909,7 +3910,7 @@ function musWeekHTML() {
 // séries prévues par muscle avec ta semaine (séances principales + finisseurs), comparées à la cible pour la masse
 function musWeekVolHTML(W) {
   const ph = musPhase(), v = {}; for (const g in MGRP) v[g] = 0;
-  for (const id of Object.values(W)) { if (!id) continue; for (const sid of [id, MFIN[id]].filter(Boolean)) for (const p of musPlanOf(sid, ph, false, false)) for (const [g, f] of Object.entries(MXG[p.id] || {})) v[g] += p.sets * f; }
+  for (const id of Object.values(W)) { if (!id) continue; if (id === 'pilates') { v.tronc += 4; continue; } for (const sid of [id, MFIN[id]].filter(Boolean)) for (const p of musPlanOf(sid, ph, false, false)) for (const [g, f] of Object.entries(MXG[p.id] || {})) v[g] += p.sets * f; }
   const main = ['quad', 'fess', 'isch', 'mol', 'pec', 'dos', 'epa', 'bic', 'tri'], low = main.filter(g => v[g] < 10), fmt = x => String(Math.round(x * 2) / 2).replace('.', ',');
   const tip = low.length ? (low.some(g => ['pec', 'dos', 'epa', 'bic', 'tri'].includes(g)) && Object.values(W).filter(x => x === 'haut' || x === 'haut2').length < 2 ? 'Ajoute « Haut du corps B » un autre jour (ou coche « Volume + »).' : 'Coche « Volume + » dans les séances concernées, ou ajoute une séance.') : '';
   return `<div class="stats" style="margin-top:10px">Séries prévues par semaine : ${main.map(g => `<span style="white-space:nowrap;color:${v[g] >= 10 ? '#3ddc84' : v[g] >= 5 ? '#e8c547' : 'var(--mut)'}">${MGRP[g]} ${fmt(v[g])}</span>`).join(' · ')}${low.length ? `<br>Sous 10 séries (cible pour la masse) : ${low.map(g => MGRP[g].toLowerCase()).join(', ')}. ${tip}` : '<br>✓ Tous les grands muscles atteignent 10 séries.'}</div>`;
@@ -4181,7 +4182,8 @@ function musForDay(s, w, date) {
   const out = [], MW = musWeek();
   if (MW) {
     const id = MW[(date.getUTCDay() + 6) % 7];
-    if (id && MSESS.some(x => x.id === id)) { out.push([id, 'main']); if (MFIN[id] && ph !== 'taper') out.push([MFIN[id], 'fin']); }
+    if (id === 'pilates') out.push(['pilates', 'main']);
+    else if (id && MSESS.some(x => x.id === id)) { out.push([id, 'main']); if (MFIN[id] && ph !== 'taper') out.push([MFIN[id], 'fin']); }
     else if ((s.type === 'interval' || s.type === 'dplus') && !dl && (ph === 'force' || ph === 'puiss')) out.push(['plyo', 'pre']);
     return { list: out, light: !!dl || ph === 'taper', key };
   }
@@ -4195,11 +4197,18 @@ function musForDay(s, w, date) {
   else if (s.type === 'repos' && /mobilité/i.test(t)) out.push(['mobi', 'opt']);
   return { list: out, light: !!dl, key };
 }
+function musLogPilates(key) {
+  if (isDemo()) return toast('Mode démo : rien n\'est enregistré.');
+  const lg = musLog(); if (lg.some(x => x.id === 'pilates' && dayKey(x.date) === key)) return;
+  lg.unshift({ date: new Date(key + 'T12:00').toISOString(), id: 'pilates', name: 'Pilates', sec: 3600, sets: 0, ex: { planche: 2, deadbug: 2 } }); store.set('muscu', lg.slice(0, 300));
+  toast('Pilates noté ✓'); safe(afterActivity); safe(renderProgram); safe(renderMus);
+}
 function musDayHTML(s, w, date) {
   const { list, light, key } = musForDay(s, w, date);
   if (!list.length) return musWeek() && s.type === 'muscu' ? '<div class="stats" style="margin-top:6px">💪 Selon ta semaine de muscu (onglet Muscu), pas de renforcement ce jour-là.</div>' : '';
   const lg = musLog(), lbl = { main: '', fin: 'finisseur facultatif', opt: 'facultatif', pre: 'avant la course, facultatif' };
   return `<div class="musday" style="margin-top:6px;display:flex;flex-direction:column;gap:6px">${list.map(([id, role]) => {
+    if (id === 'pilates') { const okP = lg.some(x => x.id === 'pilates' && dayKey(x.date) === key); return `<div style="display:flex;align-items:center;gap:8px;background:#ffffff08;border-radius:10px;padding:8px 10px"><span style="font-size:20px">🧘</span><span style="flex:1"><b>Pilates</b><br><small class="stats">ton cours de la semaine</small></span>${okP ? '<span class="tag done">Fait ✓</span>' : `<button data-pila="${key}">Fait</button>`}</div>`; }
     const S = MSESS.find(x => x.id === id), ok = lg.some(x => x.id === id && dayKey(x.date) === key);
     return `<div style="display:flex;align-items:center;gap:8px;background:#ffffff08;border-radius:10px;padding:8px 10px">
       <span style="font-size:20px">${S.ico}</span><span style="flex:1"><b>${esc(S.nm)}</b>${light && role === 'main' ? ' (version légère)' : ''}<br><small class="stats">≈ ${safe2(() => musEst(musPlanOf(id, musPhase(new Date(key + 'T12:00')), light && role === 'main', musSSOn(id)))) || S.min} min${lbl[role] ? ' · ' + lbl[role] : ''}</small></span>
