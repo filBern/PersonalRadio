@@ -1349,6 +1349,7 @@ function renderProgram() {
     const dn = date.toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
     let h = `<div class="dh"><span class="dn">${esc(dn)}</span><span class="tt">${esc(s.title)}</span><span class="tag ${isDone ? 'done' : s.type}">${isDone ? 'Fait ✓' : esc(TAGS[s.type] || s.type)}</span>${!isDone && s.segs && following && (viewW < todayWK.w || (viewW === todayWK.w && k < todayWK.k)) ? `<span class="tag" style="background:#ffffff12;color:var(--mut)">${skipped[s.id] ? 'Mise de côté' : 'Manquée'}</span>` : ''}${s.movedFrom != null ? `<span class="tag" style="background:#4ea1ff22;color:#8fc1ff">↔ ${esc(PLAN.dateOf(Math.floor(s.movedFrom / 7) + 1, s.movedFrom % 7).toLocaleDateString('fr-CA', { weekday: 'short', timeZone: 'UTC' }))}</span>` : ''}</div>`;
     if (s.detail) h += `<div class="dd">${esc(s.detail)}</div>`;
+    h += safe2(() => musDayHTML(s, viewW, date)) || '';
     if (s.segs) {
       h += `<div class="sess"><div class="stats"><b>${fmtDur(s.sec)}</b> · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ <b>${Math.round(s.dplus / 10) * 10} m</b> · max ${Math.max(...s.segs.map(x => x.i))} %</div>`;
       if (s.route) h += `<div class="route">⛰ ${esc(s.route.name)}${s.loops > 1 ? ' × ' + s.loops : ''} · ${esc(s.route.place)} (tracé réel : ${s.route.km} km, ${s.route.dplus} m D+, source ${esc(s.route.src)})${s.gf && s.gf < 0.99 ? ` · pentes à ${Math.round(s.gf * 100)} %` : ''}</div>`;
@@ -1361,6 +1362,7 @@ function renderProgram() {
       h += `</div>`;
     }
     el.innerHTML = h;
+    el.querySelectorAll('button[data-mgo]').forEach(b => b.onclick = () => musStart(b.dataset.mgo, null, b.dataset.light === '1'));
     el.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => {
       if (b.dataset.a === 'see') { openSeg[s.id] = !openSeg[s.id]; renderProgram(); }
       if (b.dataset.a === 'done') { if (done[s.id]) delete done[s.id]; else done[s.id] = new Date().toISOString(); store.set('done', done); renderProgram(); renderToday(); render(); }
@@ -3793,7 +3795,9 @@ const MBeep = {
 /* ---------- Onglet Muscu ---------- */
 function renderMus() {
   const el = $('t-mus'); if (!el) return;
-  const ph = musPhase(), lg = musLog(), nx = MSESS.find(s => s.id === musNext());
+  const ph = musPhase(), lg = musLog();
+  let nx = MSESS.find(s => s.id === musNext()), fromPlan = null;
+  try { if (PLAN && todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS) { const s = PLAN.session(todayWK.w, todayWK.k), r = musForDay(s, todayWK.w, PLAN.dateOf(todayWK.w, todayWK.k)), mn = r.list.find(x => x[1] === 'main') || r.list[0]; if (mn) { nx = MSESS.find(x => x.id === mn[0]); fromPlan = { light: r.light && mn[1] === 'main', title: s.title, done: lg.some(x => x.id === mn[0] && dayKey(x.date) === r.key) }; } } } catch (e) {}
   const wk = dayKey(mondayOf(new Date())), thisWk = lg.filter(x => dayKey(mondayOf(x.date)) === wk);
   const live = store.get('musLive', null);
   el.innerHTML = `
@@ -3802,9 +3806,9 @@ function renderMus() {
   <div class="card">
     <div class="stats">Phase actuelle : <b>${MPH[ph].nm}</b></div>
     <p class="stats" style="margin:4px 0 10px">${MPH[ph].txt}</p>
-    <div style="font-size:17px;font-weight:650">Suggérée : ${nx.ico} ${esc(nx.nm)}</div>
+    <div style="font-size:17px;font-weight:650">${fromPlan ? 'Au programme aujourd\'hui' : 'Suggérée'} : ${nx.ico} ${esc(nx.nm)}${fromPlan && fromPlan.light ? ' (version légère)' : ''}${fromPlan && fromPlan.done ? ' ✓' : ''}</div>
     <p class="stats" style="margin:4px 0 10px">${esc(nx.why)} · environ ${nx.min} min</p>
-    <div class="row"><button class="primary" data-mstart="${nx.id}">Commencer</button></div>
+    <div class="row"><button class="primary" data-mstart="${nx.id}" data-light="${fromPlan && fromPlan.light ? 1 : 0}">Commencer</button></div>
     <div class="stats" style="margin-top:10px">Cette semaine : ${thisWk.length} séance${thisWk.length > 1 ? 's' : ''} de renforcement${thisWk.length ? ' (' + thisWk.map(x => (MSESS.find(s => s.id === x.id) || {}).ico || '').join(' ') + ')' : ''}.</div>
   </div>
   <h2>Toutes les séances</h2>
@@ -3820,7 +3824,7 @@ function renderMus() {
   <div class="card">${lg.length ? lg.slice(0, 12).map(x => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${(MSESS.find(s => s.id === x.id) || {}).ico || ''} ${esc(x.name)}<br><small class="stats">${new Date(x.date).toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short' })} · ${fmtTime(x.sec)}${x.vol ? ' · ' + Math.round(x.vol) + ' kg soulevés' : ''}${x.rpe ? ' · effort ' + x.rpe + '/10' : ''}</small></span></div>`).join('') : '<div class="stats">Aucune séance encore. Les charges que tu notes servent à te proposer la prochaine.</div>'}
     ${Object.keys(musLoads()).length ? `<h4 style="margin:14px 0 6px;color:var(--mut);font-size:13px;text-transform:uppercase">Tes charges</h4>${Object.entries(musLoads()).map(([id, L]) => MX[id] ? `<div class="stats">${esc(MX[id].nm)} : ${L.kg} kg × ${(L.reps || []).join(', ')}</div>` : '').join('')}` : ''}
   </div>`;
-  el.querySelectorAll('[data-mstart]').forEach(b => b.onclick = () => musStart(b.dataset.mstart));
+  el.querySelectorAll('[data-mstart]').forEach(b => b.onclick = () => musStart(b.dataset.mstart, null, b.dataset.light === '1'));
   el.querySelectorAll('[data-mview]').forEach(b => b.onclick = () => musView(b.dataset.mview));
   let all = false;
   const fill = () => { const q = ($('mxFind').value || '').toLowerCase(); $('mxAll').classList.toggle('hide', all || !!q); $('mxList').innerHTML = Object.entries(MX).filter(([, e]) => q ? true : all).filter(([, e]) => !q || (e.nm + ' ' + e.mus + ' ' + e.eq).toLowerCase().includes(q)).map(([id, e]) => `<div data-mx="${id}" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer"><b>${esc(e.nm)}</b><div class="stats">${esc(e.mus)} · ${esc(e.eq)}</div></div>`).join(''); $('mxList').querySelectorAll('[data-mx]').forEach(d => d.onclick = () => musExSheet(d.dataset.mx)); };
@@ -3852,11 +3856,12 @@ function musView(sid) {
 
 /* ---------- Lecteur guidé ---------- */
 let MP = null; // état de la séance en cours
-function musStart(sid, resume) {
+function musStart(sid, resume, light) {
   MBeep.unlock(); safe(() => Voice.unlock());
   const s = MSESS.find(x => x.id === sid), ph = resume ? resume.ph : musPhase();
   const plan = s.items.map(it => musPresc(it, ph)).filter(p => !(ph === 'taper' && p.k.startsWith('plyo') && daysToRace() <= 7));
-  MP = resume ? { ...resume, plan, s, mode: 'ex', t0: Date.now() - resume.el * 1000 } : { sid, s, ph, plan, i: 0, set: 0, side: 0, done: [], t0: Date.now(), el: 0, kg: {}, mode: 'ex' };
+  const lt = resume ? resume.light : light; if (lt) plan.forEach(p => { if (p.sets > 1) p.sets--; });
+  MP = resume ? { ...resume, plan, s, mode: 'ex', t0: Date.now() - resume.el * 1000 } : { sid, s, ph, plan, light: !!light, i: 0, set: 0, side: 0, done: [], t0: Date.now(), el: 0, kg: {}, mode: 'ex' };
   let ov = $('musOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'musOv'; document.body.appendChild(ov); }
   ov.style.cssText = 'position:fixed;inset:0;z-index:40;background:var(--bg,#0e1114);overflow:auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 20px)';
   ov.classList.remove('hide'); safe(() => wake(true));
@@ -3953,7 +3958,7 @@ function musRest(sec, nextP) {
 }
 function musEndRest() { if (!MP || MP.mode !== 'rest') return; MP.mode = 'ex'; MP.restNext = null; musRender(); const p = musCur(); safe(() => Voice.say(MX[p.id].nm + ', série ' + (MP.set + 1))); }
 function musNextEx() { if (MP.i + 1 >= MP.plan.length) return musFinish(); MP.i++; MP.set = 0; MP.side = 0; MP.repsDraft = null; MP.mode = 'ex'; musRender(); musSaveLive(); }
-function musClose() { clearInterval(MP && MP.tick); MP = null; const ov = $('musOv'); if (ov) ov.remove(); safe(() => wake(false)); renderMus(); }
+function musClose() { clearInterval(MP && MP.tick); MP = null; const ov = $('musOv'); if (ov) ov.remove(); safe(() => wake(false)); renderMus(); safe(renderProgram); }
 function musQuit() {
   if (MP.done.length && confirm('Enregistrer ce que tu as déjà fait dans l\'historique ?')) return musFinish(true);
   if (!MP.done.length || confirm('Quitter sans enregistrer ?')) { store.set('musLive', null); musClose(); }
@@ -3986,6 +3991,31 @@ function musFinish(partial) {
   $('mEnd').onclick = musClose;
   safe(() => Voice.say('Séance terminée. Bravo !')); toast('+40 XP pour ta séance de renforcement', 4000);
   safe(afterActivity);
+}
+
+/* ---------- Dans le calendrier du programme ---------- */
+// séances de renforcement associées à un jour du plan : [id, rôle] ; rôle 'main' | 'fin' (finisseur facultatif) | 'opt' (facultatif) | 'pre' (avant la course)
+function musForDay(s, w, date) {
+  const key = date.toISOString().slice(0, 10), ph = musPhase(new Date(key + 'T12:00')), t = (s.title || '') + ' ' + (s.detail || ''), dl = /légère|allégée/i.test(t) || (PLAN.weekInfo && (PLAN.weekInfo(w) || {}).deload);
+  const out = [];
+  if (s.type === 'muscu') {
+    if (/très légère|Mobilité|activation/i.test(t)) out.push(['mobi', 'main'], ['cheville', 'fin']);
+    else if (/Muscu B|Haut du corps/i.test(t)) out.push(['haut', 'main'], ['core', 'fin']);
+    else if (/Muscu A|Bas du corps/i.test(t)) out.push(['jtrail', 'main'], ['cheville', 'fin']);
+    else out.push(['jforce', 'main'], ['core', 'fin']);
+  } else if (s.type === 'velo' && !dl && ph !== 'taper' && ph !== 'apres' && w >= 4) out.push(['jforce', 'opt']);
+  else if ((s.type === 'interval' || s.type === 'dplus') && !dl && (ph === 'force' || ph === 'puiss')) out.push(['plyo', 'pre']);
+  else if (s.type === 'repos' && /mobilité/i.test(t)) out.push(['mobi', 'opt']);
+  return { list: out, light: !!dl, key };
+}
+function musDayHTML(s, w, date) {
+  const { list, light, key } = musForDay(s, w, date); if (!list.length) return '';
+  const lg = musLog(), lbl = { main: '', fin: 'finisseur facultatif', opt: 'facultatif', pre: 'avant la course, facultatif' };
+  return `<div class="musday" style="margin-top:6px;display:flex;flex-direction:column;gap:6px">${list.map(([id, role]) => {
+    const S = MSESS.find(x => x.id === id), ok = lg.some(x => x.id === id && dayKey(x.date) === key);
+    return `<div style="display:flex;align-items:center;gap:8px;background:#ffffff08;border-radius:10px;padding:8px 10px">
+      <span style="font-size:20px">${S.ico}</span><span style="flex:1"><b>${esc(S.nm)}</b>${light && role === 'main' ? ' (version légère)' : ''}<br><small class="stats">${S.min} min${lbl[role] ? ' · ' + lbl[role] : ''}</small></span>
+      ${ok ? '<span class="tag done">Fait ✓</span>' : `<button class="${role === 'main' ? 'primary' : ''}" data-mgo="${id}" data-light="${light && role === 'main' ? 1 : 0}">Commencer</button>`}</div>`; }).join('')}</div>`;
 }
 
 /* ================= Profils et questionnaire ================= */
@@ -4078,7 +4108,7 @@ $('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news
 /* ---------- Nouveautés (une fois par version) ---------- */
 const NEWS_V = '2026-12-13c';
 const NEWS = [
-  ['💪', 'Onglet Muscu', 'Séances guidées pour coureur de trail : jambes trail, jambes force, haut du corps, explosivité, gainage, chevilles et mobilité. Consignes de chaque exercice, chrono, repos avec bips et voix, charges notées et suggestion de la prochaine charge. Les séries et les répétitions suivent la phase de ton programme vers le Coureur des Bois.'],
+  ['💪', 'Onglet Muscu', 'Séances guidées pour coureur de trail : jambes trail, jambes force, haut du corps, explosivité, gainage, chevilles et mobilité. Consignes de chaque exercice, chrono, repos avec bips et voix, charges notées et suggestion de la prochaine charge. Les séries et les répétitions suivent la phase de ton programme vers le Coureur des Bois. Les séances sont aussi dans le calendrier du Programme, avec un bouton Commencer.'],
   ['↔', 'Déplacer une séance', 'Programme › ↔ Déplacer : échange la séance avec un autre jour (jusqu\'à la fin de la semaine prochaine). « Pas aujourd\'hui » la repousse à demain en un toucher, et une séance manquée peut être replacée sur un jour libre. ↩ la remet à son jour.'],
   ['⏯', 'Reprise d\'une course', 'Si la page se recharge pendant une course, elle t\'est proposée au retour. Elle reprend en pause : le tapis repart seulement quand tu touches « Reprendre ». Une séance en 3D peut aussi être reprise.'],
   ['⚔', 'Duel de l\'épreuve', 'En ligue, un adversaire désigné (juste devant toi au classement) : +30 XP si tu finis devant, et une annonce quand tu le dépasses.'],
