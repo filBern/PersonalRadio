@@ -157,6 +157,8 @@ details{margin-top:18px}summary{color:var(--mut);font-size:14px;cursor:pointer}
 .movebox{margin-top:8px;padding:10px;border-radius:12px;background:#14171a}.movebox .chips{margin-top:6px}
 .pbars{display:flex;align-items:flex-end;gap:2px;height:56px;padding:0 2px}.pbars button{flex:1;min-width:0;height:100%;padding:0;background:none;border:0;border-radius:3px;position:relative;display:flex;align-items:flex-end;cursor:pointer}
 .pbars i{display:block;width:100%;height:var(--h);background:var(--c);border-radius:3px 3px 1px 1px}.pbars .now i{box-shadow:0 0 0 2px #fff}.pbars .v{background:#ffffff14}.pbars em{position:absolute;top:-2px;left:0;right:0;font-size:9px;font-style:normal;color:var(--acc);text-align:center}
+#setupBar{padding:10px 14px;margin-bottom:12px}.sbRow{display:flex;align-items:center;gap:10px;padding:6px 0}.sbRow+.sbRow{border-top:1px solid var(--line)}.sbIco{font-size:20px;width:26px;text-align:center}.sbTx{flex:1;min-width:0}.sbTx b{display:block;font-size:14px}.sbTx span{font-size:13px;color:var(--mut)}.sbRow button{padding:8px 12px;font-size:14px}
+body.focus #setupBar{display:none}
 .planHead{display:flex;align-items:center;gap:10px;margin:0 0 12px}.planHead>div{flex:1}.planHead b{display:block;font-size:16px}.planHead span{font-size:13px;color:var(--mut)}.planHead button{padding:8px 12px;font-size:14px}.planHead .jx{display:inline-block;font-style:normal;font-size:12px;font-weight:700;color:#1a1d21;background:var(--acc);border-radius:8px;padding:1px 7px;margin-left:4px;vertical-align:2px}
 #btnProf{color:var(--tx);cursor:pointer}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -309,6 +311,11 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   <p class="hint" style="margin-top:4px"><a href="#" id="btnCompat" style="color:var(--blue)">Quels tapis sont compatibles ?</a> FTMS, WalkingPad, FitShow et Domyos sont expérimentaux : reste près du bouton STOP du tapis la première fois.</p>
 </div>
 
+<div class="card" id="setupBar">
+  <div class="sbRow"><span class="sbIco">🏃</span><div class="sbTx"><b>Tapis</b><span id="sbTm">Pas connecté</span></div><button id="sbTmBtn">Connecter</button></div>
+  <div class="sbRow"><span class="sbIco" style="color:#ff6b6b">❤</span><div class="sbTx"><b>Ceinture cardio</b><span id="sbHr">Pas connectée</span></div><button id="sbHrBtn">Connecter</button></div>
+  <div class="stats" style="font-size:12px;margin-top:4px"><a href="#" id="sbHrSet" style="color:var(--blue)">Seuil et régulateur cardio (Réglages)</a></div>
+</div>
 <section id="live" class="hide">
   <div class="card">
     <div class="metrics">
@@ -1295,7 +1302,7 @@ function log(s) { const t = new Date().toTimeString().slice(0, 8); logLines.push
 let toastT;
 function toast(msg, ms = 3500) { const t = $('toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), ms); }
 function setStatus(txt, cls) {
-  $('statusTx').textContent = txt; $('status').className = 'pill ' + (cls || '');
+  $('statusTx').textContent = txt; $('status').className = 'pill ' + (cls || ''); safe(renderSetup);
   // en 3D la pastille d'état est cachée : bandeau bien visible si la connexion saute
   const b = $('aConn'); if (!b) return;
   b.classList.toggle('hide', !(cls === 'err' || (cls === 'busy' && txt.startsWith('Reconnexion'))));
@@ -2520,6 +2527,7 @@ function showTmCompat() {
 
 function onConnected(demo) {
   $('connectCard').classList.add('hide'); $('live').classList.remove('hide');
+  safe(renderSetup);
   $('notice').classList.toggle('hide', demo);
   rebuildProgram(); applyUnits();
 }
@@ -2699,6 +2707,23 @@ function render() {
 }
 $('btnConnect').onclick = () => { if (!navigator.bluetooth) { toast("Ce navigateur ne gère pas le Bluetooth. Sur iPhone/iPad, ouvre cette page dans l'app Bluefy.", 8000); return; } connect(false); };
 $('btnDemo').onclick = () => connect(true);
+/* ---------- Zone de connexion : tapis et ceinture cardio, avant et après la connexion ---------- */
+function renderSetup() {
+  const tm = $('sbTm'), hr = $('sbHr'); if (!tm) return;
+  tm.textContent = ctl.ready ? (($('statusTx') || {}).textContent || 'Connecté') + (ctl.t && ctl.t.dev && ctl.t.dev.name ? ' · ' + ctl.t.dev.name : '') : ctl.lost ? 'Reconnexion…' : 'Pas connecté';
+  $('sbTmBtn').textContent = ctl.ready ? 'Changer' : 'Connecter';
+  const last = gstore.get('hrLast', null);
+  hr.textContent = HR.dev ? (HR.bpm ? 'Connectée · ' + HR.bpm + ' bpm' : 'Connectée · en attente du pouls') : 'Pas connectée' + (last && last.name ? ' · dernière : ' + last.name : '');
+  $('sbHrBtn').textContent = HR.dev ? 'Reconnecter' : 'Connecter';
+}
+$('sbTmBtn').onclick = () => {
+  if (!ctl.ready) { $('connectCard').classList.remove('hide'); $('connectCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (run.w || race.active) return toast('Termine la séance avant de changer de tapis.');
+  if (confirm('Changer de tapis ? La page va se recharger (rien n\'est perdu).')) location.reload();
+};
+$('sbHrBtn').onclick = () => connectHR();
+$('sbHrSet').onclick = e => { e.preventDefault(); document.querySelector('#tabs button[data-t=set]').click(); setTimeout(() => $('hrCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
+setInterval(() => safe(renderSetup), 2000); safe(renderSetup);
 { const noBt = () => { if (navigator.bluetooth) return false; toast("Ce navigateur ne gère pas le Bluetooth. Sur iPhone/iPad, ouvre cette page dans l'app Bluefy.", 8000); return true; };
   $('btnConnectAny').onclick = () => { if (!noBt()) connect('ble'); };
   $('btnFoot').onclick = () => { if (!noBt()) connect('foot'); };
@@ -4078,10 +4103,15 @@ const HR = { bpm: 0, dev: null, sum: 0, n: 0, max: 0 };
 async function connectHR() {
   if (!navigator.bluetooth) return toast('Bluetooth non disponible dans ce navigateur (utilise Bluefy).');
   try {
-    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+    // la dernière ceinture, sans repasser par la liste si le navigateur le permet (getDevices) ; sinon la liste habituelle
+    let dev = null; const last = gstore.get('hrLast', null);
+    if (last && last.id && navigator.bluetooth.getDevices && !HR.dev) { try { dev = (await navigator.bluetooth.getDevices()).find(d => d.id === last.id) || null; if (dev) log('cardio : dernière ceinture retrouvée (' + (dev.name || '?') + ')'); } catch (e) { dev = null; } }
+    if (dev) { try { await hrAttach(dev); } catch (e) { log('cardio : dernière ceinture injoignable, choix dans la liste'); dev = null; } }
+    if (!dev) dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+    gstore.set('hrLast', { id: dev.id || '', name: dev.name || '' });
     HR.dev = dev; HR.first = false; HR.want = true;
     dev.addEventListener('gattserverdisconnected', hrLost);
-    await hrAttach(dev);
+    if (!dev.gatt.connected) await hrAttach(dev);
     toast('Ceinture cardio connectée : ' + (dev.name || '')); log('ceinture cardio connectée : ' + (dev.name || '?'));
   } catch (e) { if (e && e.name !== 'NotFoundError') { toast('Connexion cardio impossible : ' + (e.message || e)); log('cardio : ' + (e.message || e)); } if (HR.dev && !HR.dev.gatt.connected) HR.dev = null; }
   paintHR(); safe2(renderHRCard);
@@ -4108,7 +4138,7 @@ async function hrLost() {
   }
   toast('Ceinture cardio déconnectée. Reconnecte-la avec ❤.'); HR.dev = null; paintHR();
 }
-function paintHR() { const t = HR.bpm ? '❤ ' + HR.bpm : ''; document.querySelectorAll('.hrChip').forEach(el => { el.textContent = t; el.classList.toggle('hide', !HR.bpm); }); const a = document.getElementById('aHR'); if (a) a.classList.toggle('hide', !!HR.dev || (isDemo() && !!HR.bpm)); const bt = document.getElementById('btnHR'); if (bt) bt.textContent = HR.dev ? '❤ Connectée' + (HR.bpm ? ' · ' + HR.bpm + ' bpm' : ' · en attente du pouls') : 'Connecter une ceinture cardio'; }
+function paintHR() { safe2(renderSetup); const t = HR.bpm ? '❤ ' + HR.bpm : ''; document.querySelectorAll('.hrChip').forEach(el => { el.textContent = t; el.classList.toggle('hide', !HR.bpm); }); const a = document.getElementById('aHR'); if (a) a.classList.toggle('hide', !!HR.dev || (isDemo() && !!HR.bpm)); const bt = document.getElementById('btnHR'); if (bt) bt.textContent = HR.dev ? '❤ Connectée' + (HR.bpm ? ' · ' + HR.bpm + ' bpm' : ' · en attente du pouls') : 'Connecter une ceinture cardio'; }
 function renderHRCard() {
   const el = $('hrCard'); if (!el) return; const c = hrCfg();
   el.innerHTML = `<div class="stats">Ta fréquence cardiaque s'affiche pendant les séances et les courses. Avec un seuil, elle peut aussi régler ta vitesse.</div>
@@ -4888,6 +4918,7 @@ $('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news
 /* ---------- Nouveautés (une fois par version) ---------- */
 const NEWS_V = '2026-12-14';
 const NEWS = [
+  ['❤', 'Tapis et ceinture au même endroit', 'En haut de la page : l\'état du tapis et de la ceinture cardio, avec un bouton pour (re)connecter chacun, avant et après la connexion du tapis. La dernière ceinture est retenue.'],
   ['📡', 'Autres tapis Bluetooth (expérimental)', 'Nouveau bouton « Autre tapis Bluetooth » : l\'app reconnaît la norme FTMS (Horizon, Xterra, Sole et Spirit récents, Echelon, Domyos récents, beaucoup de tapis de marche…), les WalkingPad, les tapis FitShow et les anciens Domyos. Jamais essayé sur ces tapis : reste près du bouton STOP la première fois.'],
   ['👟', 'Capteur de foulée', 'N\'importe quel tapis avec un Stryd, un Zwift RunPod ou un capteur Garmin : l\'app suit ta vitesse, et te dit quoi régler à la main.'],
   ['📋', 'Tapis compatibles', 'La liste complète, avec ce qui marche, ce qui est expérimental et ce qui est impossible depuis un iPad : lien sous les boutons de connexion, et dans Réglages.'],
