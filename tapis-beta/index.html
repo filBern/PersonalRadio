@@ -3798,11 +3798,17 @@ function musPresc(item, ph) {
 /* ---------- Données ---------- */
 const musLog = () => store.get('muscu', []);
 const musLoads = () => store.get('muscuLoads', {}); // dernier résultat par exercice : { kg, reps:[...], date }
+// tes haltères : liste des charges disponibles (par haltère), ex. « 2, 4, 6, 8, 10, 12.5, 15 » ; vide = n'importe quelle charge
+function musDB() { const t = String(store.get('musDB', '') || ''); return t.split(/[;\s]+|,(?=\s)|,(?!\d)/).map(x => +x.replace(',', '.')).filter(x => x > 0).sort((a, b) => a - b); }
+function musKgStep(kg, dir) { // charge suivante (dir +1) ou précédente (−1) parmi tes haltères
+  const D = musDB(); if (!D.length) { const st = kg < 10 ? 1 : 2.5; return Math.max(0, +(kg + dir * st).toFixed(1)); }
+  if (dir > 0) return D.find(x => x > kg + 1e-6) ?? D[D.length - 1];
+  return [...D].reverse().find(x => x < kg - 1e-6) ?? 0;
+}
 function musSuggest(id, pr) {
   const L = musLoads()[id]; if (!L || !(L.kg > 0)) return null;
   const top = parseInt(String(pr.reps).split('–').pop()) || 0, all = (L.reps || []).length && L.reps.every(r => r >= top);
-  const step = L.kg < 10 ? 1 : 2.5;
-  return { last: L, kg: all && top ? +(L.kg + step).toFixed(1) : L.kg, up: all && !!top };
+  return { last: L, kg: all && top ? musKgStep(L.kg, 1) : L.kg, up: all && !!top };
 }
 function musNext() {
   const lg = musLog(), rot = ['jtrail', 'haut', 'jforce'], last = lg.find(x => rot.includes(x.id));
@@ -3838,6 +3844,7 @@ function renderMus() {
   </div>
   ${safe2(musWeekHTML)}
   ${safe2(musVolumeHTML)}
+  <h2>Mon matériel</h2><div class="card"><label class="stats" for="mDB">Charges de tes haltères (kg, séparées par des espaces)</label><input id="mDB" value="${esc(store.get('musDB', '') || '')}" placeholder="ex. 2 4 6 8 10 12.5 15 17.5 20" style="width:100%;margin-top:4px"><div class="stats" style="font-size:12px;margin-top:4px">Les boutons − et + et la charge proposée suivent tes vrais haltères. Laisse vide pour des haltères réglables.</div></div>
   <h2>Toutes les séances</h2>
   <div class="card">${MSESS.map(s => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)">
       <div style="font-size:26px;width:34px;text-align:center">${s.ico}</div>
@@ -3855,6 +3862,7 @@ function renderMus() {
   el.querySelectorAll('[data-mview]').forEach(b => b.onclick = () => musView(b.dataset.mview));
   let all = false;
   const fill = () => { const q = ($('mxFind').value || '').toLowerCase(); $('mxAll').classList.toggle('hide', all || !!q); $('mxList').innerHTML = Object.entries(MX).filter(([, e]) => q ? true : all).filter(([, e]) => !q || (e.nm + ' ' + e.mus + ' ' + e.eq).toLowerCase().includes(q)).map(([id, e]) => `<div data-mx="${id}" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer"><b>${esc(e.nm)}</b><div class="stats">${esc(e.mus)} · ${esc(e.eq)}</div></div>`).join(''); $('mxList').querySelectorAll('[data-mx]').forEach(d => d.onclick = () => musExSheet(d.dataset.mx)); };
+  $('mDB').onchange = e => { store.set('musDB', e.target.value.trim()); const D = musDB(); toast(D.length ? 'Haltères : ' + D.map(x => String(x).replace('.', ',')).join(', ') + ' kg' : 'Charges libres'); };
   el.querySelectorAll('[data-mwd]').forEach(sel => sel.onchange = () => { const W = store.get('musWeek', {}) || {}; W[sel.dataset.mwd] = sel.value; store.set('musWeek', W); renderMus(); safe(renderProgram); });
   if ($('mwPreset')) $('mwPreset').onclick = () => { if (musWeek() && !confirm('Remplacer ta semaine actuelle par la semaine proposée ?')) return; store.set('musWeek', musWeekPreset()); renderMus(); safe(renderProgram); toast('Semaine proposée : 3 grosses séances, loin de la sortie longue. Ajuste à ton goût.'); };
   if ($('mwClear')) $('mwClear').onclick = () => { store.set('musWeek', null); renderMus(); safe(renderProgram); };
@@ -4037,7 +4045,7 @@ function musRender() {
   if (MP.mode === 'rest') { $('mMinus').onclick = () => { MP.until -= 15000; }; $('mPlus').onclick = () => { MP.until += 15000; }; $('mSkip').onclick = () => musEndRest(); }
   else if (MP.mode === 'work') $('mStopW').onclick = () => musWorkDone();
   else {
-    const kgIn = $('mKg'); if (kgIn) { kgIn.oninput = () => { MP.kg[p.id] = kgIn.value === '' ? null : +kgIn.value.replace(',', '.'); }; const st = (MP.kg[p.id] || sg && sg.kg || 0) < 10 ? 1 : 2.5; $('kgM').onclick = () => { kgIn.value = Math.max(0, (+kgIn.value.replace(',', '.') || 0) - st); kgIn.oninput(); }; $('kgP').onclick = () => { kgIn.value = (+kgIn.value.replace(',', '.') || 0) + st; kgIn.oninput(); }; }
+    const kgIn = $('mKg'); if (kgIn) { kgIn.oninput = () => { MP.kg[p.id] = kgIn.value === '' ? null : +kgIn.value.replace(',', '.'); }; $('kgM').onclick = () => { kgIn.value = musKgStep(+kgIn.value.replace(',', '.') || 0, -1); kgIn.oninput(); }; $('kgP').onclick = () => { kgIn.value = musKgStep(+kgIn.value.replace(',', '.') || 0, 1); kgIn.oninput(); }; }
     const rIn = $('mReps'); if (rIn) { rIn.oninput = () => { MP.repsDraft = rIn.value; }; $('rM').onclick = () => { rIn.value = Math.max(0, (+rIn.value || 0) - 1); rIn.oninput(); }; $('rP').onclick = () => { rIn.value = (+rIn.value || 0) + 1; rIn.oninput(); }; }
     $('mGo').onclick = () => { MBeep.unlock(); if (p.timed) musWorkStart(); else musSetDone(rIn ? +rIn.value || 0 : 0); };
     $('mSkipEx').onclick = () => musNextEx();
