@@ -2254,7 +2254,7 @@ class RealTm extends DemoTransport {
       if (m === 2) { const g = ++this.gen; this.startAt = Date.now(); this.zeroT = 0; log(this.name + ' : démarrage demandé (' + s + ' km/h, ' + i + ' %)'); return this.send(() => this.ok(g) && this.cStart(s, i, g)); }
       if (m === 4 || (m === 3 && p.m === 2)) {
         // arrêt prioritaire : les démarrages et consignes encore en attente sont annulés
-        this.gen++; if (this.wantResp) { this.wantResp.res(null); this.wantResp = null; }
+        this.gen++; this.stopAt = Date.now(); this.resends = 0; if (this.wantResp) { this.wantResp.res(null); this.wantResp = null; }
         log(this.name + ' : ' + (m === 4 ? 'arrêt' : 'pause') + ' demandé'); return this.send(() => m === 4 ? this.cStop() : this.cPause());
       }
       return;
@@ -2270,7 +2270,13 @@ class RealTm extends DemoTransport {
     this.f[12] = 4; this.f[0] = 0; this.prev.m = 4; this.prev.s = 0;
     log(this.name + ' : arrêt détecté sur le tapis (' + why + ')');
   }
-  watch() { // courroie à 0 pendant 6 s alors que l'app la croit en marche (après le démarrage)
+  watch() {
+    // sécurité : après un arrêt demandé, si la courroie accélère encore (arrêt ignoré pendant le compte à rebours), on renvoie l'arrêt
+    const acc = this.ms > (this.prevMs || 0) + 0.05; this.prevMs = this.ms;
+    if (!this.ro && this.f[12] !== 2 && this.stopAt && Date.now() - this.stopAt < 12000 && acc && (this.resends || 0) < 6) {
+      this.resends = (this.resends || 0) + 1; log(this.name + ' : la courroie accélère après l\'arrêt, on renvoie l\'arrêt'); this.send(() => this.cStop()).catch(e => log(this.name + ' : ' + e.message));
+    }
+    // courroie à 0 pendant 6 s alors que l'app la croit en marche (après le démarrage)
     if (this.ro || this.f[12] !== 2 || Date.now() - this.startAt < 12000) { this.zeroT = 0; return; }
     if (this.ms > 0.05) { this.zeroT = 0; return; }
     if (!this.zeroT) this.zeroT = Date.now(); else if (Date.now() - this.zeroT > 6000) this.stoppedByMachine('vitesse nulle');
@@ -2335,6 +2341,7 @@ class WalkingPadTm extends RealTm {
     const svc = await (await this.dev.gatt.connect()).getPrimaryService(TMU.wp);
     this.w = await svc.getCharacteristic(TMU.wpWrite); const n = await svc.getCharacteristic(TMU.wpNotify);
     await this.notif(n, v => { if (v[0] === 0xf8 && v[1] === 0xa2 && v.length >= 5) { this.ms = v[3] / 10; if (this.state !== v[2]) log('WalkingPad << état ' + this.state + ' → ' + v[2]); this.state = v[2]; if (this.state === 0 && this.f[12] === 2 && Date.now() - this.startAt > 8000) this.stoppedByMachine('courroie arrêtée'); } });
+    if (first) { await this.gw(this.w, this.frame(0, 0), 'statut'); for (let k = 0; k < 15 && this.state == null; k++) await tmWait(100); if (this.state == null) throw new Error('pas de réponse au protocole WalkingPad'); }
     if (first) { const nm = (this.dev.name || '').toUpperCase(); this.limits = { minS: 0.5, maxS: /R2|X21/.test(nm) ? 12 : /R1|X1/.test(nm) ? 10 : 6, minI: 0, maxI: 0 }; }
   }
   tick() { if (this.w && !this.busy) this.send(() => this.gw(this.w, this.frame(0, 0), '')).catch(() => {}); }
@@ -2355,6 +2362,7 @@ class FitShowTm extends RealTm {
     const L = this.limits || { minS: 1, maxS: 12, minI: 0, maxI: 0 };
     await this.notif(n, v => {
       if (v[0] !== 0x02 || v[v.length - 1] !== 0x03 || v.length < 4) return;
+      { let x = 0; for (let k = 1; k < v.length - 2; k++) x ^= v[k]; if (x !== v[v.length - 2]) return; } this.fsOk = true;
       const cmd = v[1], par = v[2];
       if (cmd === 0x50 && par === 0x02 && v.length > 6) { L.maxS = v[3] / 10; L.minS = v[4] / 10; }
       else if (cmd === 0x50 && par === 0x03) { if (v.length >= 7) { L.maxI = (v[3] << 24 >> 24); L.minI = Math.max(0, v[4] << 24 >> 24); } else L.maxI = 0; }
@@ -2365,7 +2373,12 @@ class FitShowTm extends RealTm {
         if (was === 3 && [1, 4, 5, 6, 10].includes(par)) this.stoppedByMachine(par === 6 ? 'clé de sécurité' : 'arrêt sur le tapis');
       }
     });
-    if (first) { this.limits = L; await this.gw(this.w, this.frame([0x50, 0x02]), 'infos vitesse'); await this.gw(this.w, this.frame([0x50, 0x03]), 'infos inclinaison'); await tmWait(1500); }
+    if (first) {
+      this.limits = L; await this.gw(this.w, this.frame([0x50, 0x02]), 'infos vitesse'); await this.gw(this.w, this.frame([0x50, 0x03]), 'infos inclinaison'); await tmWait(1500);
+      // le service FFF0 sert aussi à d'autres marques : on ne continue que si le tapis a répondu en FitShow
+      if (!this.fsOk) { await this.gw(this.w, this.frame([0x51]), 'statut'); await tmWait(1200); }
+      if (!this.fsOk) throw new Error('ce tapis n\'a pas répondu au protocole FitShow (protocole inconnu, voir la liste des tapis compatibles)');
+    }
   }
   tick() { if (this.w) this.send(() => this.gw(this.w, this.frame([0x51]), '')).catch(() => {}); }
   target(s, i) { return this.gw(this.w, this.frame([0x53, 0x02, Math.round(s * 10), Math.round(Math.max(0, i)) & 255]), 'vitesse/inclinaison'); }
