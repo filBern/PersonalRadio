@@ -580,7 +580,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.vote){const src=b.dataset.src==='coeurs'?coeurs:data[b.dataset.src];voter(src[+b.dataset.i],+b.dataset.vote);return}
  if(b.dataset.tvote){voter(file[pos],+b.dataset.tvote);return}
  if(b.id==='sendFait'){marquerEnvoye();return}
- if(b.dataset.mix!==undefined){const m=mixes[+b.dataset.mix];if(m){contexte=`My mix · ${m.nom}`;plActive=-1;jouerFile(m.pistes);dire(`Your ${m.nom} mix, coming right up!`)}return}
+ if(b.dataset.mix!==undefined){const m=mixes[+b.dataset.mix];if(m){contexte=`My mix · ${m.nom}`;plActive=-1;jouerFile(mel([...m.pistes]));dire(`Your ${m.nom} mix, coming right up!`)}return}
  if(b.dataset.tlq!==undefined){pos=+b.dataset.tlq;lancer();return}
  if(b.dataset.tlpl!==undefined){if(pret)player.playVideoAt(+b.dataset.tlpl);return}
  if(b.id==='bCle'){ouvrirCle();return}
