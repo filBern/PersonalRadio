@@ -3832,6 +3832,7 @@ function renderMus() {
     <p class="stats" style="margin:4px 0 10px">${MPH[ph].txt}</p>
     <div style="font-size:17px;font-weight:650">${fromPlan ? 'Au programme aujourd\'hui' : 'Suggérée'} : ${nx.ico} ${esc(nx.nm)}${fromPlan && fromPlan.light ? ' (version légère)' : ''}${fromPlan && fromPlan.done ? ' ✓' : ''}</div>
     <p class="stats" style="margin:4px 0 10px">${esc(nx.why)} · environ ${nx.min} min</p>
+    ${(() => { const r = lg.filter(x => x.rpe).slice(0, 3); return r.length === 3 && r.every(x => x.rpe >= 9) && !(fromPlan && fromPlan.light) ? '<div class="stats" style="color:#e8c547;margin-bottom:8px">⚠️ Tes 3 dernières séances étaient très dures (effort 9–10). Fais la version légère aujourd\'hui : tu récupères et tu progresses mieux ensuite.</div><div class="row" style="margin-bottom:8px"><button data-mstart="' + nx.id + '" data-light="1">Version légère (une série de moins)</button></div>' : ''; })()}
     <div class="row"><button class="primary" data-mstart="${nx.id}" data-light="${fromPlan && fromPlan.light ? 1 : 0}">Commencer</button></div>
     <div class="stats" style="margin-top:10px">Cette semaine : ${thisWk.length} séance${thisWk.length > 1 ? 's' : ''} de renforcement${thisWk.length ? ' (' + thisWk.map(x => (MSESS.find(s => s.id === x.id) || {}).ico || '').join(' ') + ')' : ''}.</div>
   </div>
@@ -3930,11 +3931,13 @@ function musExSheet(id) { musSheet(`<h3>${esc(MX[id].nm)}</h3>${exHTML(id)}${saf
 function musView(sid) {
   const s = MSESS.find(x => x.id === sid), ph = musPhase(), ss = musSSOn(sid);
   const sh = musSheet(`<h3>${s.ico} ${esc(s.nm)}</h3><p class="stats">${esc(s.why)}</p><div class="stats">Phase ${MPH[ph].nm} · durée estimée ≈ <b>${musEst(musPlanOf(sid, ph, false, ss))} min</b></div>
+    ${['haut', 'jforce', 'jtrail'].includes(sid) && ph !== 'taper' ? `<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="mvPlus" style="width:auto" ${musPlusOn(sid, ph) ? 'checked' : ''}> Volume + : une série de plus aux exercices de masse (pour grossir, si tu récupères bien)</label>` : ''}
     ${MSS_OK.includes(sid) ? `<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="mvSS" style="width:auto" ${ss ? 'checked' : ''}> Supersets : enchaîner les exercices deux par deux (≈ ${musEst(musPlanOf(sid, ph, false, false)) - musEst(musPlanOf(sid, ph, false, true))} min de moins)</label>` : ''}
-    ${(() => { const pairs = {}; if (ss) musPlanOf(sid, ph, false, true).forEach(p => { if (p.ss) pairs[p.id] = p.ss.g; }); return s.items.map(it => { const sg0 = pairs[(store.get('musSwap', {}) || {})[it[0]] || it[0]]; return [it, sg0]; }); })().map(([it, sgN]) => { const p = musPresc(it, ph), to = (store.get('musSwap', {}) || {})[it[0]]; if (to && MX[to]) { it = [to, ...it.slice(1)]; p.id = to; } const sg = !p.timed && musSuggest(it[0], p); return `<div data-mx="${it[0]}" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer"><b>${esc(MX[it[0]].nm)}</b>${sgN ? ` <span style="background:#b07cc633;color:#d9b3ea;border-radius:6px;padding:1px 6px;font-size:12px">superset ${sgN}</span>` : ''}<div class="stats">${p.sets} × ${p.timed ? p.secs + ' s' : p.reps}${MX[it[0]].side ? ' par côté' : ''}${p.rest ? ' · repos ' + p.rest + ' s' : ''}${sg ? ' · ' + sg.kg + ' kg' : ''}${p.note ? ' · ' + esc(p.note) : ''}</div></div>`; }).join('')}
+    ${(() => { const pairs = {}, plus = musPlusOn(sid, ph); if (ss) musPlanOf(sid, ph, false, true).forEach(p => { if (p.ss) pairs[p.id] = p.ss.g; }); return s.items.map(it => { const sg0 = pairs[(store.get('musSwap', {}) || {})[it[0]] || it[0]]; return [it, sg0]; }); })().map(([it, sgN]) => { const p = musPresc(it, ph), to = (store.get('musSwap', {}) || {})[it[0]]; if (to && MX[to]) { it = [to, ...it.slice(1)]; p.id = to; } const sg = !p.timed && musSuggest(it[0], p); return `<div data-mx="${it[0]}" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer"><b>${esc(MX[it[0]].nm)}</b>${sgN ? ` <span style="background:#b07cc633;color:#d9b3ea;border-radius:6px;padding:1px 6px;font-size:12px">superset ${sgN}</span>` : ''}<div class="stats">${p.sets + (musPlusOn(sid, ph) && (p.k === 'acc' || p.k === 'force') && !p.timed ? 1 : 0)} × ${p.timed ? p.secs + ' s' : p.reps}${MX[it[0]].side ? ' par côté' : ''}${p.rest ? ' · repos ' + p.rest + ' s' : ''}${sg ? ' · ' + sg.kg + ' kg' : ''}${p.note ? ' · ' + esc(p.note) : ''}</div></div>`; }).join('')}
     <div class="row" style="margin-top:12px"><button class="primary" id="musGo">Commencer cette séance</button></div>`);
   sh.querySelectorAll('[data-mx]').forEach(d => d.onclick = () => musExSheet(d.dataset.mx));
   $('musGo').onclick = () => { sh.classList.add('hide'); musStart(sid); };
+  if ($('mvPlus')) $('mvPlus').onchange = e => { const S = store.get('musPlus', {}) || {}; S[sid] = e.target.checked; store.set('musPlus', S); musView(sid); };
   if ($('mvSS')) $('mvSS').onchange = e => { const S = store.get('musSS', {}) || {}; S[sid] = e.target.checked; store.set('musSS', S); musView(sid); };
 }
 
@@ -3943,6 +3946,8 @@ let MP = null; // état de la séance en cours
 /* ---------- Supersets : deux exercices enchaînés (15 s entre les deux), puis le repos ----------
    Gagne du temps pour faire plus de séries dans 1 h 10 (pratique pour la masse). */
 const MSS_OK = ['haut', 'jforce'];
+// +1 série aux exercices de masse (pas en affûtage)
+const musPlusOn = (sid, ph) => ph !== 'taper' && ['haut', 'jforce', 'jtrail'].includes(sid) && !!(store.get('musPlus', {}) || {})[sid];
 const musSSOn = sid => MSS_OK.includes(sid) && !!(store.get('musSS', {}) || {})[sid];
 function musSuperset(plan) {
   const out = []; let i = 0, g = 0;
@@ -3968,6 +3973,7 @@ function musPlanOf(sid, ph, light, ss) {
   const s = MSESS.find(x => x.id === sid), SW = store.get('musSwap', {});
   let plan = s.items.map(it => { const p = musPresc(it, ph), to = SW[it[0]]; if (to && MX[to]) p.id = to; return p; });
   if (light) plan.forEach(p => { if (p.sets > 1) p.sets--; });
+  else if (musPlusOn(sid, ph)) plan.forEach(p => { if ((p.k === 'acc' || p.k === 'force') && !p.timed) p.sets++; });
   return ss ? musSuperset(plan) : plan;
 }
 function musStart(sid, resume, light) {
@@ -3976,9 +3982,10 @@ function musStart(sid, resume, light) {
   const SW = store.get('musSwap', {});
   const plan = s.items.map(it => { const p = musPresc(it, ph), to = SW[it[0]]; if (to && MX[to]) { p.orig = p.id; p.id = to; } return p; }).filter(p => !(ph === 'taper' && p.k.startsWith('plyo') && daysToRace() <= 7));
   const lt = resume ? resume.light : light; if (lt) plan.forEach(p => { if (p.sets > 1) p.sets--; });
+  else if (resume ? resume.plus : musPlusOn(sid, ph)) plan.forEach(p => { if ((p.k === 'acc' || p.k === 'force') && !p.timed) p.sets++; });
   const ssOn = resume ? !!resume.ss : musSSOn(sid); if (ssOn) { const x = musSuperset(plan); plan.length = 0; plan.push(...x); }
   if (resume && resume.ids && resume.ids.length === plan.length) plan.forEach((p, k) => { const to = resume.ids[k]; if (MX[to] && to !== p.id) { p.orig = p.orig || p.id; p.id = to; } });
-  MP = resume ? { ...resume, plan, s, mode: 'ex', t0: Date.now() - resume.el * 1000 } : { sid, s, ph, plan, light: !!light, ss: ssOn, i: 0, set: 0, side: 0, done: [], t0: Date.now(), el: 0, kg: {}, mode: 'ex' };
+  MP = resume ? { ...resume, plan, s, mode: 'ex', t0: Date.now() - resume.el * 1000 } : { sid, s, ph, plan, light: !!light, ss: ssOn, plus: !light && musPlusOn(sid, ph), i: 0, set: 0, side: 0, done: [], t0: Date.now(), el: 0, kg: {}, mode: 'ex' };
   if (!$('musCss')) { const st = document.createElement('style'); st.id = 'musCss'; st.textContent = `#musOv>*{max-width:1100px;margin-left:auto;margin-right:auto}#musOv button{min-height:48px}#musOv input{min-height:44px}
     @media (min-width:900px) and (orientation:landscape){.mpGrid{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:start}.mpGrid .mpHow{margin-top:0!important}#musOv #mGo{font-size:22px!important;padding:20px!important}}
     @media (min-width:700px){#musOv{font-size:17px}#musOv #mBig{font-size:120px!important}}`; document.head.appendChild(st); }
