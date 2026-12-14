@@ -2204,6 +2204,7 @@ const TMU = {
   wp: U16(0xfe00), wpNotify: U16(0xfe01), wpWrite: U16(0xfe02),
   fs: U16(0xfff0), fsNotify: U16(0xfff1), fsWrite: U16(0xfff2), fs2: U16(0xffe0), fs2Notify: U16(0xffe4), fs2Write: U16(0xffe1),
   dom: '49535343-fe7d-4ae5-8fa9-9fafd205e455', domWrite: '49535343-8841-43f4-a8d4-ecbe34729bb3', domNotify: '49535343-1e4d-4bd9-ba61-23c647249616',
+  ech: '0bf669f1-45f2-11e7-9598-0800200c9a66', echWrite: '0bf669f2-45f2-11e7-9598-0800200c9a66', echN1: '0bf669f3-45f2-11e7-9598-0800200c9a66', echN2: '0bf669f4-45f2-11e7-9598-0800200c9a66',
   rsc: U16(0x1814), rscMeas: U16(0x2a53)
 };
 const bhex = a => Array.from(a).map(x => x.toString(16).padStart(2, '0')).join(' ');
@@ -2236,7 +2237,8 @@ class RealTm extends DemoTransport {
   send(fn) { const p = this.q.catch(() => {}).then(fn); this.q = p; return p; }
   async gw(ch, bytes, what) {
     const b = new Uint8Array(bytes); if (what) log(this.name + ' >> ' + what + ' ' + bhex(b)); // interrogations périodiques non journalisées
-    if (ch.writeValueWithResponse && !this.noResp) await ch.writeValueWithResponse(b); else if (ch.writeValueWithoutResponse && this.noResp) await ch.writeValueWithoutResponse(b); else await ch.writeValue(b);
+    const pr = ch.properties, noResp = pr && !pr.write && pr.writeWithoutResponse; // certaines puces n'acceptent que l'écriture sans accusé
+    if (noResp && ch.writeValueWithoutResponse) await ch.writeValueWithoutResponse(b); else if (ch.writeValueWithResponse && !noResp) await ch.writeValueWithResponse(b); else await ch.writeValue(b);
   }
   async write(chunk) {
     await super.write(chunk);
@@ -2396,6 +2398,32 @@ class DomyosTm extends RealTm {
   async cStop() { await this.gw(this.w, [0xf0, 0xc8, 0x00, 0xb8], 'arrêt'); }
 }
 
+/* ---------- Echelon Stride (protocole Echelon, sauf Stride 4 qui demande une authentification) ---------- */
+class EchelonTm extends RealTm {
+  get name() { return 'Echelon'; } get label() { return 'Connecté (Echelon)'; }
+  ck(a) { a[a.length - 1] = a.slice(0, -1).reduce((x, y) => x + y, 0) & 255; return a; }
+  async attach(first) {
+    const svc = await (await this.dev.gatt.connect()).getPrimaryService(TMU.ech);
+    this.w = await svc.getCharacteristic(TMU.echWrite);
+    const on = v => {
+      if (v[0] !== 0xf0) return;
+      if (v[1] === 0xd3 && v.length >= 5) this.ms = ((v[3] << 8) | v[4]) / 1000;
+      else if (v[1] === 0xd2 && v.length >= 4) this.mi = v[3];
+      else if (v[1] === 0xe0 && !this.e0) { this.e0 = true; log('Echelon : authentification demandée (Stride 4), non gérée'); toast('Ce modèle Echelon (Stride 4) n\'est pas encore pris en charge.', 8000); }
+      if (v[1] === 0xd3 || v[1] === 0xd2 || v[1] === 0xd0) this.send(() => this.gw(this.w, Array.from(v), '')).catch(() => {}); // le tapis attend l'écho de ses trames
+    };
+    for (const u of [TMU.echN1, TMU.echN2]) { try { await this.notif(await svc.getCharacteristic(u), on); } catch (e) {} }
+    for (const a of [[0xf0, 0xa4, 0, 0], [0xf0, 0xa1, 0, 0], [0xf0, 0xa1, 0, 0], [0xf0, 0xa1, 0, 0], [0xf0, 0xa1, 0, 0], [0xf0, 0xa3, 0, 0], [0xf0, 0xa1, 0, 0]]) { await this.gw(this.w, this.ck(a), 'init'); await tmWait(60); }
+    if (first) this.limits = { minS: 1, maxS: 16, minI: 0, maxI: 10 };
+  }
+  tick() { this.pc = ((this.pc || 0) + 1) & 255; if (this.w && this.pc % 2) this.send(() => this.gw(this.w, this.ck([0xf0, 0xa0, 0x01, this.pc, 0]), '')).catch(() => {}); }
+  speed(s) { const x = Math.round(s * 1000); return this.gw(this.w, this.ck([0xf0, 0xb2, 0x02, (x >> 8) & 255, x & 255, 0]), 'vitesse'); }
+  incl(i) { return this.gw(this.w, this.ck([0xf0, 0xb1, 0x01, Math.round(Math.max(0, i)), 0]), 'inclinaison'); }
+  async cStart(s, i) { for (const a of [[0xf0, 0xb0, 0x01, 0x01, 0], [0xf0, 0xd0, 0x01, 0x00, 0], [0xf0, 0xd0, 0x01, 0x11, 0]]) await this.gw(this.w, this.ck(a), 'démarrer'); await tmWait(3000); if (this.f[12] === 2) { await this.speed(this.f[0] / 100); await this.incl(i); } }
+  async cSet(s, i, ds, di) { if (ds) await this.speed(s); if (di) await this.incl(i); }
+  async cStop() { await this.gw(this.w, this.ck([0xf0, 0xb0, 0x01, 0x00, 0]), 'arrêt'); }
+}
+
 /* ---------- Capteur de foulée (Running Speed and Cadence) : lecture seule ---------- */
 class FootpodTm extends RealTm {
   get name() { return 'Capteur de foulée'; } get label() { return 'Capteur de foulée'; }
@@ -2415,7 +2443,7 @@ class FootpodTm extends RealTm {
 const TM_KINDS = [['ifit', 'iFit (FitPro)'], ['ftms', 'FTMS'], ['wp', 'WalkingPad'], ['fs', 'FitShow'], ['dom', 'Domyos'], ['rsc', 'Capteur de foulée']];
 async function pickTransport(kind) {
   if (!navigator.bluetooth) throw new Error('Bluetooth non disponible : ouvre la page dans l\'app Bluefy');
-  const opt = [SVC, TMU.ftms, TMU.wp, TMU.fs, TMU.fs2, TMU.dom, TMU.rsc];
+  const opt = [SVC, TMU.ftms, TMU.wp, TMU.fs, TMU.fs2, TMU.dom, TMU.ech, TMU.rsc];
   const dev = await navigator.bluetooth.requestDevice(kind === 'foot' ? { filters: [{ services: [TMU.rsc] }], optionalServices: opt } : { acceptAllDevices: true, optionalServices: opt });
   log('Appareil : ' + (dev.name || '(sans nom)') + ' · recherche du protocole');
   const srv = await dev.gatt.connect(), has = async u => { try { await srv.getPrimaryService(u); return true; } catch (e) { return false; } };
@@ -2428,6 +2456,7 @@ async function pickTransport(kind) {
   else if (await has(TMU.wp)) T = WalkingPadTm;
   else if (await has(TMU.fs) || await has(TMU.fs2)) T = FitShowTm;
   else if (/DOMYOS/.test(nm) && await has(TMU.dom)) T = DomyosTm;
+  else if (/^ECH-|^STRIDE/.test(nm) && await has(TMU.ech)) T = EchelonTm;
   else if (await has(TMU.rsc)) { if (!confirm('Cet appareil est un capteur de foulée : l\'app suivra ta vitesse, mais tu régleras le tapis à la main. Continuer ?')) throw new Error('annulé'); T = FootpodTm; }
   if (!T) { try { dev.gatt.disconnect(); } catch (e) {} throw new Error('protocole inconnu pour « ' + (dev.name || 'cet appareil') + ' » (voir la liste des tapis compatibles)'); }
   log('protocole : ' + T.name);
@@ -2442,9 +2471,10 @@ const TM_LIST = [
   ['expérimental', 'KingSmith WalkingPad (FE00)', 'WalkingPad A1, A1 Pro, C1, C2, R1, R1 Pro (sans inclinaison). Les modèles récents parlent aussi FTMS.', 'Autre tapis Bluetooth'],
   ['expérimental', 'FitShow (FFF0 / FFE0)', 'Tapis génériques gérés par l\'app FitShow (souvent nommés FS-…) : Muscle Squad, Fitfiu, Capital Sports, Enerfit, Bodytone, ArtGo et d\'autres marques chinoises. Vitesse supposée en km/h.', 'Autre tapis Bluetooth'],
   ['expérimental', 'Domyos (ancien protocole)', 'Domyos T540, T900, Intense Run, Incline Run d\'avant FTMS (nom Domyos-TC…). Inclinaison supposée de 0 à 10 %.', 'Autre tapis Bluetooth'],
+  ['expérimental', 'Echelon Stride (protocole Echelon)', 'Echelon Stride, Stride 6s et versions européennes (noms ECH-STRIDE, ECH-UK, ECH-FR, STRIDE…). Le Stride 4 demande une authentification : pas pris en charge.', 'Autre tapis Bluetooth'],
   ['lecture seule', 'Capteur de foulée (RSC)', 'Stryd, Zwift RunPod, Garmin Running Dynamics Pod, Polar Stride et autres capteurs Bluetooth : n\'importe quel tapis, l\'app suit ta vitesse mais tu règles vitesse et inclinaison à la main.', 'Bouton capteur de foulée'],
   ['lecture seule', 'FTMS sans point de contrôle', 'Tapis FTMS qui envoient leurs données sans accepter de commandes (ex. Bowflex T6/BXT216, Life Fitness T5, Nautilus T618, Octane ZR7/ZR8)', 'Autre tapis Bluetooth'],
-  ['impossible', 'Protocoles propriétaires non documentés', 'Spirit, Sole F80 et True anciens, Kettler Run 7, Toorx/TRX AppGate, Echelon Stride (ancien), Pafers / BH i.Boxster, Lifespan, Octane, Activio, ESLinker : protocoles différents pour chaque marque, pas encore ajoutés.', '—'],
+  ['impossible', 'Protocoles propriétaires non documentés', 'Spirit, Sole F80 et True anciens, Kettler Run 7, Toorx/TRX AppGate, Echelon Stride 4, Pafers / BH i.Boxster, Lifespan, Octane, Activio, ESLinker : protocoles différents pour chaque marque, pas encore ajoutés.', '—'],
   ['impossible', 'NordicTrack / ProForm avec écran iFit Wi-Fi', 'Commerciaux et récents à grand écran (X22i, 2450, Commercial 1750…) : contrôle par Wi-Fi ou ADB, pas par Bluetooth.', 'Inaccessible depuis Safari/Bluefy'],
   ['impossible', 'Bluetooth « classique »', 'Toorx avec module RFCOMM, Technogym MyRun en mode classique : un iPad ne permet pas le Bluetooth classique aux pages web.', '—'],
   ['impossible', 'ANT+ / ANT FE-C', 'Tapis ou capteurs ANT+ seulement : l\'iPad n\'a pas de radio ANT+.', '—'],
