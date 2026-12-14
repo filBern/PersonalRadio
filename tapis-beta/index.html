@@ -5043,9 +5043,9 @@ async function musicLoad() {
 function musicSources(d) {
   const out = [], tr = p => ({ yt: p.yt, nm: (p.artiste ? p.artiste + ' — ' : '') + (p.titre || '') });
   const all = [];
-  for (const m of d.mesMix || []) { const ps = (m.pistes || []).filter(p => p.yt); if (ps.length) { out.push({ id: 'mix:' + m.nom, grp: 'Mes mix', nm: m.nom, sub: ps.length + ' pistes', ids: ps.map(p => p.yt), items: ps.map(tr) }); all.push(...ps); } }
+  for (const m of d.mesMix || []) { const ps = (m.pistes || []).filter(p => p.yt); if (ps.length) { const nl = ps.filter(p => !p.hypothese).length, nh = ps.length - nl; out.push({ id: 'mix:' + m.nom, grp: 'Mes mix', nm: m.nom, sub: nl + ' aimée' + (nl > 1 ? 's' : '') + (nh ? ' + ' + nh + ' à découvrir' : '') + ' · puis radio', ids: ps.map(p => p.yt), seeds: ps.filter(p => !p.hypothese).map(p => p.yt), items: ps.map(tr), shuffle: true, radio: true }); all.push(...ps); } }
   for (const p of d.playlists || []) { const ps = (p.pistes || []).filter(x => x.yt); if (ps.length) { out.push({ id: 'pl:' + p.nom, grp: 'Playlists de la semaine', nm: p.nom, sub: p.humeur || '', ids: ps.map(x => x.yt), items: ps.map(tr) }); all.push(...ps); } }
-  if (all.length) { const seen = new Set(), u = all.filter(p => !seen.has(p.yt) && seen.add(p.yt)); out.unshift({ id: 'run', grp: 'Pour courir', nm: '🏃 Tout mélangé', sub: u.length + ' pistes de tes mix et playlists', ids: u.map(p => p.yt), items: u.map(tr), shuffle: true }); }
+  if (all.length) { const seen = new Set(), u = all.filter(p => !seen.has(p.yt) && seen.add(p.yt)); out.unshift({ id: 'run', grp: 'Pour courir', nm: '🏃 Tout mélangé', sub: u.length + ' pistes de tes mix et playlists · puis radio', ids: u.map(p => p.yt), seeds: u.filter(p => !p.hypothese).map(p => p.yt), items: u.map(tr), shuffle: true, radio: true }); }
   const albs = ['nouveautes', 'suggestions', 'reserve'].flatMap(k => d[k] || []).filter(a => a.ytListe || a.yt);
   if (albs.length) out.splice(all.length ? 1 : 0, 0, { id: 'radio', grp: 'Pour courir', nm: '📻 Radio : tous les albums à la suite', sub: albs.length + ' albums, ordre aléatoire', albums: albs.map(a => ({ yt: a.yt, ytListe: a.ytListe, nm: a.artiste + ' — ' + a.titre })) });
   for (const [grp, key] of [['Nouveautés', 'nouveautes'], ['Suggestions', 'suggestions'], ['Réserve', 'reserve']])
@@ -5056,7 +5056,7 @@ function musicApi() {
   if (MUS.api) return; MUS.api = true; safe(musicHookVoice);
   window.onYouTubeIframeAPIReady = () => {
     MUS.player = new YT.Player('musYT', { width: 200, height: 200, playerVars: { playsinline: 1, rel: 0, controls: 1, origin: location.origin },
-      events: { onReady: () => { MUS.ready = true; MUS.player.setVolume(MUS.vol); if (MUS.q) musicPlay(MUS.q); }, onStateChange: e => { if (e && e.data === 0 && MUS.albQ) { MUS.albI++; musicAlbum(); } musicPaint(); }, onError: e => { log('musique : piste illisible (' + e.data + '), suivante'); try { MUS.player.nextVideo(); } catch (x) {} } } });
+      events: { onReady: () => { MUS.ready = true; MUS.player.setVolume(MUS.vol); if (MUS.q) musicPlay(MUS.q); }, onStateChange: e => { if (e && e.data === 0) { if (MUS.albQ) { MUS.albI++; musicAlbum(); } else musicRadio(); } musicPaint(); }, onError: e => { log('musique : piste illisible (' + e.data + '), suivante'); try { MUS.player.nextVideo(); } catch (x) {} } } });
   };
   const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => toast('YouTube ne répond pas : vérifie la connexion internet.'); document.body.appendChild(s);
 }
@@ -5072,6 +5072,13 @@ function musicPlay(src) {
   P.setVolume(MUS.duck ? Math.round(MUS.vol * 0.3) : MUS.vol);
   musicPaint();
 }
+// quand un mix se termine : « Mix » YouTube automatique lancé à partir d'une chanson que tu aimes (suite sans fin de chansons voisines)
+function musicRadio() {
+  const q = MUS.q; if (!q || !q.radio || !MUS.ready) return;
+  const seeds = (q.seeds && q.seeds.length ? q.seeds : q.ids) || []; if (!seeds.length) return;
+  const s = seeds[Math.floor(Math.random() * seeds.length)];
+  try { MUS.player.loadPlaylist({ listType: 'playlist', list: 'RD' + s, index: 0 }); MUS.title = q.nm + ' · radio'; log('musique : radio YouTube à partir de ' + s); } catch (e) {}
+}
 function musicAlbum() {
   const a = MUS.albQ && MUS.albQ[MUS.albI % MUS.albQ.length]; if (!a) return; MUS.title = a.nm;
   try { if (a.ytListe) MUS.player.loadPlaylist({ listType: 'playlist', list: a.ytListe, index: 0 }); else MUS.player.loadVideoById(a.yt); MUS.player.setVolume(MUS.duck ? Math.round(MUS.vol * 0.3) : MUS.vol); } catch (e) {}
@@ -5081,7 +5088,7 @@ function musicCmd(c) {
   const P = MUS.player; if (!MUS.ready || !P) return;
   try {
     if (c === 'toggle') (P.getPlayerState() === 1 ? P.pauseVideo() : P.playVideo());
-    if (c === 'next') { const pl = P.getPlaylist && P.getPlaylist(), i = P.getPlaylistIndex && P.getPlaylistIndex(); if (MUS.albQ && (!pl || i >= pl.length - 1)) { MUS.albI++; musicAlbum(); } else P.nextVideo(); }
+    if (c === 'next') { const pl = P.getPlaylist && P.getPlaylist(), i = P.getPlaylistIndex && P.getPlaylistIndex(); if (MUS.albQ && (!pl || i >= pl.length - 1)) { MUS.albI++; musicAlbum(); } else if (!MUS.albQ && MUS.q && MUS.q.radio && pl && i >= pl.length - 1) musicRadio(); else P.nextVideo(); }
     if (c === 'prev') P.previousVideo();
   } catch (e) {}
   setTimeout(musicPaint, 300);
