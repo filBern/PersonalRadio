@@ -3721,6 +3721,24 @@ const MX = {
     how: ['Couché sur le dos, jambes surélevées sur le banc', 'Inspire 4 s par le nez en gonflant le ventre', 'Expire 6 s par la bouche'], cues: ['Laisse le pouls redescendre'], easy: '', hard: '' }
 };
 
+/* ---------- Groupes musculaires (pour compter les séries par semaine) ----------
+   1 = muscle principal, 0.5 = secondaire. Cible pour la masse : environ 10 à 20 séries dures par groupe et par semaine. */
+const MGRP = { quad: 'Quadriceps', fess: 'Fessiers', isch: 'Ischios', mol: 'Mollets', pec: 'Pectoraux', dos: 'Dos', epa: 'Épaules', bic: 'Biceps', tri: 'Triceps', tronc: 'Tronc' };
+const MXG = {
+  bulgare: { quad: 1, fess: 1 }, sdl1: { isch: 1, fess: 1 }, stepup: { quad: 1, fess: 0.5 }, stepdown: { quad: 1 }, mollet_t: { mol: 1 }, mollet_f: { mol: 1 }, mollet_d: { mol: 1 },
+  squat: { quad: 1, fess: 0.5 }, sdlr: { isch: 1, fess: 0.5 }, thrust: { fess: 1, isch: 0.5 }, fentes: { quad: 1, fess: 1 }, curl_isch: { isch: 1 }, pont1: { fess: 1, isch: 0.5 },
+  dc: { pec: 1, tri: 0.5, epa: 0.5 }, rowing: { dos: 1, bic: 0.5 }, dm: { epa: 1, tri: 0.5 }, tirage: { dos: 1, epa: 0.5 }, laterales: { epa: 1 }, curl: { bic: 1 }, triceps: { tri: 1 }, pompes: { pec: 1, tri: 0.5 },
+  copen: { tronc: 1 }, deadbug: { tronc: 1 }, planche: { tronc: 1 }, lateral: { tronc: 1 }, birddog: { tronc: 0.5 }, pallof: { tronc: 1 }, farmer: { tronc: 1 }
+};
+// séries par groupe depuis une date (journal muscu : chaque séance garde ses séries)
+function musSetsByGroup(since) {
+  const out = {}; for (const g in MGRP) out[g] = 0;
+  for (const x of musLog()) { if (Date.parse(x.date) < since) continue; for (const [ex, n] of Object.entries(x.ex || {})) for (const [g, f] of Object.entries(MXG[ex] || {})) out[g] += n * f; }
+  return out;
+}
+// historique par exercice : [{ d, kg, reps:[...], e1 }]
+const musHist = () => store.get('muscuHist', {});
+
 /* ---------- Séances ----------
    k (genre de prescription) : 'force' charge principale, 'acc' accessoire, 'plyo' explosivité, 'tps' gainage/mobilité minuté */
 const MSESS = [
@@ -3811,6 +3829,7 @@ function renderMus() {
     <div class="row"><button class="primary" data-mstart="${nx.id}" data-light="${fromPlan && fromPlan.light ? 1 : 0}">Commencer</button></div>
     <div class="stats" style="margin-top:10px">Cette semaine : ${thisWk.length} séance${thisWk.length > 1 ? 's' : ''} de renforcement${thisWk.length ? ' (' + thisWk.map(x => (MSESS.find(s => s.id === x.id) || {}).ico || '').join(' ') + ')' : ''}.</div>
   </div>
+  ${safe2(musVolumeHTML)}
   <h2>Toutes les séances</h2>
   <div class="card">${MSESS.map(s => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)">
       <div style="font-size:26px;width:34px;text-align:center">${s.ico}</div>
@@ -3822,14 +3841,24 @@ function renderMus() {
   <div class="card"><input id="mxFind" placeholder="Chercher un exercice (ex. mollets, fessiers, élastique)" style="width:100%"><div id="mxList" style="margin-top:8px"></div><button id="mxAll" style="margin-top:8px">Voir les ${Object.keys(MX).length} exercices</button></div>
   <h2>Historique</h2>
   <div class="card">${lg.length ? lg.slice(0, 12).map(x => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${(MSESS.find(s => s.id === x.id) || {}).ico || ''} ${esc(x.name)}<br><small class="stats">${new Date(x.date).toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short' })} · ${fmtTime(x.sec)}${x.vol ? ' · ' + Math.round(x.vol) + ' kg soulevés' : ''}${x.rpe ? ' · effort ' + x.rpe + '/10' : ''}</small></span></div>`).join('') : '<div class="stats">Aucune séance encore. Les charges que tu notes servent à te proposer la prochaine.</div>'}
-    ${Object.keys(musLoads()).length ? `<h4 style="margin:14px 0 6px;color:var(--mut);font-size:13px;text-transform:uppercase">Tes charges</h4>${Object.entries(musLoads()).map(([id, L]) => MX[id] ? `<div class="stats">${esc(MX[id].nm)} : ${L.kg} kg × ${(L.reps || []).join(', ')}</div>` : '').join('')}` : ''}
+    ${Object.keys(musLoads()).length ? `<h4 style="margin:14px 0 6px;color:var(--mut);font-size:13px;text-transform:uppercase">Tes charges</h4>${Object.entries(musLoads()).map(([id, L]) => MX[id] ? `<div class="stats" data-mx="${id}" style="cursor:pointer;padding:3px 0">${esc(MX[id].nm)} : ${L.kg} kg × ${(L.reps || []).join(', ')}${(musHist()[id] || []).length > 1 ? ' · <span style="color:var(--blue)">progression ›</span>' : ''}</div>` : '').join('')}` : ''}
   </div>`;
   el.querySelectorAll('[data-mstart]').forEach(b => b.onclick = () => musStart(b.dataset.mstart, null, b.dataset.light === '1'));
   el.querySelectorAll('[data-mview]').forEach(b => b.onclick = () => musView(b.dataset.mview));
   let all = false;
   const fill = () => { const q = ($('mxFind').value || '').toLowerCase(); $('mxAll').classList.toggle('hide', all || !!q); $('mxList').innerHTML = Object.entries(MX).filter(([, e]) => q ? true : all).filter(([, e]) => !q || (e.nm + ' ' + e.mus + ' ' + e.eq).toLowerCase().includes(q)).map(([id, e]) => `<div data-mx="${id}" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer"><b>${esc(e.nm)}</b><div class="stats">${esc(e.mus)} · ${esc(e.eq)}</div></div>`).join(''); $('mxList').querySelectorAll('[data-mx]').forEach(d => d.onclick = () => musExSheet(d.dataset.mx)); };
+  el.querySelectorAll('.card > [data-mx]').forEach(d => d.onclick = () => musExSheet(d.dataset.mx));
   $('mxFind').oninput = fill; $('mxAll').onclick = () => { all = true; fill(); }; fill();
   if (live) { $('musResume').onclick = () => musStart(live.sid, live); $('musDrop').onclick = () => { store.set('musLive', null); renderMus(); }; }
+}
+function musVolumeHTML() {
+  const m0 = mondayOf(new Date()); m0.setHours(0, 0, 0, 0);
+  const v = musSetsByGroup(+m0), any = Object.values(v).some(x => x > 0), main = ['quad', 'fess', 'isch', 'mol', 'pec', 'dos', 'epa', 'bic', 'tri'];
+  if (!any && !musLog().some(x => x.ex)) return '';
+  const lo = 10, hi = 20;
+  return `<h2>Volume de la semaine (séries par muscle)</h2><div class="card">${main.concat('tronc').map(g => { const n = Math.round(v[g] * 2) / 2, pct = Math.min(100, n / hi * 100), col = n >= lo ? '#3ddc84' : n >= lo / 2 ? '#e8c547' : '#5b6b7a';
+      return `<div style="display:flex;align-items:center;gap:8px;margin:5px 0;font-size:14px"><span style="width:84px">${MGRP[g]}</span><div style="flex:1;height:10px;background:#ffffff12;border-radius:6px;position:relative"><i style="position:absolute;left:0;top:0;bottom:0;width:${pct}%;background:${col};border-radius:6px"></i><i style="position:absolute;left:${lo / hi * 100}%;top:-2px;bottom:-2px;width:2px;background:#ffffff55"></i></div><span style="width:34px;text-align:right;font-variant-numeric:tabular-nums">${String(n).replace('.', ',')}</span></div>`; }).join('')}
+    <div class="stats" style="font-size:12px;margin-top:6px">Depuis lundi. Pour prendre de la masse : vise environ 10 séries par muscle et par semaine (le trait), jusqu'à 20. Les séries comptées sont celles des séances guidées${musPhase() === 'taper' ? ' · en affûtage, la moitié suffit' : ''}.</div></div>`;
 }
 function exHTML(id) {
   const e = MX[id];
@@ -3844,7 +3873,15 @@ function musSheet(html) {
   sh.innerHTML = `<div class="sheetBox">${html}<div class="row" style="margin-top:14px"><button id="musSheetX">Fermer</button></div></div>`; sh.classList.remove('hide');
   $('musSheetX').onclick = () => sh.classList.add('hide'); return sh;
 }
-function musExSheet(id) { musSheet(`<h3>${esc(MX[id].nm)}</h3>${exHTML(id)}`); }
+function musExHistHTML(id) {
+  const H = (musHist()[id] || []).slice(-20); if (!H.length) return '';
+  const vs = H.map(x => x.e1), lo = Math.min(...vs) * 0.95, hi = Math.max(...vs, lo + 1);
+  const pts = H.map((x, k) => (H.length === 1 ? 150 : k / (H.length - 1) * 300).toFixed(1) + ',' + (54 - (x.e1 - lo) / (hi - lo) * 48).toFixed(1)).join(' ');
+  return `<h4 style="margin:14px 0 4px;color:var(--mut);font-size:13px;text-transform:uppercase">Ta progression</h4>
+    ${H.length > 1 ? `<svg viewBox="0 0 300 60" style="width:100%;height:60px" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#3ddc84" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="stats" style="font-size:11px">Force estimée (1 répétition max) : ${String(H[0].e1).replace('.', ',')} → <b>${String(H[H.length - 1].e1).replace('.', ',')} kg</b></div>` : ''}
+    ${H.slice(-5).reverse().map(x => `<div class="stats">${new Date(x.d).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' })} : ${String(x.kg).replace('.', ',')} kg × ${x.reps.join(', ')}</div>`).join('')}`;
+}
+function musExSheet(id) { musSheet(`<h3>${esc(MX[id].nm)}</h3>${exHTML(id)}${safe2(() => musExHistHTML(id))}`); }
 function musView(sid) {
   const s = MSESS.find(x => x.id === sid), ph = musPhase();
   const sh = musSheet(`<h3>${s.ico} ${esc(s.nm)}</h3><p class="stats">${esc(s.why)}</p><div class="stats">Phase ${MPH[ph].nm}</div>
@@ -3978,7 +4015,9 @@ function musFinish(partial) {
     L[id] = { kg, reps, date: new Date().toISOString() };
   }
   store.set('muscuLoads', L);
-  const entry = { date: new Date().toISOString(), id: MP.sid, name: MP.s.nm + (partial ? ' (partielle)' : ''), sec, vol: Math.round(vol), sets: MP.done.length, ph: MP.ph };
+  const exCount = {}; for (const d of MP.done) exCount[d.ex] = (exCount[d.ex] || 0) + 1;
+  safe(() => { const H = musHist(), now = new Date().toISOString(); for (const [id, ds] of Object.entries(byEx)) { const kg = Math.max(...ds.map(d => d.kg)); (H[id] = H[id] || []).push({ d: now, kg, reps: ds.filter(d => d.kg === kg).map(d => d.reps), e1: +Math.max(...ds.map(d => d.kg * (1 + d.reps / 30))).toFixed(1) }); H[id] = H[id].slice(-60); } store.set('muscuHist', H); });
+  const entry = { date: new Date().toISOString(), id: MP.sid, name: MP.s.nm + (partial ? ' (partielle)' : ''), sec, vol: Math.round(vol), sets: MP.done.length, ph: MP.ph, ex: exCount };
   const lg = musLog(); lg.unshift(entry); store.set('muscu', lg.slice(0, 300)); store.set('musLive', null);
   const ov = $('musOv');
   ov.innerHTML = `<div style="max-width:520px;margin:30px auto;text-align:center"><div style="font-size:54px">${MP.s.ico}</div><h2>Bravo !</h2>
