@@ -2455,6 +2455,24 @@ class EchelonTm extends RealTm {
   async cStop() { await this.gw(this.w, this.ck([0xf0, 0xb0, 0x01, 0x00, 0]), 'arrêt'); }
 }
 
+/* ---------- Zipro (tapis nommés RZ_TREADMIL…) ---------- */
+class ZiproTm extends RealTm {
+  get name() { return 'Zipro'; } get label() { return 'Connecté (Zipro)'; }
+  fr(body) { const b = [0xfb, body.length + 2, ...body, 0, 0xfc]; b[b.length - 2] = b.slice(1, -2).reduce((x, y) => x + y, 0) & 255; return b; }
+  async attach(first) {
+    const svc = await (await this.dev.gatt.connect()).getPrimaryService(TMU.fs);
+    this.w = await svc.getCharacteristic(TMU.fsWrite);
+    await this.notif(await svc.getCharacteristic(TMU.fsNotify), v => { if (v[0] === 0xfb && v.length >= 7) { this.zOk = true; const sp = v[5] / 10; if ((sp > 0) !== (this.ms > 0)) log('Zipro << courroie ' + (sp > 0 ? 'en marche' : 'arrêtée')); this.ms = sp; this.mi = v[6] << 24 >> 24; } });
+    for (const k of [0, 1, 2, 3]) { await this.gw(this.w, this.fr([0xa0, k, 0x01]), 'init'); await tmWait(60); }
+    if (first) this.limits = { minS: 1, maxS: 16, minI: 0, maxI: 12 };
+  }
+  ctl(force, s, i) { return this.fr([0xa1, 0x02, force, Math.round(s * 10) & 255, Math.round(Math.max(0, i)) & 255]); }
+  tick() { if (this.w) this.send(() => this.gw(this.w, this.ctl(0, this.ms, this.mi || 0), '')).catch(() => {}); }
+  async cStart(s, i, g) { for (let k = 0; k < 2; k++) { if (!this.ok(g)) return; await this.gw(this.w, this.fr([0xa2, 0x01, 0x01]), 'démarrer'); } if (await this.pause(3000, g)) await this.gw(this.w, this.ctl(1, this.f[0] / 100, FitPro.signedHundredths(this.f[1] || 0)), 'vitesse/inclinaison'); }
+  async cSet(s, i) { await this.gw(this.w, this.ctl(1, s, i), 'vitesse/inclinaison'); }
+  async cStop() { for (let k = 0; k < 3; k++) await this.gw(this.w, this.fr([0xa2, 0x04, 0x01]), 'arrêt'); }
+}
+
 /* ---------- Capteur de foulée (Running Speed and Cadence) : lecture seule ---------- */
 class FootpodTm extends RealTm {
   get name() { return 'Capteur de foulée'; } get label() { return 'Capteur de foulée'; }
@@ -2482,6 +2500,7 @@ async function pickTransport(kind) {
   let T = null;
   if (kind === 'foot') T = FootpodTm;
   else if (await has(SVC)) { const b = new BleTransport(); b.dev = dev; log('protocole : iFit (FitPro)'); return b; }
+  else if (/^RZ_TREADMIL/.test(nm) && await has(TMU.fs)) T = ZiproTm;
   else if (/^FS-|^FITSHOW/.test(nm) && (await has(TMU.fs) || await has(TMU.fs2))) T = FitShowTm;
   else if (await has(TMU.ftms)) T = FtmsTm;
   else if (await has(TMU.wp)) T = WalkingPadTm;
@@ -2503,9 +2522,10 @@ const TM_LIST = [
   ['expérimental', 'FitShow (FFF0 / FFE0)', 'Tapis génériques gérés par l\'app FitShow (souvent nommés FS-…) : Muscle Squad, Fitfiu, Capital Sports, Enerfit, Bodytone, ArtGo et d\'autres marques chinoises. Vitesse supposée en km/h.', 'Autre tapis Bluetooth'],
   ['expérimental', 'Domyos (ancien protocole)', 'Domyos T540, T900, Intense Run, Incline Run d\'avant FTMS (nom Domyos-TC…). Inclinaison supposée de 0 à 10 %.', 'Autre tapis Bluetooth'],
   ['expérimental', 'Echelon Stride (protocole Echelon)', 'Echelon Stride, Stride 6s et versions européennes (noms ECH-STRIDE, ECH-UK, ECH-FR, STRIDE…). Le Stride 4 demande une authentification : pas pris en charge.', 'Autre tapis Bluetooth'],
+  ['expérimental', 'Zipro (RZ_TREADMIL)', 'Tapis Zipro dont le Bluetooth s\'appelle RZ_TREADMIL… (ex. Notus, Peacemaker selon la version).', 'Autre tapis Bluetooth'],
   ['lecture seule', 'Capteur de foulée (RSC)', 'Stryd, Zwift RunPod, Garmin Running Dynamics Pod, Polar Stride et autres capteurs Bluetooth : n\'importe quel tapis, l\'app suit ta vitesse mais tu règles vitesse et inclinaison à la main.', 'Bouton capteur de foulée'],
   ['lecture seule', 'FTMS sans point de contrôle', 'Tapis FTMS qui envoient leurs données sans accepter de commandes (ex. Bowflex T6/BXT216, Life Fitness T5, Nautilus T618, Octane ZR7/ZR8)', 'Autre tapis Bluetooth'],
-  ['pas encore', 'Protocoles Bluetooth propres à une marque', 'Spirit et Sole (anciens, module ISSC), True, Kettler Run 7, Toorx/TRX AppGate, Echelon Stride 4, Pafers / BH i.Boxster, Lifespan (TR1200, TR5000), Octane, Activio, ESLinker, Sperax RM01/RM02, Deerun, PitPat, Superun, Zipro, Ypoo, Technogym MyRun (ancien) : possibles depuis un iPad, mais chaque marque a son propre langage, pas encore ajouté. Leurs modèles récents parlent souvent FTMS : essaie « Autre tapis Bluetooth ».', 'Capteur de foulée en attendant'],
+  ['pas encore', 'Protocoles Bluetooth propres à une marque', 'Spirit et Sole (anciens, module ISSC), True, Kettler Run 7, Toorx/TRX AppGate, Echelon Stride 4, Pafers / BH i.Boxster, Lifespan (TR1200, TR5000), Octane, Activio, ESLinker, Sperax RM01/RM02, Deerun, PitPat, Superun, Ypoo, Technogym MyRun (ancien) : possibles depuis un iPad, mais chaque marque a son propre langage, pas encore ajouté. Leurs modèles récents parlent souvent FTMS : essaie « Autre tapis Bluetooth ».', 'Capteur de foulée en attendant'],
   ['impossible', 'NordicTrack / ProForm avec écran iFit Wi-Fi', 'Commerciaux et récents à grand écran (X22i, 2450, Commercial 1750…) : contrôle par Wi-Fi ou ADB, pas par Bluetooth.', 'Inaccessible depuis Safari/Bluefy'],
   ['impossible', 'Bluetooth « classique »', 'Toorx avec module RFCOMM, Technogym MyRun en mode classique : un iPad ne permet pas le Bluetooth classique aux pages web.', '—'],
   ['impossible', 'ANT+ / ANT FE-C', 'Tapis ou capteurs ANT+ seulement : l\'iPad n\'a pas de radio ANT+.', '—'],
