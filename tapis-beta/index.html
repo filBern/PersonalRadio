@@ -5046,6 +5046,8 @@ function musicSources(d) {
   for (const m of d.mesMix || []) { const ps = (m.pistes || []).filter(p => p.yt); if (ps.length) { out.push({ id: 'mix:' + m.nom, grp: 'Mes mix', nm: m.nom, sub: ps.length + ' pistes', ids: ps.map(p => p.yt), items: ps.map(tr) }); all.push(...ps); } }
   for (const p of d.playlists || []) { const ps = (p.pistes || []).filter(x => x.yt); if (ps.length) { out.push({ id: 'pl:' + p.nom, grp: 'Playlists de la semaine', nm: p.nom, sub: p.humeur || '', ids: ps.map(x => x.yt), items: ps.map(tr) }); all.push(...ps); } }
   if (all.length) { const seen = new Set(), u = all.filter(p => !seen.has(p.yt) && seen.add(p.yt)); out.unshift({ id: 'run', grp: 'Pour courir', nm: '🏃 Tout mélangé', sub: u.length + ' pistes de tes mix et playlists', ids: u.map(p => p.yt), items: u.map(tr), shuffle: true }); }
+  const albs = ['nouveautes', 'suggestions', 'reserve'].flatMap(k => d[k] || []).filter(a => a.ytListe || a.yt);
+  if (albs.length) out.splice(all.length ? 1 : 0, 0, { id: 'radio', grp: 'Pour courir', nm: '📻 Radio : tous les albums à la suite', sub: albs.length + ' albums, ordre aléatoire', albums: albs.map(a => ({ yt: a.yt, ytListe: a.ytListe, nm: a.artiste + ' — ' + a.titre })) });
   for (const [grp, key] of [['Nouveautés', 'nouveautes'], ['Suggestions', 'suggestions'], ['Réserve', 'reserve']])
     for (const a of d[key] || []) if (a.yt || a.ytListe) out.push({ id: key + ':' + a.artiste + a.titre, grp, nm: a.artiste + ' — ' + a.titre, sub: 'album', yt: a.yt, ytListe: a.ytListe, items: [{ yt: a.yt, nm: a.artiste + ' — ' + a.titre }] });
   return out;
@@ -5054,7 +5056,7 @@ function musicApi() {
   if (MUS.api) return; MUS.api = true; safe(musicHookVoice);
   window.onYouTubeIframeAPIReady = () => {
     MUS.player = new YT.Player('musYT', { width: 200, height: 200, playerVars: { playsinline: 1, rel: 0, controls: 1, origin: location.origin },
-      events: { onReady: () => { MUS.ready = true; MUS.player.setVolume(MUS.vol); if (MUS.q) musicPlay(MUS.q); }, onStateChange: () => musicPaint(), onError: e => { log('musique : piste illisible (' + e.data + '), suivante'); try { MUS.player.nextVideo(); } catch (x) {} } } });
+      events: { onReady: () => { MUS.ready = true; MUS.player.setVolume(MUS.vol); if (MUS.q) musicPlay(MUS.q); }, onStateChange: e => { if (e && e.data === 0 && MUS.albQ) { MUS.albI++; musicAlbum(); } musicPaint(); }, onError: e => { log('musique : piste illisible (' + e.data + '), suivante'); try { MUS.player.nextVideo(); } catch (x) {} } } });
   };
   const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => toast('YouTube ne répond pas : vérifie la connexion internet.'); document.body.appendChild(s);
 }
@@ -5062,17 +5064,25 @@ function musicPlay(src) {
   MUS.q = src; store.set('musLast', src.id); MUS.title = src.nm;
   if (!MUS.ready) { musicApi(); musicPaint(); return; }
   const P = MUS.player;
+  if (src.albums) { MUS.albQ = src.albums.slice().sort(() => Math.random() - 0.5); MUS.albI = 0; return musicAlbum(); }
+  MUS.albQ = null;
   if (src.ytListe) P.loadPlaylist({ listType: 'playlist', list: src.ytListe, index: 0 });
   else if (src.ids) { const ids = src.shuffle ? src.ids.slice().sort(() => Math.random() - 0.5) : src.ids; P.loadPlaylist(ids.slice(0, 150), 0); }
   else P.loadVideoById(src.yt);
   P.setVolume(MUS.duck ? Math.round(MUS.vol * 0.3) : MUS.vol);
   musicPaint();
 }
+function musicAlbum() {
+  const a = MUS.albQ && MUS.albQ[MUS.albI % MUS.albQ.length]; if (!a) return; MUS.title = a.nm;
+  try { if (a.ytListe) MUS.player.loadPlaylist({ listType: 'playlist', list: a.ytListe, index: 0 }); else MUS.player.loadVideoById(a.yt); MUS.player.setVolume(MUS.duck ? Math.round(MUS.vol * 0.3) : MUS.vol); } catch (e) {}
+  log('musique : album ' + a.nm); musicPaint();
+}
 function musicCmd(c) {
   const P = MUS.player; if (!MUS.ready || !P) return;
   try {
     if (c === 'toggle') (P.getPlayerState() === 1 ? P.pauseVideo() : P.playVideo());
-    if (c === 'next') P.nextVideo(); if (c === 'prev') P.previousVideo();
+    if (c === 'next') { const pl = P.getPlaylist && P.getPlaylist(), i = P.getPlaylistIndex && P.getPlaylistIndex(); if (MUS.albQ && (!pl || i >= pl.length - 1)) { MUS.albI++; musicAlbum(); } else P.nextVideo(); }
+    if (c === 'prev') P.previousVideo();
   } catch (e) {}
   setTimeout(musicPaint, 300);
 }

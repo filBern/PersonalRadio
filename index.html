@@ -434,7 +434,7 @@ let voirCaches=false;
 const cache=it=>!voirCaches&&votes[cle(it)]?.v===-1;
 function rang(sel,arr,src,msg){const h=arr.map((it,i)=>cache(it)?'':carte(it,src,i)).join('');$(sel).innerHTML=h||`<p class="empty">${msg}</p>`;majCaches()}
 function majCaches(){const n=Object.values(votes).filter(x=>x.v===-1).length,b=$('#bCaches');if(!b)return;b.hidden=!n;b.textContent=voirCaches?`Hide 👎 records again`:`Show ${n} hidden 👎 record${n>1?'s':''}`}
-const MIXCOUL={'Groove & Disco':'#ffb86b','Indie & Dreamy':'#c79bff','Folk & Fireside':'#e8a33d','Made in Québec':'#7ac8ff','Jazz & Soul':'#6ee0c4','Holidays & Cartoons':'#ff9ac0','Fresh likes':'#f6ead2'};
+const MIXCOUL={'Groove & Disco':'#ffb86b','Indie & Dreamy':'#c79bff','Folk & Fireside':'#e8a33d','Made in Québec':'#7ac8ff','Caribbean & Martinique':'#ffd84a','Jazz & Soul':'#6ee0c4','Holidays & Cartoons':'#ff9ac0','Fresh likes':'#f6ead2'};
 function trouverCat(it){
  const k=cle(it);
  for(const l of[data.nouveautes,data.suggestions,data.reserve]){for(const x of l||[])if(cle(x)===k&&x.categorie)return x.categorie}
