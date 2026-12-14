@@ -3839,7 +3839,7 @@ function renderMus() {
     <div class="stats">Phase actuelle : <b>${MPH[ph].nm}</b></div>
     <p class="stats" style="margin:4px 0 10px">${MPH[ph].txt}</p>
     <div style="font-size:17px;font-weight:650">${fromPlan ? 'Au programme aujourd\'hui' : 'Suggérée'} : ${nx.ico} ${esc(nx.nm)}${fromPlan && fromPlan.light ? ' (version légère)' : ''}${fromPlan && fromPlan.done ? ' ✓' : ''}</div>
-    <p class="stats" style="margin:4px 0 10px">${esc(nx.why)} · environ ${nx.min} min</p>
+    <p class="stats" style="margin:4px 0 10px">${esc(nx.why)} · environ ${safe2(() => musEst(musPlanOf(nx.id, ph, !!(fromPlan && fromPlan.light), musSSOn(nx.id)))) || nx.min} min${musSSOn(nx.id) ? ' (supersets)' : ''}${musPlusOn(nx.id, ph) ? ' · Volume +' : ''} · <a href="#" data-mview="${nx.id}" style="color:var(--blue)">voir le détail</a></p>
     ${(() => { const r = lg.filter(x => x.rpe).slice(0, 3); return r.length === 3 && r.every(x => x.rpe >= 9) && !(fromPlan && fromPlan.light) ? '<div class="stats" style="color:#e8c547;margin-bottom:8px">⚠️ Tes 3 dernières séances étaient très dures (effort 9–10). Fais la version légère aujourd\'hui : tu récupères et tu progresses mieux ensuite.</div><div class="row" style="margin-bottom:8px"><button data-mstart="' + nx.id + '" data-light="1">Version légère (une série de moins)</button></div>' : ''; })()}
     <div class="row"><button class="primary" data-mstart="${nx.id}" data-light="${fromPlan && fromPlan.light ? 1 : 0}">Commencer</button></div>
     <div class="stats" style="margin-top:10px">Cette semaine : ${thisWk.length} séance${thisWk.length > 1 ? 's' : ''} de renforcement${thisWk.length ? ' (' + thisWk.map(x => (MSESS.find(s => s.id === x.id) || {}).ico || '').join(' ') + ')' : ''}.</div>
@@ -3988,7 +3988,7 @@ function musSuperset(plan) {
 }
 // durée estimée (min) : environ 40 s par série (×2 si par côté) + repos
 function musEst(plan) {
-  let t = 0; plan.forEach((p, k) => { const w = (p.timed ? p.secs : 40) * (MX[p.id].side ? 2 : 1) + (MX[p.id].side && p.timed ? 5 : 0); t += p.sets * w + Math.max(0, p.sets - 1) * p.rest + (k < plan.length - 1 ? (p.ss ? p.rest : Math.max(p.rest, 30)) : 0); });
+  let t = 0; plan.forEach((p, k) => { const w = (p.timed ? p.secs : p.k.startsWith('plyo') ? 15 : p.k === 'acc' && !musLoads()[p.id] && /Aucun|Élastique|Mur/.test(MX[p.id].eq) ? 30 : 40) * (MX[p.id].side ? 2 : 1) + (MX[p.id].side && p.timed ? 5 : 0); t += p.sets * w + Math.max(0, p.sets - 1) * p.rest + (k < plan.length - 1 ? (p.ss ? p.rest : Math.max(p.rest, 30)) : 0); });
   return Math.round(t / 60);
 }
 function musPlanOf(sid, ph, light, ss) {
@@ -4194,7 +4194,7 @@ function musDayHTML(s, w, date) {
   return `<div class="musday" style="margin-top:6px;display:flex;flex-direction:column;gap:6px">${list.map(([id, role]) => {
     const S = MSESS.find(x => x.id === id), ok = lg.some(x => x.id === id && dayKey(x.date) === key);
     return `<div style="display:flex;align-items:center;gap:8px;background:#ffffff08;border-radius:10px;padding:8px 10px">
-      <span style="font-size:20px">${S.ico}</span><span style="flex:1"><b>${esc(S.nm)}</b>${light && role === 'main' ? ' (version légère)' : ''}<br><small class="stats">${S.min} min${lbl[role] ? ' · ' + lbl[role] : ''}</small></span>
+      <span style="font-size:20px">${S.ico}</span><span style="flex:1"><b>${esc(S.nm)}</b>${light && role === 'main' ? ' (version légère)' : ''}<br><small class="stats">≈ ${safe2(() => musEst(musPlanOf(id, musPhase(new Date(key + 'T12:00')), light && role === 'main', musSSOn(id)))) || S.min} min${lbl[role] ? ' · ' + lbl[role] : ''}</small></span>
       ${ok ? '<span class="tag done">Fait ✓</span>' : `<button class="${role === 'main' ? 'primary' : ''}" data-mgo="${id}" data-light="${light && role === 'main' ? 1 : 0}">Commencer</button>`}</div>`; }).join('')}</div>`;
 }
 
