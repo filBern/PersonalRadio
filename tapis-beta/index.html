@@ -1029,10 +1029,27 @@ const Race = (() => {
     const nz = 1 + a.noise * (Math.sin(t / 37 + c.p1) + 0.6 * Math.sin(t / 11 + c.p2)) / 1.6;
     return c.v0 * h * fat * st * kick * nz;
   }
+  /* ravitaillements des longues courses (10 km et plus) : environ tous les 5 km, sur une portion plate */
+  function ravitos(course) {
+    const D = course.D; if (D < 10000) return [];
+    const n = Math.ceil(D / 5000), step = D / n, out = [];
+    for (let k = 1; k < n; k++) {
+      let best = k * step, bg = 99;
+      for (let x = k * step - 400; x <= k * step + 400; x += 50) { const g = Math.abs(gradeAt(course, x)); if (g < bg - 0.3) { bg = g; best = x; } }
+      if (best < D - 1500) out.push(Math.round(best));
+    }
+    return out;
+  }
   function stepCPUs(cpus, course, maxI, t, dt) {
     for (const c of cpus) {
       if (c.time != null) { c.v = 0; continue; }
       c.v = cpuSpeed(c, course, maxI, t);
+      // au ravito : la plupart marchent quelques secondes pour boire, les plus rapides passent en prenant un verre
+      if (course.ravitos && course.ravitos.length) {
+        c.rv = c.rv || 0;
+        if (c.rv < course.ravitos.length && c.d >= course.ravitos[c.rv]) { const h = hash(c.id + ':' + c.rv) % 100, fast = c.v0 >= 14; c.rvUntil = t + (fast ? (h < 60 ? 0 : 4) : 6 + h % 10); c.rv++; }
+        if (c.rvUntil && t < c.rvUntil) c.v = Math.min(c.v, 5.5);
+      }
       const nd = c.d + c.v / 3.6 * dt;
       if (nd >= course.D) { c.time = t + (course.D - c.d) / (c.v / 3.6); c.d = course.D; } else c.d = nd;
     }
@@ -1116,7 +1133,7 @@ const Race = (() => {
     const ok = rows.filter(r => r.time != null).sort((a, b) => a.time - b.time), dnf = rows.filter(r => r.time == null);
     return [...ok.map((r, i) => ({ ...r, rank: i + 1 })), ...dnf.map(r => ({ ...r, rank: null }))];
   }
-  return { makeCourse, courseFromRoute, courseFromSegs, gradeAt, elevAt, secAt, ARCH, RIVALS, makeCPU, cpuSpeed, stepCPUs, finishAll, equivalentV0,
+  return { makeCourse, courseFromRoute, courseFromSegs, gradeAt, elevAt, secAt, ARCH, RIVALS, makeCPU, cpuSpeed, stepCPUs, finishAll, equivalentV0, ravitos,
     SEASON2, SEASON3, leagueField, pickField, ladder, freeField, easyField, ghostAt, POINTS, SEASON, standings, rank, hash };
 })();
 
@@ -2438,7 +2455,7 @@ function drawStrip(c) {
   const pts = ys.map((y, k) => (k / N * 1000).toFixed(1) + ',' + (56 - (y - lo) / (hi - lo) * 46).toFixed(1)).join(' ');
   const Yy = y => (56 - (y - lo) / (hi - lo) * 46).toFixed(1), X = d => (d / c.D * 1000).toFixed(1);
   const segs = c.sections.map(s => `<line x1="${X(s.d0)}" y1="${Yy(s.y0)}" x2="${X(s.d0 + s.len)}" y2="${Yy(s.y0 + s.len * s.g / 100)}" stroke="${gradeColor(s.g)}" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('');
-  $('aStrip').innerHTML = `<svg viewBox="0 0 1000 60" preserveAspectRatio="none"><polygon points="0,60 ${pts} 1000,60" fill="rgba(255,255,255,.14)"/>${segs}${(() => { const k = arena.mode === 'race' && race.active && race.kom; return k ? `<rect x="${X(k.a)}" y="0" width="${(k.len / c.D * 1000).toFixed(1)}" height="60" fill="rgba(255,216,74,.16)"/><line x1="${X(k.a)}" x2="${X(k.a)}" y1="0" y2="60" stroke="#ffd84a" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><line x1="${X(k.b)}" x2="${X(k.b)}" y1="0" y2="60" stroke="#ffd84a" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : ''; })()}${arena.mode === 'race' && race.active && race.elim ? race.elim.cps.map(x => `<line x1="${X(x)}" x2="${X(x)}" y1="0" y2="60" stroke="#ff6b6b" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`).join('') : ''}${(() => { const k = arena.mode === 'race' && race.active && race.spr; return k ? `<rect x="${X(k.a)}" y="0" width="${(k.len / c.D * 1000).toFixed(1)}" height="60" fill="rgba(127,212,255,.18)"/>` : ''; })()}<rect id="aDone" x="0" y="0" width="0" height="60" fill="rgba(0,0,0,.35)"/><g id="aDots"></g></svg>`;
+  $('aStrip').innerHTML = `<svg viewBox="0 0 1000 60" preserveAspectRatio="none"><polygon points="0,60 ${pts} 1000,60" fill="rgba(255,255,255,.14)"/>${segs}${(() => { const k = arena.mode === 'race' && race.active && race.kom; return k ? `<rect x="${X(k.a)}" y="0" width="${(k.len / c.D * 1000).toFixed(1)}" height="60" fill="rgba(255,216,74,.16)"/><line x1="${X(k.a)}" x2="${X(k.a)}" y1="0" y2="60" stroke="#ffd84a" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/><line x1="${X(k.b)}" x2="${X(k.b)}" y1="0" y2="60" stroke="#ffd84a" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : ''; })()}${arena.mode === 'race' && race.active && race.elim ? race.elim.cps.map(x => `<line x1="${X(x)}" x2="${X(x)}" y1="0" y2="60" stroke="#ff6b6b" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`).join('') : ''}${(() => { const k = arena.mode === 'race' && race.active && race.spr; return k ? `<rect x="${X(k.a)}" y="0" width="${(k.len / c.D * 1000).toFixed(1)}" height="60" fill="rgba(127,212,255,.18)"/>` : ''; })()}${(c.ravitos || []).map(x => `<line x1="${X(x)}" x2="${X(x)}" y1="0" y2="60" stroke="#4ea1ff" stroke-width="2" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>`).join('')}<rect id="aDone" x="0" y="0" width="0" height="60" fill="rgba(0,0,0,.35)"/><g id="aDots"></g></svg>`;
   arena.strip = { lo, hi };
 }
 /* ---------- Fantômes des autres profils de l'appareil ---------- */
@@ -2644,6 +2661,28 @@ const apDefault = () => ({ on: true, n: 0, race: { f: 1, m: [1, 1, 1, 1, 1, 1, 1
 let AP = Object.assign(apDefault(), store.get('autopace', {}));
 const apSave = () => store.set('autopace', AP);
 const apBucket = g => AP_BUCKETS.findIndex(([, lo, hi]) => g >= lo && g < hi);
+
+/* ---------- Ravitos (courses de 10 km et plus) ---------- */
+function rvTick() {
+  const R = race.course.ravitos; if (!R || race.rvIdx >= R.length) return;
+  const nx = R[race.rvIdx], left = nx - race.d;
+  if (left <= 500 && left > 0 && race.rvSaid !== race.rvIdx) { race.rvSaid = race.rvIdx; safe(() => Voice.say('Ravito dans 500 mètres. Prépare ta gourde.')); }
+  if (race.d >= nx) {
+    race.rvIdx++;
+    const walk = settings.rvWalk !== false && AP.on && !race.manual && race.apMode === 'race';
+    if (walk) { race.rvWalk = race.t + 15; safe(() => Voice.say('Ravito ! On marche 15 secondes. Bois quelques gorgées.')); }
+    else safe(() => Voice.say('Ravito ! Bois quelques gorgées sans t\'arrêter.'));
+    race.rvCount = (race.rvCount || 0) + 1;
+  }
+}
+function rvLine() {
+  const R = race.course.ravitos; if (!R || !R.length) return '';
+  if (race.rvWalk && race.t < race.rvWalk) return `<div style="color:#7fc4ff">💧 Ravito : marche ${Math.ceil(race.rvWalk - race.t)} s, bois !</div>`;
+  if (race.rvIdx >= R.length) return '';
+  const left = R[race.rvIdx] - race.d;
+  return `<div style="color:#7fc4ff">💧 Ravito ${race.rvIdx + 1}/${R.length} dans ${left >= 1000 ? fmt1(toDisp(left / 1000)) + ' ' + uD() : Math.round(isMph() ? left * 1.0936 : left) + (isMph() ? ' vg' : ' m')}</div>`;
+}
+
 /* ---------- Stratège de course ----------
    1. allure selon la distance (Riegel) à partir de ta forme réelle
    2. effort constant en pente (coût énergétique de Minetti, adouci)
@@ -2737,6 +2776,7 @@ async function startRace(o) {
   Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null, komT: {}, briefTxt: null, groupT: 0, hrWas: false, sprBestOld: null, duelAhead: undefined, duelT: 0, nem: undefined, nemSaid: false, nemAhead: undefined });
   race.kom = ['session', 'pacer'].includes(o.kind) ? null : safe2(() => komOf(o.course)) || null;
   race.elim = o.elim ? elimSetup(o.course, o.cpus.length) : null;
+  o.course.ravitos = ['session', 'pacer'].includes(o.kind) ? [] : Race.ravitos(o.course); race.rvIdx = 0; race.rvWalk = 0; race.rvSaid = -1;
   race.komBest = race.kom ? (store.get('komBest', {})[o.course.key] || null) : null; race.komBestOld = race.komBest;
   race.spr = race.kom !== undefined && !['session', 'pacer'].includes(o.kind) ? safe2(() => sprintOf(o.course, race.kom)) || null : null; race.sprT = {};
   Voice.unlock(); HR.sum = 0; HR.n = 0; HR.max = 0; hrReset(); safe(recStart);
@@ -2811,7 +2851,9 @@ function raceTick(dt) {
       }
       let wantS = null;
       const hadj = (() => { try { hrSimTick(dt); return hrGovern(dt, 'race'); } catch (e) { return 0; } })();
-      const autoOn = AP.on && !race.manual, base = autoOn ? (race.lastAuto = raceAutoSpeed(gAhead)) : race.setS, des = hrApply(base, hadj);
+      safe(rvTick);
+      const walkR = race.rvWalk && race.t < race.rvWalk;
+      const autoOn = AP.on && !race.manual, base0 = autoOn ? (race.lastAuto = raceAutoSpeed(gAhead)) : race.setS, base = walkR ? Math.min(base0, settings.p.hike) : base0, des = hrApply(base, hadj);
       if (autoOn || hadj < 0 || race.hrWas) { if (Math.abs(des - (race.lastSentS || 0)) >= 0.25) wantS = des; }
       race.hrWas = hadj < 0;
       const incChange = Math.abs(inc - race.lastInc) >= 0.5;
@@ -2862,7 +2904,7 @@ function raceHUD() {
   $('aClock').textContent = fmtTime(race.t);
   $('aPos').innerHTML = race.o.kind === 'pacer' ? `<b>🐇</b><span>${Math.abs(race.d - race.cpus[0].d) <= 15 ? 'avec' : 'seul'}</span>` : `<b>${meOut && race.state !== 'done' ? '<small style="font-size:.6em">✂</small>' : ''}${ord(pos)}</b><span>/ ${race.elim && race.state !== 'done' && !meOut ? L.length : all.length}</span>`;
   const left = Math.max(0, race.course.D - race.d);
-  $('aInfo').innerHTML = `<div><b>${fmt1(toDisp(race.v))}</b> ${uS()}${race.v >= 3 ? ` <small style="color:#cfd5db">· ${paceTxt(3600, race.v)}</small>` : ''}</div><div><b>${fmt1(Race.gradeAt(race.course, race.d))} %</b> pente · tapis ${fmt1(ctl.incline)} %</div><div><b>${(toDisp(left / 1000)).toFixed(2)}</b> ${uD()} restants · D+ ${Math.round(race.dplus)} m</div>` + safe2(hrLine) + safe2(() => { const c = race.o.duel && race.cpus.find(x => x.id === race.o.duel); return c ? `<div>⚔ Duel · ${esc(c.name)} : ${c.time != null ? 'arrivé' : gapTxt(race.d - c.d, race.v)}</div>` : ''; }) + (gd != null ? `<div>${race.ghost.who ? esc(race.ghost.who) : 'Record'} : ${gapTxt(race.d - gd, race.v)}</div>` : '') + safe2(pacerLine);
+  $('aInfo').innerHTML = `<div><b>${fmt1(toDisp(race.v))}</b> ${uS()}${race.v >= 3 ? ` <small style="color:#cfd5db">· ${paceTxt(3600, race.v)}</small>` : ''}</div><div><b>${fmt1(Race.gradeAt(race.course, race.d))} %</b> pente · tapis ${fmt1(ctl.incline)} %</div><div><b>${(toDisp(left / 1000)).toFixed(2)}</b> ${uD()} restants · D+ ${Math.round(race.dplus)} m</div>` + (safe2(rvLine) || '') + safe2(hrLine) + safe2(() => { const c = race.o.duel && race.cpus.find(x => x.id === race.o.duel); return c ? `<div>⚔ Duel · ${esc(c.name)} : ${c.time != null ? 'arrivé' : gapTxt(race.d - c.d, race.v)}</div>` : ''; }) + (gd != null ? `<div>${race.ghost.who ? esc(race.ghost.who) : 'Record'} : ${gapTxt(race.d - gd, race.v)}</div>` : '') + safe2(pacerLine);
   const BL = race.elim && race.state !== 'done' ? L : all, k = meOut ? 0 : BL.findIndex(x => x.me), near = BL.slice(Math.max(0, k - 2), Math.min(BL.length, Math.max(0, k - 2) + 5));
   $('aBoard').innerHTML = near.map(x => `<div class="${x.me ? 'me' : ''}"><span>${BL.indexOf(x) + 1}</span><i style="background:${x.color}"></i><span class="nm">${race.o.duel === x.id ? '⚔ ' : ''}${esc(x.name)}${x.arch ? `<small>${esc(x.arch)}</small>` : ''}</span><span class="gp">${x.me ? '' : (x.done ? 'arrivé' : gapTxt(x.d - race.d, race.v))}</span></div>`).join('');
   stripDots([...all.filter(x => !x.me).map(x => ({ d: x.d, color: race.elim && isOut(x.id) ? 'rgba(255,255,255,.22)' : x.color })), ...(gd != null ? [{ d: gd, color: 'rgba(255,255,255,.6)' }] : []), { d: race.d, color: '#ff8a3d', me: true }]);
@@ -2913,6 +2955,7 @@ async function resumeRace() {
   clearRaceSnap();
   const o = sn.o, ghost = o.ghostOther ? o.ghostOther : o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
   Object.assign(race, { active: true, state: 'run', o, course: o.course, cpus: o.cpus, ghost, t: sn.t, d: sn.d, v: 0, cd: 0, track: sn.track || [], lastInc: -1, lastIncT: -99, setS: sn.setS, paused: true, dplus: sn.dplus || 0, apMode: sn.apMode, goal: sn.goal, goalM: 1, goalT: -99, goalTxt: '', goalWarned: true, kickSaid: !!sn.kickSaid, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: Math.floor(sn.t / XRATE / 1200), cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: !!sn.lastKmSaid, finalRank: null, climbSaid: null, komT: sn.komT || {}, briefTxt: '', nem: undefined, nemSaid: false, nemAhead: undefined, kom: sn.kom || null, spr: sn.spr || null, sprT: sn.sprT || {}, komBest: sn.komBest || null, komBestOld: sn.komBest || null, elim: sn.elim || null });
+  race.rvIdx = (o.course.ravitos || []).filter(x => x <= sn.d).length; race.rvWalk = 0; race.rvSaid = -1;
   HR.sum = 0; HR.n = 0; HR.max = 0; safe(hrReset); recStart(); REC.pts = sn.rec || []; REC.lastT = REC.pts.length ? REC.pts[REC.pts.length - 1][0] : -99;
   const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: (o.duel === c.id ? '⚔ ' : '') + c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: ghost.last ? 'Ta dernière fois' : ghost.who ? 'Record de ' + ghost.who : 'Ton record', ghost: true, lane: 0.25 }] : [])];
   if (!await openArena(o.course, runners, 'me', 'race')) { race.active = false; return; }
@@ -3137,9 +3180,10 @@ function profileSVG(course) {
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:#00000030;border-radius:10px">${komBand}${sprBand}
     <defs><linearGradient id="pgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd4ff" stop-opacity=".28"/><stop offset="1" stop-color="#7fd4ff" stop-opacity="0"/></linearGradient></defs>
     ${grid}<polygon points="${area}" fill="url(#pgF)"/>${segs}
+    ${(D >= 10000 ? Race.ravitos(course) : []).map(d => `<line x1="${f(X(d))}" x2="${f(X(d))}" y1="${padT}" y2="${padT + h}" stroke="#4ea1ff" stroke-width="1.5" stroke-dasharray="2 3"/><text x="${f(X(d))}" y="${padT + 12}" font-size="13" text-anchor="middle">💧</text>`).join('')}
     <circle cx="${f(X(top[0]))}" cy="${f(Y(top[1]))}" r="3.5" fill="#fff"/><circle cx="${f(X(end[0]))}" cy="${f(Y(end[1]))}" r="3.5" fill="#fff"/>${ticks}</svg>
     <div class="stats" style="margin-top:6px;font-size:12px">${legend}</div>
-    <div class="stats" style="font-size:12px;margin-top:2px">${(D / 1000).toFixed(1)} km · ${Math.round(course.dplus)} m D+ · pente max ${Math.round(Math.min(mx, maxI()))} %${course.sections.some(s => s.g < 0) ? ' · les descentes se font tapis à plat' : ''}</div>${kom ? `<div class="stats" style="font-size:12px;margin-top:2px"><span style="color:#ffd84a">⏱ Montée chronométrée</span> : ${fmtM(kom.len)} à ${Math.round(kom.avg)} % (du km ${fmt1(toDisp(kom.a / 1000))} au km ${fmt1(toDisp(kom.b / 1000))})${kb ? ' · ton record : ' + fmtTime(kb) : ''}</div>` : ''}${spr ? `<div class="stats" style="font-size:12px;margin-top:2px"><span style="color:#7fd4ff">⚡ Sprint chronométré</span> : 300 m au km ${fmt1(toDisp(spr.a / 1000))}${sbst ? ' · ton record : ' + fmtTime(sbst) : ''}</div>` : ''}`;
+    <div class="stats" style="font-size:12px;margin-top:2px">${(D / 1000).toFixed(1)} km · ${Math.round(course.dplus)} m D+ · pente max ${Math.round(Math.min(mx, maxI()))} %${D >= 10000 ? ' · 💧 ' + Race.ravitos(course).length + ' ravito' + (Race.ravitos(course).length > 1 ? 's' : '') : ''}${course.sections.some(s => s.g < 0) ? ' · les descentes se font tapis à plat' : ''}</div>${kom ? `<div class="stats" style="font-size:12px;margin-top:2px"><span style="color:#ffd84a">⏱ Montée chronométrée</span> : ${fmtM(kom.len)} à ${Math.round(kom.avg)} % (du km ${fmt1(toDisp(kom.a / 1000))} au km ${fmt1(toDisp(kom.b / 1000))})${kb ? ' · ton record : ' + fmtTime(kb) : ''}</div>` : ''}${spr ? `<div class="stats" style="font-size:12px;margin-top:2px"><span style="color:#7fd4ff">⚡ Sprint chronométré</span> : 300 m au km ${fmt1(toDisp(spr.a / 1000))}${sbst ? ' · ton record : ' + fmtTime(sbst) : ''}</div>` : ''}`;
 }
 function startFreeRace() {
   const rk = $('frRoute').value, r = Program.ROUTES[rk], dv = $('frDist').value, mode = $('frDiff').value, n = +$('frN').value;
@@ -3258,6 +3302,7 @@ function renderRaces() {
     <div><label>Adversaires (max)</label><select id="frN"><option>8</option><option selected>15</option><option>30</option></select></div>
     <div><label>Échauffement</label><select id="frWarm">${[0, 3, 5, 10].map(m => `<option value="${m}" ${(settings.warmMin ?? 5) === m ? 'selected' : ''}>${m ? m + ' min' : 'Aucun'}</option>`).join('')}</select></div>
     <div><label>Fantôme</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);padding-top:8px"><input type="checkbox" id="frGhost" checked style="width:auto"> Mon record</label></div>
+    <div><label>Ravitos (10 km et +)</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);padding-top:8px"><input type="checkbox" class="rvWalk" ${settings.rvWalk !== false ? 'checked' : ''} style="width:auto"> Marcher 15 s pour boire</label></div>
     <div class="full" id="frGPbox" style="display:none"><label>Autre fantôme</label><select id="frGhostP"></select></div>
     <div><label>Format</label><select id="frFmt"><option value="classic">Classique</option><option value="elim">Élimination : le dernier saute</option></select></div>
     <div><label>Objectif du pilote</label><select class="raceGoal">${Object.entries(GOALS).map(([k, l]) => `<option value="${k}" ${(settings.raceGoal || 'auto') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -3282,6 +3327,7 @@ function renderRaces() {
     toast('🎲 ' + r.name + (elim ? ' en élimination' : '') + ' !', 3000);
     startRace({ kind: 'free', elim, title: (elim ? 'Élimination · ' : '') + r.name, course, cpus: Race.pickField(me - 1.6, me + 1.6, 12, Math.floor(Math.random() * 1e6)), ghostKey: course.key, startKmh: clampS(settings.p.race) }); };
   if ($('btnRehearse')) $('btnRehearse').onclick = () => { const r = Program.ROUTES.duchesnay, course = Race.courseFromRoute(r, 'duchesnay'), me = getRating(); startRace({ kind: 'free', title: r.name, course, cpus: Race.pickField(me - 1.6, me + 1.6, 15, Math.floor(Math.random() * 1e6)), ghostKey: course.key, startKmh: clampS(settings.p.race) }); };
+  document.querySelectorAll('.rvWalk').forEach(c => c.onchange = () => { settings.rvWalk = c.checked; store.set('settings', settings); });
   document.querySelectorAll('.raceGoal').forEach(s => s.onchange = () => { settings.raceGoal = s.value; store.set('settings', settings); document.querySelectorAll('.raceGoal').forEach(o => o.value = s.value); });
   if ($('btnFree')) $('btnFree').onclick = startFreeRace;
   if ($('frWarm')) $('frWarm').onchange = e => { settings.warmMin = +e.target.value; saveSettings(); };
