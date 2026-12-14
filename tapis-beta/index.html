@@ -3811,7 +3811,8 @@ function musKgStep(kg, dir) { // charge suivante (dir +1) ou précédente (−1)
 function musSuggest(id, pr) {
   const L = musLoads()[id]; if (!L || !(L.kg > 0)) return null;
   const top = parseInt(String(pr.reps).split('–').pop()) || 0, all = (L.reps || []).length && L.reps.every(r => r >= top);
-  return { last: L, kg: all && top ? musKgStep(L.kg, 1) : L.kg, up: all && !!top };
+  const bot = parseInt(String(pr.reps)) || 0, low = bot > 0 && (L.reps || []).length >= 2 && L.reps.filter(r => r < bot).length >= Math.ceil(L.reps.length / 2);
+  return { last: L, kg: all && top ? musKgStep(L.kg, 1) : low ? musKgStep(L.kg, -1) || L.kg : L.kg, up: all && !!top, down: !all && low };
 }
 function musNext() {
   const lg = musLog(), rot = ['jtrail', 'haut', 'jforce'], last = lg.find(x => rot.includes(x.id));
@@ -4055,7 +4056,7 @@ function musRender() {
       ${p.note ? `<div class="stats" style="margin-top:2px">${esc(p.note)}</div>` : ''}
       ${!p.timed && (p.k === 'force' || p.k === 'acc') ? `<div class="stats" style="margin-top:2px">🎯 ${{ base: 'Choisis une charge où il te resterait 2 répétitions en réserve à la fin.', force: 'Lourd : arrête-toi à 1 ou 2 répétitions de l\'échec, technique parfaite.', puiss: 'Monte vite, redescends lentement. Pas jusqu\'à l\'échec.', taper: 'Même charge qu\'avant, peu de répétitions : tu dois finir frais.', apres: 'Charge confortable, 2–3 répétitions en réserve.' }[MP.ph] || ''}</div>` : ''}
       ${p.k === 'force' && MP.set === 0 && (+kg || 0) >= 6 ? (() => { const r = v => Math.max(1, Math.round(v * 2) / 2); return `<div class="stats" style="margin-top:6px;background:#ffffff0a;border-radius:8px;padding:6px 8px">🔥 Séries d'approche (non comptées) : ${r(kg * 0.5)} kg × 8, puis ${r(kg * 0.75)} kg × 4${MP.ph === 'force' || MP.ph === 'puiss' ? `, puis ${r(kg * 0.9)} kg × 1` : ''}. Repos court entre les deux.</div>`; })() : ''}
-      ${sg ? `<div class="stats" style="margin-top:6px">Dernière fois : ${sg.last.kg} kg × ${sg.last.reps.join(', ')}${sg.up ? ' → tu as tout réussi, essaie ' + sg.kg + ' kg' : ''}</div>` : ''}
+      ${sg ? `<div class="stats" style="margin-top:6px">Dernière fois : ${sg.last.kg} kg × ${sg.last.reps.join(', ')}${sg.up ? ' → tu as tout réussi, essaie ' + sg.kg + ' kg' : sg.down ? ' → c\'était trop lourd pour la fourchette, essaie ' + sg.kg + ' kg' : ''}</div>` : ''}
       ${!p.timed && e.eq !== 'Aucun' && !/Élastique|Mur|Serviette|Marche ou/.test(e.eq) ? `<div style="display:flex;align-items:center;gap:8px;margin-top:12px"><label style="min-width:90px">Charge (kg)</label><button id="kgM">−</button><input id="mKg" inputmode="decimal" value="${kg}" placeholder="ex. 16" style="width:90px;text-align:center;font-size:18px"><button id="kgP">+</button></div><div class="stats">Par haltère. Laisse vide si au poids du corps.</div>` : ''}
       ${!p.timed ? `<div style="display:flex;align-items:center;gap:8px;margin-top:10px"><label style="min-width:90px">Faites</label><button id="rM">−</button><input id="mReps" inputmode="numeric" value="${MP.repsDraft != null ? MP.repsDraft : (parseInt(String(p.reps).split('–').pop()) || '')}" style="width:90px;text-align:center;font-size:18px"><button id="rP">+</button></div>` : ''}
       <div class="row" style="margin-top:14px"><button class="primary" id="mGo" style="font-size:18px;padding:14px">${p.timed ? '▶ Départ (' + p.secs + ' s)' : '✓ Série faite'}</button></div>
