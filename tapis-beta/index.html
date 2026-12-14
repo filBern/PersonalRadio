@@ -43,8 +43,9 @@ button:disabled{opacity:.35;cursor:default}
 .ctrl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .ctrl button{padding:12px 0;font-size:15px}
 .stop{width:100%;font-size:22px;padding:18px;margin-top:10px}
-.tabs{display:flex;gap:6px;margin:20px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
-.tabs button{flex:1;padding:10px 4px;font-size:14px;background:none;color:var(--mut);border-radius:10px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:20px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs button{flex:1 0 auto;padding:10px 7px;font-size:13.5px;white-space:nowrap;background:none;color:var(--mut);border-radius:10px}
+@media (max-width:440px){.tabs button{font-size:12.5px;padding:10px 3px}.tabs{gap:2px}}
 .tabs button.on{background:#2a2f36;color:var(--tx);font-weight:650}
 .wk{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .wk button{padding:10px 14px}
@@ -280,7 +281,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
 
 <div id="newsBan" class="card hide" style="display:flex;gap:8px;align-items:center;font-size:14px;padding:10px 12px;margin:10px 0"></div>
 <nav class="tabs" id="tabs">
-  <button data-t="prog" class="on">Programme</button><button data-t="race">Courses</button><button data-t="lib">Séances</button><button data-t="hist">Journal</button><button data-t="set">Réglages</button>
+  <button data-t="prog" class="on">Programme</button><button data-t="race">Courses</button><button data-t="lib">Séances</button><button data-t="mus">Muscu</button><button data-t="hist">Journal</button><button data-t="set">Réglages</button>
 </nav>
 
 <p class="hint" id="connHint" style="margin:-4px 4px 12px">Les boutons Démarrer s'activent une fois le tapis connecté (ou en mode démo), tout en haut.</p>
@@ -294,6 +295,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
 
 <section id="t-race" class="hide"></section>
 
+<section id="t-mus" class="hide"></section>
 <section id="t-lib" class="hide">
   <div class="card wlist" id="wlist"></div>
   <div class="row" style="margin-top:10px"><button id="btnNew">+ Nouvel entraînement</button></div>
@@ -1284,8 +1286,9 @@ document.querySelectorAll('[data-p]').forEach(inp => inp.onchange = () => { cons
 /* ---------------- Onglets ---------------- */
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
-  ['prog', 'race', 'lib', 'hist', 'set'].forEach(t => $('t-' + t).classList.toggle('hide', t !== b.dataset.t));
+  ['prog', 'race', 'lib', 'mus', 'hist', 'set'].forEach(t => $('t-' + t).classList.toggle('hide', t !== b.dataset.t));
   if (b.dataset.t === 'hist') renderHist();
+  if (b.dataset.t === 'mus') safe(renderMus);
 });
 
 /* ---------------- Profil (inclinaison dans le temps, couleur = vitesse) ---------------- */
@@ -3314,6 +3317,7 @@ function totalXP() {
   xp += Object.values(ch).filter(Boolean).length * 150;
   xp += Object.keys(store.get('cotw', {})).length * 100; // course de la semaine
   xp += rh.filter(r => r.duel && r.duel.won).length * 30; // duels de ligue gagnés
+  xp += store.get('muscu', []).length * 40; // séances de renforcement
   xp += badgeList().filter(b => b.ok).length * 50;
   return xp;
 }
@@ -3588,6 +3592,402 @@ function renderGameCard() {
 
 renderHRCard();
 
+/* ================= Musculation, explosivité, gainage, mobilité =================
+   Séances guidées pour un coureur de trail qui veut aussi prendre de la masse :
+   bibliothèque d'exercices avec consignes, séances périodisées selon la phase du programme
+   (vers le Coureur des Bois), lecteur guidé avec chrono, repos, voix et suivi des charges. */
+
+/* ---------- Exercices ----------
+   t : 'reps' (répétitions) ou 'time' (secondes) · side : par côté · eq : matériel
+   how : étapes · cues : points clés · err : erreur fréquente · easy / hard : variantes */
+const MX = {
+  echauf: { nm: 'Échauffement dynamique', t: 'time', eq: 'Aucun', mus: 'Tout le corps',
+    how: ['30 s de montées de genoux sur place', '10 balanciers de jambe avant-arrière par côté', '10 balanciers de côté par côté', '10 squats lents au poids du corps', '10 fentes arrière alternées', '10 cercles de bras et 10 rotations du tronc'],
+    cues: ['Amplitude qui augmente doucement', 'Respire, pas d\'essoufflement'], easy: 'Version plus lente', hard: 'Ajoute 20 sauts à la corde imaginaire' },
+  bulgare: { nm: 'Squat bulgare (haltères)', t: 'reps', side: true, eq: 'Banc + haltères', mus: 'Quadriceps, fessiers',
+    how: ['Dos au banc, pose le dessus du pied arrière sur le banc', 'Haltères le long du corps, pied avant à environ 60 cm du banc', 'Descends en ligne droite jusqu\'à ce que le genou arrière frôle le sol', 'Pousse dans tout le pied avant pour remonter'],
+    cues: ['Genou avant aligné sur les orteils (pas vers l\'intérieur)', 'Buste légèrement penché vers l\'avant = plus de fessiers', 'Descente contrôlée en 2 s'],
+    err: 'Pied avant trop près du banc : le talon décolle.', easy: 'Fente arrière au sol, sans banc', hard: 'Pause de 2 s en bas' },
+  sdl1: { nm: 'Soulevé de terre roumain 1 jambe', t: 'reps', side: true, eq: 'Haltère(s)', mus: 'Ischios, fessiers, équilibre',
+    how: ['Debout sur une jambe, haltère dans la main opposée', 'Genou d\'appui légèrement plié, bascule le buste vers l\'avant', 'La jambe libre monte derrière toi, en ligne avec le dos', 'Descends jusqu\'à sentir l\'étirement des ischios, puis remonte en serrant la fesse'],
+    cues: ['Hanches face au sol (ne t\'ouvre pas sur le côté)', 'Dos plat du début à la fin'],
+    err: 'Arrondir le dos pour aller plus bas.', easy: 'Bout des orteils de la jambe libre au sol', hard: 'Un haltère dans chaque main' },
+  stepup: { nm: 'Montée sur banc (step-up)', t: 'reps', side: true, eq: 'Banc + haltères', mus: 'Quadriceps, fessiers — la côte',
+    how: ['Pose tout le pied sur le banc', 'Pousse uniquement avec la jambe du haut pour monter', 'Redescends lentement (3 s) sur la même jambe'],
+    cues: ['Ne pousse pas avec le pied du sol', 'Le genou suit les orteils', 'Tronc droit, comme en haut d\'une montée'],
+    err: 'Se propulser avec la jambe d\'en bas.', easy: 'Marche plus basse, sans charge', hard: 'Haltères plus lourds ou montée en 1 s' },
+  stepdown: { nm: 'Descente excentrique de marche', t: 'reps', side: true, eq: 'Marche ou banc', mus: 'Quadriceps — la descente',
+    how: ['Debout sur la marche sur une jambe', 'Descends le talon de l\'autre jambe vers le sol en 4 secondes', 'Touche à peine le sol du talon, puis remonte'],
+    cues: ['Lent, lent, lent : c\'est ce qui protège tes cuisses en descente', 'Bassin à niveau'],
+    err: 'Laisser tomber la hanche du côté libre.', easy: 'Marche plus basse', hard: 'Tenir un haltère' },
+  mollet_t: { nm: 'Mollets 1 jambe, genou tendu', t: 'reps', side: true, eq: 'Marche + haltère', mus: 'Mollets (gastrocnémiens)',
+    how: ['Avant du pied sur une marche, talon dans le vide', 'Monte le plus haut possible sur la pointe', 'Tiens 1 s en haut, descends en 3 s sous le niveau de la marche'],
+    cues: ['Amplitude complète', 'Appui sur le gros orteil'], easy: 'Les deux pieds', hard: 'Haltère dans la main du même côté' },
+  mollet_f: { nm: 'Mollets genou fléchi (soléaire)', t: 'reps', eq: 'Banc + haltère', mus: 'Soléaire — l\'endurance du mollet',
+    how: ['Assis au bord du banc, avant des pieds sur un livre ou un disque', 'Haltère posé sur les genoux', 'Monte sur les pointes, tiens 1 s, redescends lentement'],
+    cues: ['C\'est le muscle qui travaille le plus en trail'], easy: 'Sans charge', hard: 'Une jambe à la fois' },
+  tibial: { nm: 'Releveurs du pied (tibial)', t: 'reps', eq: 'Mur ou élastique', mus: 'Avant du tibia, chevilles',
+    how: ['Dos au mur, talons à 30 cm du mur', 'Relève les pointes des pieds le plus haut possible', 'Redescends lentement'],
+    cues: ['Prévient les douleurs au tibia en descente'], easy: 'Plus près du mur', hard: 'Élastique autour du pied, assis' },
+  copen: { nm: 'Planche de Copenhague', t: 'time', side: true, eq: 'Banc', mus: 'Adducteurs, gainage latéral',
+    how: ['En planche latérale sur l\'avant-bras', 'Genou (version facile) ou pied du haut posé sur le banc', 'Soulève les hanches, la jambe du bas reste sous le banc ou levée'],
+    cues: ['Corps en ligne droite', 'Protège l\'aine dans les terrains accidentés'], easy: 'Genou sur le banc', hard: 'Pied sur le banc, jambe du bas levée' },
+  squat: { nm: 'Squat goblet ou haltères', t: 'reps', eq: 'Haltère(s)', mus: 'Quadriceps, fessiers',
+    how: ['Pieds largeur d\'épaules, haltère tenu contre la poitrine', 'Descends en poussant les genoux vers l\'extérieur', 'Cuisses au moins parallèles au sol', 'Remonte en poussant le sol'],
+    cues: ['Talons collés au sol', 'Poitrine fière'], err: 'Genoux qui rentrent vers l\'intérieur.', easy: 'Squat sur le banc (s\'asseoir, se relever)', hard: 'Tempo 3 s en descente' },
+  sdlr: { nm: 'Soulevé de terre roumain', t: 'reps', eq: 'Haltères', mus: 'Ischios, fessiers, bas du dos',
+    how: ['Debout, haltères devant les cuisses', 'Genoux légèrement pliés, pousse les fesses vers l\'arrière', 'Les haltères glissent le long des jambes jusqu\'à mi-tibia', 'Remonte en serrant les fessiers'],
+    cues: ['Dos plat', 'Mouvement de charnière à la hanche, pas un squat'], easy: 'Moins d\'amplitude', hard: 'Pause de 1 s en bas' },
+  thrust: { nm: 'Hip thrust sur banc', t: 'reps', eq: 'Banc + haltère', mus: 'Fessiers — la poussée',
+    how: ['Haut du dos appuyé sur le banc, haltère sur les hanches', 'Pieds à plat, genoux à 90° en haut', 'Pousse les hanches vers le plafond, tiens 1 s', 'Redescends sans toucher le sol'],
+    cues: ['Menton rentré, côtes basses', 'Serre fort les fessiers en haut'], easy: 'Pont fessier au sol', hard: 'Une jambe à la fois' },
+  fentes: { nm: 'Fentes marchées', t: 'reps', side: true, eq: 'Haltères', mus: 'Quadriceps, fessiers, équilibre',
+    how: ['Haltères le long du corps', 'Grand pas vers l\'avant, descends le genou arrière près du sol', 'Pousse avec la jambe avant et enchaîne avec l\'autre jambe'],
+    cues: ['Buste droit', 'Pas assez long pour que le genou ne dépasse pas trop'], easy: 'Fentes sur place', hard: 'Haltères plus lourds' },
+  curl_isch: { nm: 'Leg curl glissé', t: 'reps', eq: 'Serviette sur sol lisse', mus: 'Ischios',
+    how: ['Couché sur le dos, talons sur une serviette', 'Monte en pont fessier', 'Tire les talons vers les fesses en gardant les hanches hautes', 'Repousse lentement (3 s)'],
+    cues: ['Hanches hautes tout le long'], easy: 'Seulement la phase de retour lente', hard: 'Une jambe à la fois' },
+  mollet_d: { nm: 'Mollets debout', t: 'reps', eq: 'Marche + haltères', mus: 'Mollets',
+    how: ['Les deux pieds sur une marche, talons dans le vide', 'Monte sur les pointes, tiens 1 s, descends lentement'], cues: ['Amplitude complète'], easy: 'Au sol', hard: 'Une jambe' },
+  dc: { nm: 'Développé couché haltères', t: 'reps', eq: 'Banc + haltères', mus: 'Pectoraux, épaules, triceps',
+    how: ['Couché sur le banc, pieds au sol, omoplates serrées', 'Haltères au-dessus de la poitrine, bras tendus', 'Descends les coudes à environ 45° du corps', 'Pousse vers le haut'],
+    cues: ['Fesses sur le banc', 'Contrôle la descente en 2 s'], err: 'Coudes ouverts à 90° : stress aux épaules.', easy: 'Pompes', hard: 'Pause de 1 s en bas' },
+  rowing: { nm: 'Rowing 1 bras', t: 'reps', side: true, eq: 'Banc + haltère', mus: 'Dos (grand dorsal), biceps',
+    how: ['Genou et main du même côté sur le banc', 'Dos plat, haltère bras tendu', 'Tire le coude vers la hanche', 'Redescends en contrôlant'],
+    cues: ['Pense « coude dans la poche »', 'Ne tourne pas le tronc'], easy: 'Plus léger', hard: 'Pause de 1 s en haut' },
+  dm: { nm: 'Développé épaules assis', t: 'reps', eq: 'Banc + haltères', mus: 'Épaules, triceps',
+    how: ['Assis, dos appuyé si possible', 'Haltères à hauteur des oreilles', 'Pousse au-dessus de la tête sans cambrer'], cues: ['Côtes basses, abdos serrés'], easy: 'Debout, plus léger', hard: 'Un bras à la fois' },
+  tirage: { nm: 'Tirage horizontal élastique', t: 'reps', eq: 'Élastique', mus: 'Haut du dos, posture',
+    how: ['Élastique attaché devant toi à hauteur de poitrine', 'Tire vers le ventre en serrant les omoplates', 'Reviens lentement'], cues: ['Épaules basses, loin des oreilles'], easy: 'Élastique plus léger', hard: 'Pause de 2 s, omoplates serrées' },
+  laterales: { nm: 'Élévations latérales', t: 'reps', eq: 'Haltères', mus: 'Épaules (largeur)',
+    how: ['Debout, haltères légers le long du corps', 'Monte les bras sur les côtés jusqu\'à l\'horizontale, coudes un peu pliés', 'Descends lentement'], cues: ['Pas d\'élan', 'Léger : la technique avant la charge'], easy: 'Plus léger', hard: 'Tempo 3 s en descente' },
+  curl: { nm: 'Curl biceps incliné', t: 'reps', eq: 'Banc + haltères', mus: 'Biceps',
+    how: ['Assis sur le banc incliné (ou dos au mur)', 'Bras pendants, paumes vers l\'avant', 'Plie les coudes sans bouger les épaules', 'Redescends complètement'], cues: ['Coudes fixes'], easy: 'Debout', hard: 'Tempo 3 s en descente' },
+  triceps: { nm: 'Extension triceps couché', t: 'reps', eq: 'Banc + haltères', mus: 'Triceps',
+    how: ['Couché, haltères au-dessus de la poitrine', 'Plie uniquement les coudes pour amener les haltères près des oreilles', 'Tends les bras'], cues: ['Coudes pointés vers le plafond'], easy: 'Plus léger', hard: 'Pause en bas' },
+  pompes: { nm: 'Pompes jusqu\'à presque l\'échec', t: 'reps', eq: 'Aucun', mus: 'Pectoraux, triceps (finisseur)',
+    how: ['Mains un peu plus larges que les épaules', 'Corps en planche, descends la poitrine près du sol', 'Arrête 1 ou 2 répétitions avant l\'échec'], cues: ['Fesses alignées'], easy: 'Sur les genoux ou mains sur le banc', hard: 'Pieds sur le banc' },
+  askip: { nm: 'A-skips (pas sautillés)', t: 'time', eq: 'Aucun', mus: 'Coordination, cadence',
+    how: ['Sautille sur place ou en avançant', 'Monte un genou à la hauteur de la hanche à chaque pas', 'Le pied retombe sous le corps, sur l\'avant du pied'], cues: ['Bras qui rythment', 'Contacts courts et dynamiques'], easy: 'Marche avec genoux hauts', hard: 'Plus rapide' },
+  pogo: { nm: 'Pogos (sautillés de chevilles)', t: 'time', eq: 'Aucun', mus: 'Tendons d\'Achille, élasticité',
+    how: ['Pieds largeur des hanches', 'Petits sauts rapides, genoux presque tendus', 'Rebondis sur l\'avant du pied comme un ressort'], cues: ['Le moins de temps possible au sol', 'Silencieux'], err: 'Plier les genoux : ça devient un squat sauté.', easy: 'Moins haut', hard: 'Sur une jambe' },
+  sqjump: { nm: 'Squat sauté', t: 'reps', eq: 'Aucun', mus: 'Puissance des jambes',
+    how: ['Descends en quart ou demi-squat', 'Saute le plus haut possible', 'Atterris doucement, genoux souples, et reprends 2 s avant le suivant'], cues: ['Qualité > quantité : chaque saut au maximum', 'Atterrissage silencieux'], easy: 'Montée sur la pointe sans sauter', hard: 'Haltères légers en main' },
+  skater: { nm: 'Bonds latéraux du patineur', t: 'reps', side: true, eq: 'Aucun', mus: 'Puissance latérale, stabilité de cheville',
+    how: ['Sur une jambe, bondis de côté vers l\'autre jambe', 'Atterris sur une jambe et tiens 1 s', 'Repars de l\'autre côté'], cues: ['Stabilise l\'atterrissage avant de repartir', 'Genou aligné'], easy: 'Petit pas de côté', hard: 'Bond plus long, sans pause' },
+  fsaut: { nm: 'Fentes sautées', t: 'reps', side: true, eq: 'Aucun', mus: 'Puissance, coordination',
+    how: ['En position de fente', 'Saute et inverse les jambes en l\'air', 'Atterris en fente contrôlée'], cues: ['Buste droit', 'Arrête si l\'atterrissage devient lourd'], easy: 'Fentes arrière rapides sans saut', hard: 'Deux changements en l\'air' },
+  saut_marche: { nm: 'Saut sur une marche basse', t: 'reps', eq: 'Marche stable ou plateforme basse', mus: 'Puissance, montée',
+    how: ['Face à une marche basse et stable (pas le banc s\'il bouge)', 'Saute à deux pieds et atterris en douceur dessus', 'Redescends en marchant, ne saute pas vers le bas'], cues: ['Atterrissage silencieux, en squat'], easy: 'Squat sauté sur place', hard: 'Sur une jambe (marche très basse)' },
+  genoux: { nm: 'Montées de genoux rapides', t: 'time', eq: 'Aucun', mus: 'Fréquence, fléchisseurs de hanche',
+    how: ['Sur place, monte les genoux le plus vite possible', 'Bras actifs, appuis sur l\'avant du pied'], cues: ['Vitesse maximale, pas la hauteur maximale'], easy: 'Plus lent', hard: '15 s à fond' },
+  deadbug: { nm: 'Dead bug', t: 'time', eq: 'Aucun', mus: 'Abdominaux profonds',
+    how: ['Sur le dos, bras vers le plafond, genoux à 90°', 'Colle le bas du dos au sol', 'Allonge lentement un bras et la jambe opposée, reviens, change de côté'], cues: ['Le bas du dos ne décolle jamais', 'Expire en allongeant'], easy: 'Bouger seulement les jambes', hard: 'Haltère léger dans les mains' },
+  planche: { nm: 'Planche', t: 'time', eq: 'Aucun', mus: 'Gainage',
+    how: ['Sur les avant-bras et les orteils', 'Corps en ligne droite des épaules aux talons', 'Serre les fessiers et rentre le nombril'], cues: ['Respire normalement'], easy: 'Sur les genoux', hard: 'Lève un pied' },
+  lateral: { nm: 'Planche latérale', t: 'time', side: true, eq: 'Aucun', mus: 'Obliques, moyen fessier — stabilité en descente',
+    how: ['Sur un avant-bras, coude sous l\'épaule', 'Pieds empilés, lève les hanches', 'Corps droit, ne laisse pas tomber les hanches'], cues: ['Hanches poussées vers l\'avant'], easy: 'Genoux au sol', hard: 'Lève la jambe du haut' },
+  birddog: { nm: 'Bird dog', t: 'time', eq: 'Aucun', mus: 'Bas du dos, stabilité',
+    how: ['À quatre pattes', 'Allonge un bras et la jambe opposée', 'Tiens 2 s, reviens, change de côté'], cues: ['Bassin immobile, comme un verre d\'eau sur le dos'], easy: 'Seulement la jambe', hard: 'Touche coude-genou entre chaque' },
+  pallof: { nm: 'Pallof press (anti-rotation)', t: 'reps', side: true, eq: 'Élastique', mus: 'Gainage anti-rotation',
+    how: ['Élastique attaché sur le côté, à hauteur de poitrine', 'Mains contre la poitrine, pousse les bras devant toi', 'Résiste à la rotation, tiens 2 s, reviens'], cues: ['Le tronc ne tourne pas'], easy: 'Élastique plus léger', hard: 'En position de fente' },
+  farmer: { nm: 'Marche du fermier 1 côté', t: 'time', side: true, eq: 'Haltère lourd', mus: 'Gainage latéral, posture, prise',
+    how: ['Un haltère lourd dans une main', 'Marche droit, épaules à niveau', 'Ne penche pas du côté de la charge'], cues: ['Comme porter ton sac d\'hydratation chargé d\'un côté'], easy: 'Plus léger', hard: 'Plus lourd' },
+  pont1: { nm: 'Pont fessier 1 jambe', t: 'reps', side: true, eq: 'Aucun', mus: 'Fessiers, ischios',
+    how: ['Sur le dos, un pied au sol, l\'autre jambe tendue', 'Pousse dans le talon pour monter les hanches', 'Tiens 1 s, redescends'], cues: ['Bassin à niveau'], easy: 'Deux jambes', hard: 'Pied sur le banc' },
+  equilibre: { nm: 'Équilibre 1 jambe, yeux fermés', t: 'time', side: true, eq: 'Aucun', mus: 'Proprioception de la cheville',
+    how: ['Debout sur une jambe, genou légèrement plié', 'Ferme les yeux', 'Garde l\'équilibre sans toucher le sol'], cues: ['Pieds nus de préférence', 'Prévient les entorses en sentier'], easy: 'Yeux ouverts', hard: 'Sur un coussin' },
+  piedcourt: { nm: 'Pied court', t: 'reps', side: true, eq: 'Aucun', mus: 'Arche du pied',
+    how: ['Pied nu à plat', 'Rapproche l\'avant du pied du talon en creusant l\'arche, sans plier les orteils', 'Tiens 5 s, relâche'], cues: ['Les orteils restent longs'], easy: 'Assis', hard: 'Debout sur une jambe' },
+  eversion: { nm: 'Chevilles à l\'élastique', t: 'reps', side: true, eq: 'Élastique', mus: 'Stabilisateurs de la cheville',
+    how: ['Assis, élastique autour de l\'avant du pied', 'Tourne le pied vers l\'extérieur contre l\'élastique (10 fois)', 'Puis vers l\'intérieur (10 fois)'], cues: ['Seule la cheville bouge'], easy: 'Élastique léger', hard: 'Plus de tension' },
+  talons: { nm: 'Marche sur les talons et les pointes', t: 'time', eq: 'Aucun', mus: 'Chevilles, tibial, mollets',
+    how: ['Marche 15 s sur les talons, pointes relevées', 'Puis 15 s sur les pointes, talons hauts'], cues: ['Petits pas'], easy: 'Plus court', hard: 'Plus long' },
+  hanche9090: { nm: 'Hanches 90/90', t: 'time', eq: 'Aucun', mus: 'Mobilité des hanches',
+    how: ['Assis au sol, jambe avant pliée à 90° devant, jambe arrière pliée à 90° sur le côté', 'Grandis-toi et penche-toi doucement vers le genou avant', 'Puis tourne les genoux de l\'autre côté'], cues: ['Respiration lente'], easy: 'Mains au sol derrière', hard: 'Sans les mains' },
+  psoas: { nm: 'Étirement fléchisseur de hanche', t: 'time', side: true, eq: 'Aucun', mus: 'Psoas, quadriceps',
+    how: ['Un genou au sol, l\'autre pied devant', 'Serre la fesse du genou au sol et avance doucement le bassin', 'Bras du même côté vers le ciel'], cues: ['Ne cambre pas le bas du dos'], easy: 'Moins loin', hard: 'Attrape le pied arrière' },
+  cheville_mur: { nm: 'Mobilité de cheville au mur', t: 'reps', side: true, eq: 'Mur', mus: 'Flexion de cheville',
+    how: ['Face au mur, pied à 10 cm du mur', 'Pousse le genou vers le mur sans décoller le talon', 'Recule le pied petit à petit'], cues: ['Talon collé au sol'], easy: 'Plus près', hard: 'Plus loin' },
+  ischio_el: { nm: 'Étirement des ischios à l\'élastique', t: 'time', side: true, eq: 'Élastique ou serviette', mus: 'Ischios, mollets',
+    how: ['Sur le dos, élastique autour du pied', 'Monte la jambe tendue jusqu\'à l\'étirement', 'Respire et relâche'], cues: ['Pas de douleur, seulement de la tension'], easy: 'Genou un peu plié', hard: 'Tire la pointe vers toi' },
+  pigeon: { nm: 'Posture du pigeon', t: 'time', side: true, eq: 'Aucun', mus: 'Fessiers, piriforme',
+    how: ['Jambe avant pliée devant toi, jambe arrière allongée', 'Descends doucement le buste vers le sol'], cues: ['Hanches de niveau'], easy: 'Coussin sous la hanche', hard: 'Buste au sol' },
+  chatvache: { nm: 'Chat-vache', t: 'time', eq: 'Aucun', mus: 'Colonne vertébrale',
+    how: ['À quatre pattes', 'Arrondis le dos en expirant, puis creuse-le en inspirant', 'Mouvement lent'], cues: ['Suis ta respiration'], easy: 'Plus petit', hard: 'Plus ample' },
+  respi: { nm: 'Respiration ventrale', t: 'time', eq: 'Aucun', mus: 'Récupération',
+    how: ['Couché sur le dos, jambes surélevées sur le banc', 'Inspire 4 s par le nez en gonflant le ventre', 'Expire 6 s par la bouche'], cues: ['Laisse le pouls redescendre'], easy: '', hard: '' }
+};
+
+/* ---------- Séances ----------
+   k (genre de prescription) : 'force' charge principale, 'acc' accessoire, 'plyo' explosivité, 'tps' gainage/mobilité minuté */
+const MSESS = [
+  { id: 'jtrail', nm: 'Jambes coureur de trail', ico: '⛰️', min: 60, why: 'Force sur une jambe, montées et descentes : ce que tes jambes font en sentier.',
+    items: [['echauf', 'tps', 300], ['bulgare', 'force'], ['sdl1', 'force'], ['stepup', 'acc'], ['stepdown', 'acc'], ['mollet_t', 'acc'], ['tibial', 'acc'], ['copen', 'tps', 25]] },
+  { id: 'jforce', nm: 'Jambes force et masse', ico: '🦵', min: 60, why: 'Gros mouvements à deux jambes pour bâtir du muscle et de la force.',
+    items: [['echauf', 'tps', 300], ['squat', 'force'], ['sdlr', 'force'], ['thrust', 'force'], ['fentes', 'acc'], ['curl_isch', 'acc'], ['mollet_d', 'acc'], ['mollet_f', 'acc']] },
+  { id: 'haut', nm: 'Haut du corps (masse)', ico: '💪', min: 60, why: 'Prise de masse du haut du corps, et un dos solide pour la posture en fin de course.',
+    items: [['echauf', 'tps', 240], ['dc', 'force'], ['rowing', 'force'], ['dm', 'acc'], ['tirage', 'acc'], ['laterales', 'acc'], ['curl', 'acc'], ['triceps', 'acc'], ['pompes', 'fin']] },
+  { id: 'plyo', nm: 'Explosivité', ico: '⚡', min: 20, why: 'Rendre tes tendons plus « ressort » : meilleure économie de course et relances en côte. Avant une course facile ou après l\'échauffement.',
+    items: [['echauf', 'tps', 240], ['askip', 'plyoT', 20], ['pogo', 'plyoT', 20], ['sqjump', 'plyo', 5], ['skater', 'plyo', 6], ['fsaut', 'plyo', 6], ['saut_marche', 'plyo', 5], ['genoux', 'plyoT', 10]] },
+  { id: 'core', nm: 'Gainage trail', ico: '🧱', min: 15, why: 'Un tronc stable garde ta foulée efficace quand la fatigue arrive et sur terrain inégal.',
+    items: [['deadbug', 'tps', 40], ['planche', 'tps', 40], ['lateral', 'tps', 30], ['birddog', 'tps', 40], ['pallof', 'acc'], ['farmer', 'tps', 40], ['pont1', 'acc']] },
+  { id: 'cheville', nm: 'Chevilles et pieds', ico: '🦶', min: 12, why: 'Prévenir les entorses et renforcer le pied pour les racines et les roches.',
+    items: [['equilibre', 'tps', 30], ['piedcourt', 'acc'], ['eversion', 'acc'], ['talons', 'tps', 30], ['tibial', 'acc'], ['mollet_t', 'acc']] },
+  { id: 'mobi', nm: 'Mobilité et récupération', ico: '🧘', min: 15, why: 'Garder l\'amplitude des hanches et des chevilles, et récupérer entre les grosses séances.',
+    items: [['chatvache', 'tps', 45], ['hanche9090', 'tps', 60], ['psoas', 'tps', 40], ['cheville_mur', 'acc'], ['ischio_el', 'tps', 40], ['pigeon', 'tps', 45], ['respi', 'tps', 120]] }
+];
+
+/* ---------- Phases (vers le Coureur des Bois, 2027-05-23) ---------- */
+const MPH = {
+  base: { nm: 'Base · hypertrophie', txt: 'Volume modéré, charges moyennes, 2 répétitions en réserve. On bâtit le muscle et les tendons.' },
+  force: { nm: 'Force', txt: 'Charges plus lourdes, moins de répétitions, plus de repos. L\'explosivité devient régulière.' },
+  puiss: { nm: 'Puissance et spécifique', txt: 'Mouvements rapides à la montée, descentes lentes. On convertit la force en vitesse de sentier.' },
+  taper: { nm: 'Affûtage', txt: 'On garde l\'intensité, on coupe le volume de moitié. Pas d\'explosivité les 7 derniers jours.' },
+  apres: { nm: 'Entretien', txt: 'Après la course : charges moyennes, plaisir et récupération.' }
+};
+function musPhase(d = new Date()) {
+  const k = dayKey(d);
+  if (k > '2027-05-23') return 'apres';
+  if (k >= '2027-05-10') return 'taper';
+  if (k >= '2027-04-05') return 'puiss';
+  if (k >= '2027-02-15') return 'force';
+  return 'base';
+}
+// prescription d'un élément selon la phase : { sets, reps (ou s), rest, note }
+function musPresc(item, ph) {
+  const [id, k, n] = item, ex = MX[id];
+  const T = {
+    force: { base: [3, '8–12', 90], force: [4, '5–6', 150], puiss: [3, '4–6', 150, 'montée explosive, descente en 3 s'], taper: [2, '5', 120, 'charge de la phase force, rien de plus'], apres: [3, '8–10', 90] },
+    acc: { base: [3, '12–15', 60], force: [3, '8–10', 75], puiss: [2, '8–10', 60], taper: [2, '8', 60], apres: [2, '12', 60] },
+    fin: { base: [1, 'max −2', 0], force: [1, 'max −2', 0], puiss: [1, 'max −2', 0], taper: [1, '10', 0], apres: [1, 'max −2', 0] },
+    plyo: { base: [2, n, 75], force: [3, n, 90], puiss: [4, n, 90], taper: [2, Math.max(3, n - 2), 90], apres: [2, n, 75] },
+    plyoT: { base: [2, n, 45], force: [3, n, 45], puiss: [3, n, 45], taper: [2, n, 45], apres: [2, n, 45] },
+    tps: { base: [id === 'echauf' || id === 'respi' ? 1 : 2, n, 20], force: [id === 'echauf' || id === 'respi' ? 1 : 3, n, 20], puiss: [id === 'echauf' || id === 'respi' ? 1 : 2, n, 20], taper: [1, n, 20], apres: [id === 'echauf' || id === 'respi' ? 1 : 2, n, 20] }
+  }[k][ph];
+  const timed = ex.t === 'time';
+  return { id, k, sets: T[0], reps: T[1], rest: T[2], note: T[3] || '', timed, secs: timed ? +T[1] : 0 };
+}
+
+/* ---------- Données ---------- */
+const musLog = () => store.get('muscu', []);
+const musLoads = () => store.get('muscuLoads', {}); // dernier résultat par exercice : { kg, reps:[...], date }
+function musSuggest(id, pr) {
+  const L = musLoads()[id]; if (!L || !(L.kg > 0)) return null;
+  const top = parseInt(String(pr.reps).split('–').pop()) || 0, all = (L.reps || []).length && L.reps.every(r => r >= top);
+  const step = L.kg < 10 ? 1 : 2.5;
+  return { last: L, kg: all && top ? +(L.kg + step).toFixed(1) : L.kg, up: all && !!top };
+}
+function musNext() {
+  const lg = musLog(), rot = ['jtrail', 'haut', 'jforce'], last = lg.find(x => rot.includes(x.id));
+  return last ? rot[(rot.indexOf(last.id) + 1) % rot.length] : 'jtrail';
+}
+
+/* ---------- Sons ---------- */
+const MBeep = {
+  ctx: null,
+  unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  b(f = 880, d = 0.12) { try { this.unlock(); const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.25, c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + d); o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + d); } catch (e) {} }
+};
+
+/* ---------- Onglet Muscu ---------- */
+function renderMus() {
+  const el = $('t-mus'); if (!el) return;
+  const ph = musPhase(), lg = musLog(), nx = MSESS.find(s => s.id === musNext());
+  const wk = dayKey(mondayOf(new Date())), thisWk = lg.filter(x => dayKey(mondayOf(x.date)) === wk);
+  const live = store.get('musLive', null);
+  el.innerHTML = `
+  ${live ? `<div class="card" style="border-color:#4cc38a"><b>Séance interrompue :</b> ${esc((MSESS.find(s => s.id === live.sid) || {}).nm || '')} (exercice ${live.i + 1})<div class="row" style="margin-top:8px;gap:8px"><button class="primary" id="musResume">Reprendre</button><button id="musDrop">Abandonner</button></div></div>` : ''}
+  <h2>Musculation et préparation</h2>
+  <div class="card">
+    <div class="stats">Phase actuelle : <b>${MPH[ph].nm}</b></div>
+    <p class="stats" style="margin:4px 0 10px">${MPH[ph].txt}</p>
+    <div style="font-size:17px;font-weight:650">Suggérée : ${nx.ico} ${esc(nx.nm)}</div>
+    <p class="stats" style="margin:4px 0 10px">${esc(nx.why)} · environ ${nx.min} min</p>
+    <div class="row"><button class="primary" data-mstart="${nx.id}">Commencer</button></div>
+    <div class="stats" style="margin-top:10px">Cette semaine : ${thisWk.length} séance${thisWk.length > 1 ? 's' : ''} de renforcement${thisWk.length ? ' (' + thisWk.map(x => (MSESS.find(s => s.id === x.id) || {}).ico || '').join(' ') + ')' : ''}.</div>
+  </div>
+  <h2>Toutes les séances</h2>
+  <div class="card">${MSESS.map(s => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)">
+      <div style="font-size:26px;width:34px;text-align:center">${s.ico}</div>
+      <div style="flex:1"><b>${esc(s.nm)}</b><div class="stats">${s.min} min · ${s.items.length} exercices</div></div>
+      <button data-mview="${s.id}">Voir</button><button class="primary" data-mstart="${s.id}">Go</button></div>`).join('')}
+    <p class="stats" style="margin-top:10px">Semaine type suggérée : les 3 grosses séances (jambes trail, haut du corps, jambes force) en rotation, ${ph === 'base' ? '1' : ph === 'taper' ? '0 ou 1' : '2'} explosivité de 15–20 min avant une course facile, et gainage, chevilles ou mobilité en finisseur de 10–15 min. Évite les grosses séances de jambes la veille d'une sortie longue ou d'une course.</p>
+  </div>
+  <h2>Exercices</h2>
+  <div class="card"><input id="mxFind" placeholder="Chercher un exercice (ex. mollets, fessiers, élastique)" style="width:100%"><div id="mxList" style="margin-top:8px"></div><button id="mxAll" style="margin-top:8px">Voir les ${Object.keys(MX).length} exercices</button></div>
+  <h2>Historique</h2>
+  <div class="card">${lg.length ? lg.slice(0, 12).map(x => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${(MSESS.find(s => s.id === x.id) || {}).ico || ''} ${esc(x.name)}<br><small class="stats">${new Date(x.date).toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short' })} · ${fmtTime(x.sec)}${x.vol ? ' · ' + Math.round(x.vol) + ' kg soulevés' : ''}${x.rpe ? ' · effort ' + x.rpe + '/10' : ''}</small></span></div>`).join('') : '<div class="stats">Aucune séance encore. Les charges que tu notes servent à te proposer la prochaine.</div>'}
+    ${Object.keys(musLoads()).length ? `<h4 style="margin:14px 0 6px;color:var(--mut);font-size:13px;text-transform:uppercase">Tes charges</h4>${Object.entries(musLoads()).map(([id, L]) => MX[id] ? `<div class="stats">${esc(MX[id].nm)} : ${L.kg} kg × ${(L.reps || []).join(', ')}</div>` : '').join('')}` : ''}
+  </div>`;
+  el.querySelectorAll('[data-mstart]').forEach(b => b.onclick = () => musStart(b.dataset.mstart));
+  el.querySelectorAll('[data-mview]').forEach(b => b.onclick = () => musView(b.dataset.mview));
+  let all = false;
+  const fill = () => { const q = ($('mxFind').value || '').toLowerCase(); $('mxAll').classList.toggle('hide', all || !!q); $('mxList').innerHTML = Object.entries(MX).filter(([, e]) => q ? true : all).filter(([, e]) => !q || (e.nm + ' ' + e.mus + ' ' + e.eq).toLowerCase().includes(q)).map(([id, e]) => `<div data-mx="${id}" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer"><b>${esc(e.nm)}</b><div class="stats">${esc(e.mus)} · ${esc(e.eq)}</div></div>`).join(''); $('mxList').querySelectorAll('[data-mx]').forEach(d => d.onclick = () => musExSheet(d.dataset.mx)); };
+  $('mxFind').oninput = fill; $('mxAll').onclick = () => { all = true; fill(); }; fill();
+  if (live) { $('musResume').onclick = () => musStart(live.sid, live); $('musDrop').onclick = () => { store.set('musLive', null); renderMus(); }; }
+}
+function exHTML(id) {
+  const e = MX[id];
+  return `<div class="stats">${esc(e.mus)} · Matériel : ${esc(e.eq)}</div>
+    <ol style="margin:8px 0 0 18px;padding:0">${e.how.map(s => `<li style="margin:3px 0">${esc(s)}</li>`).join('')}</ol>
+    ${e.cues && e.cues.length ? `<div style="margin-top:8px">${e.cues.map(c => `<div>✅ ${esc(c)}</div>`).join('')}</div>` : ''}
+    ${e.err ? `<div style="margin-top:4px">⚠️ ${esc(e.err)}</div>` : ''}
+    ${e.easy || e.hard ? `<div class="stats" style="margin-top:8px">${e.easy ? 'Plus facile : ' + esc(e.easy) : ''}${e.easy && e.hard ? '<br>' : ''}${e.hard ? 'Plus difficile : ' + esc(e.hard) : ''}</div>` : ''}`;
+}
+function musSheet(html) {
+  let sh = $('musSheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'musSheet'; sh.className = 'sheet'; document.body.appendChild(sh); }
+  sh.innerHTML = `<div class="sheetBox">${html}<div class="row" style="margin-top:14px"><button id="musSheetX">Fermer</button></div></div>`; sh.classList.remove('hide');
+  $('musSheetX').onclick = () => sh.classList.add('hide'); return sh;
+}
+function musExSheet(id) { musSheet(`<h3>${esc(MX[id].nm)}</h3>${exHTML(id)}`); }
+function musView(sid) {
+  const s = MSESS.find(x => x.id === sid), ph = musPhase();
+  const sh = musSheet(`<h3>${s.ico} ${esc(s.nm)}</h3><p class="stats">${esc(s.why)}</p><div class="stats">Phase ${MPH[ph].nm}</div>
+    ${s.items.map(it => { const p = musPresc(it, ph), sg = !p.timed && musSuggest(it[0], p); return `<div data-mx="${it[0]}" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer"><b>${esc(MX[it[0]].nm)}</b><div class="stats">${p.sets} × ${p.timed ? p.secs + ' s' : p.reps}${MX[it[0]].side ? ' par côté' : ''}${p.rest ? ' · repos ' + p.rest + ' s' : ''}${sg ? ' · ' + sg.kg + ' kg' : ''}${p.note ? ' · ' + esc(p.note) : ''}</div></div>`; }).join('')}
+    <div class="row" style="margin-top:12px"><button class="primary" id="musGo">Commencer cette séance</button></div>`);
+  sh.querySelectorAll('[data-mx]').forEach(d => d.onclick = () => musExSheet(d.dataset.mx));
+  $('musGo').onclick = () => { sh.classList.add('hide'); musStart(sid); };
+}
+
+/* ---------- Lecteur guidé ---------- */
+let MP = null; // état de la séance en cours
+function musStart(sid, resume) {
+  MBeep.unlock(); safe(() => Voice.unlock());
+  const s = MSESS.find(x => x.id === sid), ph = resume ? resume.ph : musPhase();
+  const plan = s.items.map(it => musPresc(it, ph)).filter(p => !(ph === 'taper' && p.k.startsWith('plyo') && daysToRace() <= 7));
+  MP = resume ? { ...resume, plan, s, mode: 'ex', t0: Date.now() - resume.el * 1000 } : { sid, s, ph, plan, i: 0, set: 0, side: 0, done: [], t0: Date.now(), el: 0, kg: {}, mode: 'ex' };
+  let ov = $('musOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'musOv'; document.body.appendChild(ov); }
+  ov.style.cssText = 'position:fixed;inset:0;z-index:40;background:var(--bg,#0e1114);overflow:auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 20px)';
+  ov.classList.remove('hide'); safe(() => wake(true));
+  clearInterval(MP.tick); MP.tick = setInterval(musTick, 250);
+  musRender();
+  safe(() => Voice.say(s.nm + '. ' + plan.length + ' exercices. On commence par ' + MX[plan[MP.i].id].nm + '.'));
+}
+const daysToRace = () => Math.round((new Date('2027-05-23T12:00') - new Date()) / 864e5);
+function musSaveLive() { if (!MP) return; const { tick, s, plan, ...rest } = MP; store.set('musLive', { ...rest, el: Math.round((Date.now() - MP.t0) / 1000) }); }
+function musCur() { return MP.plan[MP.i]; }
+function musRender() {
+  const ov = $('musOv'), p = musCur(), e = MX[p.id], n = MP.plan.length, sg = !p.timed && musSuggest(p.id, p);
+  const kg = MP.kg[p.id] != null ? MP.kg[p.id] : sg ? sg.kg : '';
+  const sideTxt = e.side ? (p.timed ? (MP.side ? ' · côté droit' : ' · côté gauche') : ' par côté') : '';
+  const nextP = MP.plan[MP.i + 1];
+  const top = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <button id="mQuit">✕ Quitter</button><div style="font-variant-numeric:tabular-nums;font-size:18px" id="mClock">0:00</div><div class="stats">Exercice ${MP.i + 1}/${n}</div></div>
+    <div style="height:4px;background:#ffffff18;border-radius:3px;margin:10px 0 14px"><div style="height:4px;border-radius:3px;background:#4cc38a;width:${Math.round((MP.i + MP.set / p.sets) / n * 100)}%"></div></div>`;
+  let body;
+  if (MP.mode === 'rest') {
+    body = `<div style="text-align:center;margin-top:20px"><div class="stats">Repos</div><div id="mBig" style="font-size:84px;font-weight:700;font-variant-numeric:tabular-nums">0:00</div>
+      <div class="row" style="gap:8px;justify-content:center"><button id="mMinus">−15 s</button><button id="mPlus">+15 s</button><button class="primary" id="mSkip">Je suis prêt</button></div>
+      <div class="card" style="margin-top:22px;text-align:left"><div class="stats">Ensuite</div><b>${MP.restNext ? esc(MX[MP.restNext.id].nm) : esc(e.nm) + ' · série ' + (MP.set + 1) + '/' + p.sets}</b>
+      ${MP.restNext ? `<div class="stats">${MP.restNext.sets} × ${MP.restNext.timed ? MP.restNext.secs + ' s' : MP.restNext.reps}${MX[MP.restNext.id].side ? ' par côté' : ''}</div>` : ''}</div></div>`;
+  } else if (MP.mode === 'work') {
+    body = `<div style="text-align:center;margin-top:10px"><div style="font-size:22px;font-weight:650">${esc(e.nm)}</div><div class="stats">Série ${MP.set + 1}/${p.sets}${sideTxt}</div>
+      <div id="mBig" style="font-size:96px;font-weight:700;font-variant-numeric:tabular-nums;color:#4cc38a">0</div>
+      <div class="row" style="justify-content:center;gap:8px"><button id="mStopW">Terminer la série</button></div>
+      <div class="card" style="text-align:left;margin-top:16px"><ol style="margin:0 0 8px 18px;padding:0">${e.how.map(s => `<li style="margin:3px 0">${esc(s)}</li>`).join('')}</ol>${e.cues.map(c => `<div>✅ ${esc(c)}</div>`).join('')}</div></div>`;
+  } else {
+    body = `<div style="font-size:24px;font-weight:700">${esc(e.nm)}</div>
+      <div style="font-size:18px;margin-top:4px">Série <b>${MP.set + 1}/${p.sets}</b> · ${p.timed ? p.secs + ' s' : p.reps + ' répétitions'}${sideTxt}${p.rest ? ` · repos ${p.rest} s` : ''}</div>
+      ${p.note ? `<div class="stats" style="margin-top:2px">${esc(p.note)}</div>` : ''}
+      ${sg ? `<div class="stats" style="margin-top:6px">Dernière fois : ${sg.last.kg} kg × ${sg.last.reps.join(', ')}${sg.up ? ' → tu as tout réussi, essaie ' + sg.kg + ' kg' : ''}</div>` : ''}
+      ${!p.timed && e.eq !== 'Aucun' && !/Élastique|Mur|Serviette|Marche ou/.test(e.eq) ? `<div style="display:flex;align-items:center;gap:8px;margin-top:12px"><label style="min-width:90px">Charge (kg)</label><button id="kgM">−</button><input id="mKg" inputmode="decimal" value="${kg}" placeholder="ex. 16" style="width:90px;text-align:center;font-size:18px"><button id="kgP">+</button></div><div class="stats">Par haltère. Laisse vide si au poids du corps.</div>` : ''}
+      ${!p.timed ? `<div style="display:flex;align-items:center;gap:8px;margin-top:10px"><label style="min-width:90px">Faites</label><button id="rM">−</button><input id="mReps" inputmode="numeric" value="${MP.repsDraft != null ? MP.repsDraft : (parseInt(String(p.reps).split('–').pop()) || '')}" style="width:90px;text-align:center;font-size:18px"><button id="rP">+</button></div>` : ''}
+      <div class="row" style="margin-top:14px"><button class="primary" id="mGo" style="font-size:18px;padding:14px">${p.timed ? '▶ Départ (' + p.secs + ' s)' : '✓ Série faite'}</button></div>
+      <div class="row" style="margin-top:8px;gap:8px"><button id="mSkipEx">Passer l'exercice</button>${MP.i > 0 ? '<button id="mPrev">◀ Précédent</button>' : ''}</div>
+      <div class="card" style="margin-top:14px"><details ${MP.set === 0 ? 'open' : ''}><summary style="cursor:pointer;font-weight:650">Comment faire</summary>${exHTML(p.id)}</details></div>
+      ${nextP ? `<div class="stats" style="margin-top:8px">Exercice suivant : ${esc(MX[nextP.id].nm)}</div>` : ''}`;
+  }
+  ov.innerHTML = top + body;
+  $('mQuit').onclick = musQuit;
+  if (MP.mode === 'rest') { $('mMinus').onclick = () => { MP.until -= 15000; }; $('mPlus').onclick = () => { MP.until += 15000; }; $('mSkip').onclick = () => musEndRest(); }
+  else if (MP.mode === 'work') $('mStopW').onclick = () => musWorkDone();
+  else {
+    const kgIn = $('mKg'); if (kgIn) { kgIn.oninput = () => { MP.kg[p.id] = kgIn.value === '' ? null : +kgIn.value.replace(',', '.'); }; const st = (MP.kg[p.id] || sg && sg.kg || 0) < 10 ? 1 : 2.5; $('kgM').onclick = () => { kgIn.value = Math.max(0, (+kgIn.value.replace(',', '.') || 0) - st); kgIn.oninput(); }; $('kgP').onclick = () => { kgIn.value = (+kgIn.value.replace(',', '.') || 0) + st; kgIn.oninput(); }; }
+    const rIn = $('mReps'); if (rIn) { rIn.oninput = () => { MP.repsDraft = rIn.value; }; $('rM').onclick = () => { rIn.value = Math.max(0, (+rIn.value || 0) - 1); rIn.oninput(); }; $('rP').onclick = () => { rIn.value = (+rIn.value || 0) + 1; rIn.oninput(); }; }
+    $('mGo').onclick = () => { MBeep.unlock(); if (p.timed) musWorkStart(); else musSetDone(rIn ? +rIn.value || 0 : 0); };
+    $('mSkipEx').onclick = () => musNextEx();
+    if ($('mPrev')) $('mPrev').onclick = () => { MP.i--; MP.set = 0; MP.side = 0; MP.repsDraft = null; MP.mode = 'ex'; musRender(); };
+  }
+  musTick();
+}
+function musTick() {
+  if (!MP || !$('musOv')) return; const now = Date.now();
+  const c = $('mClock'); if (c) c.textContent = fmtTime((now - MP.t0) / 1000);
+  if (MP.mode === 'rest') {
+    const left = Math.ceil((MP.until - now) / 1000); const b = $('mBig'); if (b) b.textContent = fmtTime(Math.max(0, left));
+    if (left <= 3 && left > 0 && MP.beeped !== left) { MP.beeped = left; MBeep.b(660); }
+    if (left === 10 && MP.said10 !== MP.until) { MP.said10 = MP.until; safe(() => Voice.say('10 secondes')); }
+    if (left <= 0) { MBeep.b(990, 0.25); musEndRest(); }
+  } else if (MP.mode === 'work') {
+    const left = Math.ceil((MP.until - now) / 1000), b = $('mBig');
+    if (MP.pre) { if (b) { b.textContent = Math.max(1, Math.ceil((MP.preUntil - now) / 1000)); b.style.color = '#e8c547'; } const pl = Math.ceil((MP.preUntil - now) / 1000); if (pl !== MP.beeped && pl > 0) { MP.beeped = pl; MBeep.b(660); } if (now >= MP.preUntil) { MP.pre = false; MP.until = now + musCur().secs * 1000; MBeep.b(990, 0.25); safe(() => Voice.say('Go')); } return; }
+    if (b) { b.textContent = Math.max(0, left); b.style.color = '#4cc38a'; }
+    if (left <= 3 && left > 0 && MP.beeped !== 'w' + left) { MP.beeped = 'w' + left; MBeep.b(660); }
+    if (left === Math.floor(musCur().secs / 2) && musCur().secs >= 30 && MP.saidHalf !== MP.until) { MP.saidHalf = MP.until; safe(() => Voice.say('À la moitié')); }
+    if (left <= 0) { MBeep.b(990, 0.3); musWorkDone(); }
+  }
+}
+function musWorkStart() { MP.mode = 'work'; MP.pre = true; MP.preUntil = Date.now() + 3000; MP.beeped = null; musRender(); }
+function musWorkDone() {
+  const p = musCur(), e = MX[p.id];
+  if (e.side && MP.side === 0) { MP.side = 1; safe(() => Voice.say('Change de côté')); MP.mode = 'work'; MP.pre = true; MP.preUntil = Date.now() + 5000; musRender(); return; }
+  MP.side = 0; musLogSet(p, 0, Math.round(p.secs)); musAfterSet();
+}
+function musSetDone(reps) { const p = musCur(); musLogSet(p, MP.kg[p.id] || 0, reps); MP.repsDraft = null; musAfterSet(); }
+function musLogSet(p, kg, reps) { MP.done.push({ ex: p.id, kg: kg || 0, reps, timed: p.timed }); }
+function musAfterSet() {
+  const p = musCur(); MP.set++;
+  if (MP.set >= p.sets) {
+    const nx = MP.plan[MP.i + 1];
+    if (!nx) return musFinish();
+    MP.i++; MP.set = 0; MP.side = 0;
+    musRest(Math.max(p.rest, 30), nx); // transition vers l'exercice suivant
+  } else musRest(p.rest, null);
+  musSaveLive();
+}
+function musRest(sec, nextP) {
+  if (!sec) { MP.mode = 'ex'; musRender(); return; }
+  MP.mode = 'rest'; MP.until = Date.now() + sec * 1000; MP.restNext = nextP; MP.beeped = null; musRender();
+  safe(() => Voice.say(nextP ? 'Repos. Ensuite : ' + MX[nextP.id].nm : 'Repos ' + sec + ' secondes'));
+}
+function musEndRest() { if (!MP || MP.mode !== 'rest') return; MP.mode = 'ex'; MP.restNext = null; musRender(); const p = musCur(); safe(() => Voice.say(MX[p.id].nm + ', série ' + (MP.set + 1))); }
+function musNextEx() { if (MP.i + 1 >= MP.plan.length) return musFinish(); MP.i++; MP.set = 0; MP.side = 0; MP.repsDraft = null; MP.mode = 'ex'; musRender(); musSaveLive(); }
+function musClose() { clearInterval(MP && MP.tick); MP = null; const ov = $('musOv'); if (ov) ov.remove(); safe(() => wake(false)); renderMus(); }
+function musQuit() {
+  if (MP.done.length && confirm('Enregistrer ce que tu as déjà fait dans l\'historique ?')) return musFinish(true);
+  if (!MP.done.length || confirm('Quitter sans enregistrer ?')) { store.set('musLive', null); musClose(); }
+}
+function musFinish(partial) {
+  clearInterval(MP.tick);
+  const sec = Math.round((Date.now() - MP.t0) / 1000), vol = MP.done.reduce((a, d) => a + (d.timed ? 0 : (d.kg || 0) * (d.reps || 0) * (MX[d.ex].side ? 2 : 1)), 0);
+  // charges : dernier résultat par exercice (seulement si une charge a été notée)
+  const L = musLoads(), byEx = {};
+  for (const d of MP.done) if (!d.timed && d.kg > 0) (byEx[d.ex] = byEx[d.ex] || []).push(d);
+  const prs = [];
+  for (const [id, ds] of Object.entries(byEx)) {
+    const kg = Math.max(...ds.map(d => d.kg)), reps = ds.filter(d => d.kg === kg).map(d => d.reps);
+    const e1 = Math.max(...ds.map(d => d.kg * (1 + d.reps / 30))), best = (store.get('muscuBest', {})[id] || 0);
+    if (best && e1 > best + 0.1) prs.push(MX[id].nm);
+    const B = store.get('muscuBest', {}); B[id] = Math.max(best, +e1.toFixed(1)); store.set('muscuBest', B);
+    L[id] = { kg, reps, date: new Date().toISOString() };
+  }
+  store.set('muscuLoads', L);
+  const entry = { date: new Date().toISOString(), id: MP.sid, name: MP.s.nm + (partial ? ' (partielle)' : ''), sec, vol: Math.round(vol), sets: MP.done.length, ph: MP.ph };
+  const lg = musLog(); lg.unshift(entry); store.set('muscu', lg.slice(0, 300)); store.set('musLive', null);
+  const ov = $('musOv');
+  ov.innerHTML = `<div style="max-width:520px;margin:30px auto;text-align:center"><div style="font-size:54px">${MP.s.ico}</div><h2>Bravo !</h2>
+    <div style="font-size:18px">${esc(MP.s.nm)}</div>
+    <div class="card" style="margin-top:14px"><div>Durée : <b>${fmtTime(sec)}</b></div><div>Séries : <b>${MP.done.length}</b></div>${vol ? `<div>Charge totale soulevée : <b>${Math.round(vol)} kg</b></div>` : ''}
+    ${prs.length ? `<div style="margin-top:8px">🏆 Nouveau record de force : ${prs.map(esc).join(', ')}</div>` : ''}</div>
+    <div class="card"><div class="stats">Effort ressenti (1 = très facile, 10 = maximum)</div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px">${[...Array(10)].map((_, k) => `<button data-rpe="${k + 1}" style="min-width:40px">${k + 1}</button>`).join('')}</div></div>
+    <div class="row" style="margin-top:10px"><button class="primary" id="mEnd">Terminer</button></div></div>`;
+  ov.querySelectorAll('[data-rpe]').forEach(b => b.onclick = () => { const l = musLog(); if (l[0] && l[0].date === entry.date) { l[0].rpe = +b.dataset.rpe; store.set('muscu', l); } ov.querySelectorAll('[data-rpe]').forEach(x => x.classList.toggle('primary', x === b)); });
+  $('mEnd').onclick = musClose;
+  safe(() => Voice.say('Séance terminée. Bravo !')); toast('+40 XP pour ta séance de renforcement', 4000);
+  safe(afterActivity);
+}
+
 /* ================= Profils et questionnaire ================= */
 function renderProfChip() { $('btnProf').textContent = '👤 ' + PROFILE.name + ' ▾'; }
 function switchProfile(id) { gstore.set('active', id); location.reload(); }
@@ -3676,8 +4076,9 @@ rebuildProgram(); applyUnits();
 if (!gstore.get('welcomed', false)) { $('welcomeSheet').classList.remove('hide'); }
 $('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news', NEWS_V); $('welcomeSheet').classList.add('hide'); };
 /* ---------- Nouveautés (une fois par version) ---------- */
-const NEWS_V = '2026-12-13b';
+const NEWS_V = '2026-12-13c';
 const NEWS = [
+  ['💪', 'Onglet Muscu', 'Séances guidées pour coureur de trail : jambes trail, jambes force, haut du corps, explosivité, gainage, chevilles et mobilité. Consignes de chaque exercice, chrono, repos avec bips et voix, charges notées et suggestion de la prochaine charge. Les séries et les répétitions suivent la phase de ton programme vers le Coureur des Bois.'],
   ['↔', 'Déplacer une séance', 'Programme › ↔ Déplacer : échange la séance avec un autre jour (jusqu\'à la fin de la semaine prochaine). « Pas aujourd\'hui » la repousse à demain en un toucher, et une séance manquée peut être replacée sur un jour libre. ↩ la remet à son jour.'],
   ['⏯', 'Reprise d\'une course', 'Si la page se recharge pendant une course, elle t\'est proposée au retour. Elle reprend en pause : le tapis repart seulement quand tu touches « Reprendre ». Une séance en 3D peut aussi être reprise.'],
   ['⚔', 'Duel de l\'épreuve', 'En ligue, un adversaire désigné (juste devant toi au classement) : +30 XP si tu finis devant, et une annonce quand tu le dépasses.'],
