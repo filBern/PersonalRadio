@@ -2180,7 +2180,7 @@ async function startWorkout(w) {
   run.hrAdj = 0; try { hrReset(); } catch (e) {}
   HR.sum = 0; HR.n = 0; HR.max = 0;
   if (!ctl.ready || run.w) return;
-  Object.assign(run, { w, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, adjS: 0, adjI: 0, cd: -1, kmSaid: 0, kmT: 0, waterSaid: 0, unfocus: false, halfSaid: false, fiveSaid: false });
+  Object.assign(run, { w, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, adjS: 0, adjI: 0, cd: -1, kmSaid: 0, kmT: 0, waterSaid: 0, unfocus: false, halfSaid: false, fiveSaid: false, preI: -1, preS: -1 });
   Voice.unlock(); partial = null; showPartial(); recStart();
   wake(true); render(); renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2209,6 +2209,30 @@ function endWorkout(ok) {
   }
   render(); renderAll();
 }
+
+/* ---------- Anticipation des efforts courts ----------
+   Le tapis met du temps à monter (≈ 0,5 %/s) et à accélérer. Avant un effort plus pentu ou plus rapide,
+   on envoie la pente puis la vitesse un peu avant la fin du segment en cours, pour que l'effort se fasse
+   vraiment à la bonne pente du début à la fin. La vitesse de montée du tapis est mesurée et retenue. */
+const PRE = { rate: () => { const r = store.get('incRate', 0.5); return Math.max(0.2, Math.min(2, r || 0.5)); }, acc: 0.8, meas: null };
+function preposition() {
+  const cur = curSeg(), nx = run.w.segs[run.idx + 1]; if (!cur || !nx) return;
+  const left = cur.d - run.segT, iN = segInc(nx), iC = segInc(cur), sN = segSpeed(nx), sC = segSpeed(cur);
+  if (iN - iC >= 1 && run.preI !== run.idx) {
+    const lead = Math.min(45, cur.d * 0.6, (iN - Math.max(0, ctl.incline || iC)) / PRE.rate() + 1.5);
+    if (left <= lead) { run.preI = run.idx; queue.push(() => setTarget(null, iN)); PRE.meas = { t: performance.now(), from: ctl.incline || 0, to: clampI(iN) }; safe(() => Voice.ok() && Voice.say('On monte la pente pour le prochain effort', true)); }
+  }
+  if (sN - sC >= 1.5 && run.preS !== run.idx) {
+    const lead = Math.min(10, cur.d * 0.3, (sN - (ctl.speed || sC)) / PRE.acc + 0.5);
+    if (left <= lead) { run.preS = run.idx; queue.push(() => setTarget(sN, null)); }
+  }
+  // mesure de la vitesse réelle de montée de l'inclinaison
+  const m = PRE.meas; if (m) { const dt = (performance.now() - m.t) / 1000;
+    if (Math.abs((ctl.incline || 0) - m.to) <= 0.3) { if (dt > 1.5 && m.to - m.from >= 2) { const r = (m.to - m.from) / dt, old = store.get('incRate', 0.5); store.set('incRate', +(old * 0.6 + r * 0.4).toFixed(3)); log('inclinaison : ' + r.toFixed(2) + ' %/s mesurés'); } PRE.meas = null; }
+    else if (dt > 60) PRE.meas = null; }
+}
+// pente visée maintenant (tient compte d'une montée déjà anticipée)
+function incNow() { const s = curSeg(); return run.preI === run.idx && run.w.segs[run.idx + 1] ? segInc(run.w.segs[run.idx + 1]) : segInc(s); }
 function tick() {
   // si la page a été mise en arrière-plan, le tapis a continué : on rattrape le temps écoulé
   const now = performance.now(), raw = (now - lastT) / 1000, dt = ctl.mode === 2 ? Math.min(raw, 4 * 3600) : Math.min(2, raw); lastT = now;
@@ -2225,6 +2249,7 @@ function tick() {
         if (run.idx >= run.w.segs.length) { endWorkout(true); return; }
       }
       if (changed) { const n = curSeg(); queue.push(() => setTarget(segSpeed(n), segInc(n))); beep(); if (dt <= 2.5) safe(() => Voice.ok() && Voice.say((run.idx === run.w.segs.length - 1 ? 'Dernier segment. ' : '') + segSpeech(n), true)); }
+      safe(() => preposition());
       safe(() => workoutCues(dt));
       safe(() => { hrSimTick(dt); const ha = hrGovern(dt, 'run'); if (ha !== (run.hrAdj || 0)) { run.hrAdj = ha; const s = curSeg(); if (s) queue.push(() => setTarget(segSpeed(s), null)); } });
     } else if (run.wasRunning && !running && !run.paused && queue.length === 0) {
@@ -2248,7 +2273,7 @@ function resumeWorkout() {
   const r = pendingResume(); if (!r || run.w || race.active || !ctl.ready) return;
   clearResume();
   startWorkout(r.w);
-  Object.assign(run, { idx: r.idx, segT: r.segT, total: r.total, dist: r.dist, dplus: r.dplus, adjS: r.adjS || 0, adjI: r.adjI || 0, kmSaid: Math.floor(toDisp(r.dist)), kmT: r.total, halfSaid: true });
+  Object.assign(run, { idx: r.idx, segT: r.segT, total: r.total, dist: r.dist, dplus: r.dplus, adjS: r.adjS || 0, adjI: r.adjI || 0, kmSaid: Math.floor(toDisp(r.dist)), kmT: r.total, halfSaid: true, preI: -1, preS: -1 });
   render();
 }
 function render() {
@@ -2319,7 +2344,7 @@ $('btnPause').onclick = () => {
 };
 $('btnFocus').onclick = () => { run.unfocus = !run.unfocus; render(); if (!run.unfocus) window.scrollTo({ top: 0, behavior: 'smooth' }); };
 $('btnSkip').onclick = () => { if (run.w) run.segT = curSeg().d; };
-const nudge = (ds, di) => { if (!run.w) return; run.adjS += ds; run.adjI += di; const s = curSeg(); queue.push(() => setTarget(segSpeed(s), segInc(s))); render(); };
+const nudge = (ds, di) => { if (!run.w) return; run.adjS += ds; run.adjI += di; const s = curSeg(); queue.push(() => setTarget(run.preS === run.idx && run.w.segs[run.idx + 1] ? segSpeed(run.w.segs[run.idx + 1]) : segSpeed(s), incNow())); render(); };
 $('spUp').onclick = () => nudge(settings.stepKmh, 0); $('spDown').onclick = () => nudge(-settings.stepKmh, 0);
 $('inUp').onclick = () => nudge(0, 1); $('inDown').onclick = () => nudge(0, -1);
 $('btnCopyLog').onclick = async () => { try { await navigator.clipboard.writeText(logLines.join('\n')); toast('Journal copié.'); } catch (e) { toast('Copie impossible : sélectionne le texte à la main.'); } };
