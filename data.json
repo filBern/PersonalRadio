@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-13",
-  "motDuDj": "Three new suggestions today: a full Vulfpeck album, Lake Street Dive's retro soul, and A Charlie Brown Christmas for the season. New releases are quiet this weekend, so last Friday's picks stay up.",
+  "maj": "2026-12-14",
+  "motDuDj": "Three fresh suggestions today: Khruangbin and Charles Bradley for the groove and soul side, plus Sharon Jones & The Dap-Kings' holiday party record. Ghost Funk Orchestra joins your Groove & Disco mix.",
   "nouveautes": [
     {
       "artiste": "Noah Kahan",
@@ -31,11 +31,27 @@
   ],
   "suggestions": [
     {
-      "artiste": "Leon Bridges",
-      "titre": "Coming Home",
-      "pourquoi": "Silky, Sam Cooke-style retro soul. Since you loved Thee Sacred Souls and Bill Withers, this one should feel like home.",
-      "yt": "1xdVwJx5naI",
-      "ytListe": "OLAK5uy_mLufCB8NvJFw7v_kKWH6PGxXWj_93iaSo",
+      "artiste": "Sharon Jones & The Dap-Kings",
+      "titre": "It's a Holiday Soul Party",
+      "pourquoi": "Brassy Daptone soul for the holidays, with 'Funky Little Drummer Boy' as the highlight. A warmer, funkier companion to your Charlie Brown Christmas evenings.",
+      "yt": "29LmNUQSAdk",
+      "ytListe": "OLAK5uy_kZkwf7rdoEiBI69CaQQymAqH7Y-_9BGNs",
+      "categorie": "Holidays & Cartoons"
+    },
+    {
+      "artiste": "Khruangbin",
+      "titre": "Con Todo El Mundo",
+      "pourquoi": "Since you just liked Ghost Funk Orchestra, here is more cinematic, psychedelic groove. You know Mordechai from your wheel; this earlier record is dreamier and mostly instrumental.",
+      "yt": "7hlGqj3ImQI",
+      "ytListe": "OLAK5uy_kGt1g25dzgnX_xZ3Ak04qm5hsGcTADzDU",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Charles Bradley",
+      "titre": "Changes",
+      "pourquoi": "Raw, heartfelt soul from the Daptone family, including his famous Black Sabbath cover. If Thee Sacred Souls and Bill Withers hit home, this one will too.",
+      "yt": "xi49yirJiEA",
+      "ytListe": "OLAK5uy_lPRMXG0o3iyyE4mAcdiNWN0alJrZtLdIM",
       "categorie": "Jazz & Soul"
     },
     {
@@ -45,22 +61,6 @@
       "yt": "GB2pLsMBGuU",
       "ytListe": "OLAK5uy_ndxf_6ZaFYucg_3vs15zYQ1GCZqgR6BuU",
       "categorie": "Holidays & Cartoons"
-    },
-    {
-      "artiste": "Michael Kiwanuka",
-      "titre": "Love & Hate",
-      "pourquoi": "Slow-burning, cinematic soul with 70s strings and guitar. For fans of Bill Withers' warmth who want something a little moodier.",
-      "yt": "V1aeh3NbMDQ",
-      "ytListe": "OLAK5uy_lcwmQrZMNmbHyzhjvgFFtjGFcLw1YgHAQ",
-      "categorie": "Jazz & Soul"
-    },
-    {
-      "artiste": "Jalen Ngonda",
-      "titre": "Come Around and Love Me",
-      "pourquoi": "Sweet, falsetto-led modern soul on Daptone. Right between Durand Jones and Thee Sacred Souls, both of which got your thumbs-up.",
-      "yt": "WST1L64XRbc",
-      "ytListe": "OLAK5uy_ncuVho0GfNjqhBI7dPbWAsC7iCgK2OYpQ",
-      "categorie": "Jazz & Soul"
     },
     {
       "artiste": "Vince Guaraldi Trio",
@@ -347,6 +347,17 @@
   ],
   "historique": [
     {
+      "semaine": "2026-12-14",
+      "titres": [
+        "Sharon Jones & The Dap-Kings — It's a Holiday Soul Party",
+        "Khruangbin — Con Todo El Mundo",
+        "Charles Bradley — Changes",
+        "Ella Fitzgerald — Ella Wishes You a Swinging Christmas",
+        "Vince Guaraldi Trio — A Charlie Brown Christmas",
+        "Lake Street Dive — Bad Self Portraits"
+      ]
+    },
+    {
       "semaine": "2026-12-13",
       "titres": [
         "Leon Bridges — Coming Home",
@@ -549,6 +560,30 @@
       "yt": "XXx6RDzR6eM",
       "ytListe": "OLAK5uy_kc4Z9kYB97kz6qok36VUKyhkFLDOmeW2c",
       "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Leon Bridges",
+      "titre": "Coming Home",
+      "pourquoi": "Silky, Sam Cooke-style retro soul. Since you loved Thee Sacred Souls and Bill Withers, this one should feel like home.",
+      "yt": "1xdVwJx5naI",
+      "ytListe": "OLAK5uy_mLufCB8NvJFw7v_kKWH6PGxXWj_93iaSo",
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Michael Kiwanuka",
+      "titre": "Love & Hate",
+      "pourquoi": "Slow-burning, cinematic soul with 70s strings and guitar. For fans of Bill Withers' warmth who want something a little moodier.",
+      "yt": "V1aeh3NbMDQ",
+      "ytListe": "OLAK5uy_lcwmQrZMNmbHyzhjvgFFtjGFcLw1YgHAQ",
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Jalen Ngonda",
+      "titre": "Come Around and Love Me",
+      "pourquoi": "Sweet, falsetto-led modern soul on Daptone. Right between Durand Jones and Thee Sacred Souls, both of which got your thumbs-up.",
+      "yt": "WST1L64XRbc",
+      "ytListe": "OLAK5uy_ncuVho0GfNjqhBI7dPbWAsC7iCgK2OYpQ",
+      "categorie": "Jazz & Soul"
     }
   ],
   "categories": [
@@ -594,6 +629,12 @@
           "titre": "What Kinda Music",
           "yt": "x30wgUCt72k",
           "ytListe": "OLAK5uy_lxzy3zKmi0jbWs2EDXNU4gm-IVR7544dM",
+          "categorie": "Groove & Disco"
+        },
+        {
+          "artiste": "Ghost Funk Orchestra",
+          "titre": "Yours In The Ranks Of Death",
+          "yt": "zLjLiNjw6RQ",
           "categorie": "Groove & Disco"
         }
       ]

@@ -35,6 +35,7 @@ L'auditeur a une roue d'albums pour ses sorties de course (trail). Les albums qu
 - Thee Sacred Souls | Got a Story to Tell | yt:2_1vnzS1Y18 | liste:OLAK5uy_k16L-DXdgDED4tD92pqEijWLj1Mg-yQCg
 - Tom Misch & Yussef Dayes | What Kinda Music | yt:x30wgUCt72k | liste:OLAK5uy_lxzy3zKmi0jbWs2EDXNU4gm-IVR7544dM
 - Bill Withers | Just As I Am | yt:Q1gSWK86o-4 | liste:OLAK5uy_lRYRMllp2v7Zh2g9o7nz3DeDFRYbsVTcs
+- Ghost Funk Orchestra | Yours In The Ranks Of Death | yt:zLjLiNjw6RQ
 
 ## Contexte
 - Habite à Québec : la scène québécoise est bienvenue quand elle colle aux goûts
