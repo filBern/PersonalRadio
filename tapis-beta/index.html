@@ -314,6 +314,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
 <div class="card" id="setupBar">
   <div class="sbRow"><span class="sbIco">🏃</span><div class="sbTx"><b>Tapis</b><span id="sbTm">Pas connecté</span></div><button id="sbTmBtn">Connecter</button></div>
   <div class="sbRow"><span class="sbIco" style="color:#ff6b6b">❤</span><div class="sbTx"><b>Ceinture cardio</b><span id="sbHr">Pas connectée</span></div><button id="sbHrBtn">Connecter</button></div>
+  <div id="sbTry" class="hide" style="margin:4px 0 6px;font-size:13px;color:#e8c547">⚠️ Protocole expérimental : fais d'abord un <a href="#" id="sbTryGo" style="color:var(--blue)">essai de 3 minutes à basse vitesse</a>, debout près du bouton STOP du tapis.</div>
   <div class="stats" style="font-size:12px;margin-top:4px"><a href="#" id="sbHrSet" style="color:var(--blue)">Seuil et régulateur cardio (Réglages)</a></div>
 </div>
 <section id="live" class="hide">
@@ -2735,6 +2736,7 @@ function renderSetup() {
   const last = gstore.get('hrLast', null);
   hr.textContent = HR.dev ? (HR.bpm ? 'Connectée · ' + HR.bpm + ' bpm' : 'Connectée · en attente du pouls') : 'Pas connectée' + (last && last.name ? ' · dernière : ' + last.name : '');
   $('sbHrBtn').textContent = HR.dev ? 'Reconnecter' : 'Connecter';
+  $('sbTry').classList.toggle('hide', !(ctl.ready && ctl.t && ctl.t.real && !ctl.t.ro && !run.w && !gstore.get('tmTried:' + (ctl.t.name || ''), false)));
 }
 $('sbTmBtn').onclick = () => {
   if (!ctl.ready) { $('connectCard').classList.remove('hide'); $('connectCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
@@ -2742,6 +2744,7 @@ $('sbTmBtn').onclick = () => {
   if (confirm('Changer de tapis ? La page va se recharger (rien n\'est perdu).')) location.reload();
 };
 $('sbHrBtn').onclick = () => connectHR();
+$('sbTryGo').onclick = e => { e.preventDefault(); if (run.w || race.active || !ctl.ready) return; gstore.set('tmTried:' + (ctl.t.name || ''), true); startWorkout(PRESETS[0]); safe(renderSetup); };
 $('sbHrSet').onclick = e => { e.preventDefault(); document.querySelector('#tabs button[data-t=set]').click(); setTimeout(() => $('hrCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
 setInterval(() => safe(renderSetup), 2000); safe(renderSetup);
 { const noBt = () => { if (navigator.bluetooth) return false; toast("Ce navigateur ne gère pas le Bluetooth. Sur iPhone/iPad, ouvre cette page dans l'app Bluefy.", 8000); return true; };
