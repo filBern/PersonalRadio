@@ -2505,7 +2505,7 @@ const TM_LIST = [
   ['expérimental', 'Echelon Stride (protocole Echelon)', 'Echelon Stride, Stride 6s et versions européennes (noms ECH-STRIDE, ECH-UK, ECH-FR, STRIDE…). Le Stride 4 demande une authentification : pas pris en charge.', 'Autre tapis Bluetooth'],
   ['lecture seule', 'Capteur de foulée (RSC)', 'Stryd, Zwift RunPod, Garmin Running Dynamics Pod, Polar Stride et autres capteurs Bluetooth : n\'importe quel tapis, l\'app suit ta vitesse mais tu règles vitesse et inclinaison à la main.', 'Bouton capteur de foulée'],
   ['lecture seule', 'FTMS sans point de contrôle', 'Tapis FTMS qui envoient leurs données sans accepter de commandes (ex. Bowflex T6/BXT216, Life Fitness T5, Nautilus T618, Octane ZR7/ZR8)', 'Autre tapis Bluetooth'],
-  ['impossible', 'Protocoles propriétaires non documentés', 'Spirit, Sole F80 et True anciens, Kettler Run 7, Toorx/TRX AppGate, Echelon Stride 4, Pafers / BH i.Boxster, Lifespan, Octane, Activio, ESLinker : protocoles différents pour chaque marque, pas encore ajoutés.', '—'],
+  ['pas encore', 'Protocoles Bluetooth propres à une marque', 'Spirit et Sole (anciens, module ISSC), True, Kettler Run 7, Toorx/TRX AppGate, Echelon Stride 4, Pafers / BH i.Boxster, Lifespan (TR1200, TR5000), Octane, Activio, ESLinker, Sperax RM01/RM02, Deerun, PitPat, Superun, Zipro, Ypoo, Technogym MyRun (ancien) : possibles depuis un iPad, mais chaque marque a son propre langage, pas encore ajouté. Leurs modèles récents parlent souvent FTMS : essaie « Autre tapis Bluetooth ».', 'Capteur de foulée en attendant'],
   ['impossible', 'NordicTrack / ProForm avec écran iFit Wi-Fi', 'Commerciaux et récents à grand écran (X22i, 2450, Commercial 1750…) : contrôle par Wi-Fi ou ADB, pas par Bluetooth.', 'Inaccessible depuis Safari/Bluefy'],
   ['impossible', 'Bluetooth « classique »', 'Toorx avec module RFCOMM, Technogym MyRun en mode classique : un iPad ne permet pas le Bluetooth classique aux pages web.', '—'],
   ['impossible', 'ANT+ / ANT FE-C', 'Tapis ou capteurs ANT+ seulement : l\'iPad n\'a pas de radio ANT+.', '—'],
@@ -2513,8 +2513,8 @@ const TM_LIST = [
   ['impossible', 'Applications fermées', 'Peloton Tread, Tonal, tapis liés uniquement à leur application (iFit récent, Peloton) : aucune interface ouverte.', '—']
 ];
 function tmCompatHTML() {
-  const col = { 'testé': '#3ddc84', 'expérimental': '#e8c547', 'lecture seule': '#8fc1ff', 'impossible': '#ff8080' };
-  return `<h3>Tapis compatibles</h3><p class="stats">« Testé » : essayé sur un vrai tapis. « Expérimental » : programmé selon la description publique du protocole, jamais essayé sur un vrai tapis : reste près du bouton STOP du tapis la première fois. Sur iPad, utilise l'app Bluefy.</p>
+  const col = { 'testé': '#3ddc84', 'expérimental': '#e8c547', 'lecture seule': '#8fc1ff', 'pas encore': '#b0b8c0', 'impossible': '#ff8080' };
+  return `<h3>Tapis compatibles</h3><p class="stats">« Testé » : essayé sur un vrai tapis. « Expérimental » : programmé selon la description publique du protocole, jamais essayé sur un vrai tapis : reste près du bouton STOP du tapis la première fois. « Impossible » : un iPad ne peut pas joindre ce tapis depuis une page web. Sur iPad, utilise l'app Bluefy.</p>
     ${TM_LIST.map(([st, nm, desc, how]) => `<div style="padding:9px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">${esc(nm)}</b><span class="tag" style="background:${col[st]}22;color:${col[st]}">${st}</span></div><div class="stats">${esc(desc)}</div>${how !== '—' ? `<div class="stats" style="font-size:12px">Connexion : ${esc(how)}</div>` : ''}</div>`).join('')}
     <p class="stats" style="margin-top:8px">Ton tapis n'est pas dans la liste ? Essaie « Autre tapis Bluetooth » : l'app reconnaît le protocole toute seule. Sinon, un capteur de foulée marche avec n'importe quel tapis.</p>`;
 }
