@@ -3857,7 +3857,7 @@ function renderMus() {
     <p class="stats" style="margin-top:10px">Semaine type suggérée : les 3 grosses séances (jambes trail, haut du corps, jambes force) en rotation, ${ph === 'base' ? '1' : ph === 'taper' ? '0 ou 1' : '2'} explosivité de 15–20 min avant une course facile, et gainage, chevilles ou mobilité en finisseur de 10–15 min. Évite les grosses séances de jambes la veille d'une sortie longue ou d'une course.</p>
   </div>
   <h2>Exercices</h2>
-  <div class="card"><input id="mxFind" placeholder="Chercher un exercice (ex. mollets, fessiers, élastique)" style="width:100%"><div id="mxList" style="margin-top:8px"></div><button id="mxAll" style="margin-top:8px">Voir les ${Object.keys(MX).length} exercices</button></div>
+  <div class="card"><input id="mxFind" placeholder="Chercher un exercice (ex. mollets, fessiers, élastique)" style="width:100%"><div class="chips" id="mxEq" style="margin-top:6px">${[['', 'Tout'], ['aucun', 'Sans matériel'], ['haltère', 'Haltères'], ['élastique', 'Élastique'], ['banc', 'Banc']].map(([v, l]) => `<button class="chip ${v === '' ? 'on' : ''}" data-eq="${v}">${l}</button>`).join('')}</div><div id="mxList" style="margin-top:8px"></div><button id="mxAll" style="margin-top:8px">Voir les ${Object.keys(MX).length} exercices</button></div>
   <h2>Historique</h2>
   <div class="card">${lg.length ? lg.slice(0, 12).map(x => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span data-mlog="${esc(x.date)}" style="flex:1;cursor:pointer">${(MSESS.find(s => s.id === x.id) || {}).ico || ''} ${esc(x.name)}<br><small class="stats">${new Date(x.date).toLocaleDateString('fr-CA', { weekday: 'short', day: 'numeric', month: 'short' })} · ${fmtTime(x.sec)}${x.vol ? ' · ' + Math.round(x.vol) + ' kg soulevés' : ''}${x.rpe ? ' · effort ' + x.rpe + '/10' : ''}${x.det ? ' · <span style="color:var(--blue)">détails ›</span>' : ''}</small></span><button data-mdel="${esc(x.date)}" aria-label="Retirer" style="background:none;color:var(--mut);min-width:40px">✕</button></div>`).join('') : '<div class="stats">Aucune séance encore. Les charges que tu notes servent à te proposer la prochaine.</div>'}
     ${Object.keys(musLoads()).length ? `<h4 style="margin:14px 0 6px;color:var(--mut);font-size:13px;text-transform:uppercase">Tes charges</h4>${Object.entries(musLoads()).map(([id, L]) => MX[id] ? `<div class="stats" data-mx="${id}" style="cursor:pointer;padding:3px 0">${esc(MX[id].nm)} : ${L.kg} kg × ${(L.reps || []).join(', ')}${(musHist()[id] || []).length > 1 ? ' · <span style="color:var(--blue)">progression ›</span>' : ''}</div>` : '').join('')}` : ''}
@@ -3865,7 +3865,9 @@ function renderMus() {
   el.querySelectorAll('[data-mstart]').forEach(b => b.onclick = () => musStart(b.dataset.mstart, null, b.dataset.light === '1'));
   el.querySelectorAll('[data-mview]').forEach(b => b.onclick = () => musView(b.dataset.mview));
   let all = false;
-  const fill = () => { const q = ($('mxFind').value || '').toLowerCase(); $('mxAll').classList.toggle('hide', all || !!q); $('mxList').innerHTML = Object.entries(MX).filter(([, e]) => q ? true : all).filter(([, e]) => !q || (e.nm + ' ' + e.mus + ' ' + e.eq).toLowerCase().includes(q)).map(([id, e]) => `<div data-mx="${id}" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer"><b>${esc(e.nm)}</b><div class="stats">${esc(e.mus)} · ${esc(e.eq)}</div></div>`).join(''); $('mxList').querySelectorAll('[data-mx]').forEach(d => d.onclick = () => musExSheet(d.dataset.mx)); };
+  let eqF = '';
+  el.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { eqF = b.dataset.eq; el.querySelectorAll('[data-eq]').forEach(x => x.classList.toggle('on', x === b)); fill(); });
+  const fill = () => { const q = ($('mxFind').value || '').toLowerCase(); $('mxAll').classList.toggle('hide', all || !!q || !!eqF); $('mxList').innerHTML = Object.entries(MX).filter(([, e]) => q || eqF ? true : all).filter(([, e]) => !eqF || e.eq.toLowerCase().includes(eqF)).filter(([, e]) => !q || (e.nm + ' ' + e.mus + ' ' + e.eq).toLowerCase().includes(q)).map(([id, e]) => `<div data-mx="${id}" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer"><b>${esc(e.nm)}</b><div class="stats">${esc(e.mus)} · ${esc(e.eq)}</div></div>`).join(''); $('mxList').querySelectorAll('[data-mx]').forEach(d => d.onclick = () => musExSheet(d.dataset.mx)); };
   $('mDB').onchange = e => { store.set('musDB', e.target.value.trim()); const D = musDB(); toast(D.length ? 'Haltères : ' + D.map(x => String(x).replace('.', ',')).join(', ') + ' kg' : 'Charges libres'); };
   el.querySelectorAll('[data-mdel]').forEach(b => b.onclick = () => { const l = musLog(), k = l.findIndex(x => x.date === b.dataset.mdel); if (k < 0 || !confirm('Retirer « ' + l[k].name + ' » de l\'historique ?')) return; l.splice(k, 1); store.set('muscu', l); renderMus(); safe(renderProgram); });
   el.querySelectorAll('[data-mlog]').forEach(b => b.onclick = () => { const x = musLog().find(y => y.date === b.dataset.mlog); if (!x || !x.det) return; const g = []; for (const [ex, kg, r, t] of x.det) { let G = g.find(y => y.ex === ex); if (!G) g.push(G = { ex, s: [] }); G.s.push(t ? r + ' s' : (kg ? String(kg).replace('.', ',') + ' kg × ' : '') + r); }
@@ -4288,8 +4290,11 @@ rebuildProgram(); applyUnits();
 if (!gstore.get('welcomed', false)) { $('welcomeSheet').classList.remove('hide'); }
 $('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news', NEWS_V); $('welcomeSheet').classList.add('hide'); };
 /* ---------- Nouveautés (une fois par version) ---------- */
-const NEWS_V = '2026-12-13c';
+const NEWS_V = '2026-12-13d';
 const NEWS = [
+  ['🗓', 'Ta semaine de muscu', 'Muscu › Ma semaine : choisis tes jours (ou « Proposer une semaine »). Le calendrier suit, avec des conseils (pas de grosses jambes la veille de la sortie longue) et les séries prévues par muscle pour la masse. Nouvelle séance Haut du corps B.'],
+  ['🏋️', 'Muscu plus efficace', 'Supersets et « Volume + » dans le détail d\'une séance, durée estimée, séries d\'approche calculées, ↔ Remplacer un exercice par une variante, et tes haltères (Mon matériel) pour les charges proposées.'],
+  ['📈', 'Suivi de la muscu', 'Séries par muscle de la semaine, progression de chaque exercice (touche une charge), détail de chaque séance passée. Lecteur en deux colonnes sur iPad à l\'horizontale.'],
   ['💪', 'Onglet Muscu', 'Séances guidées pour coureur de trail : jambes trail, jambes force, haut du corps, explosivité, gainage, chevilles et mobilité. Consignes de chaque exercice, chrono, repos avec bips et voix, charges notées et suggestion de la prochaine charge. Les séries et les répétitions suivent la phase de ton programme vers le Coureur des Bois. Les séances sont aussi dans le calendrier du Programme, avec un bouton Commencer.'],
   ['↔', 'Déplacer une séance', 'Programme › ↔ Déplacer : échange la séance avec un autre jour (jusqu\'à la fin de la semaine prochaine). « Pas aujourd\'hui » la repousse à demain en un toucher, et une séance manquée peut être replacée sur un jour libre. ↩ la remet à son jour.'],
   ['⏯', 'Reprise d\'une course', 'Si la page se recharge pendant une course, elle t\'est proposée au retour. Elle reprend en pause : le tapis repart seulement quand tu touches « Reprendre ». Une séance en 3D peut aussi être reprise.'],
@@ -4333,7 +4338,7 @@ $('btnTipAgain').onclick = () => { gstore.set('arenaTip', false); toast('L\'aide
 function newsBanner() {
   const b = $('newsBan'); if (!b) return;
   if (gstore.get('news', '') === NEWS_V || !gstore.get('welcomed', false)) { b.classList.add('hide'); return; }
-  b.classList.remove('hide'); b.innerHTML = `<div style="flex:1">✨ <b>Nouveautés</b> : déplacer une séance, reprise de course, duels, meilleurs temps, caméra…</div><button id="newsGo" class="primary">Voir</button><button id="newsX" aria-label="Fermer">✕</button>`;
+  b.classList.remove('hide'); b.innerHTML = `<div style="flex:1">✨ <b>Nouveautés</b> : ta semaine de muscu, supersets, progression par exercice, tes haltères…</div><button id="newsGo" class="primary">Voir</button><button id="newsX" aria-label="Fermer">✕</button>`;
   $('newsGo').onclick = () => { showNews(); }; $('newsX').onclick = () => { gstore.set('news', NEWS_V); newsBanner(); };
 }
 safe(newsBanner);
