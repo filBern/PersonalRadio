@@ -1922,7 +1922,7 @@ class BleTransport {
     log('Appareil : ' + (dev.name || '(sans nom)'));
     const srv = await dev.gatt.connect();
     let svc;
-    try { svc = await srv.getPrimaryService(SVC); } catch (e) { throw new Error("Ce n'est pas un tapis iFit (service FitPro absent). Choisis l'appareil qui commence souvent par « I_TL »."); }
+    try { svc = await srv.getPrimaryService(SVC); } catch (e) { throw new Error("Ce n'est pas un tapis iFit (service FitPro absent). Choisis l'appareil qui commence souvent par « I_TL », ou essaie « Autre tapis Bluetooth »."); }
     this.onChunk = onChunk; await this.bind(svc);
   }
   async bind(svc) {
@@ -2100,7 +2100,7 @@ async function connect(demo) {
     try { await tx(2, 0x95, [], false, 'numéro de série'); } catch (e) { log('n° de série ignoré : ' + e.message); ctl.failed = false; }
     await poll();
     ctl.ready = true;
-    setStatus(ctl.t.label || (demo === 'audio' ? 'Câble audio' : demo ? 'Démo' : 'Connecté'), 'ok');
+    setStatus(ctl.t.label || (demo === 'audio' ? 'Câble audio' : demo === true ? 'Démo' : 'Connecté'), 'ok');
     safe(() => gstore.set('tmLast', demo === 'audio' ? 'audio' : demo === 'ble' ? 'ble' : demo === 'foot' ? 'foot' : demo ? gstore.get('tmLast', 'ifit') : 'ifit'));
     onConnected(demo === true);
     loop();
