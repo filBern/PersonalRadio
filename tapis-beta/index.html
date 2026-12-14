@@ -4017,7 +4017,10 @@ function musRender() {
     <div style="height:4px;background:#ffffff18;border-radius:3px;margin:10px 0 14px"><div style="height:4px;border-radius:3px;background:#4cc38a;width:${Math.round((MP.i + MP.set / p.sets) / n * 100)}%"></div></div>`;
   let body;
   if (MP.mode === 'rest') {
+    const ld = MP.done[MP.done.length - 1];
     body = `<div style="text-align:center;margin-top:20px"><div class="stats">Repos</div><div id="mBig" style="font-size:84px;font-weight:700;font-variant-numeric:tabular-nums">0:00</div>
+      <div style="height:6px;background:#ffffff14;border-radius:4px;margin:0 auto 14px;max-width:420px"><div id="mRestBar" style="height:6px;border-radius:4px;background:#4cc38a;width:100%"></div></div>
+      ${ld && !ld.timed ? `<div class="stats" style="margin-bottom:12px">Série notée : ${esc(MX[ld.ex].nm)} · ${ld.kg ? String(ld.kg).replace('.', ',') + ' kg × ' : ''}<b id="mLdR" style="color:var(--tx)">${ld.reps}</b> <button id="mLdM" style="min-height:36px;padding:4px 10px">−1</button> <button id="mLdP" style="min-height:36px;padding:4px 10px">+1</button></div>` : ''}
       <div class="row" style="gap:8px;justify-content:center"><button id="mMinus">−15 s</button><button id="mPlus">+15 s</button><button class="primary" id="mSkip">Je suis prêt</button></div>
       <div class="card" style="margin-top:22px;text-align:left"><div class="stats">Ensuite</div><b>${MP.restNext ? esc(MX[MP.restNext.id].nm) : esc(e.nm) + ' · série ' + (MP.set + 1) + '/' + p.sets}</b>
       ${MP.restNext ? `<div class="stats">${MP.restNext.sets} × ${MP.restNext.timed ? MP.restNext.secs + ' s' : MP.restNext.reps}${MX[MP.restNext.id].side ? ' par côté' : ''}</div>` : ''}</div></div>`;
@@ -4042,12 +4045,13 @@ function musRender() {
   }
   ov.innerHTML = top + body;
   $('mQuit').onclick = musQuit;
-  if (MP.mode === 'rest') { $('mMinus').onclick = () => { MP.until -= 15000; }; $('mPlus').onclick = () => { MP.until += 15000; }; $('mSkip').onclick = () => musEndRest(); }
+  if (MP.mode === 'rest') { $('mMinus').onclick = () => { MP.until -= 15000; }; $('mPlus').onclick = () => { MP.until += 15000; MP.restTot += 15000; }; $('mSkip').onclick = () => musEndRest();
+    if ($('mLdM')) { const ld = MP.done[MP.done.length - 1], up = d => { ld.reps = Math.max(0, ld.reps + d); $('mLdR').textContent = ld.reps; musSaveLive(); }; $('mLdM').onclick = () => up(-1); $('mLdP').onclick = () => up(1); } }
   else if (MP.mode === 'work') $('mStopW').onclick = () => musWorkDone();
   else {
     const kgIn = $('mKg'); if (kgIn) { kgIn.oninput = () => { MP.kg[p.id] = kgIn.value === '' ? null : +kgIn.value.replace(',', '.'); }; $('kgM').onclick = () => { kgIn.value = musKgStep(+kgIn.value.replace(',', '.') || 0, -1); kgIn.oninput(); }; $('kgP').onclick = () => { kgIn.value = musKgStep(+kgIn.value.replace(',', '.') || 0, 1); kgIn.oninput(); }; }
     const rIn = $('mReps'); if (rIn) { rIn.oninput = () => { MP.repsDraft = rIn.value; }; $('rM').onclick = () => { rIn.value = Math.max(0, (+rIn.value || 0) - 1); rIn.oninput(); }; $('rP').onclick = () => { rIn.value = (+rIn.value || 0) + 1; rIn.oninput(); }; }
-    $('mGo').onclick = () => { MBeep.unlock(); if (p.timed) musWorkStart(); else musSetDone(rIn ? +rIn.value || 0 : 0); };
+    $('mGo').onclick = () => { MBeep.unlock(); if (kgIn && kgIn.value !== '') MP.kg[p.id] = +kgIn.value.replace(',', '.') || 0; if (p.timed) musWorkStart(); else musSetDone(rIn ? +rIn.value || 0 : 0); }; // la charge proposée compte même si tu n'y touches pas
     $('mSkipEx').onclick = () => musNextEx();
     if ($('mSwap')) $('mSwap').onclick = () => musSwapSheet(p);
     if ($('mPrev')) $('mPrev').onclick = () => { MP.i--; MP.set = 0; MP.side = 0; MP.repsDraft = null; MP.mode = 'ex'; musRender(); };
@@ -4059,6 +4063,7 @@ function musTick() {
   const c = $('mClock'); if (c) c.textContent = fmtTime((now - MP.t0) / 1000);
   if (MP.mode === 'rest') {
     const left = Math.ceil((MP.until - now) / 1000); const b = $('mBig'); if (b) b.textContent = fmtTime(Math.max(0, left));
+    const rb = $('mRestBar'); if (rb && MP.restTot) rb.style.width = Math.max(0, Math.min(100, (MP.until - now) / MP.restTot * 100)).toFixed(1) + '%';
     if (left <= 3 && left > 0 && MP.beeped !== left) { MP.beeped = left; MBeep.b(660); }
     if (left === 10 && MP.said10 !== MP.until) { MP.said10 = MP.until; safe(() => Voice.say('10 secondes')); }
     if (left <= 0) { MBeep.b(990, 0.25); musEndRest(); }
@@ -4102,7 +4107,7 @@ function musAfterSet() {
 }
 function musRest(sec, nextP) {
   if (!sec) { MP.mode = 'ex'; musRender(); return; }
-  MP.mode = 'rest'; MP.until = Date.now() + sec * 1000; MP.restNext = nextP; MP.beeped = null; musRender();
+  MP.mode = 'rest'; MP.until = Date.now() + sec * 1000; MP.restTot = sec * 1000; MP.restNext = nextP; MP.beeped = null; musRender();
   safe(() => Voice.say(nextP ? 'Repos. Ensuite : ' + MX[nextP.id].nm : 'Repos ' + sec + ' secondes'));
 }
 function musEndRest() { if (!MP || MP.mode !== 'rest') return; MP.mode = 'ex'; MP.restNext = null; musRender(); const p = musCur(); safe(() => Voice.say(MX[p.id].nm + ', série ' + (MP.set + 1))); }
