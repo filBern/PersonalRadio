@@ -3829,6 +3829,7 @@ function renderMus() {
     <div class="row"><button class="primary" data-mstart="${nx.id}" data-light="${fromPlan && fromPlan.light ? 1 : 0}">Commencer</button></div>
     <div class="stats" style="margin-top:10px">Cette semaine : ${thisWk.length} séance${thisWk.length > 1 ? 's' : ''} de renforcement${thisWk.length ? ' (' + thisWk.map(x => (MSESS.find(s => s.id === x.id) || {}).ico || '').join(' ') + ')' : ''}.</div>
   </div>
+  ${safe2(musWeekHTML)}
   ${safe2(musVolumeHTML)}
   <h2>Toutes les séances</h2>
   <div class="card">${MSESS.map(s => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)">
@@ -3847,9 +3848,47 @@ function renderMus() {
   el.querySelectorAll('[data-mview]').forEach(b => b.onclick = () => musView(b.dataset.mview));
   let all = false;
   const fill = () => { const q = ($('mxFind').value || '').toLowerCase(); $('mxAll').classList.toggle('hide', all || !!q); $('mxList').innerHTML = Object.entries(MX).filter(([, e]) => q ? true : all).filter(([, e]) => !q || (e.nm + ' ' + e.mus + ' ' + e.eq).toLowerCase().includes(q)).map(([id, e]) => `<div data-mx="${id}" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer"><b>${esc(e.nm)}</b><div class="stats">${esc(e.mus)} · ${esc(e.eq)}</div></div>`).join(''); $('mxList').querySelectorAll('[data-mx]').forEach(d => d.onclick = () => musExSheet(d.dataset.mx)); };
+  el.querySelectorAll('[data-mwd]').forEach(sel => sel.onchange = () => { const W = store.get('musWeek', {}) || {}; W[sel.dataset.mwd] = sel.value; store.set('musWeek', W); renderMus(); safe(renderProgram); });
+  if ($('mwPreset')) $('mwPreset').onclick = () => { if (musWeek() && !confirm('Remplacer ta semaine actuelle par la semaine proposée ?')) return; store.set('musWeek', musWeekPreset()); renderMus(); safe(renderProgram); toast('Semaine proposée : 3 grosses séances, loin de la sortie longue. Ajuste à ton goût.'); };
+  if ($('mwClear')) $('mwClear').onclick = () => { store.set('musWeek', null); renderMus(); safe(renderProgram); };
   el.querySelectorAll('.card > [data-mx]').forEach(d => d.onclick = () => musExSheet(d.dataset.mx));
   $('mxFind').oninput = fill; $('mxAll').onclick = () => { all = true; fill(); }; fill();
   if (live) { $('musResume').onclick = () => musStart(live.sid, live); $('musDrop').onclick = () => { store.set('musLive', null); renderMus(); }; }
+}
+const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+// conseils : pas de grosses jambes la veille d'une sortie longue, pas deux jours de jambes de suite, 48 h entre deux séances du même genre
+function musWeekWarnings(W) {
+  const out = [], wk = todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS ? todayWK.w : null;
+  for (let k = 0; k < 7; k++) {
+    const id = W[k], nx = W[(k + 1) % 7]; if (!id) continue;
+    if (wk) { const tomorrow = k < 6 ? PLAN.session(wk, k + 1) : PLAN.session(Math.min(PLAN.WEEKS, wk + 1), 0); if ((id === 'jtrail' || id === 'jforce') && tomorrow && (tomorrow.type === 'longue' || tomorrow.type === 'course')) out.push(`${JOURS[k]} : grosse séance de jambes la veille de « ${tomorrow.title} ». Mets-la plutôt 2 jours avant, ou fais le haut du corps.`);
+      const today = PLAN.session(wk, k); if ((id === 'jtrail' || id === 'jforce') && today && (today.type === 'longue' || today.type === 'course')) out.push(`${JOURS[k]} : jambes le même jour que « ${today.title} ». Garde ce jour-là pour courir.`);
+      if ((id === 'jtrail' || id === 'jforce') && today && (today.type === 'interval' || today.type === 'dplus')) out.push(`${JOURS[k]} : jambes le même jour que « ${today.title} ». OK si la course passe en premier (le matin) et la muscu après.`); }
+    if (MLEGS.includes(id) && id !== 'plyo' && nx && (nx === 'jtrail' || nx === 'jforce')) out.push(`${JOURS[k]} et ${JOURS[(k + 1) % 7].toLowerCase()} : deux séances de jambes de suite. Laisse au moins un jour entre les deux.`);
+  }
+  const n = Object.values(W).filter(id => ['jtrail', 'jforce', 'haut'].includes(id)).length;
+  if (n > 4) out.push('Plus de 4 grosses séances par semaine en préparant un trail : attention à la récupération.');
+  return out;
+}
+function musWeekHTML() {
+  const W = store.get('musWeek', {}) || {}, on = !!musWeek(), opts = [['', '—'], ...MSESS.map(x => [x.id, x.ico + ' ' + x.nm])];
+  const warn = on ? safe2(() => musWeekWarnings(W)) || [] : [];
+  return `<h2>Ma semaine de muscu</h2><div class="card">
+    <p class="stats" style="margin:0 0 8px">${on ? 'Tes séances apparaissent ces jours-là dans le calendrier du Programme (à la place des séances de muscu prévues).' : 'Choisis tes jours de renforcement. Tant que rien n\'est choisi, l\'app suit les séances de muscu du programme.'}</p>
+    ${JOURS.map((j, k) => `<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="width:84px">${j}</span><select data-mwd="${k}" style="flex:1">${opts.map(([v, l]) => `<option value="${v}" ${(W[k] || '') === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`).join('')}
+    ${warn.length ? `<div style="margin-top:8px">${warn.map(x => `<div class="stats" style="color:#e8c547;margin:3px 0">⚠️ ${esc(x)}</div>`).join('')}</div>` : on ? '<div class="stats" style="margin-top:8px;color:#3ddc84">✓ Ta semaine se tient bien avec tes courses.</div>' : ''}
+    <div class="row" style="margin-top:8px;gap:8px"><button id="mwPreset">Proposer une semaine</button>${on ? '<button id="mwClear">Suivre le programme</button>' : ''}</div></div>`;
+}
+// semaine proposée : 3 grosses séances qui évitent la veille de la sortie longue
+function musWeekPreset() {
+  const wk = todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS ? todayWK.w : 1, types = [...Array(7)].map((_, k) => (PLAN.session(wk, k) || {}).type);
+  const lng = Math.max(0, types.indexOf('longue')), W = {}, gap = (a, b) => Math.min(Math.abs(a - b), 7 - Math.abs(a - b));
+  const free = [...Array(7).keys()].filter(k => k !== lng && k !== (lng + 6) % 7), legs = [];
+  for (let o = 2; o <= 6 && legs.length < 2; o++) { const k = (lng + o) % 7; if (free.includes(k) && legs.every(j => gap(j, k) >= 2)) legs.push(k); }
+  if (legs[0] != null) W[legs[0]] = 'jtrail'; if (legs[1] != null) W[legs[1]] = 'jforce';
+  const rest = free.filter(k => !legs.includes(k)).sort((a, b) => Math.min(...legs.map(j => gap(j, b))) - Math.min(...legs.map(j => gap(j, a))) || ((a - lng + 7) % 7) - ((b - lng + 7) % 7));
+  if (rest[0] != null) W[rest[0]] = 'haut';
+  return W;
 }
 function musVolumeHTML() {
   const m0 = mondayOf(new Date()); m0.setHours(0, 0, 0, 0);
@@ -4034,9 +4073,19 @@ function musFinish(partial) {
 
 /* ---------- Dans le calendrier du programme ---------- */
 // séances de renforcement associées à un jour du plan : [id, rôle] ; rôle 'main' | 'fin' (finisseur facultatif) | 'opt' (facultatif) | 'pre' (avant la course)
+// ta semaine de muscu choisie (Muscu › Ma semaine) : jour (0 = lundi) → séance ; vide = on suit le programme
+const musWeek = () => { const W = store.get('musWeek', null); return W && Object.values(W).some(Boolean) ? W : null; };
+const MFIN = { jtrail: 'cheville', jforce: 'core', haut: 'core' };
+const MLEGS = ['jtrail', 'jforce', 'plyo'];
 function musForDay(s, w, date) {
   const key = date.toISOString().slice(0, 10), ph = musPhase(new Date(key + 'T12:00')), t = (s.title || '') + ' ' + (s.detail || ''), dl = /légère|allégée/i.test(t) || (PLAN.weekInfo && (PLAN.weekInfo(w) || {}).deload);
-  const out = [];
+  const out = [], MW = musWeek();
+  if (MW) {
+    const id = MW[(date.getUTCDay() + 6) % 7];
+    if (id && MSESS.some(x => x.id === id)) { out.push([id, 'main']); if (MFIN[id] && ph !== 'taper') out.push([MFIN[id], 'fin']); }
+    else if ((s.type === 'interval' || s.type === 'dplus') && !dl && (ph === 'force' || ph === 'puiss')) out.push(['plyo', 'pre']);
+    return { list: out, light: !!dl || ph === 'taper', key };
+  }
   if (s.type === 'muscu') {
     if (/très légère|Mobilité|activation/i.test(t)) out.push(['mobi', 'main'], ['cheville', 'fin']);
     else if (/Muscu B|Haut du corps/i.test(t)) out.push(['haut', 'main'], ['core', 'fin']);
