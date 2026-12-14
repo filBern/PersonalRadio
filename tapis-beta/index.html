@@ -3738,6 +3738,12 @@ function musSetsByGroup(since) {
 }
 // historique par exercice : [{ d, kg, reps:[...], e1 }]
 const musHist = () => store.get('muscuHist', {});
+// exercices de remplacement : mêmes muscles principaux, même genre (répétitions ou temps)
+function musAlts(id) {
+  const g = MXG[id] || {}, prim = Object.keys(g).filter(k => g[k] >= 1), e = MX[id];
+  return Object.keys(MX).filter(k => k !== id && MX[k].t === e.t && Object.keys(MXG[k] || {}).some(m => prim.includes(m) && MXG[k][m] >= 1))
+    .sort((a, b) => Object.keys(MXG[b]).filter(m => prim.includes(m)).length - Object.keys(MXG[a]).filter(m => prim.includes(m)).length);
+}
 
 /* ---------- Séances ----------
    k (genre de prescription) : 'force' charge principale, 'acc' accessoire, 'plyo' explosivité, 'tps' gainage/mobilité minuté */
@@ -3908,7 +3914,7 @@ function exHTML(id) {
     ${e.easy || e.hard ? `<div class="stats" style="margin-top:8px">${e.easy ? 'Plus facile : ' + esc(e.easy) : ''}${e.easy && e.hard ? '<br>' : ''}${e.hard ? 'Plus difficile : ' + esc(e.hard) : ''}</div>` : ''}`;
 }
 function musSheet(html) {
-  let sh = $('musSheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'musSheet'; sh.className = 'sheet'; document.body.appendChild(sh); }
+  let sh = $('musSheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'musSheet'; sh.className = 'sheet'; sh.style.zIndex = 50; document.body.appendChild(sh); }
   sh.innerHTML = `<div class="sheetBox">${html}<div class="row" style="margin-top:14px"><button id="musSheetX">Fermer</button></div></div>`; sh.classList.remove('hide');
   $('musSheetX').onclick = () => sh.classList.add('hide'); return sh;
 }
@@ -3924,7 +3930,7 @@ function musExSheet(id) { musSheet(`<h3>${esc(MX[id].nm)}</h3>${exHTML(id)}${saf
 function musView(sid) {
   const s = MSESS.find(x => x.id === sid), ph = musPhase();
   const sh = musSheet(`<h3>${s.ico} ${esc(s.nm)}</h3><p class="stats">${esc(s.why)}</p><div class="stats">Phase ${MPH[ph].nm}</div>
-    ${s.items.map(it => { const p = musPresc(it, ph), sg = !p.timed && musSuggest(it[0], p); return `<div data-mx="${it[0]}" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer"><b>${esc(MX[it[0]].nm)}</b><div class="stats">${p.sets} × ${p.timed ? p.secs + ' s' : p.reps}${MX[it[0]].side ? ' par côté' : ''}${p.rest ? ' · repos ' + p.rest + ' s' : ''}${sg ? ' · ' + sg.kg + ' kg' : ''}${p.note ? ' · ' + esc(p.note) : ''}</div></div>`; }).join('')}
+    ${s.items.map(it => { const p = musPresc(it, ph), to = (store.get('musSwap', {}) || {})[it[0]]; if (to && MX[to]) { it = [to, ...it.slice(1)]; p.id = to; } const sg = !p.timed && musSuggest(it[0], p); return `<div data-mx="${it[0]}" style="padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer"><b>${esc(MX[it[0]].nm)}</b><div class="stats">${p.sets} × ${p.timed ? p.secs + ' s' : p.reps}${MX[it[0]].side ? ' par côté' : ''}${p.rest ? ' · repos ' + p.rest + ' s' : ''}${sg ? ' · ' + sg.kg + ' kg' : ''}${p.note ? ' · ' + esc(p.note) : ''}</div></div>`; }).join('')}
     <div class="row" style="margin-top:12px"><button class="primary" id="musGo">Commencer cette séance</button></div>`);
   sh.querySelectorAll('[data-mx]').forEach(d => d.onclick = () => musExSheet(d.dataset.mx));
   $('musGo').onclick = () => { sh.classList.add('hide'); musStart(sid); };
@@ -3935,7 +3941,9 @@ let MP = null; // état de la séance en cours
 function musStart(sid, resume, light) {
   MBeep.unlock(); safe(() => Voice.unlock());
   const s = MSESS.find(x => x.id === sid), ph = resume ? resume.ph : musPhase();
-  const plan = s.items.map(it => musPresc(it, ph)).filter(p => !(ph === 'taper' && p.k.startsWith('plyo') && daysToRace() <= 7));
+  const SW = store.get('musSwap', {});
+  const plan = s.items.map(it => { const p = musPresc(it, ph), to = SW[it[0]]; if (to && MX[to]) { p.orig = p.id; p.id = to; } return p; }).filter(p => !(ph === 'taper' && p.k.startsWith('plyo') && daysToRace() <= 7));
+  if (resume && resume.ids && resume.ids.length === plan.length) plan.forEach((p, k) => { const to = resume.ids[k]; if (MX[to] && to !== p.id) { p.orig = p.orig || p.id; p.id = to; } });
   const lt = resume ? resume.light : light; if (lt) plan.forEach(p => { if (p.sets > 1) p.sets--; });
   MP = resume ? { ...resume, plan, s, mode: 'ex', t0: Date.now() - resume.el * 1000 } : { sid, s, ph, plan, light: !!light, i: 0, set: 0, side: 0, done: [], t0: Date.now(), el: 0, kg: {}, mode: 'ex' };
   let ov = $('musOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'musOv'; document.body.appendChild(ov); }
@@ -3946,7 +3954,7 @@ function musStart(sid, resume, light) {
   safe(() => Voice.say(s.nm + '. ' + plan.length + ' exercices. On commence par ' + MX[plan[MP.i].id].nm + '.'));
 }
 const daysToRace = () => Math.round((new Date('2027-05-23T12:00') - new Date()) / 864e5);
-function musSaveLive() { if (!MP) return; const { tick, s, plan, ...rest } = MP; store.set('musLive', { ...rest, el: Math.round((Date.now() - MP.t0) / 1000) }); }
+function musSaveLive() { if (!MP) return; const { tick, s, plan, ...rest } = MP; store.set('musLive', { ...rest, ids: MP.plan.map(p => p.id), el: Math.round((Date.now() - MP.t0) / 1000) }); }
 function musCur() { return MP.plan[MP.i]; }
 function musRender() {
   const ov = $('musOv'), p = musCur(), e = MX[p.id], n = MP.plan.length, sg = !p.timed && musSuggest(p.id, p);
@@ -3975,7 +3983,7 @@ function musRender() {
       ${!p.timed && e.eq !== 'Aucun' && !/Élastique|Mur|Serviette|Marche ou/.test(e.eq) ? `<div style="display:flex;align-items:center;gap:8px;margin-top:12px"><label style="min-width:90px">Charge (kg)</label><button id="kgM">−</button><input id="mKg" inputmode="decimal" value="${kg}" placeholder="ex. 16" style="width:90px;text-align:center;font-size:18px"><button id="kgP">+</button></div><div class="stats">Par haltère. Laisse vide si au poids du corps.</div>` : ''}
       ${!p.timed ? `<div style="display:flex;align-items:center;gap:8px;margin-top:10px"><label style="min-width:90px">Faites</label><button id="rM">−</button><input id="mReps" inputmode="numeric" value="${MP.repsDraft != null ? MP.repsDraft : (parseInt(String(p.reps).split('–').pop()) || '')}" style="width:90px;text-align:center;font-size:18px"><button id="rP">+</button></div>` : ''}
       <div class="row" style="margin-top:14px"><button class="primary" id="mGo" style="font-size:18px;padding:14px">${p.timed ? '▶ Départ (' + p.secs + ' s)' : '✓ Série faite'}</button></div>
-      <div class="row" style="margin-top:8px;gap:8px"><button id="mSkipEx">Passer l'exercice</button>${MP.i > 0 ? '<button id="mPrev">◀ Précédent</button>' : ''}</div>
+      <div class="row" style="margin-top:8px;gap:8px"><button id="mSkipEx">Passer l'exercice</button>${musAlts(p.orig || p.id).length ? '<button id="mSwap">↔ Remplacer</button>' : ''}${MP.i > 0 ? '<button id="mPrev">◀ Précédent</button>' : ''}</div>
       <div class="card" style="margin-top:14px"><details ${MP.set === 0 ? 'open' : ''}><summary style="cursor:pointer;font-weight:650">Comment faire</summary>${exHTML(p.id)}</details></div>
       ${nextP ? `<div class="stats" style="margin-top:8px">Exercice suivant : ${esc(MX[nextP.id].nm)}</div>` : ''}`;
   }
@@ -3988,6 +3996,7 @@ function musRender() {
     const rIn = $('mReps'); if (rIn) { rIn.oninput = () => { MP.repsDraft = rIn.value; }; $('rM').onclick = () => { rIn.value = Math.max(0, (+rIn.value || 0) - 1); rIn.oninput(); }; $('rP').onclick = () => { rIn.value = (+rIn.value || 0) + 1; rIn.oninput(); }; }
     $('mGo').onclick = () => { MBeep.unlock(); if (p.timed) musWorkStart(); else musSetDone(rIn ? +rIn.value || 0 : 0); };
     $('mSkipEx').onclick = () => musNextEx();
+    if ($('mSwap')) $('mSwap').onclick = () => musSwapSheet(p);
     if ($('mPrev')) $('mPrev').onclick = () => { MP.i--; MP.set = 0; MP.side = 0; MP.repsDraft = null; MP.mode = 'ex'; musRender(); };
   }
   musTick();
@@ -4008,6 +4017,17 @@ function musTick() {
     if (left === Math.floor(musCur().secs / 2) && musCur().secs >= 30 && MP.saidHalf !== MP.until) { MP.saidHalf = MP.until; safe(() => Voice.say('À la moitié')); }
     if (left <= 0) { MBeep.b(990, 0.3); musWorkDone(); }
   }
+}
+function musSwapSheet(p) {
+  const o = p.orig || p.id, alts = musAlts(o), sh = musSheet(`<h3>Remplacer « ${esc(MX[p.id].nm)} »</h3><p class="stats">Pas le bon matériel, une douleur, ou envie de changer ? Même muscles, même nombre de séries.</p>
+    ${p.orig ? `<div data-sw="${o}" style="padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer"><b>↩ ${esc(MX[o].nm)}</b> <span class="stats">(l'original)</span></div>` : ''}
+    ${alts.filter(k => k !== p.id).map(k => `<div data-sw="${k}" style="padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer"><b>${esc(MX[k].nm)}</b><div class="stats">${esc(MX[k].mus)} · ${esc(MX[k].eq)}</div></div>`).join('')}
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="swKeep" style="width:auto" checked> Garder ce choix pour les prochaines séances</label>`);
+  sh.querySelectorAll('[data-sw]').forEach(d => d.onclick = () => {
+    const to = d.dataset.sw; p.id = to; if (to === o) delete p.orig; else p.orig = o;
+    const SW = store.get('musSwap', {}); if ($('swKeep').checked) { if (to === o) delete SW[o]; else SW[o] = to; store.set('musSwap', SW); }
+    sh.classList.add('hide'); MP.repsDraft = null; musRender(); musSaveLive(); toast('Exercice remplacé : ' + MX[to].nm);
+  });
 }
 function musWorkStart() { MP.mode = 'work'; MP.pre = true; MP.preUntil = Date.now() + 3000; MP.beeped = null; musRender(); }
 function musWorkDone() {
