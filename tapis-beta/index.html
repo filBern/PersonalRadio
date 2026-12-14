@@ -3946,6 +3946,9 @@ function musStart(sid, resume, light) {
   if (resume && resume.ids && resume.ids.length === plan.length) plan.forEach((p, k) => { const to = resume.ids[k]; if (MX[to] && to !== p.id) { p.orig = p.orig || p.id; p.id = to; } });
   const lt = resume ? resume.light : light; if (lt) plan.forEach(p => { if (p.sets > 1) p.sets--; });
   MP = resume ? { ...resume, plan, s, mode: 'ex', t0: Date.now() - resume.el * 1000 } : { sid, s, ph, plan, light: !!light, i: 0, set: 0, side: 0, done: [], t0: Date.now(), el: 0, kg: {}, mode: 'ex' };
+  if (!$('musCss')) { const st = document.createElement('style'); st.id = 'musCss'; st.textContent = `#musOv>*{max-width:1100px;margin-left:auto;margin-right:auto}#musOv button{min-height:48px}#musOv input{min-height:44px}
+    @media (min-width:900px) and (orientation:landscape){.mpGrid{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:start}.mpGrid .mpHow{margin-top:0!important}#musOv #mGo{font-size:22px!important;padding:20px!important}}
+    @media (min-width:700px){#musOv{font-size:17px}#musOv #mBig{font-size:120px!important}}`; document.head.appendChild(st); }
   let ov = $('musOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'musOv'; document.body.appendChild(ov); }
   ov.style.cssText = 'position:fixed;inset:0;z-index:40;background:var(--bg,#0e1114);overflow:auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 20px)';
   ov.classList.remove('hide'); safe(() => wake(true));
@@ -3976,16 +3979,17 @@ function musRender() {
       <div class="row" style="justify-content:center;gap:8px"><button id="mStopW">Terminer la série</button></div>
       <div class="card" style="text-align:left;margin-top:16px"><ol style="margin:0 0 8px 18px;padding:0">${e.how.map(s => `<li style="margin:3px 0">${esc(s)}</li>`).join('')}</ol>${e.cues.map(c => `<div>✅ ${esc(c)}</div>`).join('')}</div></div>`;
   } else {
-    body = `<div style="font-size:24px;font-weight:700">${esc(e.nm)}</div>
+    body = `<div class="mpGrid"><div><div style="font-size:24px;font-weight:700">${esc(e.nm)}</div>
       <div style="font-size:18px;margin-top:4px">Série <b>${MP.set + 1}/${p.sets}</b> · ${p.timed ? p.secs + ' s' : p.reps + ' répétitions'}${sideTxt}${p.rest ? ` · repos ${p.rest} s` : ''}</div>
       ${p.note ? `<div class="stats" style="margin-top:2px">${esc(p.note)}</div>` : ''}
+      ${p.k === 'force' && MP.set === 0 && (+kg || 0) >= 6 ? (() => { const r = v => Math.max(1, Math.round(v * 2) / 2); return `<div class="stats" style="margin-top:6px;background:#ffffff0a;border-radius:8px;padding:6px 8px">🔥 Séries d'approche (non comptées) : ${r(kg * 0.5)} kg × 8, puis ${r(kg * 0.75)} kg × 4${MP.ph === 'force' || MP.ph === 'puiss' ? `, puis ${r(kg * 0.9)} kg × 1` : ''}. Repos court entre les deux.</div>`; })() : ''}
       ${sg ? `<div class="stats" style="margin-top:6px">Dernière fois : ${sg.last.kg} kg × ${sg.last.reps.join(', ')}${sg.up ? ' → tu as tout réussi, essaie ' + sg.kg + ' kg' : ''}</div>` : ''}
       ${!p.timed && e.eq !== 'Aucun' && !/Élastique|Mur|Serviette|Marche ou/.test(e.eq) ? `<div style="display:flex;align-items:center;gap:8px;margin-top:12px"><label style="min-width:90px">Charge (kg)</label><button id="kgM">−</button><input id="mKg" inputmode="decimal" value="${kg}" placeholder="ex. 16" style="width:90px;text-align:center;font-size:18px"><button id="kgP">+</button></div><div class="stats">Par haltère. Laisse vide si au poids du corps.</div>` : ''}
       ${!p.timed ? `<div style="display:flex;align-items:center;gap:8px;margin-top:10px"><label style="min-width:90px">Faites</label><button id="rM">−</button><input id="mReps" inputmode="numeric" value="${MP.repsDraft != null ? MP.repsDraft : (parseInt(String(p.reps).split('–').pop()) || '')}" style="width:90px;text-align:center;font-size:18px"><button id="rP">+</button></div>` : ''}
       <div class="row" style="margin-top:14px"><button class="primary" id="mGo" style="font-size:18px;padding:14px">${p.timed ? '▶ Départ (' + p.secs + ' s)' : '✓ Série faite'}</button></div>
       <div class="row" style="margin-top:8px;gap:8px"><button id="mSkipEx">Passer l'exercice</button>${musAlts(p.orig || p.id).length ? '<button id="mSwap">↔ Remplacer</button>' : ''}${MP.i > 0 ? '<button id="mPrev">◀ Précédent</button>' : ''}</div>
-      <div class="card" style="margin-top:14px"><details ${MP.set === 0 ? 'open' : ''}><summary style="cursor:pointer;font-weight:650">Comment faire</summary>${exHTML(p.id)}</details></div>
-      ${nextP ? `<div class="stats" style="margin-top:8px">Exercice suivant : ${esc(MX[nextP.id].nm)}</div>` : ''}`;
+      ${nextP ? `<div class="stats" style="margin-top:8px">Exercice suivant : ${esc(MX[nextP.id].nm)}</div>` : ''}</div>
+      <div><div class="card mpHow" style="margin-top:14px"><details ${MP.set === 0 || matchMedia('(min-width:900px) and (orientation:landscape)').matches ? 'open' : ''}><summary style="cursor:pointer;font-weight:650">Comment faire</summary>${exHTML(p.id)}</details></div></div></div>`;
   }
   ov.innerHTML = top + body;
   $('mQuit').onclick = musQuit;
