@@ -2211,7 +2211,7 @@ const bhex = a => Array.from(a).map(x => x.toString(16).padStart(2, '0')).join('
 const tmWait = ms => new Promise(r => setTimeout(r, ms));
 
 class RealTm extends DemoTransport {
-  constructor(dev) { super(); this.dev = dev; this.real = true; this.q = Promise.resolve(); this.ms = 0; this.mi = null; this.zeroT = 0; this.startAt = 0; }
+  constructor(dev) { super(); this.dev = dev; this.real = true; this.gen = 0; this.q = Promise.resolve(); this.ms = 0; this.mi = null; this.zeroT = 0; this.startAt = 0; }
   async open(onChunk, onGone) {
     await super.open(onChunk); clearInterval(this.timer); // pas de simulation : la vitesse vient du tapis
     this.prev = { s: 0, i: 0, m: 1 };
@@ -2246,12 +2246,18 @@ class RealTm extends DemoTransport {
     if (s === p.s && i === p.i && m === p.m) return;
     this.prev = { s, i, m };
     if (m !== p.m) {
-      if (m === 2) { this.startAt = Date.now(); this.zeroT = 0; log(this.name + ' : démarrage demandé (' + s + ' km/h, ' + i + ' %)'); return this.send(() => this.cStart(s, i)); }
-      if (m === 4 || (m === 3 && p.m === 2)) { log(this.name + ' : ' + (m === 4 ? 'arrêt' : 'pause') + ' demandé'); return this.send(() => m === 4 ? this.cStop() : this.cPause()); }
+      if (m === 2) { const g = ++this.gen; this.startAt = Date.now(); this.zeroT = 0; log(this.name + ' : démarrage demandé (' + s + ' km/h, ' + i + ' %)'); return this.send(() => this.ok(g) && this.cStart(s, i, g)); }
+      if (m === 4 || (m === 3 && p.m === 2)) {
+        // arrêt prioritaire : les démarrages et consignes encore en attente sont annulés
+        this.gen++; if (this.wantResp) { this.wantResp.res(null); this.wantResp = null; }
+        log(this.name + ' : ' + (m === 4 ? 'arrêt' : 'pause') + ' demandé'); return this.send(() => m === 4 ? this.cStop() : this.cPause());
+      }
       return;
     }
-    if (m === 2) return this.send(() => this.cSet(s, i, s !== p.s, i !== p.i));
+    if (m === 2) { const g = this.gen; return this.send(() => this.ok(g) && this.cSet(s, i, s !== p.s, i !== p.i, g)); }
   }
+  ok(g) { return g === this.gen && this.f[12] === 2; } // la commande est-elle encore voulue ?
+  async pause(ms, g) { for (let t = 0; t < ms && this.ok(g); t += 100) await tmWait(100); return this.ok(g); }
   cPause() { return this.cStop(); } // par défaut, une pause arrête la courroie (l'app la relance ensuite)
   // le tapis s'est arrêté de lui-même (bouton STOP, clé de sécurité) : l'app passe en pause
   stoppedByMachine(why) {
@@ -2310,8 +2316,8 @@ class FtmsTm extends RealTm {
   async again() { if (this.lost) { this.lost = false; await this.ctrl(); } }
   speedB(s) { const x = Math.round(s * 100); return [0x02, x & 255, (x >> 8) & 255]; }
   incB(i) { const x = Math.round(i * 10) & 0xffff; return [0x03, x & 255, (x >> 8) & 255]; }
-  async cStart(s, i) { if (this.ro) return toast('▶ Démarre la courroie sur la console : ' + fmt1(toDisp(s)) + ' ' + uS() + ' · ' + fmt1(i) + ' %', 6000); await this.again(); await this.ctrl(); await this.op([0x07], 'démarrer'); await this.op(this.speedB(s), 'vitesse'); if (this.limits.maxI > 0) await this.op(this.incB(i), 'inclinaison'); }
-  async cSet(s, i, ds, di) { if (this.ro) { if (Date.now() - (this.hintT || 0) > 2500) { this.hintT = Date.now(); toast('👉 Règle le tapis : ' + fmt1(toDisp(s)) + ' ' + uS() + ' · ' + fmt1(i) + ' %', 5000); } return; } await this.again(); if (ds) await this.op(this.speedB(s), 'vitesse'); if (di && this.limits.maxI > 0) await this.op(this.incB(i), 'inclinaison'); }
+  async cStart(s, i, g) { if (this.ro) return toast('▶ Démarre la courroie sur la console : ' + fmt1(toDisp(s)) + ' ' + uS() + ' · ' + fmt1(i) + ' %', 6000); await this.again(); await this.ctrl(); if (!this.ok(g)) return; await this.op([0x07], 'démarrer'); if (!this.ok(g)) return; await this.op(this.speedB(s), 'vitesse'); if (this.limits.maxI > 0 && this.ok(g)) await this.op(this.incB(i), 'inclinaison'); }
+  async cSet(s, i, ds, di) { if (this.ro) { if (Date.now() - (this.hintT || 0) > 2500) { this.hintT = Date.now(); toast('👉 Règle le tapis : ' + fmt1(toDisp(s)) + ' ' + uS() + ' · ' + fmt1(i) + ' %', 5000); } return; } await this.again(); if (ds) await this.op(this.speedB(s), 'vitesse'); if (di && this.limits.maxI > 0 && this.f[12] === 2) await this.op(this.incB(i), 'inclinaison'); }
   async cStop() { if (this.ro) return toast('Appuie sur STOP sur le tapis.', 6000); await this.again(); const ok = await this.op([0x08, 0x01], 'arrêt'); if (ok !== true) { await this.ctrl(); await this.op([0x08, 0x01], 'arrêt (2e essai)'); } }
   async cPause() { if (this.ro) return; await this.again(); const ok = await this.op([0x08, 0x02], 'pause'); if (ok !== true) await this.cStop(); }
 }
@@ -2328,7 +2334,7 @@ class WalkingPadTm extends RealTm {
   }
   tick() { if (this.w && !this.busy) this.send(() => this.gw(this.w, this.frame(0, 0), '')).catch(() => {}); }
   async cmd(c, v, what) { this.busy = true; try { await this.gw(this.w, this.frame(c, v), what); await tmWait(250); } finally { this.busy = false; } }
-  async cStart(s) { await this.cmd(2, 1, 'mode manuel'); await this.cmd(4, 1, 'démarrer'); await tmWait(3500); if (this.f[12] === 2) await this.cmd(1, Math.round(this.f[0] / 10), 'vitesse'); }
+  async cStart(s, i, g) { await this.cmd(2, 1, 'mode manuel'); if (!this.ok(g)) return; await this.cmd(4, 1, 'démarrer'); if (await this.pause(3500, g)) await this.cmd(1, Math.round(this.f[0] / 10), 'vitesse'); }
   async cSet(s, i, ds) { if (ds) await this.cmd(1, Math.round(s * 10), 'vitesse'); }
   async cStop() { await this.cmd(1, 0, 'arrêt (vitesse 0)'); }
 }
@@ -2386,13 +2392,13 @@ class DomyosTm extends RealTm {
     const sp = Math.round(s * 10), ic = Math.round(Math.max(0, i) * 10); a[4] = sp >> 8; a[5] = sp & 255; a[13] = ic >> 8; a[14] = ic & 255; this.ck(a);
     await this.gw(this.w, a.slice(0, 20), 'vitesse/inclinaison'); await this.gw(this.w, a.slice(20), '');
   }
-  async cStart(s, i) {
+  async cStart(s, i, g) {
     await this.target(s, i);
     const parts = [[0xf0, 0xcb, 0x02, 0x00, 0x08, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01, 0x00], [0x00, 0x01, 0xff, 0xff, 0xff, 0xff, 0xb6],
       [0xf0, 0xad, 0xff, 0xff, 0x00, 0x05, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0xff, 0xff, 0xff, 0x01, 0xff], [0xff, 0xff, 0x94],
       [0xf0, 0xcb, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01, 0x00, 0x14, 0x01, 0xff, 0xff], [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xbd]];
-    for (const p of parts) await this.gw(this.w, p, 'démarrer');
-    await this.target(s, i);
+    for (const p of parts) { if (!this.ok(g)) return; await this.gw(this.w, p, 'démarrer'); }
+    if (this.ok(g)) await this.target(s, i);
   }
   async cSet(s, i) { await this.target(s, i); }
   async cStop() { await this.gw(this.w, [0xf0, 0xc8, 0x00, 0xb8], 'arrêt'); }
@@ -2419,7 +2425,7 @@ class EchelonTm extends RealTm {
   tick() { this.pc = ((this.pc || 0) + 1) & 255; if (this.w && this.pc % 2) this.send(() => this.gw(this.w, this.ck([0xf0, 0xa0, 0x01, this.pc, 0]), '')).catch(() => {}); }
   speed(s) { const x = Math.round(s * 1000); return this.gw(this.w, this.ck([0xf0, 0xb2, 0x02, (x >> 8) & 255, x & 255, 0]), 'vitesse'); }
   incl(i) { return this.gw(this.w, this.ck([0xf0, 0xb1, 0x01, Math.round(Math.max(0, i)), 0]), 'inclinaison'); }
-  async cStart(s, i) { for (const a of [[0xf0, 0xb0, 0x01, 0x01, 0], [0xf0, 0xd0, 0x01, 0x00, 0], [0xf0, 0xd0, 0x01, 0x11, 0]]) await this.gw(this.w, this.ck(a), 'démarrer'); await tmWait(3000); if (this.f[12] === 2) { await this.speed(this.f[0] / 100); await this.incl(i); } }
+  async cStart(s, i, g) { for (const a of [[0xf0, 0xb0, 0x01, 0x01, 0], [0xf0, 0xd0, 0x01, 0x00, 0], [0xf0, 0xd0, 0x01, 0x11, 0]]) { if (!this.ok(g)) return; await this.gw(this.w, this.ck(a), 'démarrer'); } if (await this.pause(3000, g)) { await this.speed(this.f[0] / 100); await this.incl(FitPro.signedHundredths(this.f[1] || 0)); } }
   async cSet(s, i, ds, di) { if (ds) await this.speed(s); if (di) await this.incl(i); }
   async cStop() { await this.gw(this.w, this.ck([0xf0, 0xb0, 0x01, 0x00, 0]), 'arrêt'); }
 }
