@@ -1586,6 +1586,7 @@ function showEndSheet(w, res, prev) {
     ${res.demo ? '' : `<div class="endNote">Comment tu l'as trouvée ?<div class="sbtn" id="feelBtns">${FEEL.map((f, k) => `<button data-f="${k}">${f}</button>`).join('')}</div></div>`}
     ${res.demo ? '<div class="endNote">Mode démo : rien n\'est enregistré.</div>' : `<div class="endNote">🔥 Série : <b>${st.days}</b> jour${st.days > 1 ? 's' : ''} de suite · <b>${st.weeks}</b> semaine${st.weeks > 1 ? 's' : ''} active${st.weeks > 1 ? 's' : ''} d'affilée</div>`}
     <div class="row" style="margin-top:14px"><button id="endShare">📣 Partager</button><button id="endHist">Voir le journal</button><button class="primary" id="endClose">Fermer</button></div>`;
+  safe(() => { if (res.calib) { $('endBox').insertAdjacentHTML('beforeend', hrCalibHTML(res.calib)); const u = $('hrCalUndo'); if (u) u.onclick = e => { e.preventDefault(); hrCalibUndo(); u.parentNode.textContent = 'Allures remises comme avant.'; }; } });
   $('endSheet').classList.remove('hide');
   $('endShare').onclick = async () => { const t = `🏃 ${w.name} : ${fmt1(toDisp(res.km))} ${uD()} en ${fmtTime(res.sec)}, ${res.dplus} m de D+ sur mon tapis.${st.days >= 2 ? ' 🔥 ' + st.days + ' jours de suite !' : ''}`; try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(t); toast('Résumé copié : colle-le dans un message.'); } catch (e) { toast(t, 8000); } };
   $('endBox').querySelectorAll('#feelBtns button').forEach(b => b.onclick = () => {
@@ -2175,12 +2176,12 @@ function onConnected(demo) {
 /* ---------------- Déroulement ---------------- */
 const run = { w: null, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, wasRunning: false, adjS: 0, adjI: 0 };
 const curSeg = () => run.w && run.w.segs[run.idx];
-const segSpeed = s => hrApply(s.s + run.adjS, run.hrAdj || 0), segInc = s => s.i + run.adjI;
+const segSpeed = s => hrApply(s.s + run.adjS + (isRep(s) ? run.ivAdj || 0 : 0), run.hrAdj || 0), segInc = s => s.i + run.adjI;
 async function startWorkout(w) {
   run.hrAdj = 0; try { hrReset(); } catch (e) {}
   HR.sum = 0; HR.n = 0; HR.max = 0;
   if (!ctl.ready || run.w) return;
-  Object.assign(run, { w, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, adjS: 0, adjI: 0, cd: -1, kmSaid: 0, kmT: 0, waterSaid: 0, unfocus: false, halfSaid: false, fiveSaid: false, preI: -1, preS: -1 });
+  Object.assign(run, { w, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: false, adjS: 0, adjI: 0, cd: -1, kmSaid: 0, kmT: 0, waterSaid: 0, unfocus: false, halfSaid: false, fiveSaid: false, preI: -1, preS: -1, ivAdj: 0, ivPk: 0, ivEval: null });
   Voice.unlock(); partial = null; showPartial(); recStart();
   wake(true); render(); renderAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2201,6 +2202,7 @@ function endWorkout(ok) {
       res.date = new Date().toISOString();
       h.unshift({ date: res.date, id: w.id || null, name: w.name, sec: res.sec, km: res.km, dplus: res.dplus, hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('history', h.slice(0, 300));
       safe(() => recSave(res.date, run.total, run.dist * 1000, run.dplus));
+      safe(() => { res.calib = hrCalibrate(w, res.pts); if (res.calib && res.calib.items) { hrCalibApply(res.calib); const ch = res.calib.items.filter(x => Math.abs(x.f - 1) >= 0.005); if (ch.length && was3D) toast('❤ Allures ajustées selon ton pouls : ' + ch.map(x => HRZ[x.k].nm + ' ' + fmt1(toDisp(x.from)) + ' → ' + fmt1(toDisp(x.to))).join(', '), 8000); } });
       safe(afterActivity);
     }
     toast('Bravo ! « ' + w.name + ' » terminé : ' + fmt1(toDisp(run.dist)) + ' ' + uD() + ', D+ ' + Math.round(run.dplus) + ' m.', 7000);
@@ -2208,6 +2210,30 @@ function endWorkout(ok) {
     if (!was3D) { const t0 = Date.now(), iv = setInterval(() => { if (run.w || Date.now() - t0 > 30000) return clearInterval(iv); if (!(ctl.actual > 0)) { clearInterval(iv); showEndSheet(w, res, prev); } }, 400); }
   }
   render(); renderAll();
+}
+
+
+/* ---------- Intervalles guidés par le pouls ----------
+   Une répétition = segment rapide de 45 s à 7 min. On note le pouls maximal de la répétition
+   (jusqu'à 20 s après, le cœur réagit en retard). S'il reste nettement sous ton seuil, les répétitions
+   suivantes accélèrent de 0,3 km/h (au plus +1 km/h) ; s'il le dépasse nettement, elles ralentissent. */
+function isRep(s) { if (!s || s.d < 45 || s.d > 420) return false; const p = settings.p; return s.s >= Math.min(p.tempo, p.inter) * 0.95; }
+function ivTick() {
+  const cap = hrCfg().cap, b = hrNow(); if (!cap || !b || hrCfg().auto === false) return;
+  const s = curSeg();
+  if (isRep(s)) { if (run.ivSeg !== run.idx) { run.ivSeg = run.idx; run.ivPk = 0; } run.ivPk = Math.max(run.ivPk, b); return; }
+  if (run.ivSeg === run.idx - 1 && run.ivPk && !run.ivEval) run.ivEval = { until: run.total + 20, pk: run.ivPk, seg: run.ivSeg };
+  const E = run.ivEval; if (!E) return;
+  E.pk = Math.max(E.pk, b);
+  if (run.total < E.until) return;
+  run.ivEval = null; run.ivSeg = -9;
+  const more = run.w.segs.slice(run.idx).some(isRep); if (!more) return;
+  const r = E.pk / cap, old = run.ivAdj || 0;
+  if (r < 0.95 && old < 1) run.ivAdj = +(old + 0.3).toFixed(1);
+  else if (r > 1.05 && old > -1.5) run.ivAdj = +(old - 0.3).toFixed(1);
+  if (run.ivAdj !== old) { const up = run.ivAdj > old; log('intervalles : pouls max ' + E.pk + ' bpm (' + Math.round(r * 100) + ' % du seuil) → répétitions ' + (up ? '+' : '') + (run.ivAdj - old).toFixed(1) + ' km/h');
+    toast('❤ Pouls max ' + E.pk + ' bpm sur la répétition : les prochaines ' + (up ? 'accélèrent' : 'ralentissent') + ' de 0,3 km/h.', 6000);
+    safe(() => Voice.ok() && Voice.say(up ? 'Ton pouls est bas. Les prochaines répétitions seront un peu plus rapides.' : 'Ton pouls est haut. Les prochaines répétitions seront un peu plus lentes.', true)); }
 }
 
 /* ---------- Anticipation des efforts courts ----------
@@ -2250,6 +2276,7 @@ function tick() {
       }
       if (changed) { const n = curSeg(); queue.push(() => setTarget(segSpeed(n), segInc(n))); beep(); if (dt <= 2.5) safe(() => Voice.ok() && Voice.say((run.idx === run.w.segs.length - 1 ? 'Dernier segment. ' : '') + segSpeech(n), true)); }
       safe(() => preposition());
+      safe(() => ivTick());
       safe(() => workoutCues(dt));
       safe(() => { hrSimTick(dt); const ha = hrGovern(dt, 'run'); if (ha !== (run.hrAdj || 0)) { run.hrAdj = ha; const s = curSeg(); if (s) queue.push(() => setTarget(segSpeed(s), null)); } });
     } else if (run.wasRunning && !running && !run.paused && queue.length === 0) {
@@ -2273,7 +2300,7 @@ function resumeWorkout() {
   const r = pendingResume(); if (!r || run.w || race.active || !ctl.ready) return;
   clearResume();
   startWorkout(r.w);
-  Object.assign(run, { idx: r.idx, segT: r.segT, total: r.total, dist: r.dist, dplus: r.dplus, adjS: r.adjS || 0, adjI: r.adjI || 0, kmSaid: Math.floor(toDisp(r.dist)), kmT: r.total, halfSaid: true, preI: -1, preS: -1 });
+  Object.assign(run, { idx: r.idx, segT: r.segT, total: r.total, dist: r.dist, dplus: r.dplus, adjS: r.adjS || 0, adjI: r.adjI || 0, kmSaid: Math.floor(toDisp(r.dist)), kmT: r.total, halfSaid: true, preI: -1, preS: -1, ivAdj: r.ivAdj || 0, ivPk: 0, ivEval: null });
   render();
 }
 function render() {
@@ -3572,6 +3599,82 @@ function raceAdvice() {
 }
 function applyAdvice(f) { for (const k of ['facile', 'race', 'tempo', 'inter', 'sprint']) settings.p[k] = +(settings.p[k] * f).toFixed(2); saveSettings(); store.set('adaptAt', Date.now()); rebuildProgram(); applyUnits(); toast('Allures ajustées : le programme est recalculé.'); }
 
+
+/* ---------- Calibrage cardio après la séance ----------
+   À la fin d'une séance faite avec la ceinture, on regarde le pouls sur les portions stables
+   (allure facile, allure course, tempo), corrigé pour la pente, et on le compare à la zone visée
+   par rapport au seuil du profil. Les allures s'ajustent un peu (au plus 3 % par séance, la moitié
+   de l'écart mesuré) : le programme suit ton cœur au fil des semaines. */
+const HRZ = { inter: { c: 1.0, lo: 0.96, hi: 1.04, nm: 'intervalles' }, facile: { c: 0.80, lo: 0.75, hi: 0.85, nm: 'facile' }, race: { c: 0.89, lo: 0.86, hi: 0.92, nm: 'allure course' }, tempo: { c: 0.95, lo: 0.92, hi: 0.98, nm: 'tempo' } };
+function hrCalibrate(w, pts) {
+  const cap = hrCfg().cap; if (!cap || !w || !w.segs || !pts || pts.length < 10) return null;
+  if (hrCfg().auto === false) return null;
+  const withHR = pts.filter(q => q[3] > 0).length / pts.length; if (withHR < 0.7) return { skip: 'pouls capté seulement ' + Math.round(withHR * 100) + ' % du temps' };
+  // découpe en segments prévus
+  let t0 = 0; const acc = {};
+  for (const s of w.segs) {
+    const t1 = t0 + s.d, gf = typeof gradeFactor === 'function' ? gradeFactor(s.i || 0) : 1;
+    // allure visée par ce segment : d'abord sa vitesse telle quelle, sinon sa vitesse ramenée à plat (sorties en côte)
+    let key = null, best = 0.07;
+    for (const cand of [s.s, s.s / gf]) { for (const k of ['facile', 'race', 'tempo']) { const e = Math.abs(cand / settings.p[k] - 1); if (e < best) { best = e; key = k; } } if (key) break; }
+    const minD = key === 'facile' ? 180 : 120;
+    if (key && s.d >= minD) {
+      const from = t0 + Math.min(90, s.d * 0.35), win = pts.filter(q => q[0] >= from && q[0] <= t1 && q[3] > 0);
+      if (win.length >= 4) {
+        const a = win[0], b = win[win.length - 1], dt = b[0] - a[0];
+        if (dt >= 40) {
+          const v = (b[1] - a[1]) / dt * 3.6, hr = win.reduce((x, q) => x + q[3], 0) / win.length;
+          // ratio vitesse réelle / vitesse prévue : tient compte des boutons +/− et du régulateur
+          if (v > 2) { const A = acc[key] = acc[key] || { t: 0, hr: 0, rv: 0 }; A.t += dt; A.hr += hr * dt; A.rv += Math.max(0.7, Math.min(1.3, v / s.s)) * dt; }
+        }
+      }
+    }
+    t0 = t1;
+  }
+  // répétitions d'intervalles : pouls maximal de chaque répétition (jusqu'à 20 s après)
+  { let t = 0; const reps = [];
+    for (const s of w.segs) { const t1 = t + s.d;
+      if (typeof isRep === 'function' && isRep(s) && s.d >= 60) { const win = pts.filter(q => q[0] >= t && q[0] <= t1 + 20 && q[3] > 0), run2 = pts.filter(q => q[0] >= t && q[0] <= t1);
+        if (win.length >= 3 && run2.length >= 2) { const v = (run2[run2.length - 1][1] - run2[0][1]) / Math.max(1, run2[run2.length - 1][0] - run2[0][0]) * 3.6; reps.push({ pk: Math.max(...win.map(q => q[3])), rv: Math.max(0.7, Math.min(1.3, v / s.s)) }); } }
+      t = t1; }
+    if (reps.length >= 3) { const late = reps.slice(1); // la 1re répétition sert d'échauffement cardio
+      acc.inter = { t: 9999, hr: late.reduce((x, r) => x + r.pk, 0) / late.length * 9999, rv: late.reduce((x, r) => x + r.rv, 0) / late.length * 9999, reps: reps.length }; } }
+  const out = [];
+  for (const [k, A] of Object.entries(acc)) {
+    if (A.t < 360) continue;
+    const hr = A.hr / A.t, rv = A.rv / A.t, r = hr / cap, Z = HRZ[k];
+    // facteur d'allure qui aurait placé le pouls au centre de la zone (pouls ~ proportionnel à la vitesse dans cette plage)
+    const vt = rv * (1 - (r - Z.c) * 1.1);
+    let f = 1; if (r > Z.hi || r < Z.lo) f = 1 + 0.5 * (vt - 1); else if (Math.abs(r - Z.c) > 0.02) f = 1 + 0.3 * (vt - 1);
+    f = Math.max(0.97, Math.min(1.03, f));
+    out.push({ k, hr: Math.round(hr), pct: Math.round(r * 100), zone: Math.round(Z.lo * cap) + '–' + Math.round(Z.hi * cap), min: Math.round(A.t / 60), reps: A.reps, f: +f.toFixed(3), from: settings.p[k], to: +(settings.p[k] * f).toFixed(2) });
+  }
+  return out.length ? { items: out } : { skip: 'pas assez de portions stables (au moins 6 min à allure facile, course ou tempo)' };
+}
+function hrCalibApply(c) {
+  if (!c || !c.items) return;
+  const before = { ...settings.p }, ch = c.items.filter(x => Math.abs(x.f - 1) >= 0.005);
+  if (!ch.length) return;
+  for (const x of ch) {
+    settings.p[x.k] = x.to;
+    if (x.k === 'inter') settings.p.sprint = +(settings.p.sprint * (1 + (x.f - 1) * 0.5)).toFixed(2);
+    if (x.k === 'tempo') for (const k2 of ['inter', 'sprint']) settings.p[k2] = +(settings.p[k2] * (1 + (x.f - 1) * 0.5)).toFixed(2);
+    if (x.k === 'facile') settings.p.hike = +(settings.p.hike * (1 + (x.f - 1) * 0.5)).toFixed(2);
+  }
+  saveSettings(); store.set('hrCalibUndo', { at: Date.now(), p: before });
+  const log = store.get('hrCalibLog', []); log.unshift({ date: new Date().toISOString(), items: ch.map(x => ({ k: x.k, hr: x.hr, pct: x.pct, from: x.from, to: x.to })) }); store.set('hrCalibLog', log.slice(0, 60));
+  safe(rebuildProgram); safe(applyUnits);
+}
+function hrCalibUndo() { const u = store.get('hrCalibUndo', null); if (!u) return; settings.p = u.p; saveSettings(); store.set('hrCalibUndo', null); const l = store.get('hrCalibLog', []); l.shift(); store.set('hrCalibLog', l); safe(rebuildProgram); safe(applyUnits); toast('Allures remises comme avant la séance.'); }
+function hrCalibHTML(c) {
+  if (!c) return '';
+  if (c.skip) return `<div class="endNote">❤ Calibrage cardio : rien ajusté (${esc(c.skip)}).</div>`;
+  const rows = c.items.map(x => { const Z = HRZ[x.k], d = x.to - x.from;
+    return `<div>❤ <b>${Z.nm}</b> : ${x.reps ? x.hr + ' bpm au maximum des répétitions en moyenne (' + x.reps + ' répétitions' : x.hr + ' bpm en moyenne sur ' + x.min + ' min ('}${x.reps ? ', ' : ''}${x.pct} % de ton seuil, zone visée ${x.zone}). ${Math.abs(x.f - 1) < 0.005 ? 'Pile dans la zone : allure gardée.' : (d < 0 ? 'Un peu haut' : 'Un peu bas') + ' : allure ' + fmt1(toDisp(x.from)) + ' → <b>' + fmt1(toDisp(x.to)) + ' ' + uS() + '</b>.'}</div>`; }).join('');
+  const changed = c.items.some(x => Math.abs(x.f - 1) >= 0.005);
+  return `<div class="endNote" style="line-height:1.5">${rows}${changed ? '<div class="stats" style="margin-top:4px">Le programme utilise déjà ces allures. <a href="#" id="hrCalUndo">Annuler</a></div>' : ''}</div>`;
+}
+
 /* ---------- Ceinture cardio Bluetooth (affichage seulement) ---------- */
 const HR = { bpm: 0, dev: null, sum: 0, n: 0, max: 0 };
 async function connectHR() {
@@ -3615,11 +3718,13 @@ function renderHRCard() {
     <h4 style="margin:14px 0 4px;font-size:14px">Régulateur cardio</h4>
     <div class="set"><div><label>Seuil de ${esc(PROFILE.name)} (bpm)</label><input id="hrCap" type="number" inputmode="numeric" min="100" max="220" placeholder="Aucun" value="${c.cap || ''}"></div>
       <div><label>S'applique</label><label style="display:flex;gap:6px;align-items:center;color:var(--tx)"><input type="checkbox" id="hrRace" style="width:auto" ${c.race ? 'checked' : ''}> En course</label><label style="display:flex;gap:6px;align-items:center;color:var(--tx);margin-top:4px"><input type="checkbox" id="hrRun" style="width:auto" ${c.run ? 'checked' : ''}> En séance</label></div></div>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:10px"><input type="checkbox" id="hrAuto" style="width:auto" ${c.auto !== false ? 'checked' : ''}> Ajuster mes allures selon mon pouls après chaque séance</label>
+    <div class="stats" style="margin-top:4px">Avec la ceinture et un seuil, l'app compare ton pouls sur les portions faciles, à allure course et tempo à la zone visée (facile ≈ 75–85 % du seuil, course ≈ 86–92 %, tempo ≈ 92–98 %, sommet des répétitions d'intervalles ≈ 96–104 %). Tes allures bougent d'au plus 3 % par séance. Pendant les intervalles, si ton pouls reste nettement sous ton seuil, les répétitions suivantes accélèrent de 0,3 km/h (au plus +1 km/h), et ralentissent s'il le dépasse nettement.${(store.get('hrCalibLog', []) || []).length ? '<br>Derniers ajustements : ' + store.get('hrCalibLog', []).slice(0, 3).map(l => new Date(l.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' }) + ' (' + l.items.map(i => HRZ[i.k].nm + ' ' + fmt1(toDisp(i.from)) + '→' + fmt1(toDisp(i.to))).join(', ') + ')').join(' · ') : ''}</div>
     <div class="stats" style="margin-top:8px">Si ton pouls reste au-dessus du seuil environ 8 secondes, la vitesse baisse de 0,3 km/h, puis encore toutes les 10 secondes s'il le faut (jusqu'à −4 km/h). Quand il redescend 5 bpm sous le seuil, elle remonte doucement jusqu'à ta vitesse prévue. Le régulateur ne fait jamais accélérer au-delà de ce qui est prévu. C'est toi qui choisis ton seuil : ce n'est pas un avis médical.</div>`;
   $('btnHR').onclick = connectHR;
-  const save = () => { const v = parseInt($('hrCap').value, 10); settings.hr = { cap: v >= 100 && v <= 220 ? v : null, race: $('hrRace').checked, run: $('hrRun').checked }; saveSettings(); };
+  const save = () => { const v = parseInt($('hrCap').value, 10); settings.hr = { cap: v >= 100 && v <= 220 ? v : null, race: $('hrRace').checked, run: $('hrRun').checked, auto: $('hrAuto').checked }; saveSettings(); };
   $('hrCap').onchange = () => { save(); if ($('hrCap').value && !hrCfg().cap) toast('Seuil entre 100 et 220 bpm.'); };
-  $('hrRace').onchange = save; $('hrRun').onchange = save;
+  $('hrRace').onchange = save; $('hrRun').onchange = save; $('hrAuto').onchange = save;
 }
 /* ---------- Régulateur cardio : baisse la vitesse si le pouls dépasse le seuil du profil ---------- */
 const HRG = { ema: 0, hiT: 0, loT: 0, cool: 0, adj: 0, said: 0 };
