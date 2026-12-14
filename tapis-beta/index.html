@@ -275,6 +275,15 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   #t-race.lay2,#t-mus.lay2,#t-hist.lay2{column-count:3}
   #days{grid-template-columns:repeat(3,1fr)}
 }
+#musPanel{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:60;width:248px;background:rgba(18,21,24,.96);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);overflow:hidden}
+#musPanel .mpHead{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:14px}#musPanel .mpHead span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut);font-size:12px}#musPanel .mpHead button{padding:4px 10px}
+#musPanel .mpBody{padding:0 10px 10px}#musPanel .mpVid{display:flex;justify-content:center}#musPanel .mpVid iframe,#musPanel #musYT{width:200px;height:200px;border-radius:10px}
+#musPanel .mpCtl{display:flex;gap:6px;margin:8px 0}#musPanel .mpCtl button{flex:1;padding:10px 0;font-size:18px}
+#musPanel .mpVol{display:flex;align-items:center;gap:6px;font-size:14px}#musPanel .mpVol input{flex:1}
+#musPanel select{width:100%;margin-top:8px;font-size:14px}#musPanel .mpOpt{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:var(--mut);margin-top:8px}#musPanel .mpOpt input{width:auto}
+#musPanel.mini .mpVol,#musPanel.mini select,#musPanel.mini .mpOpt{display:none}
+body:has(#arena:not(.hide)) #musPanel{bottom:calc(env(safe-area-inset-bottom) + 190px)}
+.musBtn.on{box-shadow:0 0 0 2px var(--acc) inset}
 </style>
 </head>
 <body>
@@ -2560,6 +2569,7 @@ const run = { w: null, idx: 0, segT: 0, total: 0, dist: 0, dplus: 0, paused: fal
 const curSeg = () => run.w && run.w.segs[run.idx];
 const segSpeed = s => hrApply(s.s + run.adjS + (isRep(s) ? run.ivAdj || 0 : 0), run.hrAdj || 0), segInc = s => s.i + run.adjI;
 async function startWorkout(w) {
+  safe(musicAutoStart);
   run.hrAdj = 0; try { hrReset(); } catch (e) {}
   HR.sum = 0; HR.n = 0; HR.max = 0;
   if (!ctl.ready || run.w) return;
@@ -3173,6 +3183,7 @@ function maxI() { return ctl.lim ? Math.min(ctl.lim.maxI, 15) : 10; }
 async function startRace(o) {
   if (!ctl.ready) return toast('Connecte d\'abord le tapis (ou lance le mode démo).');
   if (run.w || race.active) return toast('Une séance est déjà en cours.');
+  safe(musicAutoStart);
   const ghost = o.ghostOther ? o.ghostOther : o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
   Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null, komT: {}, briefTxt: null, groupT: 0, hrWas: false, sprBestOld: null, duelAhead: undefined, duelT: 0, nem: undefined, nemSaid: false, nemAhead: undefined });
   race.kom = ['session', 'pacer'].includes(o.kind) ? null : safe2(() => komOf(o.course)) || null;
@@ -5016,6 +5027,121 @@ function renderStravaCard() {
 setTimeout(() => { safe(stravaCallback); setTimeout(() => safe(() => stravaSync()), 4000); }, 300);
 window.addEventListener('online', () => safe(() => stravaSync()));
 safe(renderStravaCard);
+
+/* ================= Musique : lecteur YouTube relié à la radio perso (data.json du même site) =================
+   Les albums, playlists et mix viennent de ../data.json (le site de musique, garni chaque jour).
+   Le lecteur reste visible (exigence de YouTube) dans un petit panneau, aussi par-dessus la course 3D.
+   La voix de l'app baisse la musique le temps d'une annonce. */
+const MUS = { data: null, player: null, ready: false, q: null, vol: 70, duck: false, open: false, idx: 0, title: '', api: false };
+async function musicLoad() {
+  if (MUS.data) return MUS.data;
+  try { const r = await fetch('../data.json?v=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; MUS.data = await r.json(); }
+  catch (e) { MUS.data = { err: true }; }
+  return MUS.data;
+}
+// sources jouables : { id, nm, sub, kind:'album'|'list', yt, ytListe, ids:[...] , items:[...] }
+function musicSources(d) {
+  const out = [], tr = p => ({ yt: p.yt, nm: (p.artiste ? p.artiste + ' — ' : '') + (p.titre || '') });
+  const all = [];
+  for (const m of d.mesMix || []) { const ps = (m.pistes || []).filter(p => p.yt); if (ps.length) { out.push({ id: 'mix:' + m.nom, grp: 'Mes mix', nm: m.nom, sub: ps.length + ' pistes', ids: ps.map(p => p.yt), items: ps.map(tr) }); all.push(...ps); } }
+  for (const p of d.playlists || []) { const ps = (p.pistes || []).filter(x => x.yt); if (ps.length) { out.push({ id: 'pl:' + p.nom, grp: 'Playlists de la semaine', nm: p.nom, sub: p.humeur || '', ids: ps.map(x => x.yt), items: ps.map(tr) }); all.push(...ps); } }
+  if (all.length) { const seen = new Set(), u = all.filter(p => !seen.has(p.yt) && seen.add(p.yt)); out.unshift({ id: 'run', grp: 'Pour courir', nm: '🏃 Tout mélangé', sub: u.length + ' pistes de tes mix et playlists', ids: u.map(p => p.yt), items: u.map(tr), shuffle: true }); }
+  for (const [grp, key] of [['Nouveautés', 'nouveautes'], ['Suggestions', 'suggestions'], ['Réserve', 'reserve']])
+    for (const a of d[key] || []) if (a.yt || a.ytListe) out.push({ id: key + ':' + a.artiste + a.titre, grp, nm: a.artiste + ' — ' + a.titre, sub: 'album', yt: a.yt, ytListe: a.ytListe, items: [{ yt: a.yt, nm: a.artiste + ' — ' + a.titre }] });
+  return out;
+}
+function musicApi() {
+  if (MUS.api) return; MUS.api = true; safe(musicHookVoice);
+  window.onYouTubeIframeAPIReady = () => {
+    MUS.player = new YT.Player('musYT', { width: 200, height: 200, playerVars: { playsinline: 1, rel: 0, controls: 1, origin: location.origin },
+      events: { onReady: () => { MUS.ready = true; MUS.player.setVolume(MUS.vol); if (MUS.q) musicPlay(MUS.q); }, onStateChange: () => musicPaint(), onError: e => { log('musique : piste illisible (' + e.data + '), suivante'); try { MUS.player.nextVideo(); } catch (x) {} } } });
+  };
+  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => toast('YouTube ne répond pas : vérifie la connexion internet.'); document.body.appendChild(s);
+}
+function musicPlay(src) {
+  MUS.q = src; store.set('musLast', src.id); MUS.title = src.nm;
+  if (!MUS.ready) { musicApi(); musicPaint(); return; }
+  const P = MUS.player;
+  if (src.ytListe) P.loadPlaylist({ listType: 'playlist', list: src.ytListe, index: 0 });
+  else if (src.ids) { const ids = src.shuffle ? src.ids.slice().sort(() => Math.random() - 0.5) : src.ids; P.loadPlaylist(ids.slice(0, 150), 0); }
+  else P.loadVideoById(src.yt);
+  P.setVolume(MUS.duck ? Math.round(MUS.vol * 0.3) : MUS.vol);
+  musicPaint();
+}
+function musicCmd(c) {
+  const P = MUS.player; if (!MUS.ready || !P) return;
+  try {
+    if (c === 'toggle') (P.getPlayerState() === 1 ? P.pauseVideo() : P.playVideo());
+    if (c === 'next') P.nextVideo(); if (c === 'prev') P.previousVideo();
+  } catch (e) {}
+  setTimeout(musicPaint, 300);
+}
+function musicVol(v) { MUS.vol = Math.max(0, Math.min(100, v)); store.set('musVol', MUS.vol); try { if (MUS.ready && !MUS.duck) MUS.player.setVolume(MUS.vol); } catch (e) {} musicPaint(); }
+// la voix de l'app baisse la musique pendant l'annonce
+function musicDuck(on) { MUS.duck = on; try { if (MUS.ready) MUS.player.setVolume(on ? Math.round(MUS.vol * 0.3) : MUS.vol); } catch (e) {} }
+function musicHookVoice() {
+  if (typeof Voice === 'undefined' || Voice._musHook) return; Voice._musHook = true;
+  const orig = Voice.say.bind(Voice);
+  Voice.say = (txt, urgent) => {
+    if (!txt || !Voice.ok() || !MUS.ready) return orig(txt, urgent);
+    musicDuck(true); orig(txt, urgent);
+    const t0 = Date.now(), iv = setInterval(() => { let sp = false; try { sp = speechSynthesis.speaking; } catch (e) {} if ((!sp && Date.now() - t0 > 600) || Date.now() - t0 > 15000) { clearInterval(iv); musicDuck(false); } }, 250);
+  };
+}
+function musicNow() { try { const d = MUS.ready && MUS.player.getVideoData(); return d && d.title ? d.title : ''; } catch (e) { return ''; } }
+function musicPlaying() { try { return MUS.ready && MUS.player.getPlayerState() === 1; } catch (e) { return false; } }
+/* ---------- Panneau flottant ---------- */
+function musicPanel(show) {
+  let el = $('musPanel');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'musPanel'; el.className = 'hide';
+    el.innerHTML = `<div class="mpHead"><b>🎵 Musique</b><span id="mpNow"></span><button id="mpMin" aria-label="Réduire">▾</button></div>
+      <div class="mpBody"><div class="mpVid"><div id="musYT"></div></div>
+        <div class="mpCtl"><button id="mpPrev" aria-label="Précédente">⏮</button><button id="mpPlay" class="primary" aria-label="Lecture ou pause">▶</button><button id="mpNext" aria-label="Suivante">⏭</button></div>
+        <div class="mpVol"><span>🔈</span><input type="range" id="mpVol" min="0" max="100" step="5"><span>🔊</span></div>
+        <select id="mpSrc"><option value="">Choisir un mix, une playlist ou un album…</option></select>
+        <label class="mpOpt"><input type="checkbox" id="mpAuto"> Lancer la musique au début d'une séance ou d'une course</label></div>`;
+    document.body.appendChild(el);
+    $('mpMin').onclick = () => { el.classList.toggle('mini'); $('mpMin').textContent = el.classList.contains('mini') ? '▴' : '▾'; };
+    $('mpPrev').onclick = () => musicCmd('prev'); $('mpNext').onclick = () => musicCmd('next');
+    $('mpPlay').onclick = () => { if (!MUS.q) { const s = $('mpSrc'); if (s.options.length > 1) { s.selectedIndex = 1; s.onchange(); } return; } musicCmd('toggle'); };
+    $('mpVol').value = MUS.vol; $('mpVol').oninput = e => musicVol(+e.target.value);
+    $('mpAuto').checked = !!settings.musAuto; $('mpAuto').onchange = e => { settings.musAuto = e.target.checked; store.set('settings', settings); };
+    musicLoad().then(d => {
+      const s = $('mpSrc');
+      if (d.err) { s.innerHTML = '<option>Radio introuvable (data.json)</option>'; return; }
+      const src = musicSources(d); MUS.srcs = src; let grp = '', html = '<option value="">Choisir un mix, une playlist ou un album…</option>';
+      for (const x of src) { if (x.grp !== grp) { if (grp) html += '</optgroup>'; html += `<optgroup label="${esc(x.grp)}">`; grp = x.grp; } html += `<option value="${esc(x.id)}">${esc(x.nm)}${x.sub && x.sub !== 'album' ? ' · ' + esc(x.sub.slice(0, 40)) : ''}</option>`; }
+      s.innerHTML = html + '</optgroup>'; const last = store.get('musLast', ''); if (last && src.some(x => x.id === last)) s.value = last;
+      s.onchange = () => { const x = src.find(y => y.id === s.value); if (x) musicPlay(x); };
+    });
+    musicApi();
+  }
+  if (show != null) { MUS.open = show; el.classList.toggle('hide', !show); }
+  musicPaint();
+}
+function musicPaint() {
+  const el = $('musPanel'); if (!el) return;
+  const pl = musicPlaying(), t = musicNow();
+  $('mpPlay').textContent = pl ? '⏸' : '▶'; $('mpNow').textContent = t ? ' · ' + t : (MUS.title ? ' · ' + MUS.title : '');
+  document.querySelectorAll('.musBtn').forEach(b => b.classList.toggle('on', pl));
+}
+// lancement automatique au début d'une séance ou d'une course
+function musicAutoStart() {
+  if (!settings.musAuto) return;
+  musicPanel(true); if (!$('musPanel').classList.contains('mini')) $('mpMin').click();
+  if (musicPlaying()) return;
+  musicLoad().then(d => { if (d.err) return; const src = MUS.srcs || musicSources(d), last = store.get('musLast', ''), x = src.find(y => y.id === last) || src[0]; if (x) { if (MUS.q && MUS.ready) musicCmd('toggle'); else musicPlay(x); } });
+}
+// boutons d'ouverture : barre du haut et vue 3D
+function musicButtons() {
+  const sb = $('setupBar');
+  if (sb && !$('sbMus')) { const r = document.createElement('div'); r.className = 'sbRow'; r.innerHTML = '<span class="sbIco">🎵</span><div class="sbTx"><b>Musique</b><span>Tes mix et albums de la radio, par YouTube</span></div><button id="sbMus" class="musBtn">Ouvrir</button>'; sb.appendChild(r); $('sbMus').onclick = () => musicPanel(!(MUS.open)); }
+  const top = $('aCam'); if (top && !$('aMus')) { const b = document.createElement('button'); b.className = 'glass musBtn'; b.id = 'aMus'; b.title = 'Musique'; b.style.cssText = 'color:#fff;font-size:18px;padding:8px 11px'; b.textContent = '🎵'; top.after(b); b.onclick = () => musicPanel(!(MUS.open)); }
+}
+setTimeout(() => safe(musicButtons), 0);
+setInterval(() => { if (MUS.open) musicPaint(); }, 2000);
+MUS.vol = store.get('musVol', 70);
 
 /* ================= Profils et questionnaire ================= */
 function renderProfChip() { $('btnProf').textContent = '👤 ' + PROFILE.name + ' ▾'; }
