@@ -243,6 +243,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   #connectCard{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
   #connectCard>.row{margin-top:0!important}
   #connectCard>#audioBox,#connectCard>#bleHint{grid-column:1/-1}
+  #connectCard>#tmBtns{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}#tmBtns>.row{margin-top:0!important}#connectCard>p{grid-column:1/-1}
   .notice{font-size:14px}
   body.idle #live .metrics{display:none}
 }
@@ -287,7 +288,11 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
 </div>
 
 <div class="card" id="connectCard">
-  <div class="row"><button class="primary" id="btnConnect">Connecter le tapis</button></div>
+  <div id="tmBtns">
+  <div class="row" data-tm="ifit"><button class="primary" id="btnConnect">iFit / ProForm / NordicTrack (Bluetooth)</button></div>
+  <div class="row" data-tm="ble" style="margin-top:10px"><button id="btnConnectAny">Autre tapis Bluetooth (détection automatique)</button></div>
+  <div class="row" data-tm="foot" style="margin-top:10px"><button id="btnFoot">Capteur de foulée (Stryd, RunPod…) : lecture seule</button></div>
+  </div>
   <div class="row" style="margin-top:10px"><button id="btnDemo">Essayer en mode démo</button></div>
   <div class="row" style="margin-top:10px"><button id="btnAudioOpen">Vieux tapis iFit : brancher par câble audio</button></div>
   <div id="audioBox" class="hide" style="margin-top:10px">
@@ -301,6 +306,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
     <div class="row" style="margin-top:10px"><button class="primary" id="btnAudio">Utiliser le câble audio</button></div>
   </div>
   <p id="bleHint" class="hint"></p>
+  <p class="hint" style="margin-top:4px"><a href="#" id="btnCompat" style="color:var(--blue)">Quels tapis sont compatibles ?</a> FTMS, WalkingPad, FitShow et Domyos sont expérimentaux : reste près du bouton STOP du tapis la première fois.</p>
 </div>
 
 <section id="live" class="hide">
@@ -396,7 +402,7 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
     <div class="row"><button id="btnExport">Exporter (fichier)</button><button id="btnImport">Importer…</button></div>
     <input type="file" id="fImport" accept=".json,application/json" class="hide">
   </div>
-  <div class="row" style="margin-top:14px"><button id="btnShowNews">✨ Quoi de neuf ?</button><button id="btnTipAgain">Revoir l'aide de la 3D</button></div>
+  <div class="row" style="margin-top:14px"><button id="btnShowNews">✨ Quoi de neuf ?</button><button id="btnTipAgain">Revoir l'aide de la 3D</button><button id="btnCompat2">Tapis compatibles</button></div>
   <details><summary>Journal technique (à m'envoyer si ça ne marche pas)</summary>
     <div class="row" style="margin-top:8px"><button id="btnCopyLog">Copier le journal</button></div>
     <div id="log"></div></details>
@@ -1906,7 +1912,7 @@ setInterval(() => { if (!run.w && !race.active && ctl.ready && !document.hidden)
 const SVC = '00001533-1412-efde-1523-785feabcd123', WR = '00001534-1412-efde-1523-785feabcd123', NT = '00001535-1412-efde-1523-785feabcd123';
 class BleTransport {
   async open(onChunk, onGone) {
-    const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [SVC] });
+    const dev = this.dev || await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [SVC] }); // appareil déjà choisi par la détection automatique, sinon on demande
     this.dev = dev; dev.addEventListener('gattserverdisconnected', onGone);
     log('Appareil : ' + (dev.name || '(sans nom)'));
     const srv = await dev.gatt.connect();
@@ -1933,7 +1939,7 @@ class DemoTransport {
     // corrige les sommes de contrôle des trames de démo
     for (const k in this.fix) { const f = this.fix[k]; f[f.length - 1] = f.slice(0, -1).reduce((a, b) => (a + b) & 255, 0); }
     this.timer = setInterval(() => { const t = this.f[12] === 2 ? this.f[0] : 0; this.f[16] += Math.sign(t - this.f[16]) * Math.min(Math.abs(t - this.f[16]), 40); }, 200);
-    log('Mode démo : tapis simulé');
+    if (!this.real) log('Mode démo : tapis simulé');
   }
   async write(chunk) {
     await sleep(15);
@@ -1944,9 +1950,9 @@ class DemoTransport {
     if (this.fix[op]) rep = this.fix[op];
     else if (op === 2 && c[0] === 0) {
       const ids = []; const n = c[1]; for (let b = 0; b < n; b++) for (let i = 0; i < 8; i++) if (c[2 + b] & (1 << i)) ids.push(b * 8 + i);
-      const lim = { 27: 1000, 28: 0, 30: 1609, 31: 80, 12: this.f[12] };
+      const lim = { ...(this.lim || { 27: 1000, 28: 0, 30: 1609, 31: 80 }), 12: this.f[12] }; // un vrai tapis non FitPro fournit ses propres limites
       const out = [2]; const SZ = { 12: 1, 36: 1, 95: 1, 96: 1, 100: 1, 108: 1, 4: 4, 10: 4, 20: 4, 21: 4, 69: 4, 70: 4, 75: 4, 76: 4 };
-      for (const id of ids) { const sz = SZ[id] || 2; const v = id in lim ? lim[id] : (this.f[id] || 0); for (let i = 0; i < sz; i++) out.push((v >> (8 * i)) & 255); }
+      for (const id of ids) { const sz = SZ[id] || 2; const v = id in lim ? lim[id] : (this.rd ? this.rd(id) : (this.f[id] || 0)); for (let i = 0; i < sz; i++) out.push((v >> (8 * i)) & 255); }
       rep = FitPro.command(4, 2, out);
     } else if (op === 2) {
       const n = c[0], ids = []; for (let b = 0; b < n; b++) for (let i = 0; i < 8; i++) if (c[1 + b] & (1 << i)) ids.push(b * 8 + i);
@@ -2064,10 +2070,12 @@ function fail(msg) {
   render(); renderAll();
 }
 async function connect(demo) {
-  ctl.t = demo === 'audio' ? new AudioTransport() : demo ? new DemoTransport() : new BleTransport();
+  ctl.t = null;
   Object.assign(ctl, { asm: new FitPro.Assembler(), pending: null, ready: false, failed: false, armed: false, owned: false, mode: 0 });
   setStatus('Connexion…', 'busy');
   try {
+    // 'ble' : autre tapis Bluetooth (détection du protocole) · 'foot' : capteur de foulée (lecture seule)
+    ctl.t = demo === 'ble' || demo === 'foot' ? await pickTransport(demo) : demo === 'audio' ? new AudioTransport() : demo ? new DemoTransport() : new BleTransport();
     await ctl.t.open(onChunk, () => fail('Bluetooth déconnecté'));
     const d = await tx(2, 0x81, [], false, 'infos appareil');
     await tx(4, 0x80, [], false, 'appareils');
@@ -2087,7 +2095,8 @@ async function connect(demo) {
     try { await tx(2, 0x95, [], false, 'numéro de série'); } catch (e) { log('n° de série ignoré : ' + e.message); ctl.failed = false; }
     await poll();
     ctl.ready = true;
-    setStatus(demo === 'audio' ? 'Câble audio' : demo ? 'Démo' : 'Connecté', 'ok');
+    setStatus(ctl.t.label || (demo === 'audio' ? 'Câble audio' : demo ? 'Démo' : 'Connecté'), 'ok');
+    safe(() => gstore.set('tmLast', demo === 'audio' ? 'audio' : demo === 'ble' ? 'ble' : demo === 'foot' ? 'foot' : demo ? gstore.get('tmLast', 'ifit') : 'ifit'));
     onConnected(demo === true);
     loop();
   } catch (e) {
@@ -2095,7 +2104,7 @@ async function connect(demo) {
     setStatus('Déconnecté', 'err');
     if (e && e.name === 'NotFoundError') toast('Aucun appareil choisi.');
     else toast('Connexion impossible : ' + (e && e.message || e), 8000);
-    try { ctl.t.close(); } catch (x) {}
+    try { ctl.t && ctl.t.close(); } catch (x) {}
   }
 }
 
@@ -2123,7 +2132,7 @@ async function resumeLink() {
   await poll();
   if (ctl.mode === 2) { await tx(4, 0x90, ctl.unlock, false, 'déverrouillage'); await writeF({ 108: 1 }, 'armer'); await writeF({ 95: 0 }, 'armer 2'); ctl.armed = true; ctl.owned = true; }
   else { ctl.armed = false; ctl.owned = false; }
-  ctl.ready = true; setStatus('Connecté', 'ok'); log('reconnecté (mode ' + ctl.mode + ')');
+  ctl.ready = true; setStatus(ctl.t.label || 'Connecté', 'ok'); log('reconnecté (mode ' + ctl.mode + ')');
   if (ctl.mode === 2) { if (run.w) run.paused = false; if (typeof race !== 'undefined' && race.active) race.paused = false; }
   toast(ctl.mode === 2 ? 'Tapis reconnecté : la séance continue.' : 'Tapis reconnecté.', 4000);
   loop();
@@ -2182,6 +2191,277 @@ async function stopBelt(pause) {
   }
 }
 
+
+/* ================= Autres tapis Bluetooth =================
+   Chaque protocole est un « traducteur » : il présente à l'app la même console FitPro simulée que le mode démo
+   (DemoTransport), et traduit les consignes de l'app (champ 0 = vitesse, 1 = inclinaison, 12 = mode 2 marche / 3 pause / 4 arrêt)
+   en commandes du vrai tapis. La vitesse et l'inclinaison réelles viennent des notifications du tapis.
+   Protocoles réécrits à partir de leur description publique (norme Bluetooth FTMS, notes des projets libres
+   qdomyos-zwift et ph4-walkingpad). Jamais testés sur un vrai tapis : « expérimental ». */
+const U16 = n => '0000' + n.toString(16).padStart(4, '0') + '-0000-1000-8000-00805f9b34fb';
+const TMU = {
+  ftms: U16(0x1826), tmData: U16(0x2acd), cp: U16(0x2ad9), fmStatus: U16(0x2ada), spRange: U16(0x2ad4), incRange: U16(0x2ad5),
+  wp: U16(0xfe00), wpNotify: U16(0xfe01), wpWrite: U16(0xfe02),
+  fs: U16(0xfff0), fsNotify: U16(0xfff1), fsWrite: U16(0xfff2), fs2: U16(0xffe0), fs2Notify: U16(0xffe4), fs2Write: U16(0xffe1),
+  dom: '49535343-fe7d-4ae5-8fa9-9fafd205e455', domWrite: '49535343-8841-43f4-a8d4-ecbe34729bb3', domNotify: '49535343-1e4d-4bd9-ba61-23c647249616',
+  rsc: U16(0x1814), rscMeas: U16(0x2a53)
+};
+const bhex = a => Array.from(a).map(x => x.toString(16).padStart(2, '0')).join(' ');
+const tmWait = ms => new Promise(r => setTimeout(r, ms));
+
+class RealTm extends DemoTransport {
+  constructor(dev) { super(); this.dev = dev; this.real = true; this.q = Promise.resolve(); this.ms = 0; this.mi = null; this.zeroT = 0; this.startAt = 0; }
+  async open(onChunk, onGone) {
+    await super.open(onChunk); clearInterval(this.timer); // pas de simulation : la vitesse vient du tapis
+    this.prev = { s: 0, i: 0, m: 1 };
+    this.dev.addEventListener('gattserverdisconnected', () => { log(this.name + ' : Bluetooth déconnecté'); clearInterval(this.timer); onGone(); });
+    await this.attach(true);
+    this.setLimits(this.limits || {});
+    this.timer = setInterval(() => { this.watch(); safe(() => this.tick && this.tick()); }, 1000);
+    log(this.name + ' : prêt (' + (this.dev.name || 'sans nom') + ')');
+  }
+  async reopen() { await this.attach(false); clearInterval(this.timer); this.timer = setInterval(() => { this.watch(); safe(() => this.tick && this.tick()); }, 1000); log(this.name + ' : reconnecté'); }
+  setLimits(L) {
+    const minS = L.minS > 0 ? L.minS : 1, maxS = L.maxS > minS ? L.maxS : 16, minI = L.minI || 0, maxI = L.maxI != null ? Math.max(minI, L.maxI) : 0;
+    this.lim = { 27: FitPro.wireHundredths(maxI), 28: FitPro.wireHundredths(minI), 30: Math.round(maxS * 100), 31: Math.round(minS * 100) };
+    log(this.name + ' : limites ' + minS + '–' + maxS + ' km/h, ' + minI + '–' + maxI + ' %');
+  }
+  // lecture des champs par l'app : vitesse et inclinaison réelles du tapis
+  rd(id) {
+    if (id === 16) return Math.round((this.ro && this.f[12] !== 2 ? 0 : this.ms) * 100);
+    if (id === 1 && this.mi != null) return FitPro.wireHundredths(this.mi);
+    return this.f[id] || 0;
+  }
+  // file d'envoi : une commande à la fois, l'erreur remonte à l'app (qui passe alors en pause et propose la reconnexion)
+  send(fn) { const p = this.q.catch(() => {}).then(fn); this.q = p; return p; }
+  async gw(ch, bytes, what) {
+    const b = new Uint8Array(bytes); if (what) log(this.name + ' >> ' + what + ' ' + bhex(b)); // interrogations périodiques non journalisées
+    if (ch.writeValueWithResponse && !this.noResp) await ch.writeValueWithResponse(b); else if (ch.writeValueWithoutResponse && this.noResp) await ch.writeValueWithoutResponse(b); else await ch.writeValue(b);
+  }
+  async write(chunk) {
+    await super.write(chunk);
+    const s = this.f[0] / 100, i = FitPro.signedHundredths(this.f[1] || 0), m = this.f[12], p = this.prev;
+    if (s === p.s && i === p.i && m === p.m) return;
+    this.prev = { s, i, m };
+    if (m !== p.m) {
+      if (m === 2) { this.startAt = Date.now(); this.zeroT = 0; log(this.name + ' : démarrage demandé (' + s + ' km/h, ' + i + ' %)'); return this.send(() => this.cStart(s, i)); }
+      if (m === 4 || (m === 3 && p.m === 2)) { log(this.name + ' : ' + (m === 4 ? 'arrêt' : 'pause') + ' demandé'); return this.send(() => m === 4 ? this.cStop() : this.cPause()); }
+      return;
+    }
+    if (m === 2) return this.send(() => this.cSet(s, i, s !== p.s, i !== p.i));
+  }
+  cPause() { return this.cStop(); } // par défaut, une pause arrête la courroie (l'app la relance ensuite)
+  // le tapis s'est arrêté de lui-même (bouton STOP, clé de sécurité) : l'app passe en pause
+  stoppedByMachine(why) {
+    if (this.f[12] !== 2) return;
+    this.f[12] = 4; this.f[0] = 0; this.prev.m = 4; this.prev.s = 0;
+    log(this.name + ' : arrêt détecté sur le tapis (' + why + ')');
+  }
+  watch() { // courroie à 0 pendant 6 s alors que l'app la croit en marche (après le démarrage)
+    if (this.ro || this.f[12] !== 2 || Date.now() - this.startAt < 12000) { this.zeroT = 0; return; }
+    if (this.ms > 0.05) { this.zeroT = 0; return; }
+    if (!this.zeroT) this.zeroT = Date.now(); else if (Date.now() - this.zeroT > 6000) this.stoppedByMachine('vitesse nulle');
+  }
+  close() { clearInterval(this.timer); try { this.dev.gatt.disconnect(); } catch (e) {} }
+  async notif(ch, fn) { this.bound = this.bound || new WeakSet(); if (this.bound.has(ch)) { this.fns.set(ch, fn); await ch.startNotifications(); return; } this.bound.add(ch); this.fns = this.fns || new WeakMap(); this.fns.set(ch, fn); fn = v => this.fns.get(ch)(v); ch.addEventListener('characteristicvaluechanged', e => { try { fn(new Uint8Array(e.target.value.buffer, e.target.value.byteOffset, e.target.value.byteLength)); } catch (x) { log(this.name + ' : trame illisible (' + x.message + ')'); } }); await ch.startNotifications(); }
+}
+
+/* ---------- Norme Bluetooth FTMS (Fitness Machine Service) ---------- */
+class FtmsTm extends RealTm {
+  get name() { return 'FTMS'; } get label() { return this.ro ? 'FTMS (lecture seule)' : 'Connecté (FTMS)'; }
+  async attach(first) {
+    const srv = await this.dev.gatt.connect(), svc = await srv.getPrimaryService(TMU.ftms);
+    this.data = await svc.getCharacteristic(TMU.tmData);
+    try { this.cp = await svc.getCharacteristic(TMU.cp); } catch (e) { this.cp = null; }
+    this.ro = !this.cp; if (this.ro) log('FTMS : pas de point de contrôle, lecture seule');
+    let incSeen = false;
+    await this.notif(this.data, v => { const r = this.parse(v); if (r.inc != null) incSeen = true; });
+    try { const st = await svc.getCharacteristic(TMU.fmStatus); await this.notif(st, v => this.status(v)); } catch (e) {}
+    if (this.cp) await this.notif(this.cp, v => { if (v[0] === 0x80) { const ok = v[2] === 1; log('FTMS << réponse ' + v[1].toString(16) + (ok ? ' ok' : ' refusée (code ' + v[2] + ')')); if (!ok && (v[1] === 8)) toast('Le tapis a refusé l\'arrêt : utilise le bouton STOP du tapis.', 8000); if (this.wantResp && this.wantResp.op === v[1]) { this.wantResp.res(ok); this.wantResp = null; } } });
+    if (!first) { if (this.cp) await this.ctrl(); return; }
+    const L = {};
+    try { const d = new DataView((await (await svc.getCharacteristic(TMU.spRange)).readValue()).buffer); L.minS = d.getUint16(0, true) / 100; L.maxS = d.getUint16(2, true) / 100; } catch (e) { log('FTMS : plage de vitesse inconnue'); }
+    try { const d = new DataView((await (await svc.getCharacteristic(TMU.incRange)).readValue()).buffer); L.minI = d.getInt16(0, true) / 10; L.maxI = d.getInt16(2, true) / 10; } catch (e) { await tmWait(1500); L.maxI = incSeen ? 10 : 0; log('FTMS : plage d\'inclinaison inconnue'); }
+    this.limits = L;
+    if (this.cp) await this.ctrl();
+  }
+  async op(bytes, what) { // écrit sur le point de contrôle et attend l'accusé (2 s max)
+    const pr = new Promise(res => { this.wantResp = { op: bytes[0], res }; setTimeout(() => res(null), 2000); });
+    await this.gw(this.cp, bytes, what); return pr;
+  }
+  async ctrl() { const ok = await this.op([0x00], 'prise de contrôle'); if (ok === false) log('FTMS : contrôle refusé'); }
+  parse(v) {
+    const dv = new DataView(v.buffer, v.byteOffset, v.byteLength), fl = dv.getUint16(0, true); let o = 2; const r = {};
+    if (!(fl & 1)) { r.s = dv.getUint16(o, true) / 100; o += 2; }
+    if (fl & 2) o += 2; if (fl & 4) o += 3;
+    if (fl & 8) { r.inc = dv.getInt16(o, true) / 10; o += 4; }
+    if (r.s != null) this.ms = r.s; if (r.inc != null) this.mi = r.inc;
+    return r;
+  }
+  status(v) {
+    const c = v[0];
+    if (c === 0x02) { log('FTMS << arrêt/pause par l\'utilisateur'); this.stoppedByMachine(v[1] === 2 ? 'pause sur le tapis' : 'STOP sur le tapis'); }
+    else if (c === 0x03) { log('FTMS << clé de sécurité'); this.stoppedByMachine('clé de sécurité'); }
+    else if (c === 0xff) { log('FTMS << contrôle perdu'); this.lost = true; }
+    else if (c === 0x04) log('FTMS << démarré sur le tapis');
+  }
+  async again() { if (this.lost) { this.lost = false; await this.ctrl(); } }
+  speedB(s) { const x = Math.round(s * 100); return [0x02, x & 255, (x >> 8) & 255]; }
+  incB(i) { const x = Math.round(i * 10) & 0xffff; return [0x03, x & 255, (x >> 8) & 255]; }
+  async cStart(s, i) { if (this.ro) return toast('▶ Démarre la courroie sur la console : ' + fmt1(toDisp(s)) + ' ' + uS() + ' · ' + fmt1(i) + ' %', 6000); await this.again(); await this.ctrl(); await this.op([0x07], 'démarrer'); await this.op(this.speedB(s), 'vitesse'); if (this.limits.maxI > 0) await this.op(this.incB(i), 'inclinaison'); }
+  async cSet(s, i, ds, di) { if (this.ro) { if (Date.now() - (this.hintT || 0) > 2500) { this.hintT = Date.now(); toast('👉 Règle le tapis : ' + fmt1(toDisp(s)) + ' ' + uS() + ' · ' + fmt1(i) + ' %', 5000); } return; } await this.again(); if (ds) await this.op(this.speedB(s), 'vitesse'); if (di && this.limits.maxI > 0) await this.op(this.incB(i), 'inclinaison'); }
+  async cStop() { if (this.ro) return toast('Appuie sur STOP sur le tapis.', 6000); await this.again(); const ok = await this.op([0x08, 0x01], 'arrêt'); if (ok !== true) { await this.ctrl(); await this.op([0x08, 0x01], 'arrêt (2e essai)'); } }
+  async cPause() { if (this.ro) return; await this.again(); const ok = await this.op([0x08, 0x02], 'pause'); if (ok !== true) await this.cStop(); }
+}
+
+/* ---------- KingSmith WalkingPad (protocole d'origine, service FE00) ---------- */
+class WalkingPadTm extends RealTm {
+  get name() { return 'WalkingPad'; } get label() { return 'Connecté (WalkingPad)'; }
+  frame(cmd, val) { const b = [0xf7, 0xa2, cmd, val & 255, 0, 0xfd]; b[4] = (b[1] + b[2] + b[3]) & 255; return b; }
+  async attach(first) {
+    const svc = await (await this.dev.gatt.connect()).getPrimaryService(TMU.wp);
+    this.w = await svc.getCharacteristic(TMU.wpWrite); const n = await svc.getCharacteristic(TMU.wpNotify);
+    await this.notif(n, v => { if (v[0] === 0xf8 && v[1] === 0xa2 && v.length >= 5) { this.ms = v[3] / 10; this.state = v[2]; if (this.state === 0 && this.f[12] === 2 && Date.now() - this.startAt > 8000) this.stoppedByMachine('courroie arrêtée'); } });
+    if (first) { const nm = (this.dev.name || '').toUpperCase(); this.limits = { minS: 0.5, maxS: /R2|X21/.test(nm) ? 12 : /R1|X1/.test(nm) ? 10 : 6, minI: 0, maxI: 0 }; }
+  }
+  tick() { if (this.w && !this.busy) this.send(() => this.gw(this.w, this.frame(0, 0), '')).catch(() => {}); }
+  async cmd(c, v, what) { this.busy = true; try { await this.gw(this.w, this.frame(c, v), what); await tmWait(250); } finally { this.busy = false; } }
+  async cStart(s) { await this.cmd(2, 1, 'mode manuel'); await this.cmd(4, 1, 'démarrer'); await tmWait(3500); if (this.f[12] === 2) await this.cmd(1, Math.round(this.f[0] / 10), 'vitesse'); }
+  async cSet(s, i, ds) { if (ds) await this.cmd(1, Math.round(s * 10), 'vitesse'); }
+  async cStop() { await this.cmd(1, 0, 'arrêt (vitesse 0)'); }
+}
+
+/* ---------- FitShow (nombreux tapis génériques : application FitShow) ---------- */
+class FitShowTm extends RealTm {
+  get name() { return 'FitShow'; } get label() { return 'Connecté (FitShow)'; }
+  frame(p) { let x = 0; for (const b of p) x ^= b; return [0x02, ...p, x, 0x03]; }
+  async attach(first) {
+    const srv = await this.dev.gatt.connect(); let svc, n;
+    try { svc = await srv.getPrimaryService(TMU.fs); this.w = await svc.getCharacteristic(TMU.fsWrite); n = await svc.getCharacteristic(TMU.fsNotify); }
+    catch (e) { svc = await srv.getPrimaryService(TMU.fs2); this.w = await svc.getCharacteristic(TMU.fs2Write); n = await svc.getCharacteristic(TMU.fs2Notify); }
+    const L = this.limits || { minS: 1, maxS: 12, minI: 0, maxI: 0 };
+    await this.notif(n, v => {
+      if (v[0] !== 0x02 || v[v.length - 1] !== 0x03 || v.length < 4) return;
+      const cmd = v[1], par = v[2];
+      if (cmd === 0x50 && par === 0x02 && v.length > 6) { L.maxS = v[3] / 10; L.minS = v[4] / 10; }
+      else if (cmd === 0x50 && par === 0x03) { if (v.length >= 7) { L.maxI = (v[3] << 24 >> 24); L.minI = Math.max(0, v[4] << 24 >> 24); } else L.maxI = 0; }
+      else if (cmd === 0x51) {
+        const was = this.st; this.st = par;
+        if (v.length >= 8 && [1, 3, 4, 10].includes(par)) { this.ms = v[3] / 10; this.mi = v[4] << 24 >> 24; } else if (par === 0) this.ms = 0;
+        if (par === 3 && this.pend) { const p = this.pend; this.pend = null; this.send(() => this.target(p[0], p[1])); }
+        if (was === 3 && [1, 4, 5, 6, 10].includes(par)) this.stoppedByMachine(par === 6 ? 'clé de sécurité' : 'arrêt sur le tapis');
+      }
+    });
+    if (first) { this.limits = L; await this.gw(this.w, this.frame([0x50, 0x02]), 'infos vitesse'); await this.gw(this.w, this.frame([0x50, 0x03]), 'infos inclinaison'); await tmWait(1500); }
+  }
+  tick() { if (this.w) this.send(() => this.gw(this.w, this.frame([0x51]), '')).catch(() => {}); }
+  target(s, i) { return this.gw(this.w, this.frame([0x53, 0x02, Math.round(s * 10), Math.round(Math.max(0, i)) & 255]), 'vitesse/inclinaison'); }
+  async cStart(s, i) { await this.gw(this.w, this.frame([0x53, 0x01, 0, 0, 0, 0, 0, 0, 0, 0]), 'démarrer'); this.pend = [s, i]; } // la consigne part quand le tapis confirme qu'il roule
+  async cSet(s, i) { if (this.st !== 3) { this.pend = [s, i]; return; } await this.target(s, i); }
+  async cStop() { this.pend = null; await this.gw(this.w, this.frame([0x53, 0x03]), 'arrêt'); }
+}
+
+/* ---------- Domyos (Decathlon, ancien protocole Bluetooth) ---------- */
+class DomyosTm extends RealTm {
+  get name() { return 'Domyos'; } get label() { return 'Connecté (Domyos)'; }
+  ck(a) { a[a.length - 1] = a.slice(0, -1).reduce((x, y) => x + y, 0) & 255; return a; }
+  async attach(first) {
+    const svc = await (await this.dev.gatt.connect()).getPrimaryService(TMU.dom);
+    this.w = await svc.getCharacteristic(TMU.domWrite); const n = await svc.getCharacteristic(TMU.domNotify); this.dbuf = null;
+    await this.notif(n, v => {
+      let p = Array.from(v);
+      if (p.length === 20 && p[0] === 0xf0 && (p[1] === 0xbc || p[1] === 0xdb)) { this.dbuf = p; return; } // trame en deux morceaux (20 + 6)
+      if (this.dbuf) { p = this.dbuf.concat(p); this.dbuf = null; }
+      if (p.length !== 26 || p[0] !== 0xf0 || p[1] !== 0xbc) return;
+      this.ms = p[7] / 10; const raw = (p[2] << 8) | p[3]; this.mi = Math.max(0, (raw > 10000 ? raw - 65512 : raw - 1000) / 10);
+    });
+    for (const a of [[0xf0, 0xc8, 0x01, 0], [0xf0, 0xc9, 0], [0xf0, 0xa3, 0], [0xf0, 0xa4, 0], [0xf0, 0xa5, 0], [0xf0, 0xab, 0], [0xf0, 0xc4, 0x03, 0]]) { await this.gw(this.w, this.ck(a), 'init'); await tmWait(60); }
+    if (first) this.limits = { minS: 1, maxS: 16, minI: 0, maxI: 10 };
+  }
+  tick() { if (this.w) this.send(() => this.gw(this.w, [0xf0, 0xac, 0x9c], '')).catch(() => {}); }
+  async target(s, i) {
+    const a = [0xf0, 0xad, 0xff, 0xff, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0];
+    const sp = Math.round(s * 10), ic = Math.round(Math.max(0, i) * 10); a[4] = sp >> 8; a[5] = sp & 255; a[13] = ic >> 8; a[14] = ic & 255; this.ck(a);
+    await this.gw(this.w, a.slice(0, 20), 'vitesse/inclinaison'); await this.gw(this.w, a.slice(20), '');
+  }
+  async cStart(s, i) {
+    await this.target(s, i);
+    const parts = [[0xf0, 0xcb, 0x02, 0x00, 0x08, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01, 0x00], [0x00, 0x01, 0xff, 0xff, 0xff, 0xff, 0xb6],
+      [0xf0, 0xad, 0xff, 0xff, 0x00, 0x05, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0xff, 0xff, 0xff, 0x01, 0xff], [0xff, 0xff, 0x94],
+      [0xf0, 0xcb, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01, 0x00, 0x14, 0x01, 0xff, 0xff], [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xbd]];
+    for (const p of parts) await this.gw(this.w, p, 'démarrer');
+    await this.target(s, i);
+  }
+  async cSet(s, i) { await this.target(s, i); }
+  async cStop() { await this.gw(this.w, [0xf0, 0xc8, 0x00, 0xb8], 'arrêt'); }
+}
+
+/* ---------- Capteur de foulée (Running Speed and Cadence) : lecture seule ---------- */
+class FootpodTm extends RealTm {
+  get name() { return 'Capteur de foulée'; } get label() { return 'Capteur de foulée'; }
+  async attach(first) {
+    this.ro = true;
+    const ch = await (await (await this.dev.gatt.connect()).getPrimaryService(TMU.rsc)).getCharacteristic(TMU.rscMeas);
+    await this.notif(ch, v => { const dv = new DataView(v.buffer, v.byteOffset, v.byteLength); this.ms = Math.round(dv.getUint16(1, true) / 256 * 3.6 * 10) / 10; });
+    if (first) this.limits = { minS: 0.5, maxS: 20, minI: 0, maxI: 15 };
+  }
+  hint(s, i, why) { if (Date.now() - (this.hintT || 0) < 2500 && !why) return; this.hintT = Date.now(); toast((why || '👉 Règle le tapis') + ' : ' + fmt1(toDisp(s)) + ' ' + uS() + ' · ' + fmt1(i) + ' %', 5000); }
+  async cStart(s, i) { this.hint(s, i, '▶ Démarre la courroie sur la console'); }
+  async cSet(s, i) { this.hint(s, i); }
+  async cStop() { toast('🛑 Appuie sur STOP sur la console du tapis.', 7000); }
+}
+
+/* ---------- Choix de l'appareil et du protocole ---------- */
+const TM_KINDS = [['ifit', 'iFit (FitPro)'], ['ftms', 'FTMS'], ['wp', 'WalkingPad'], ['fs', 'FitShow'], ['dom', 'Domyos'], ['rsc', 'Capteur de foulée']];
+async function pickTransport(kind) {
+  if (!navigator.bluetooth) throw new Error('Bluetooth non disponible : ouvre la page dans l\'app Bluefy');
+  const opt = [SVC, TMU.ftms, TMU.wp, TMU.fs, TMU.fs2, TMU.dom, TMU.rsc];
+  const dev = await navigator.bluetooth.requestDevice(kind === 'foot' ? { filters: [{ services: [TMU.rsc] }], optionalServices: opt } : { acceptAllDevices: true, optionalServices: opt });
+  log('Appareil : ' + (dev.name || '(sans nom)') + ' · recherche du protocole');
+  const srv = await dev.gatt.connect(), has = async u => { try { await srv.getPrimaryService(u); return true; } catch (e) { return false; } };
+  const nm = (dev.name || '').toUpperCase();
+  let T = null;
+  if (kind === 'foot') T = FootpodTm;
+  else if (await has(SVC)) { const b = new BleTransport(); b.dev = dev; log('protocole : iFit (FitPro)'); return b; }
+  else if (/^FS-|^FITSHOW/.test(nm) && (await has(TMU.fs) || await has(TMU.fs2))) T = FitShowTm;
+  else if (await has(TMU.ftms)) T = FtmsTm;
+  else if (await has(TMU.wp)) T = WalkingPadTm;
+  else if (await has(TMU.fs) || await has(TMU.fs2)) T = FitShowTm;
+  else if (/DOMYOS/.test(nm) && await has(TMU.dom)) T = DomyosTm;
+  else if (await has(TMU.rsc)) { if (!confirm('Cet appareil est un capteur de foulée : l\'app suivra ta vitesse, mais tu régleras le tapis à la main. Continuer ?')) throw new Error('annulé'); T = FootpodTm; }
+  if (!T) { try { dev.gatt.disconnect(); } catch (e) {} throw new Error('protocole inconnu pour « ' + (dev.name || 'cet appareil') + ' » (voir la liste des tapis compatibles)'); }
+  log('protocole : ' + T.name);
+  return new T(dev);
+}
+
+/* ---------- Liste des tapis compatibles ---------- */
+const TM_LIST = [
+  ['testé', 'iFit / FitPro (Bluetooth)', 'ProForm, NordicTrack, Freemotion, Weslo, HealthRider, Reebok et Golds Gym avec Bluetooth « iFit » (appareil souvent nommé I_TL…)', 'Bouton iFit / ProForm / NordicTrack'],
+  ['expérimental', 'Câble audio iFit (« chirps »)', 'Anciens ProForm, NordicTrack, Image, Weslo avec prise iFit 3,5 mm (avant le Bluetooth). Le tapis ne renvoie rien et ne peut pas être arrêté par l\'app.', 'Bouton câble audio'],
+  ['expérimental', 'Bluetooth FTMS (norme)', 'La plupart des tapis récents « compatibles Zwift / Kinomap » : Horizon (7.0 AT, 7.8 AT, Paragon), Xterra, Sole et Spirit récents, Bowflex récents, Echelon, Domyos récents (T540C, T900C), Kingsmith récents, JTX, Technogym MyRun, Wahoo KICKR Run, NoblePro, Merach, Sportstech, Urevo, Sperax, Deerun, Mobvoi, Zipro, beaucoup de tapis de marche', 'Autre tapis Bluetooth'],
+  ['expérimental', 'KingSmith WalkingPad (FE00)', 'WalkingPad A1, A1 Pro, C1, C2, R1, R1 Pro (sans inclinaison). Les modèles récents parlent aussi FTMS.', 'Autre tapis Bluetooth'],
+  ['expérimental', 'FitShow (FFF0 / FFE0)', 'Tapis génériques gérés par l\'app FitShow (souvent nommés FS-…) : Muscle Squad, Fitfiu, Capital Sports, Enerfit, Bodytone, ArtGo et d\'autres marques chinoises. Vitesse supposée en km/h.', 'Autre tapis Bluetooth'],
+  ['expérimental', 'Domyos (ancien protocole)', 'Domyos T540, T900, Intense Run, Incline Run d\'avant FTMS (nom Domyos-TC…). Inclinaison supposée de 0 à 10 %.', 'Autre tapis Bluetooth'],
+  ['lecture seule', 'Capteur de foulée (RSC)', 'Stryd, Zwift RunPod, Garmin Running Dynamics Pod, Polar Stride et autres capteurs Bluetooth : n\'importe quel tapis, l\'app suit ta vitesse mais tu règles vitesse et inclinaison à la main.', 'Bouton capteur de foulée'],
+  ['lecture seule', 'FTMS sans point de contrôle', 'Tapis FTMS qui envoient leurs données sans accepter de commandes (ex. Bowflex T6/BXT216, Life Fitness T5, Nautilus T618, Octane ZR7/ZR8)', 'Autre tapis Bluetooth'],
+  ['impossible', 'Protocoles propriétaires non documentés', 'Spirit, Sole F80 et True anciens, Kettler Run 7, Toorx/TRX AppGate, Echelon Stride (ancien), Pafers / BH i.Boxster, Lifespan, Octane, Activio, ESLinker : protocoles différents pour chaque marque, pas encore ajoutés.', '—'],
+  ['impossible', 'NordicTrack / ProForm avec écran iFit Wi-Fi', 'Commerciaux et récents à grand écran (X22i, 2450, Commercial 1750…) : contrôle par Wi-Fi ou ADB, pas par Bluetooth.', 'Inaccessible depuis Safari/Bluefy'],
+  ['impossible', 'Bluetooth « classique »', 'Toorx avec module RFCOMM, Technogym MyRun en mode classique : un iPad ne permet pas le Bluetooth classique aux pages web.', '—'],
+  ['impossible', 'ANT+ / ANT FE-C', 'Tapis ou capteurs ANT+ seulement : l\'iPad n\'a pas de radio ANT+.', '—'],
+  ['impossible', 'CSAFE, USB, série', 'Life Fitness, Precor et tapis de club avec port CSAFE/USB : un iPad ne peut pas y accéder depuis une page web.', '—'],
+  ['impossible', 'Applications fermées', 'Peloton Tread, Tonal, tapis liés uniquement à leur application (iFit récent, Peloton) : aucune interface ouverte.', '—']
+];
+function tmCompatHTML() {
+  const col = { 'testé': '#3ddc84', 'expérimental': '#e8c547', 'lecture seule': '#8fc1ff', 'impossible': '#ff8080' };
+  return `<h3>Tapis compatibles</h3><p class="stats">« Testé » : essayé sur un vrai tapis. « Expérimental » : programmé selon la description publique du protocole, jamais essayé sur un vrai tapis : reste près du bouton STOP du tapis la première fois. Sur iPad, utilise l'app Bluefy.</p>
+    ${TM_LIST.map(([st, nm, desc, how]) => `<div style="padding:9px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">${esc(nm)}</b><span class="tag" style="background:${col[st]}22;color:${col[st]}">${st}</span></div><div class="stats">${esc(desc)}</div>${how !== '—' ? `<div class="stats" style="font-size:12px">Connexion : ${esc(how)}</div>` : ''}</div>`).join('')}
+    <p class="stats" style="margin-top:8px">Ton tapis n'est pas dans la liste ? Essaie « Autre tapis Bluetooth » : l'app reconnaît le protocole toute seule. Sinon, un capteur de foulée marche avec n'importe quel tapis.</p>`;
+}
+function showTmCompat() {
+  let sh = $('tmSheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'tmSheet'; sh.className = 'sheet'; sh.style.zIndex = 50; document.body.appendChild(sh); }
+  sh.innerHTML = `<div class="sheetBox">${tmCompatHTML()}<div class="row" style="margin-top:12px"><button id="tmSheetX">Fermer</button></div></div>`; sh.classList.remove('hide');
+  $('tmSheetX').onclick = () => sh.classList.add('hide');
+}
 
 
 function onConnected(demo) {
@@ -2365,6 +2645,12 @@ function render() {
 }
 $('btnConnect').onclick = () => { if (!navigator.bluetooth) { toast("Ce navigateur ne gère pas le Bluetooth. Sur iPhone/iPad, ouvre cette page dans l'app Bluefy.", 8000); return; } connect(false); };
 $('btnDemo').onclick = () => connect(true);
+{ const noBt = () => { if (navigator.bluetooth) return false; toast("Ce navigateur ne gère pas le Bluetooth. Sur iPhone/iPad, ouvre cette page dans l'app Bluefy.", 8000); return true; };
+  $('btnConnectAny').onclick = () => { if (!noBt()) connect('ble'); };
+  $('btnFoot').onclick = () => { if (!noBt()) connect('foot'); };
+  $('btnCompat').onclick = e => { e.preventDefault(); showTmCompat(); };
+  // le dernier type de tapis utilisé passe en premier
+  safe(() => { const last = gstore.get('tmLast', 'ifit'), box = $('tmBtns'), row = box.querySelector('[data-tm="' + last + '"]'); if (row && last !== 'ifit') { box.querySelectorAll('button').forEach(b => b.classList.remove('primary')); row.querySelector('button').classList.add('primary'); box.prepend(row); box.querySelectorAll('.row').forEach((r, k) => r.style.marginTop = k ? '10px' : '0'); } }); }
 { const chSave = () => { settings.chirp = { sp: $('chSp').value, inc: +$('chInc').value }; store.set('settings', settings); };
   $('btnAudioOpen').onclick = () => { const c = settings.chirp || {}; $('chSp').value = c.sp || 'mph10'; $('chInc').value = String(c.inc || 10); $('audioBox').classList.toggle('hide'); Chirp.unlock(); };
   $('chSp').onchange = chSave; $('chInc').onchange = chSave;
@@ -2414,7 +2700,7 @@ let frSel = (typeof settings !== 'undefined' && settings.free && settings.free.r
 let league = store.get('league', null) || { season: 1, baseline: null, results: [] };
 const ghosts = store.get('ghosts', {});
 const raceHist = store.get('raceHistory', []);
-const isDemo = () => typeof DemoTransport !== 'undefined' && ctl.t instanceof DemoTransport && !ctl.t.audio;
+const isDemo = () => typeof DemoTransport !== 'undefined' && ctl.t instanceof DemoTransport && !ctl.t.audio && !ctl.t.real; // real : autre tapis Bluetooth (FTMS, WalkingPad…) présenté comme une console FitPro
 // circuits en rotation : 1 sentiers, 2 courses officielles, 3 coupe des raidillons, puis on recommence
 // (une saison déjà commencée garde toujours son circuit : on le reconnaît à ses résultats)
 const SEASON_SETS = () => [[Race.SEASON, 'Ligue des sentiers'], [Race.SEASON2, 'Circuit des courses officielles'], [Race.SEASON3, 'Coupe des raidillons']];
@@ -4546,8 +4832,11 @@ rebuildProgram(); applyUnits();
 if (!gstore.get('welcomed', false)) { $('welcomeSheet').classList.remove('hide'); }
 $('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news', NEWS_V); $('welcomeSheet').classList.add('hide'); };
 /* ---------- Nouveautés (une fois par version) ---------- */
-const NEWS_V = '2026-12-13d';
+const NEWS_V = '2026-12-14';
 const NEWS = [
+  ['📡', 'Autres tapis Bluetooth (expérimental)', 'Nouveau bouton « Autre tapis Bluetooth » : l\'app reconnaît la norme FTMS (Horizon, Xterra, Sole et Spirit récents, Echelon, Domyos récents, beaucoup de tapis de marche…), les WalkingPad, les tapis FitShow et les anciens Domyos. Jamais essayé sur ces tapis : reste près du bouton STOP la première fois.'],
+  ['👟', 'Capteur de foulée', 'N\'importe quel tapis avec un Stryd, un Zwift RunPod ou un capteur Garmin : l\'app suit ta vitesse, et te dit quoi régler à la main.'],
+  ['📋', 'Tapis compatibles', 'La liste complète, avec ce qui marche, ce qui est expérimental et ce qui est impossible depuis un iPad : lien sous les boutons de connexion, et dans Réglages.'],
   ['🗓', 'Ta semaine de muscu', 'Muscu › Ma semaine : choisis tes jours (ou « Proposer une semaine »). Le calendrier suit, avec des conseils (pas de grosses jambes la veille de la sortie longue) et les séries prévues par muscle pour la masse. Nouvelle séance Haut du corps B.'],
   ['🏋️', 'Muscu plus efficace', 'Supersets et « Volume + » dans le détail d\'une séance, durée estimée, séries d\'approche calculées, ↔ Remplacer un exercice par une variante, et tes haltères (Mon matériel) pour les charges proposées.'],
   ['📈', 'Suivi de la muscu', 'Séries par muscle de la semaine, progression de chaque exercice (touche une charge), détail de chaque séance passée. Lecteur en deux colonnes sur iPad à l\'horizontale.'],
@@ -4589,6 +4878,7 @@ function showNews() {
   $('btnNews').onclick = () => { gstore.set('news', NEWS_V); $('newsSheet').classList.add('hide'); safe(newsBanner); };
 }
 $('btnShowNews').onclick = showNews;
+$('btnCompat2').onclick = () => showTmCompat();
 $('btnTipAgain').onclick = () => { gstore.set('arenaTip', false); toast('L\'aide s\'affichera au début de ta prochaine course en 3D.'); };
 // petite carte non bloquante (jamais par-dessus le bouton STOP) : la feuille s'ouvre seulement sur demande
 function newsBanner() {
