@@ -410,9 +410,11 @@ body:has(#arena:not(.hide)) #musPanel{bottom:calc(env(safe-area-inset-bottom) + 
   </div>
   <h2>Annonces et rappels</h2>
   <div class="card" id="voiceCard">
-    <label class="toggle"><span>Annonces vocales<small>Changements de segment, compte à rebours, chaque km, ta position en course</small></span><input type="checkbox" id="sVoice"></label>
+    <label class="toggle"><span>Annonces<small>Changements de segment, compte à rebours, côtes, ravitos, ta position en course</small></span><input type="checkbox" id="sVoice"></label>
+    <div style="margin-top:8px"><label>Type d'annonces</label><select id="sCue"><option value="sons">Sons seulement (bips et « ding »)</option><option value="deux">Sons et voix</option><option value="voix">Voix seulement</option></select>
+      <div class="stats" style="margin-top:4px">Bips 3-2-1 puis « ding » au début de chaque segment · trois notes qui montent : ça accélère ou ça monte · qui descendent : récupération · trois bips rapides : ravito ou attention · petite fanfare : arrivée ou record. Pour une voix plus naturelle, télécharge une voix « améliorée » en français dans Réglages de l'iPad › Accessibilité › Contenu énoncé › Voix.</div></div>
     <label class="toggle"><span>Rappels d'hydratation<small>Aux 20 minutes pendant les séances de plus de 45 min et les courses de 8 km et plus</small></span><input type="checkbox" id="sWater"></label>
-    <div class="row" style="margin-top:6px"><button id="btnVoiceTest">Tester la voix</button></div>
+    <div class="row" style="margin-top:6px"><button id="btnVoiceTest">Écouter un exemple</button></div>
   </div>
   <h2>Cardio</h2>
   <div class="card" id="hrCard"></div>
@@ -1373,7 +1375,7 @@ let moveOpen = null;
 function applyUnits() {
   document.querySelectorAll('.unitS').forEach(e => e.textContent = uS());
   document.querySelectorAll('.unitD').forEach(e => e.textContent = uD());
-  $('sVoice').checked = !!settings.voice; $('sWater').checked = !!settings.water;
+  $('sVoice').checked = !!settings.voice; $('sWater').checked = !!settings.water; $('sCue').value = settings.cueMode || 'sons';
   $('sUnit').value = settings.unit; $('sMax').value = fmt1(toDisp(settings.maxKmh)); $('sStep').value = fmt1(toDisp(settings.stepKmh));
   document.querySelectorAll('[data-p]').forEach(e => e.value = fmt1(toDisp(settings.p[e.dataset.p])));
   renderAll(); render();
@@ -1551,22 +1553,51 @@ function renderAll() { renderProgram(); renderList(); renderToday(); if (typeof 
 /* ---------------- Annonces vocales (optionnelles) ---------------- */
 // les extras (voix, rappels, sauvegarde de reprise) ne doivent jamais faire planter la boucle du tapis
 function safe(f) { try { f(); } catch (e) { try { log('extra : ' + (e && e.message)); } catch (e2) {} } }
+/* Sons d'annonce : bips de décompte, « ding » de départ, motifs montants/descendants (plus clairs que la voix de synthèse) */
+const Cue = {
+  ctx: null,
+  unlock() { try { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  tone(f, t0, d, vol = 0.32, type = 'sine') { try { this.unlock(); const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0; o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02); } catch (e) {} },
+  beep() { this.tone(880, 0, 0.14, 0.3, 'square'); },                       // décompte 3, 2, 1
+  ding() { this.tone(1318, 0, 0.9, 0.38); this.tone(2637, 0, 0.5, 0.1); },   // départ d'un segment
+  up() { this.tone(660, 0, 0.16); this.tone(880, 0.13, 0.16); this.tone(1175, 0.26, 0.3); },   // ça accélère / ça monte
+  down() { this.tone(1175, 0, 0.16); this.tone(880, 0.13, 0.16); this.tone(660, 0.26, 0.3); }, // récup / ça ralentit
+  alert() { for (let k = 0; k < 3; k++) this.tone(1046, k * 0.16, 0.1, 0.3, 'triangle'); },      // ravito, attention
+  win() { [784, 988, 1175, 1568].forEach((f, k) => this.tone(f, k * 0.11, 0.35, 0.28)); },        // arrivée, record
+  info() { this.tone(988, 0, 0.35, 0.25); },
+  // devine le son qui correspond à une annonce
+  fromText(t) {
+    const s = String(t).toLowerCase().trim();
+    if (/^[123]\.?$/.test(s)) return this.beep();
+    if (/^go\b|^c'est parti|départ|on repart|repartir/.test(s)) return this.ding();
+    if (/bravo|record|arrivée|terminé|victoire|badge|gagn|podium|prime/.test(s)) return this.win();
+    if (/ravito|boire|gorgée|attention|éliminé|dernier|pouls (est )?haut|trop/.test(s)) return this.alert();
+    if (/récup|ralent|repos|marche|descente|plus lent|on relâche/.test(s)) return this.down();
+    if (/sprint|accél|plus rapide|côte|monte|effort|répétition|on pousse|pente/.test(s)) return this.up();
+    return this.info();
+  }
+};
 const Voice = {
   v: null, last: 0,
-  ok() { return !!settings.voice && 'speechSynthesis' in window; },
+  mode() { return settings.cueMode || 'sons'; },               // 'sons' | 'voix' | 'deux'
+  ok() { return !!settings.voice; },
+  speakOk() { return this.ok() && this.mode() !== 'sons' && 'speechSynthesis' in window; },
   pick() {
     if (this.v || !('speechSynthesis' in window)) return this.v;
-    const vs = speechSynthesis.getVoices();
-    this.v = vs.find(v => /^fr[-_]CA/i.test(v.lang)) || vs.find(v => /^fr/i.test(v.lang)) || null;
+    const vs = speechSynthesis.getVoices(), fr = vs.filter(v => /^fr/i.test(v.lang));
+    // les voix « améliorées » ou « premium » d'iPadOS sont beaucoup plus naturelles
+    this.v = fr.find(v => /^fr[-_]CA/i.test(v.lang) && /premium|enhanced|améliorée/i.test(v.name)) || fr.find(v => /premium|enhanced|améliorée/i.test(v.name)) || fr.find(v => /^fr[-_]CA/i.test(v.lang)) || fr[0] || null;
     return this.v;
   },
-  // à appeler pendant un toucher (iOS débloque la voix seulement après un geste)
-  unlock() { if (!this.ok()) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} },
+  // à appeler pendant un toucher (iOS débloque le son seulement après un geste)
+  unlock() { Cue.unlock(); if (!this.speakOk()) return; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} },
   say(txt, urgent) {
     if (!this.ok() || !txt) return;
+    if (this.mode() !== 'voix') Cue.fromText(txt);
+    if (!this.speakOk()) return;
     try {
       if (urgent) speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(txt); u.lang = 'fr-CA'; const v = this.pick(); if (v) u.voice = v; u.rate = 1.05;
+      const u = new SpeechSynthesisUtterance(txt); u.lang = 'fr-CA'; const v = this.pick(); if (v) u.voice = v; u.rate = 0.98;
       speechSynthesis.speak(u); this.last = performance.now();
     } catch (e) {}
   }
@@ -1586,7 +1617,7 @@ function workoutCues(dt) {
   if (!run.w || run.paused || dt > 2.5) return;
   const s = curSeg(); if (!s) return;
   const left = s.d - run.segT, n = run.w.segs[run.idx + 1];
-  if (n && s.d >= 20 && left <= 3.05 && left > 0) { const c = Math.ceil(left - 0.05); if (c >= 1 && c <= 3 && run.cd !== run.idx * 10 + c) { run.cd = run.idx * 10 + c; Voice.say(String(c), true); } }
+  if (n && s.d >= 20 && left <= 3.05 && left > 0) { const c = Math.ceil(left - 0.05); if (c >= 1 && c <= 3 && run.cd !== run.idx * 10 + c) { run.cd = run.idx * 10 + c; Voice.say(String(c), true); if (c === 1 && Voice.ok() && Voice.mode() !== 'voix') setTimeout(() => Cue.ding(), 950); } }
   const u = toDisp(run.dist), k = Math.floor(u);
   if (k > (run.kmSaid || 0)) {
     const lap = run.total - (run.kmT || 0); run.kmSaid = k; run.kmT = run.total;
@@ -1602,9 +1633,11 @@ function workoutCues(dt) {
     if (m > (run.waterSaid || 0) && tot - run.total > 300) { run.waterSaid = m; toast('💧 Pense à boire quelques gorgées.', 6000); Voice.say('Pense à boire quelques gorgées.'); }
   }
 }
-$('sVoice').onchange = e => { settings.voice = e.target.checked; saveSettings(); if (settings.voice) { Voice.unlock(); Voice.say('Annonces vocales activées.'); if (!('speechSynthesis' in window)) toast("Ce navigateur ne peut pas parler, désolé."); } };
+$('sVoice').onchange = e => { settings.voice = e.target.checked; saveSettings(); if (settings.voice) { Voice.unlock(); Voice.say('Annonces activées.'); if (Voice.mode() !== 'sons' && !('speechSynthesis' in window)) toast("Ce navigateur ne peut pas parler : seuls les sons seront joués."); } };
 $('sWater').onchange = e => { settings.water = e.target.checked; saveSettings(); };
-$('btnVoiceTest').onclick = () => { if (!('speechSynthesis' in window)) return toast("Ce navigateur ne peut pas parler, désolé."); const was = settings.voice; settings.voice = true; Voice.unlock(); Voice.say('Allo ' + PROFILE.name + ' ! Prochain segment : 3 minutes à ' + sayS(settings.p.facile) + ', inclinaison 2 pour cent.', true); settings.voice = was; };
+$('sCue').onchange = e => { settings.cueMode = e.target.value; saveSettings(); Voice.v = null; Voice.unlock(); cueDemo(); };
+function cueDemo() { Cue.unlock(); const st = settings.voice; settings.voice = true; Voice.say('3'); setTimeout(() => Voice.say('2'), 1000); setTimeout(() => Voice.say('1'), 2000); setTimeout(() => { Cue.ding(); if (Voice.mode() !== 'sons') Voice.say('C\'est parti'); }, 3000); setTimeout(() => { Voice.say('Sprint en côte'); settings.voice = st; }, 4300); }
+$('btnVoiceTest').onclick = () => { Voice.unlock(); cueDemo(); };
 
 /* ---------------- Historique, séries et fin de séance ---------------- */
 const dayKey = d => { d = new Date(d); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
