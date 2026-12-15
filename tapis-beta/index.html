@@ -234,11 +234,11 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   header h1{font-size:26px}
   /* navigation façon site web : barre d'onglets soulignés, collée en haut */
   body:not(.focus) .tabs{position:sticky;top:0;z-index:20;background:rgba(16,18,20,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;margin:14px -28px 18px;padding:0 20px;gap:0;justify-content:flex-start}
-  body:not(.focus) .tabs button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:16px 16px 13px;font-size:15.5px;color:var(--mut)}
+  body:not(.focus) .tabs button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:16px 11px 13px;font-size:15px;color:var(--mut)}
   body:not(.focus) .tabs button.on{background:none;color:var(--tx);border-bottom-color:var(--acc);box-shadow:none}
   body:not(.focus) .tabs button:hover{color:var(--tx)}
   /* contenu en colonnes */
-  #t-race.lay2,#t-mus.lay2,#t-hist.lay2,#t-set.lay2{column-count:2;column-gap:22px}
+  #t-race.lay2,#t-mus.lay2,#t-hist.lay2,#t-set.lay2,#t-gear.lay2{column-count:2;column-gap:22px}
   .lay2 .blk.wide{column-span:all;-webkit-column-span:all}
   #days{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;background:none;border:0;padding:0}
   #days>.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
@@ -287,6 +287,45 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
 #musPanel.mini .mpVol,#musPanel.mini select,#musPanel.mini .mpOpt{display:none}
 body:has(#arena:not(.hide)) #musPanel{bottom:calc(env(safe-area-inset-bottom) + 190px)}
 .musBtn.on{box-shadow:0 0 0 2px var(--acc) inset}
+/* ===================== PeakRun, le jeu ===================== */
+#trainNav{margin:-4px 0 12px}
+body:not(.idle) #gTop{display:none}#gTop .ghome{margin-bottom:12px}
+.gh2{font-size:19px;font-weight:800;letter-spacing:.2px}
+.ghome{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:8px}
+@media (min-width:700px){.ghome{grid-template-columns:1fr 1fr}.ghome .gwide{grid-column:1/-1}}
+@media (min-width:1000px) and (orientation:landscape){.ghome{grid-template-columns:1fr 1fr 1fr}}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0;animation:gIn .35s ease both}
+.ghome>*:nth-child(2){animation-delay:.04s}.ghome>*:nth-child(3){animation-delay:.08s}.ghome>*:nth-child(4){animation-delay:.12s}.ghome>*:nth-child(5){animation-delay:.16s}.ghome>*:nth-child(n+6){animation-delay:.2s}
+@keyframes gIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.glabel{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.gtitle{font-size:21px;font-weight:800;line-height:1.2;margin:2px 0 4px}
+.gobj{margin-top:8px;padding:9px 11px;border-radius:12px;background:#ffd84a14;border:1px solid #ffd84a40}
+.gbig{width:100%;font-size:18px;padding:15px;font-weight:800}
+.gnext{background:linear-gradient(135deg,#1d2a22,#1a1f24 60%);border-color:#3ddc8455}
+.gresume{border-color:#e8c547;background:#e8c54712}
+.ghero{display:flex;gap:14px;align-items:center;padding:16px;border-radius:22px;background:radial-gradient(120% 140% at 0% 0%,#ff8a3d33,transparent 55%),linear-gradient(135deg,#1f2630,#16191d);border:1px solid #ffffff1a;animation:gIn .35s ease both;min-width:0}
+.gav{position:relative;flex:none;line-height:0}.gav svg{display:block}
+.glv{position:absolute;right:-4px;bottom:-4px;min-width:26px;height:26px;border-radius:13px;background:linear-gradient(135deg,#3ddc84,#e8c547);color:#111;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;line-height:1;border:2px solid #16191d}
+.gname{font-size:22px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsub{font-size:13.5px;color:var(--mut);margin-top:2px}
+.gedit{flex:none;align-self:flex-start;padding:6px 10px;font-size:16px}
+.gbar{height:8px;border-radius:5px;background:#ffffff14;overflow:hidden;flex:1}.gbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#3ddc84,#ff8a3d);transition:width .8s ease;animation:gBar .9s ease both}
+.gxp{margin:7px 0 3px;max-width:340px}
+@keyframes gBar{from{width:0!important}}
+.gattr{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}.gattr>span{min-width:98px;flex:none;white-space:nowrap}.gattr .gbar{min-width:40px}.gattr>b{width:28px;text-align:right;font-size:14px}
+.grival{display:flex;gap:10px;align-items:center;margin:6px 0}.grival>i{width:14px;height:14px;border-radius:50%;flex:none}
+.gnews{padding:6px 0;border-top:1px solid var(--line);font-size:14px}.gnews:first-of-type{border-top:0}
+.glink{background:none;border:0;color:var(--blue);padding:8px 0 0;font-size:14px}
+table.stand tr.me td{color:var(--acc)}
+.gsheet{max-width:560px}.gsheet h3{font-size:24px}
+.gpodium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:14px 0 4px}
+.gpod{flex:1;max-width:150px;text-align:center;animation:gIn .5s ease both}.gpod .gpb{margin-top:6px;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#e8c54755,#e8c54714);font-size:30px;display:flex;align-items:flex-start;justify-content:center;padding-top:8px}
+.gpod.p1 .gpb{height:110px}.gpod.p2 .gpb{height:80px;background:linear-gradient(180deg,#c0c8d055,#c0c8d014)}.gpod.p3 .gpb{height:60px;background:linear-gradient(180deg,#cd7f3255,#cd7f3214)}
+.gpod.p1{animation-delay:.3s}.gpod.p2{animation-delay:.15s}.gpn{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gamePop{position:fixed;left:50%;top:22%;z-index:80;transform:translate(-50%,-10px) scale(.9);opacity:0;pointer-events:none;background:linear-gradient(135deg,#232b33,#171b20);border:1px solid #e8c54788;border-radius:22px;padding:18px 26px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6);transition:all .3s ease;min-width:220px;max-width:86vw}
+#gamePop.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
+#gamePop .gpIc{font-size:40px}#gamePop .gpT{font-size:20px;font-weight:900;margin-top:4px}#gamePop .gpS{color:var(--mut);margin-top:4px}
+@media (prefers-reduced-motion:reduce){.gcard,.ghero,.gpod,.gbar i{animation:none}#gamePop{transition:none}}
 </style>
 </head>
 <body>
@@ -295,6 +334,7 @@ body:has(#arena:not(.hide)) #musPanel{bottom:calc(env(safe-area-inset-bottom) + 
   <h1>PeakRun</h1>
   <div style="display:flex;gap:8px;align-items:center"><span class="pill hrChip hide" style="color:#ff6b6b"></span><button class="pill" id="btnProf"></button><div id="status" class="pill"><span class="dot"></span><span id="statusTx">Déconnecté</span></div></div>
 </header>
+<div id="gTop"></div>
 
 <div class="notice" id="notice">
   <b>Sécurité :</b> attache toujours la pince de la clé de sécurité. Le bouton <b>STOP</b> du tapis fonctionne toujours, et c'est lui qu'il faut utiliser si l'app perd la connexion.
@@ -360,11 +400,14 @@ body:has(#arena:not(.hide)) #musPanel{bottom:calc(env(safe-area-inset-bottom) + 
 
 <div id="newsBan" class="card hide" style="display:flex;gap:8px;align-items:center;font-size:14px;padding:10px 12px;margin:10px 0"></div>
 <nav class="tabs" id="tabs">
-  <button data-t="prog" class="on">Programme</button><button data-t="race">Courses</button><button data-t="lib">Séances</button><button data-t="mus">Muscu</button><button data-t="hist">Journal</button><button data-t="set">Réglages</button>
+  <button data-t="car" class="on">🏆 Carrière</button><button data-t="prog">🏃 Entraînement</button><button data-t="race">🏁 Courses</button><button data-t="gear">🎽 Vestiaire</button><button data-t="hist">📓 Journal</button><button data-t="set">⚙️ Réglages</button>
 </nav>
+<div class="chips hide" id="trainNav"><button class="chip on" data-sub="prog">📅 Programme</button><button class="chip" data-sub="lib">⏱ Séances</button><button class="chip" data-sub="mus">💪 Muscu</button></div>
 
 <p class="hint" id="connHint" style="margin:-4px 4px 12px">Les boutons Démarrer s'activent une fois le tapis connecté (ou en mode démo), tout en haut.</p>
-<section id="t-prog">
+<section id="t-car"></section>
+<section id="t-gear" class="hide"></section>
+<section id="t-prog" class="hide">
   <div class="planHead" id="planHead"></div>
   <div id="planBars"></div>
   <div class="wk"><button id="wkPrev">‹</button><div class="t"><b id="wkTitle"></b><span id="wkSub"></span></div><button id="wkNext">›</button></div>
@@ -1389,12 +1432,8 @@ $('sStep').onchange = e => { const v = fromDisp(num(e.target.value)); if (v > 0 
 document.querySelectorAll('[data-p]').forEach(inp => inp.onchange = () => { const v = fromDisp(num(inp.value)); if (!(v >= 2 && v <= 22)) { applyUnits(); return toast('Allure invalide : entre ' + fmt1(toDisp(2)) + ' et ' + fmt1(toDisp(22)) + ' ' + uS() + '.'); } settings.p[inp.dataset.p] = v; saveSettings(); rebuildProgram(); applyUnits(); toast('Programme recalculé avec tes allures.'); });
 
 /* ---------------- Onglets ---------------- */
-document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
-  ['prog', 'race', 'lib', 'mus', 'hist', 'set'].forEach(t => $('t-' + t).classList.toggle('hide', t !== b.dataset.t));
-  if (b.dataset.t === 'hist') renderHist();
-  if (b.dataset.t === 'mus') safe(renderMus);
-});
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => goTab(b.dataset.t === 'prog' ? trainSub : b.dataset.t));
+document.querySelectorAll('#trainNav button').forEach(b => b.onclick = () => goTab(b.dataset.sub));
 
 /* ---------------- Profil (inclinaison dans le temps, couleur = vitesse) ---------------- */
 function profileHTML(segs, activeIdx = -1, h = 44) {
@@ -3763,7 +3802,7 @@ function renderRaces() {
     <table class="stand">${st.map((x, k) => ({ x, k })).filter(({ x, k }) => k < 5 || Math.abs(k - (meRank - 1)) <= 3).map(({ x, k }, j, arr) => (j > 0 && arr[j - 1].k !== k - 1 ? '<tr><td></td><td style="color:var(--mut)">…</td><td></td></tr>' : '') + `<tr class="${x.me ? 'me' : ''}"><td>${k + 1}</td><td><i style="background:${x.color}"></i>${esc(x.name)} ${x.arch ? `<small>${esc(x.arch)}</small>` : ''}${(() => { const p = prevRank[x.id]; if (p == null || p === k) return ''; return p > k ? ` <small style="color:#3ddc84">▲${p - k}</small>` : ` <small style="color:#ff8080">▼${k - p}</small>`; })()}</td><td>${x.pts} pts</td></tr>`).join('')}</table>${safe2(() => { const c = {}; for (const r of league.results) for (const x of r.rows) if (x.kom) c[x.id] = (c[x.id] || 0) + 1; const b = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; if (!b) return ''; const nm = b[0] === 'me' ? 'Toi' : (st.find(x => x.id === b[0]) || {}).name; return `<div class="stats">⏱ Meilleur grimpeur de la saison : <b style="color:#ffd84a">${esc(nm || '')}</b> (${b[1]} prime${b[1] > 1 ? 's' : ''} de la montagne)</div>`; })}<div class="stats">${st.length} coureurs au classement.${(() => { if (!league.results.length || meRank < 2) return meRank === 1 && league.results.length ? ' <b style="color:var(--acc)">Tu mènes la saison !</b>' : ''; const a = st[meRank - 2], m = st[meRank - 1], left = seasonEvents().length - league.results.filter(r => seasonEvents().some(e => e.id === r.eventId)).length; return ` Tu es à <b style="color:var(--tx)">${a.pts - m.pts} pt${a.pts - m.pts > 1 ? 's' : ''}</b> de ${esc(a.name)}${left > 0 ? ' · ' + left + ' épreuve' + (left > 1 ? 's' : '') + ' à courir.' : a.name.endsWith('.') ? '' : '.'}`; })()}</div>
     <h2 style="margin-top:16px">Calendrier</h2>${evHTML}${safe2(palmaresHTML)}
   </div>
-  ${safe2(careerHTML)}
+  ${safe2(() => { const C = crGet(), nx = crNext(C), ev = nx != null ? C.cur.evs.find(e => e.i === nx) : null; return `<h2>Carrière</h2><div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>${CDIV[C.cur.div].ic} Saison ${C.season} · Division ${CDIV[C.cur.div].nm}</b><div class="stats">${ev ? 'Prochaine épreuve : ' + esc(ev.nm) : 'Saison terminée : la cérémonie t\'attend'}</div></div><button class="primary" id="btnGoCar">Ouvrir la carrière</button></div>`; })}
   <h2>Course libre</h2>
   <div class="card set">
     <div class="full"><label>Tracé (${Object.keys(Program.ROUTES).length} parcours)</label><select id="frRoute">${RCATS.map(([c, lbl]) => `<optgroup label="${lbl}">${Object.entries(Program.ROUTES).filter(([, r]) => r.cat === c).sort((a, b) => a[1].km - b[1].km).map(([k, r]) => `<option value="${k}" ${k === frSel ? 'selected' : ''}>${esc(r.name)} · ${r.km} km · ${r.dplus} m D+</option>`).join('')}</optgroup>`).join('')}</select><div class="stats" id="frInfo" style="margin-top:4px"></div><div id="frProf" style="margin-top:8px"></div></div>
@@ -3793,6 +3832,8 @@ function renderRaces() {
   if ($('btnLeague')) $('btnLeague').onclick = startLeagueRace;
   if ($('btnCotw')) $('btnCotw').onclick = startCotw;
   safe(() => bindCareer(box));
+  if ($('btnGoCar')) $('btnGoCar').onclick = () => { goTab('car'); $('tabs').scrollIntoView({ behavior: 'smooth' }); };
+  safe(() => { if ($('t-car') && !$('t-car').classList.contains('hide')) renderHome(); if ($('t-gear') && !$('t-gear').classList.contains('hide')) renderGear(); });
   if ($('btnRandom')) $('btnRandom').onclick = () => { // parcours fictif de 4 à 10 km, élimination une fois sur quatre
     const keys = Object.keys(Program.ROUTES).filter(k => Program.ROUTES[k].cat === 'fictif' && Program.ROUTES[k].km >= 4 && Program.ROUTES[k].km <= 10), rk = keys[Math.floor(Math.random() * keys.length)], r = Program.ROUTES[rk];
     const course = Race.courseFromRoute(r, rk), me = getRating(), elim = Math.random() < 0.25;
@@ -4350,7 +4391,7 @@ function bindCareer(box) {
   box.querySelectorAll('[data-crbuy]').forEach(b => b.onclick = () => { if (demoNo()) return; const it = CSHOP.find(x => x.id === b.dataset.crbuy); if (C.cash < it.$) return; C.cash -= it.$; C.owned.push(it.id); crSave(C); toast(it.nm + ' : à toi ! Choisis-le dans Ton coureur › Équipement.'); re(); });
   box.querySelectorAll('[data-crcamp]').forEach(b => b.onclick = () => { if (demoNo()) return; const cp = CCAMP.find(x => x.id === b.dataset.crcamp); if (C.cash < cp.$) return; C.cash -= cp.$; C.camp = { id: cp.id, since: new Date().toISOString(), wid: 'camp-' + cp.id }; crSave(C); re(); });
   const cg = box.querySelector('#crCampGo'); if (cg) cg.onclick = () => { const cp = CCAMP.find(x => x.id === C.camp.id); startWorkout({ id: C.camp.wid, name: cp.nm, segs: crCampSegs(cp.id) }); };
-  const ns = box.querySelector('#crNextS'); if (ns) ns.onclick = () => { if (demoNo()) return; crEndSeason(C); crSave(C); crTab = 'hall'; re(); toast('Saison ' + C.season + ' : nouveau calendrier, nouveaux rivaux !'); };
+  const ns = box.querySelector('#crNextS'); if (ns) ns.onclick = () => { if (demoNo()) return; if (typeof showCeremony === 'function') return showCeremony(); crEndSeason(C); crSave(C); crTab = 'hall'; re(); toast('Saison ' + C.season + ' : nouveau calendrier, nouveaux rivaux !'); };
   const en = box.querySelector('#crEndNow'); if (en) en.onclick = () => { if (demoNo()) return; if (!confirm('Terminer la saison maintenant ? Les épreuves restantes se courent sans toi.')) return; for (const e of C.cur.evs) if (!C.cur.res[e.i]) crSimEvent(C, e.i); crSave(C); re(); };
 }
 
@@ -4472,7 +4513,7 @@ function afterActivity() {
   setTimeout(() => safe(() => stravaSync()), 1500);
   setTimeout(() => {
     const lv = levelOf(totalXP()), prev = store.get('lastLevel', null), seen = new Set(store.get('badgesSeen', [])), nb = badgeList().filter(b => b.ok && !seen.has(b.nm));
-    if (prev != null && lv.n > prev) { const un = []; for (let n = prev + 1; n <= lv.n; n++) un.push(...unlocksAt(n)); toast('⬆️ Niveau ' + lv.n + ' !' + (un.length ? ' Débloqué : ' + un.join(', ') + '.' : ''), 8000); safe(() => Voice.say('Niveau ' + lv.n + ' atteint !')); }
+    if (prev != null && lv.n > prev) { const un = []; for (let n = prev + 1; n <= lv.n; n++) un.push(...unlocksAt(n)); toast('⬆️ Niveau ' + lv.n + ' !' + (un.length ? ' Débloqué : ' + un.join(', ') + '.' : ''), 8000); safe(() => gamePop('⬆️', 'Niveau ' + lv.n + ' !', un.length ? 'Débloqué : ' + un.join(', ') : 'Continue comme ça.', 5000)); safe(() => Voice.say('Niveau ' + lv.n + ' atteint !')); }
     else if (nb.length) toast('🏅 Nouveau badge : ' + nb.map(b => b.nm).join(', '), 6000);
     try { const be = bestEfforts(store.get('history', [])), seen = store.get('bestSeen', null), now = {}, nw = [];
       for (const [D, l] of BEST_D) if (be[D]) { now[D] = Math.round(be[D].t); if (seen && (!seen[D] || now[D] < seen[D])) nw.push(l + ' en ' + fmtTime(now[D])); }
@@ -4716,12 +4757,12 @@ function renderGameCard() {
   const el = $('gx'); if (!el) return;
   const lv = levelOf(totalXP()), bl = badgeList(), got = bl.filter(b => b.ok).length, c = weekChallenge(), a = avatar();
   const nextUn = (() => { for (let n = lv.n + 1; n < lv.n + 30; n++) { const u = unlocksAt(n); if (u.length) return 'Niveau ' + n + ' : ' + u.join(', '); } return 'Tout est débloqué !'; })();
-  el.innerHTML = `<h2>Ton coureur</h2><div class="card">
+  const vx = $('vxCard'); if (vx) vx.innerHTML = `<h2 class="gh2">⬆️ Niveau, équipement et badges</h2><div class="card">
     <div style="display:flex;align-items:center;gap:12px"><div style="width:46px;height:46px;border-radius:50%;background:${a.shirt};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#fff;border:3px solid #fff3">${lv.n}</div>
       <div style="flex:1"><b>Niveau ${lv.n}</b> <span class="stats">· ${lv.xp} XP</span><div class="bar" style="margin:6px 0 2px"><i style="width:${Math.round(100 * lv.cur / lv.need)}%;background:linear-gradient(90deg,#3ddc84,#ff8a3d)"></i></div><div class="stats">${lv.need - lv.cur} XP avant le niveau ${lv.n + 1} · ${esc(nextUn)}</div></div></div>
     <div class="row" style="margin-top:10px"><button id="btnAvatar">🎽 Équipement</button><button id="btnBadges">🏅 Badges ${got}/${bl.length}</button></div>
-    <div id="gxPanel"></div></div>
-  <h2>Défi de la semaine</h2><div class="card"><div style="display:flex;gap:10px;align-items:center"><div style="font-size:26px">${c.done ? '✅' : '🎯'}</div><div style="flex:1"><b>${esc(c.t)}</b><div class="stats">${c.goal > 1 ? Math.min(c.goal, Math.round(c.p)) + ' / ' + c.goal + ' ' + c.u + ' · ' : ''}${c.done ? 'Réussi : +150 XP' : '+150 XP · se termine dimanche soir'}</div>${c.goal > 1 ? `<div class="bar"><i style="width:${Math.min(100, Math.round(100 * c.p / c.goal))}%"></i></div>` : ''}</div></div></div>
+    <div id="gxPanel"></div></div>`;
+  el.innerHTML = `<h2>Défi de la semaine</h2><div class="card"><div style="display:flex;gap:10px;align-items:center"><div style="font-size:26px">${c.done ? '✅' : '🎯'}</div><div style="flex:1"><b>${esc(c.t)}</b><div class="stats">${c.goal > 1 ? Math.min(c.goal, Math.round(c.p)) + ' / ' + c.goal + ' ' + c.u + ' · ' : ''}${c.done ? 'Réussi : +150 XP' : '+150 XP · se termine dimanche soir'}</div>${c.goal > 1 ? `<div class="bar"><i style="width:${Math.min(100, Math.round(100 * c.p / c.goal))}%"></i></div>` : ''}</div></div></div>
   <h2>Courir avec un lièvre</h2><div class="card set">
     <div class="full stats">Un meneur d'allure à vitesse constante (ajustée selon la pente) et son petit groupe. Reste avec eux le plus longtemps possible.</div>
     <div><label>Lièvre</label><select id="pcPace">${PACERS.map(([v, n]) => `<option value="${v}" ${Math.abs(v - getRating()) < 0.6 ? 'selected' : ''}>${n} · ${fmt1(toDisp(v))} ${uS()}</option>`).join('')}</select></div>
@@ -4729,11 +4770,11 @@ function renderGameCard() {
     <div class="full"><label>Tracé</label><select id="pcRoute">${RCATS.map(([cat, lbl]) => `<optgroup label="${lbl}">${Object.entries(Program.ROUTES).filter(([, r]) => r.cat === cat).map(([k, r]) => `<option value="${k}" ${k === 'montreal42' ? 'selected' : ''}>${esc(r.name)} · ${r.km} km</option>`).join('')}</optgroup>`).join('')}</select></div>
     <div class="full"><button class="primary" id="btnPacer" style="width:100%" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Partir avec le lièvre</button></div></div>`;
   $('btnPacer').onclick = startPacerRun;
-  $('btnBadges').onclick = () => { const p = $('gxPanel'); if (p.dataset.v === 'b') { p.innerHTML = ''; p.dataset.v = ''; return; } p.dataset.v = 'b'; p.innerHTML = `<div class="bgrid">${bl.map(b => `<div class="bdg ${b.ok ? '' : 'off'}"><div class="i">${b.ic}</div><b>${esc(b.nm)}</b><span>${esc(b.ds)}</span></div>`).join('')}</div>`; };
-  $('btnAvatar').onclick = () => {
+  if ($('btnBadges')) $('btnBadges').onclick = () => { const p = $('gxPanel'); if (p.dataset.v === 'b') { p.innerHTML = ''; p.dataset.v = ''; return; } p.dataset.v = 'b'; p.innerHTML = `<div class="bgrid">${bl.map(b => `<div class="bdg ${b.ok ? '' : 'off'}"><div class="i">${b.ic}</div><b>${esc(b.nm)}</b><span>${esc(b.ds)}</span></div>`).join('')}</div>`; };
+  if ($('btnAvatar')) $('btnAvatar').onclick = () => {
     const p = $('gxPanel'); if (p.dataset.v === 'a') { p.innerHTML = ''; p.dataset.v = ''; return; } p.dataset.v = 'a';
     p.innerHTML = Object.entries(GEAR).map(([k, items]) => `<div style="margin-top:10px"><div class="stats">${GEAR_LBL[k]}</div><div class="chips">${items.map(([lv0, val, lbl]) => { const lk = gearLocked(lv0, lv.n), ach = typeof lv0 === 'string'; return `<button class="chip ${String(a[k]) === String(val) ? 'on' : ''}" data-k="${k}" data-v="${val}" ${lk ? 'disabled' : ''} ${ach ? `title="${esc(ACH[lv0][0])}"` : ''}>${k === 'shirt' || k === 'shoes' ? `<i style="background:${val}"></i>` : ''}${ach ? '🏆 ' : ''}${esc(lbl)}${lk ? ' 🔒' + (ach ? '' : lv0) : ''}</button>`; }).join('')}</div></div>`).join('') + `<div class="stats" style="margin-top:8px">Ton équipement apparaît sur ton coureur en 3D. Les pièces 🏆 se gagnent par un exploit :</div><div class="stats">${Object.entries(ACH).map(([, [d, f]]) => (f() ? '✅ ' : '🔒 ') + esc(d)).join('<br>')}</div>`;
-    p.querySelectorAll('.chip').forEach(b => b.onclick = () => { const av = avatar(), k = b.dataset.k; av[k] = k === 'lamp' ? b.dataset.v === 'true' : b.dataset.v; store.set('avatar', av); renderGameCard(); $('btnAvatar').click(); });
+    p.querySelectorAll('.chip').forEach(b => b.onclick = () => { const av = avatar(), k = b.dataset.k; av[k] = k === 'lamp' ? b.dataset.v === 'true' : b.dataset.v; store.set('avatar', av); if ($('t-gear') && !$('t-gear').classList.contains('hide')) { safe(renderGear); } else renderGameCard(); $('btnAvatar').click(); });
   };
 }
 
@@ -5736,14 +5777,288 @@ function saveProf(p, name, isNew) {
 }
 renderProfChip();
 
+/* ===================== PeakRun, le jeu : accueil Carrière, Vestiaire, attributs, cérémonies =====================
+   L'accueil réunit l'athlète, la prochaine épreuve (un seul objectif), l'entraînement du jour, le classement,
+   le Journal du trail, les rivaux et le commanditaire. Les attributs viennent seulement des vraies données
+   (journal, niveau mesuré, muscu) : ils servent au récit et aux récompenses, jamais à la vitesse du tapis ni aux CPU.
+   Le mode démo n'enregistre rien (crSave refuse déjà). */
+
+/* ---------- Navigation : Carrière, Entraînement (Programme / Séances / Muscu), Courses, Vestiaire, Journal, Réglages ---------- */
+const TAB_SECS = ['car', 'prog', 'lib', 'mus', 'race', 'gear', 'hist', 'set'], TRAIN_SUB = ['prog', 'lib', 'mus'];
+let trainSub = 'prog';
+function goTab(t) {
+  if (!TAB_SECS.includes(t)) t = 'car';
+  const main = TRAIN_SUB.includes(t) ? 'prog' : t;
+  if (main === 'prog') trainSub = t;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === main));
+  TAB_SECS.forEach(s => { const el = $('t-' + s); if (el) el.classList.toggle('hide', s !== t); });
+  const gt = $('gTop'); if (gt) gt.classList.toggle('hide', t !== 'car');
+  const tn = $('trainNav'); if (tn) { tn.classList.toggle('hide', main !== 'prog'); tn.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.sub === t)); }
+  if (t === 'hist') safe(renderHist);
+  if (t === 'mus') safe(renderMus);
+  if (t === 'car') safe(renderHome);
+  if (t === 'gear') safe(renderGear);
+}
+
+/* ---------- Petits outils de jeu ---------- */
+const cl01 = x => Math.max(0, Math.min(1, x));
+function athAvatarSVG(a, size = 64) { // coureur stylisé aux couleurs de l'équipement choisi
+  const sh = a.shirt || '#ff8a3d', so = a.shoes || '#f2f2f2', ve = a.vest, hat = a.hat;
+  const hatC = hat === 'tuque' ? '#c0392b' : hat === 'bandeau' ? '#ffffff' : hat === 'couronne' ? '#e8c547' : '#222';
+  return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">
+    <circle cx="32" cy="32" r="31" fill="#ffffff10"/>
+    <path d="M26 40 L20 52 M36 40 L44 50" stroke="#e9c4a2" stroke-width="5" stroke-linecap="round"/>
+    <path d="M17 54 h8 M41 52 h8" stroke="${so}" stroke-width="5" stroke-linecap="round"/>
+    <rect x="23" y="22" width="18" height="20" rx="7" fill="${sh}"/>${ve ? `<rect x="23" y="22" width="18" height="20" rx="7" fill="${ve}" opacity=".75"/><rect x="30" y="22" width="4" height="20" fill="${sh}"/>` : ''}
+    <path d="M24 27 L15 35 M40 27 L48 21" stroke="${sh}" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="32" cy="15" r="7" fill="#e9c4a2"/>
+    ${hat === 'casquette' ? `<path d="M25 13 a7 6 0 0 1 14 0 z" fill="${hatC}"/><rect x="36" y="11.5" width="8" height="2.5" rx="1" fill="${hatC}"/>` : hat === 'tuque' ? `<path d="M25 14 a7 7 0 0 1 14 0 z" fill="${hatC}"/><circle cx="32" cy="6" r="2.6" fill="#fff"/>` : hat === 'bandeau' ? `<rect x="25" y="11" width="14" height="3" fill="${hatC}"/>` : hat === 'couronne' ? `<path d="M26 10 l2 -5 l4 4 l4 -4 l2 5 z" fill="${hatC}"/>` : ''}
+    ${a.lamp ? `<circle cx="38" cy="12" r="2" fill="#fff6c0"/>` : ''}
+  </svg>`;
+}
+// fenêtre surgissante de jeu (niveau, récompense, attribut) : sons de récompense, se ferme seule
+function gamePop(ic, title, txt, ms = 4200) {
+  try {
+    let el = $('gamePop'); if (!el) { el = document.createElement('div'); el.id = 'gamePop'; document.body.appendChild(el); el.onclick = () => el.classList.remove('on'); }
+    el.innerHTML = `<div class="gpIc">${ic}</div><div class="gpT">${esc(title)}</div>${txt ? `<div class="gpS">${esc(txt)}</div>` : ''}`;
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    safe(() => { if (settings.voice !== false) Cue.win(); });
+    clearTimeout(gamePop.t); gamePop.t = setTimeout(() => el.classList.remove('on'), ms);
+  } catch (e) {}
+}
+
+/* ---------- Attributs de l'athlète (vraies données seulement) ---------- */
+function athAttrs() {
+  const now = Date.now(), D = 864e5, h = store.get('history', []), ml = safe2(() => musLog()) || [];
+  const within = (x, d) => now - Date.parse(x.date) <= d * D;
+  const h42 = h.filter(x => within(x, 42)), h28 = h.filter(x => within(x, 28));
+  const longest = Math.max(0, ...h42.map(x => x.km || 0)), wk = h28.reduce((a, x) => a + (x.km || 0), 0) / 4;
+  const dp = h28.reduce((a, x) => a + (x.dplus || 0), 0), r = getRating();
+  const m28 = ml.filter(x => within(x, 28)), sets = m28.reduce((a, x) => a + (x.id === 'pilates' ? 6 : x.sets || 0), 0);
+  const days = new Set([...h28, ...m28].map(x => dayKey(x.date))).size;
+  const A = [
+    { k: 'end', nm: 'Endurance', ic: '🫁', v: cl01(0.6 * longest / 25 + 0.4 * wk / 35), why: `plus longue sortie (6 sem.) : ${fmt1(toDisp(longest))} ${uD()} · ${fmt1(toDisp(wk))} ${uD()} par semaine` },
+    { k: 'vit', nm: 'Vitesse', ic: '⚡', v: cl01((r - 7) / 10), why: `niveau mesuré en course : ${fmt1(toDisp(r))} ${uS()}` },
+    { k: 'gri', nm: 'Grimpe', ic: '⛰', v: cl01(dp / 4000), why: `${Math.round(dp)} m de D+ en 4 semaines` },
+    { k: 'for', nm: 'Force', ic: '💪', v: cl01(sets / 150), why: `${sets} séries de muscu et pilates en 4 semaines` },
+    { k: 'reg', nm: 'Régularité', ic: '📅', v: cl01(days / 16), why: `${days} jours actifs sur 28` }
+  ];
+  for (const a of A) { a.p = Math.round(a.v * 100); a.lv = Math.min(5, 1 + Math.floor(a.p / 20)); }
+  return A;
+}
+const athOvr = A => Math.round(A.reduce((s, a) => s + a.p, 0) / A.length);
+
+/* ---------- L'entraînement nourrit la carrière (bourses d'entraînement, paliers d'attributs, séances manquées) ---------- */
+function crTrainSync() {
+  if (isDemo()) return null;
+  const C = crGet(), mult = 1 + 0.5 * C.cur.div, now = Date.now();
+  if (!C.paid) { C.paid = []; C.trainT0 = new Date(now - 7 * 864e5).toISOString(); } // la première fois : la dernière semaine compte
+  const t0 = Date.parse(C.trainT0), seen = new Set(C.paid), got = [];
+  for (const x of store.get('history', [])) {
+    if (Date.parse(x.date) < t0 || seen.has(x.date) || x.rank) continue; // les courses rapportent déjà leur bourse
+    const plan = x.id && done[x.id];
+    got.push([x.date, Math.round((25 + 6 * (x.km || 0) + (x.dplus || 0) / 20) * mult * (plan ? 1.5 : 1)), plan ? 'plan' : 'run']);
+  }
+  for (const x of safe2(() => musLog()) || []) { if (Date.parse(x.date) < t0 || seen.has(x.date)) continue; got.push([x.date, Math.round((x.id === 'pilates' ? 40 : 50) * mult), 'mus']); }
+  let changed = false, pop = null;
+  if (got.length) {
+    const sum = got.reduce((a, g) => a + g[1], 0), nP = got.filter(g => g[2] === 'plan').length, nM = got.filter(g => g[2] === 'mus').length;
+    C.cash += sum; C.paid = C.paid.concat(got.map(g => g[0])).slice(-400); changed = true;
+    crNews(C, `Bourse d'entraînement : +${cMoney(sum)} pour ${got.length} séance${got.length > 1 ? 's' : ''}${nP ? ` (dont ${nP} du programme, +50 %)` : ''}${nM ? `, muscu et pilates compris` : ''}.`);
+    pop = ['💰', 'Entraînement payé', `+${cMoney(sum)} · ${got.length} séance${got.length > 1 ? 's' : ''}`];
+  }
+  // paliers d'attributs : récompense une seule fois par palier atteint
+  const A = athAttrs(), first = !C.attrLv; C.attrLv = C.attrLv || {};
+  for (const a of A) {
+    const was = C.attrLv[a.k] || 0;
+    if (a.lv > was) { C.attrLv[a.k] = a.lv; changed = true;
+      if (!first && was) { const bonus = 100 * a.lv; C.cash += bonus; crNews(C, `${a.ic} ${a.nm} niveau ${a.lv} ! ${a.why}. Prime : ${cMoney(bonus)}.`); pop = [a.ic, a.nm + ' niveau ' + a.lv, '+' + cMoney(bonus)]; } }
+  }
+  // séances manquées la semaine passée : une note dans le Journal, rien de plus
+  try { const w = todayWK.w - 1;
+    if (C.missW == null) { C.missW = w; changed = true; } // pas de bilan rétroactif la première fois
+    if (w >= 1 && w <= PLAN.WEEKS && C.missW !== w) { let nT = 0, nD = 0; for (let k = 0; k < 7; k++) { const s = PLAN.session(w, k); if (s && s.segs) { nT++; if (done[s.id]) nD++; } }
+      C.missW = w; changed = true;
+      if (nT && nD < nT) crNews(C, `Semaine ${w} du programme : ${nD} séance${nD > 1 ? 's' : ''} sur ${nT}. Le Journal note un léger manque de préparation : rien de grave, on reprend cette semaine.`);
+      else if (nT) crNews(C, `Semaine ${w} du programme complète (${nT}/${nT}) : l'équipe technique est ravie.`); } } catch (e) {}
+  if (changed) crSave(C);
+  if (pop) setTimeout(() => gamePop(...pop), 400);
+  return pop;
+}
+// forme du jour : seulement un indicateur
+function athForm(C) {
+  const fat = crFatigue(C), h = store.get('history', []), ml = safe2(() => musLog()) || [];
+  const last = Math.max(0, ...h.map(x => Date.parse(x.date) || 0), ...ml.map(x => Date.parse(x.date) || 0)), idle = (Date.now() - last) / 864e5;
+  let miss = 0; try { const w = todayWK.w - 1; if (w >= 1) for (let k = 0; k < 7; k++) { const s = PLAN.session(w, k); if (s && s.segs && !done[s.id]) miss++; } } catch (e) {}
+  if (fat) return ['😮‍💨', 'En récupération', `encore ${fat.left} jour${fat.left > 1 ? 's' : ''} après ${fat.nm}`, '#ffb27a'];
+  if (!last || idle > 6) return ['🧊', 'Un peu rouillé', last ? 'pas d\'entraînement depuis ' + Math.floor(idle) + ' jours : reprends en douceur' : 'ta première séance lancera ta préparation', '#8fb8ff'];
+  if (miss >= 2) return ['🙂', 'Préparation correcte', miss + ' séances du programme manquées la semaine passée', '#e8c547'];
+  return ['🔥', 'En forme', 'entraînement régulier, prêt pour la prochaine épreuve', '#3ddc84'];
+}
+
+/* ---------- Accueil Carrière ---------- */
+function renderHome() {
+  const box = $('t-car'); if (!box) return;
+  safe(crTrainSync);
+  const C = crGet(), D = CDIV[C.cur.div], R = crRank(C), nx = crNext(C), me = R.t[R.rank - 1], lv = levelOf(totalXP()), a = avatar(), A = athAttrs(), F = athForm(C);
+  const started = Object.keys(C.cur.res).length > 0, nm = (C.ath && C.ath.nm) || 'Ton athlète';
+  const dis = !ctl.ready || run.w || race.active;
+  // reprendre ce qui a été interrompu
+  const rr = !run.w && !race.active && safe2(pendingRace), rs = !run.w && !rr && safe2(pendingResume);
+  const resume = rr || rs ? `<div class="gcard gwide gresume"><div class="glabel">⏯ Reprendre</div><b>${esc(rr ? rr.o.title : rs.w.name)}</b>
+      <div class="stats">${rr ? `Arrêtée à ${fmt1(toDisp(rr.d / 1000))} ${uD()} sur ${fmt1(toDisp(rr.o.course.D / 1000))} (${fmtTime(rr.t)})` : `Arrêtée à ${fmtTime(rs.total)} (segment ${rs.idx + 1}/${rs.w.segs.length})`}</div>
+      <button class="primary gbig" id="hmResume">${ctl.ready ? 'Reprendre maintenant' : 'Connecter le tapis pour reprendre'}</button></div>` : '';
+  // prochaine épreuve
+  let nextH;
+  if (nx == null) nextH = `<div class="gcard gwide gnext"><div class="glabel">🏁 Saison ${C.season} terminée</div><div class="gtitle">${ord(R.rank)} sur ${R.of} · ${me.pts} pts</div>
+      <div class="stats">La remise des prix t'attend : podium, montées et descentes, trophées.</div><button class="primary gbig" id="hmCere">🏆 Cérémonie de fin de saison</button></div>`;
+  else {
+    const ev = C.cur.evs.find(e => e.i === nx), o = safe2(() => crObj(C, ev)) || { k: 'top', x: 10 }, crs = crCourse(ev);
+    const wx = ev.fmt === 'night' ? { ...wxPick('cr' + C.season + ':' + ev.i), tod: 'night' } : wxPick('cr' + C.season + ':' + ev.i);
+    nextH = `<div class="gcard gwide gnext"><div class="glabel">🏁 Prochaine épreuve · ${ev.i + 1} sur ${C.cur.evs.length}</div>
+      <div class="gtitle">${ev.fmt !== 'std' ? CFMT[ev.fmt][0] + ' ' : ''}${esc(ev.nm)}</div>
+      <div class="stats">${CCAT[ev.cat][0]} · ${fmt1(toDisp(ev.km))} ${uD()} · ${Math.round(crs.dplus)} m D+ · ${WX_SKY[wx.sky][0]} ${WX_SKY[wx.sky][1]} · ${WX_TOD[wx.tod][0]} ${WX_TOD[wx.tod][1]} · ${crField(C).length} rivaux</div>
+      <div class="gobj">🎯 <b>${esc(crObjTxt(o))}</b></div>
+      <div class="row" style="margin-top:10px"><button class="primary gbig" data-crrun="${nx}" ${dis ? 'disabled' : ''}>▶ Courir</button></div>
+      ${!ctl.ready ? '<div class="stats" style="margin-top:6px">Connecte le tapis (ou essaie le mode démo) juste en dessous pour courir.</div>' : ''}</div>`;
+  }
+  // entraînement du jour
+  let trainH = '';
+  try {
+    const inPlan = todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS, today = inPlan ? PLAN.session(todayWK.w, todayWK.k) : null, nt = nextTapisSession(), fit = crPlanFit(C, nx);
+    const pay = s => Math.round((25 + 6 * (s.km || 0) + (s.dplus || 0) / 20) * (1 + 0.5 * C.cur.div) * 1.5);
+    let body;
+    if (today && done[today.id]) body = `<div class="gtitle" style="font-size:17px">✅ ${esc(today.title)} : faite</div><div class="stats">Bravo, la bourse d'entraînement est versée. Récupère bien.</div>`;
+    else if (today && !today.segs) body = `<div class="gtitle" style="font-size:17px">${today.tag === 'muscu' || /muscu|pilates|renfo/i.test(today.title) ? '💪' : '🌿'} ${esc(today.title)}</div><div class="stats">${esc(today.detail || '')}</div>
+      <button style="width:100%;margin-top:10px" id="hmMus">💪 Ouvrir la muscu</button><button class="glink" id="hmPlan">Voir le programme ›</button>`;
+    else if (nt) { const s = nt.s; body = `<div class="gtitle" style="font-size:17px">${esc(s.title)}${nt.off ? ` <span class="stats">· ${nt.off === 1 ? 'demain' : 'dans ' + nt.off + ' jours'}</span>` : ''}</div>
+      <div class="stats">${fmtDur(s.sec)} · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ ${Math.round(s.dplus / 10) * 10} m · récompense ≈ ${cMoney(pay(s))}</div>
+      ${fit && fit.ev ? `<div class="stats" style="color:#3ddc84;margin-top:4px">✅ L'épreuve ${fit.ev.i + 1} a presque la même distance : elle peut la remplacer si c'est une sortie continue.</div>` : ''}
+      ${nt.off === 0 ? `<button class="primary" id="hmTrain" style="width:100%;margin-top:10px" ${dis ? 'disabled' : ''}>▶ Démarrer la séance</button>` : ''}<button class="glink" id="hmPlan">Voir le programme ›</button>`; }
+    else body = `<div class="stats">Rien de prévu sur le tapis. Une séance libre (Entraînement › Séances) rapporte aussi une bourse.</div><button class="glink" id="hmPlan">Voir le programme ›</button>`;
+    trainH = `<div class="gcard"><div class="glabel">🏃 Entraînement du jour</div>${body}</div>`;
+  } catch (e) {}
+  // attributs
+  const attrH = `<div class="gcard"><div class="glabel">📊 Attributs · ${athOvr(A)} global</div>${A.map(x => `<div class="gattr" title="${esc(x.why)}"><span>${x.ic} ${x.nm}</span><div class="gbar"><i style="width:${Math.max(3, x.p)}%"></i></div><b>${x.p}</b></div>`).join('')}
+      <div class="stats" style="margin-top:6px">Calculés sur ton vrai journal (4 à 6 semaines). Chaque nouveau palier rapporte une prime. Ils ne changent jamais la vitesse du tapis.</div></div>`;
+  // classement (extrait)
+  const ti = R.rank - 1, rows = R.t.map((x, k) => ({ x, k })).filter(({ k }) => k < 3 || Math.abs(k - ti) <= 1);
+  const tabH = `<div class="gcard"><div class="glabel">📊 Classement · ${D.ic} ${D.nm}</div><table class="stand">${rows.map(({ x, k }, j) => `${j && rows[j - 1].k !== k - 1 ? '<tr><td colspan="3" class="stats">…</td></tr>' : ''}<tr class="${x.me ? 'me' : ''}"><td>${k + 1}</td><td>${x.me ? '<b>' + esc(nm === 'Ton athlète' ? 'Toi' : nm) + '</b>' : esc(x.nm)}</td><td style="text-align:right">${x.pts} pts</td></tr>`).join('')}</table>
+      <button class="glink" data-hmt="tab">Classement complet ›</button></div>`;
+  // rivaux
+  const nem = safe2(() => crNem(C)), f = crField(C).slice().sort((p, q) => Math.abs(p.v - getRating()) - Math.abs(q.v - getRating())), close = f[0];
+  const rivC = (c, lbl) => { const h = C.h2h[c.id] || { w: 0, l: 0 }; return `<div class="grival"><i style="background:${c.col}"></i><div><b>${esc(c.nm)}</b> <span class="stats">${lbl}</span><div class="stats">${esc(Race.ARCH[c.arch].label)} · bilan ${h.w}–${h.l}</div></div></div>`; };
+  const rivH = `<div class="gcard"><div class="glabel">⚔ Rivaux</div>${nem ? rivC(nem, '😈 ta némésis') : ''}${close && (!nem || close.id !== nem.id) ? rivC(close, 'de ton niveau') : ''}<button class="glink" data-hmt="riv">Tous les rivaux ›</button></div>`;
+  // journal
+  const newsH = `<div class="gcard"><div class="glabel">📰 Le Journal du trail</div>${C.news.slice(0, 3).map(n => `<div class="gnews"><span class="stats">Saison ${n.s}</span><div>${esc(n.txt)}</div></div>`).join('') || '<div class="stats">Rien encore : ta première course fera les manchettes.</div>'}<button class="glink" data-hmt="news">Tout le Journal ›</button></div>`;
+  // commanditaire
+  const sp = C.cur.sp, spH = `<div class="gcard"><div class="glabel">🤝 Commanditaire</div>${sp ? `<b>${crSpNm(sp.id)}</b><div class="stats">${esc(CGOALS[sp.goal][0])} · prime ${cMoney(sp.$)}</div><div style="margin-top:6px">${C.cur.spDone ? '<b style="color:#3ddc84">✓ Objectif réussi</b>' : '⏳ En cours'}</div>` : `<div class="stats">${C.cur.offers.length} offres t'attendent : un seul objectif, une prime si tu le réussis.</div><button class="glink" data-hmt="cal">Choisir une offre ›</button>`}</div>`;
+  // héros
+  const hero = `<div class="ghero gwide">
+    <div class="gav">${athAvatarSVG(a, 76)}<span class="glv">${lv.n}</span></div>
+    <div style="flex:1;min-width:0"><div class="gname">${esc(nm)}</div>
+      <div class="gsub">${D.ic} Division ${D.nm} · Saison ${C.season} · ${started ? ord(R.rank) + ' sur ' + R.of : 'saison à lancer'} · ${me.pts} pts</div>
+      <div class="gbar gxp"><i style="width:${Math.round(100 * lv.cur / lv.need)}%"></i></div>
+      <div class="gsub">Niveau ${lv.n} · ${lv.xp} XP · 💰 ${cMoney(C.cash)} · <span style="color:${F[3]}">${F[0]} ${F[1]}</span></div>
+      <div class="stats" style="margin-top:2px">${esc(F[2])}</div></div>
+    <button class="gedit" id="hmAth" title="Modifier ton athlète">✎</button></div>`;
+  const top = $('gTop'); if (top) { top.innerHTML = `<div class="ghome">${hero}${resume}${nextH}</div>`; top.classList.toggle('hide', box.classList.contains('hide')); bindCareer(top); }
+  box.innerHTML = `<div class="ghome">${trainH}${tabH}${attrH}${rivH}${newsH}${spH}</div>${careerHTML().replace('<h2>Carrière</h2>', '<h2 class="gh2">🗓 Ta saison</h2>')}`;
+  bindCareer(box);
+  box.querySelectorAll('[data-hmt]').forEach(b => b.onclick = () => { crTab = b.dataset.hmt; renderHome(); setTimeout(() => { const h = $('crHub'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0); });
+  const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
+  on('hmPlan', () => { goTab('prog'); $('tabs').scrollIntoView({ behavior: 'smooth' }); });
+  on('hmMus', () => { goTab('mus'); $('tabs').scrollIntoView({ behavior: 'smooth' }); });
+  on('hmTrain', () => { const nt = nextTapisSession(); if (nt && !run.w && !race.active) startWorkout({ id: nt.s.id, name: nt.s.name, segs: nt.s.segs }); });
+  on('hmResume', () => { if (!ctl.ready) { $('setupBar').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } if (rr) safe(resumeRace); else safe(resumeWorkout); });
+  on('hmCere', () => showCeremony());
+  on('hmAth', () => showAthSheet(false));
+}
+
+/* ---------- Vestiaire : équipement, badges, attributs, boutique, palmarès ---------- */
+function renderGear() {
+  const box = $('t-gear'); if (!box) return;
+  const C = crGet(), a = avatar(), A = athAttrs();
+  box.innerHTML = `<h2 class="gh2">🎽 Ton athlète</h2><div class="card"><div style="display:flex;gap:14px;align-items:center"><div class="gav">${athAvatarSVG(a, 96)}</div>
+      <div><div class="gname">${esc((C.ath && C.ath.nm) || 'Ton athlète')}</div><div class="stats">${CDIV[C.cur.div].ic} Division ${CDIV[C.cur.div].nm} · 💰 ${cMoney(C.cash)}</div><button id="vxAth" style="margin-top:8px">✎ Nom et couleurs</button></div></div></div>
+    <div id="vxCard"></div>
+    <h2 class="gh2">📊 Attributs</h2><div class="card">${A.map(x => `<div class="gattr"><span>${x.ic} ${x.nm}</span><div class="gbar"><i style="width:${Math.max(3, x.p)}%"></i></div><b>${x.p}</b></div><div class="stats" style="margin:-2px 0 8px">Palier ${x.lv}/5 · ${esc(x.why)}</div>`).join('')}</div>
+    <h2 class="gh2">🛒 Boutique</h2><div class="card">${crShopHTML(C)}</div>
+    <h2 class="gh2">🏅 Palmarès</h2><div class="card">${crHallHTML(C)}</div>`;
+  safe(renderGameCard);
+  bindCareer(box);
+  $('vxAth').onclick = () => showAthSheet(false);
+}
+
+/* ---------- Création de l'athlète / bienvenue dans la nouvelle carrière ---------- */
+function athNeedsOnboard() { try { if (isDemo()) return false; const l = +store.get('athLater', 0); if (l && Date.now() - l < 3 * 864e5) return false; const C = crGet(); return !C.ath; } catch (e) { return false; } }
+function showAthSheet(first) {
+  let sh = $('athSheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'athSheet'; sh.className = 'sheet'; sh.innerHTML = '<div class="sheetBox gsheet" id="athBox"></div>'; document.body.appendChild(sh); }
+  const C = crGet(), migrated = !!(C.legacy || C.hall.length || (C.all || []).length), fresh = !Object.keys(C.cur.res).length && !C.hall.length;
+  const r = getRating(), sug = r >= 12.4 ? 2 : r >= 10.4 ? 1 : 0, lv = levelOf(totalXP()).n, av = avatar();
+  let pick = av.shirt, div = C.cur.div;
+  const draw = () => {
+    const nx = crNext(C), ev = nx != null ? C.cur.evs.find(e => e.i === nx) : null, o = ev ? safe2(() => crObj(C, ev)) : null;
+    $('athBox').innerHTML = `<div class="gintro">${first ? (migrated ? '<div class="glabel">Nouveauté</div><h3>Bienvenue dans la nouvelle carrière</h3><p class="stats">PeakRun devient un jeu de carrière : saisons, divisions, rivaux, Journal du trail. Ta progression est conservée.</p>' : '<div class="glabel">Saison 1</div><h3>Crée ton athlète</h3><p class="stats">Un coureur inconnu se présente au départ de sa première saison. 16 rivaux, 12 épreuves de 5 km à l\'ultra, et un seul objectif par course.</p>') : '<h3>Ton athlète</h3>'}</div>
+      <div style="display:flex;gap:14px;align-items:center;margin:10px 0"><div class="gav">${athAvatarSVG({ ...av, shirt: pick }, 84)}</div>
+        <div style="flex:1"><label class="stats">Nom affiché (reste sur cet appareil)</label><input id="athNm" maxlength="24" placeholder="Toi" value="${esc((C.ath && C.ath.nm) || '')}"></div></div>
+      <div class="stats">Maillot</div><div class="chips">${GEAR.shirt.filter(([l0]) => typeof l0 === 'number' || !gearLocked(l0, lv)).map(([l0, v, l]) => { const lk = gearLocked(l0, lv); return `<button class="chip ${v === pick ? 'on' : ''}" ${lk ? 'disabled style="opacity:.45"' : `data-sh="${v}"`}><i style="background:${v}"></i>${esc(l)}${lk ? ' 🔒' + (typeof l0 === 'number' ? ' niv. ' + l0 : '') : ''}</button>`; }).join('')}</div><div class="stats" style="margin-top:4px">Les autres se gagnent en montant de niveau, en carrière ou à la boutique.</div>
+      ${fresh && first ? `<div class="stats" style="margin-top:12px">Division de départ (selon ton niveau mesuré : ${fmt1(toDisp(r))} ${uS()})</div><div class="chips">${CDIV.slice(0, Math.max(sug, C.cur.div) + 1).map((D, d) => `<button class="chip ${d === div ? 'on' : ''}" data-dv="${d}">${D.ic} ${D.nm}${d === sug ? ' · conseillée' : ''}</button>`).join('')}</div>` : ''}
+      ${first && o ? `<div class="gobj" style="margin-top:12px">Premier objectif : <b>${esc(ev.nm)}</b> · 🎯 ${esc(crObjTxt(o))}</div>` : ''}
+      <div class="row" style="margin-top:14px"><button class="primary gbig" id="athGo">${first ? 'Commencer la saison' : 'Enregistrer'}</button>${first ? '<button id="athLater">Plus tard</button>' : '<button id="athX">Fermer</button>'}</div>`;
+    $('athBox').querySelectorAll('[data-sh]').forEach(b => b.onclick = () => { pick = b.dataset.sh; const v = $('athNm').value; draw(); $('athNm').value = v; });
+    $('athBox').querySelectorAll('[data-dv]').forEach(b => b.onclick = () => { div = +b.dataset.dv; const v = $('athNm').value; draw(); $('athNm').value = v; });
+    if ($('athX')) $('athX').onclick = () => sh.classList.add('hide');
+    if ($('athLater')) $('athLater').onclick = () => { store.set('athLater', Date.now()); sh.classList.add('hide'); };
+    $('athGo').onclick = () => {
+      const nmv = $('athNm').value.trim().slice(0, 24);
+      if (isDemo()) { sh.classList.add('hide'); return toast('Mode démo : rien n\'est enregistré.'); }
+      C.ath = { nm: nmv, t: (C.ath && C.ath.t) || new Date().toISOString() };
+      if (fresh && first && div !== C.cur.div) { C.div = div; crStartSeason(C); }
+      const a2 = avatar(); a2.shirt = pick; store.set('avatar', a2);
+      if (first) crNews(C, migrated ? 'La nouvelle carrière commence : même athlète, nouveaux défis.' : `Un nouveau nom au départ en division ${CDIV[C.cur.div].nm} : ${nmv || 'un inconnu'} vise la saison ${C.season}.`);
+      crSave(C); sh.classList.add('hide'); safe(renderAll); safe(renderHome); safe(renderGear);
+      if (first) { safe(() => Cue.ding()); goTab('car'); }
+    };
+  };
+  draw(); sh.classList.remove('hide');
+}
+function athOnboardCheck() {
+  if (!athNeedsOnboard()) return;
+  if (document.querySelector('.sheet:not(.hide)')) return setTimeout(athOnboardCheck, 1500); // après le mot de bienvenue
+  showAthSheet(true);
+}
+
+/* ---------- Cérémonie de fin de saison ---------- */
+function showCeremony() {
+  if (isDemo()) return toast('Mode démo : rien n\'est enregistré.');
+  const C = crGet(); if (crNext(C) != null) return;
+  const R = crRank(C), top = R.t.slice(0, 3), div = C.cur.div, s = C.season, nm = (C.ath && C.ath.nm) || 'Toi';
+  crEndSeason(C); crSave(C);
+  const h = C.hall[C.hall.length - 1], champs = C.champs.filter(x => x.s === s);
+  let sh = $('cereSheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'cereSheet'; sh.className = 'sheet'; sh.innerHTML = '<div class="sheetBox gsheet" id="cereBox"></div>'; document.body.appendChild(sh); }
+  const pod = [1, 0, 2].map(k => top[k] ? `<div class="gpod p${k + 1}"><div class="gpn">${top[k].me ? '<b>' + esc(nm) + '</b>' : esc(top[k].nm)}</div><div class="stats">${top[k].pts} pts</div><div class="gpb">${['🥇', '🥈', '🥉'][k]}</div></div>` : '').join('');
+  $('cereBox').innerHTML = `<div class="glabel">Remise des prix · Saison ${s}</div><h3>${CDIV[div].ic} Division ${CDIV[div].nm}</h3>
+    <div class="gpodium">${pod}</div>
+    <div class="gcard" style="margin-top:12px"><div class="gtitle">${h.rank <= 3 ? ['🥇', '🥈', '🥉'][h.rank - 1] + ' ' : ''}Tu termines ${ord(h.rank)} sur ${h.of}</div>
+      <div class="stats">${h.pts} pts · ${h.wins} victoire${h.wins > 1 ? 's' : ''} · prix ${cMoney(h.prize)}${h.spDone ? ' · objectif du commanditaire réussi' : ''}</div>
+      <div style="margin-top:6px;font-weight:700;color:${h.up ? '#3ddc84' : h.down ? '#ff8080' : 'var(--tx)'}">${h.up ? '⬆ Montée en division ' + CDIV[div + 1].nm + ' !' : h.down ? '⬇ Descente en division ' + CDIV[div - 1].nm + '. On remonte la saison prochaine.' : 'Tu restes en division ' + CDIV[div].nm + '.'}</div></div>
+    ${h.aw ? `<div class="gcard"><div class="glabel">🏅 Trophées</div>${h.aw.map(x => `<div>${esc(x)}</div>`).join('')}</div>` : ''}
+    <div class="gcard"><div class="glabel">🏆 Champions</div>${champs.map(c => `<div>${CDIV[c.div].ic} ${CDIV[c.div].nm} : <b>${esc(c.nm === 'Toi' ? nm : c.nm)}</b></div>`).join('')}</div>
+    <div class="row" style="margin-top:12px"><button class="primary gbig" id="cereGo">Saison ${C.season} : c'est parti !</button></div>`;
+  sh.classList.remove('hide'); safe(() => Cue.win());
+  $('cereGo').onclick = () => { sh.classList.add('hide'); crTab = 'cal'; safe(renderAll); safe(renderHome); };
+}
+
 $('bleHint').textContent = navigator.bluetooth ? "Allume le tapis, puis choisis-le dans la liste (souvent « I_TL… »). Ferme l'app iFit avant, sinon elle garde la connexion."
   : "Bluetooth web non disponible ici. Sur iPhone ou iPad, ouvre cette page dans l'app gratuite Bluefy. Le mode démo marche partout.";
 rebuildProgram(); applyUnits();
 if (!gstore.get('welcomed', false)) { $('welcomeSheet').classList.remove('hide'); }
 $('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news', NEWS_V); $('welcomeSheet').classList.add('hide'); };
 /* ---------- Nouveautés (une fois par version) ---------- */
-const NEWS_V = '2026-12-15b';
+const NEWS_V = '2026-12-15c';
 const NEWS = [
+  ['🎮', 'PeakRun devient un jeu', 'L\'accueil, c\'est ta carrière : ton athlète, la prochaine épreuve et son objectif, l\'entraînement du jour, le classement, le Journal du trail et tes rivaux. Nouveaux onglets : Entraînement (programme, séances, muscu), Courses, Vestiaire (équipement, badges, boutique, palmarès). Tes séances rapportent une bourse et font monter cinq attributs calculés sur ton vrai journal. Cérémonie de fin de saison avec podium.'],
   ['🏆', 'Carrière en saisons', 'Courses › Carrière : chaque saison, 12 épreuves de 5 km à l\'ultra (côtes, élimination, course de nuit) dans l\'ordre que tu veux. Une seule cible par course (temps, place ou rival). 64 rivaux qui vieillissent et progressent, classement de division, montées et descentes de Régionale à Pro, Journal du trail, bourses, boutique et camps d\'entraînement. Ta progression d\'avant est reprise.'],
   ['🌦️', 'Météo et heure en 3D', 'Pluie, brouillard, neige, aube, coucher de soleil ou nuit à la frontale. Course libre › Météo et heure (aléatoire par défaut). Les autres coureurs ralentissent un peu par mauvais temps ; ton tapis, jamais.'],
   ['❤', 'Tapis et ceinture au même endroit', 'En haut de la page : l\'état du tapis et de la ceinture cardio, avec un bouton pour (re)connecter chacun, avant et après la connexion du tapis. La dernière ceinture est retenue.'],
@@ -5800,13 +6115,14 @@ function newsBanner() {
   $('newsGo').onclick = () => { showNews(); }; $('newsX').onclick = () => { gstore.set('news', NEWS_V); newsBanner(); };
 }
 safe(newsBanner);
+setTimeout(() => safe(athOnboardCheck), 700);
 </script>
 <script type="module" src="world3d.js"></script>
 
 <script>
 /* Regroupe chaque titre (h2) avec ce qui le suit, pour la mise en page en colonnes sur iPad et ordinateur. */
 (function () {
-  const IDS = ['t-race', 't-mus', 't-hist', 't-set'];
+  const IDS = ['t-race', 't-mus', 't-hist', 't-set', 't-gear'];
   const mq = window.matchMedia('(min-width:700px)');
   function group(sec) {
     if (!sec) return;
