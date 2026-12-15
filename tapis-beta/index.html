@@ -4263,7 +4263,8 @@ function careerHTML() {
         <div class="stats">${Object.keys(C.cur.res).length ? ord(R.rank) + ' sur ' + R.of : 'Saison à lancer · ' + R.of + ' coureurs'} · ${my.pts} pts · ${my.wins} victoire${my.wins > 1 ? 's' : ''} · 💰 ${cMoney(C.cash)}${sp ? ' · ' + crSpNm(sp.id) : ''}</div>
         <div class="stats">${fat ? `😮‍💨 Récupération : encore ${fat.left} jour${fat.left > 1 ? 's' : ''} après ${esc(fat.nm)}` : '💪 Frais pour courir'}${C.bonus ? ' · 🏕 ' + esc(C.bonus.nm) + ' actif (' + C.bonus.left + ')' : ''}</div></div></div>`;
   let note = '';
-  try { if (PLAN && todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS) { const s = PLAN.session(todayWK.w, todayWK.k); if (s && s.segs && !done[s.id]) note = `<div class="stats" style="margin:8px 0 0">💡 « ${esc(s.title)} » est prévue aujourd'hui : une épreuve de carrière ne la remplace pas. Garde la carrière pour un jour libre ou à la place d'une sortie facile.</div>`; } } catch (e) {}
+  const fit = crPlanFit(C, nx);
+  if (fit) note = `<div class="stats" style="margin:8px 0 0">💡 « ${esc(fit.s.title)} » (≈ ${fmt1(toDisp(fit.km))} ${uD()}) est prévue aujourd'hui. ${fit.ev ? `L'épreuve ${fit.ev.i + 1} (${esc(fit.ev.nm)}) a presque la même distance : elle peut la remplacer si c'est une sortie continue (pas pour des intervalles).` : 'Aucune épreuve ouverte n\'a cette distance : une épreuve de carrière ne la remplace pas. Garde la carrière pour un jour libre ou à la place d\'une sortie facile.'}</div>`;
   const tabs = [['cal', '📅 Calendrier'], ['tab', '📊 Classement'], ['riv', '⚔ Rivaux'], ['news', '📰 Journal'], ['shop', '🛒 Boutique'], ['hall', '🏅 Palmarès']];
   const nav = `<div class="chips" style="margin:12px 0 8px">${tabs.map(([k, l]) => `<button class="chip ${crTab === k ? 'on' : ''}" data-crt="${k}">${l}</button>`).join('')}</div>`;
   const body = { cal: crCalHTML, tab: crTabHTML, riv: crRivHTML, news: crNewsHTML, shop: crShopHTML, hall: crHallHTML }[crTab](C, R, nx);
@@ -4275,10 +4276,21 @@ function crSpHTML(C) {
   return `<div style="margin-top:10px;padding:10px;border-radius:12px;background:#ffffff08"><b>🤝 Commanditaire de la saison</b><div class="stats">Choisis une offre : un seul objectif, une prime si tu le réussis.</div>
     ${C.cur.offers.map(o => `<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span style="flex:1">${crSpNm(o.id)} · ${esc(CGOALS[o.goal][0])} · <b>${cMoney(o.$)}</b></span><button data-crsp="${o.id}">Signer</button></div>`).join('')}</div>`;
 }
+// séance prévue aujourd'hui au programme, et l'épreuve ouverte dont la distance s'en approche le plus (±30 %)
+function crPlanFit(C, nx) {
+  try {
+    if (!PLAN || !(todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS)) return null;
+    const s = PLAN.session(todayWK.w, todayWK.k); if (!s || !s.segs || done[s.id]) return null;
+    const km = s.segs.reduce((a, x) => a + x.s * x.d / 3600, 0);
+    const ev = nx == null ? null : C.cur.evs.filter(e => e.i >= nx && e.i <= nx + 2 && !C.cur.res[e.i] && e.fmt !== 'elim').map(e => [e, Math.abs(e.km - km) / km]).filter(x => x[1] <= 0.3).sort((a, b) => a[1] - b[1])[0];
+    return { s, km, ev: ev ? ev[0] : null };
+  } catch (e) { return null; }
+}
 function crCalHTML(C, R, nx) {
   const F = [['all', 'Toutes'], ['short', '5–10 km'], ['mid', '15–21 km'], ['long', '25–42 km'], ['ultra', 'Ultra'], ['sp', 'Spéciales']];
   const ok = ev => crFilt === 'all' || (crFilt === 'short' && ['5', '10'].includes(ev.cat)) || (crFilt === 'mid' && ['15', '21'].includes(ev.cat)) || (crFilt === 'long' && ['28', '42'].includes(ev.cat)) || (crFilt === 'ultra' && ev.cat === '50') || (crFilt === 'sp' && ev.fmt !== 'std');
   const dis = !ctl.ready || run.w || race.active ? 'disabled' : '';
+  const fit = crPlanFit(C, nx);
   const rows = C.cur.evs.filter(ok).map(ev => {
     const r = C.cur.res[ev.i], wx = ev.fmt === 'night' ? { ...wxPick('cr' + C.season + ':' + ev.i), tod: 'night' } : wxPick('cr' + C.season + ':' + ev.i), win = nx != null && ev.i >= nx && ev.i <= nx + 2;
     const o = r && r.me ? r.me.obj : safe2(() => crObj(C, ev)) || { k: 'top', x: 10 }, w = r && r.rows[0] ? cNm(r.rows[0][0]) : '';
@@ -4286,7 +4298,7 @@ function crCalHTML(C, R, nx) {
       : win ? `<button class="${ev.i === nx ? 'primary' : ''}" data-crrun="${ev.i}" ${dis}>Courir</button>${ev.i === nx ? `<br><button data-crskip="${ev.i}" style="margin-top:4px;padding:6px 10px;font-size:13px">Passer</button>` : ''}` : '<span class="stats">plus tard</span>';
     return `<div class="ev" style="align-items:center${ev.i === nx ? ';background:#4cc38a14;border-radius:10px;padding:9px 8px' : ''}"><div style="flex:1;min-width:0"><b>${ev.i + 1}. ${ev.fmt !== 'std' ? CFMT[ev.fmt][0] + ' ' : ''}${esc(ev.nm)}</b>
       <div class="stats">${CCAT[ev.cat][0]} · ${fmt1(toDisp(ev.km))} ${uD()} · ${Math.round(crCourse(ev).dplus)} m D+ · ${WX_SKY[wx.sky][0]}${WX_TOD[wx.tod][0]}${CCAT[ev.cat][1] > 1 ? ' · points ×' + String(CCAT[ev.cat][1]).replace('.', ',') : ''}</div>
-      <div class="stats" style="color:var(--tx)">🎯 ${esc(crObjTxt(o))}</div></div><div class="res" style="text-align:right">${st}</div></div>`;
+      <div class="stats" style="color:var(--tx)">🎯 ${esc(crObjTxt(o))}</div>${fit && fit.ev && fit.ev.i === ev.i ? `<div class="stats" style="color:#3ddc84">✅ Même distance que ta séance du jour</div>` : ''}</div><div class="res" style="text-align:right">${st}</div></div>`;
   }).join('');
   const my = R.t[R.rank - 1], div = C.cur.div;
   const end = nx == null ? `<div style="margin-top:12px;padding:12px;border-radius:12px;background:#e8c54718"><b>Saison ${C.season} terminée : ${ord(R.rank)} sur ${R.of} (${my.pts} pts)</b><div class="stats">${R.rank <= 3 && div < CDIV.length - 1 ? '⬆ Montée en division ' + CDIV[div + 1].nm + ' !' : R.rank >= R.of - 2 && div > 0 ? '⬇ Descente en division ' + CDIV[div - 1].nm + '.' : 'Tu restes en division ' + CDIV[div].nm + '.'}</div><button class="primary" id="crNextS" style="margin-top:8px">Remise des prix et saison ${C.season + 1}</button></div>` : '';
