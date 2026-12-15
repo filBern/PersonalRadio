@@ -5781,10 +5781,9 @@ function saveProf(p, name, isNew) {
 }
 renderProfChip();
 
-/* ===================== PeakRun, le jeu : accueil Carrière, Vestiaire, attributs, cérémonies =====================
+/* ===================== PeakRun, le jeu : accueil Carrière, Vestiaire, cérémonies =====================
    L'accueil réunit l'athlète, la prochaine épreuve (un seul objectif), l'entraînement du jour, le classement,
-   le Journal du trail, les rivaux et le commanditaire. Les attributs viennent seulement des vraies données
-   (journal, niveau mesuré, muscu) : ils servent au récit et aux récompenses, jamais à la vitesse du tapis ni aux CPU.
+   le Journal du trail, les rivaux et le commanditaire. Rien ici ne change la vitesse du tapis ni les CPU.
    Le mode démo n'enregistre rien (crSave refuse déjà). */
 
 /* ---------- Navigation : Carrière, Entraînement (Programme / Séances / Muscu), Courses, Vestiaire, Journal, Réglages ---------- */
@@ -5820,7 +5819,7 @@ function athAvatarSVG(a, size = 64) { // coureur stylisé aux couleurs de l'équ
     ${a.lamp ? `<circle cx="38" cy="12" r="2" fill="#fff6c0"/>` : ''}
   </svg>`;
 }
-// fenêtre surgissante de jeu (niveau, récompense, attribut) : sons de récompense, se ferme seule
+// fenêtre surgissante de jeu (niveau, récompense) : sons de récompense, se ferme seule
 function gamePop(ic, title, txt, ms = 4200) {
   try {
     let el = $('gamePop'); if (!el) { el = document.createElement('div'); el.id = 'gamePop'; document.body.appendChild(el); el.onclick = () => el.classList.remove('on'); }
@@ -5831,28 +5830,7 @@ function gamePop(ic, title, txt, ms = 4200) {
   } catch (e) {}
 }
 
-/* ---------- Attributs de l'athlète (vraies données seulement) ---------- */
-function athAttrs() {
-  const now = Date.now(), D = 864e5, h = store.get('history', []), ml = safe2(() => musLog()) || [];
-  const within = (x, d) => now - Date.parse(x.date) <= d * D;
-  const h42 = h.filter(x => within(x, 42)), h28 = h.filter(x => within(x, 28));
-  const longest = Math.max(0, ...h42.map(x => x.km || 0)), wk = h28.reduce((a, x) => a + (x.km || 0), 0) / 4;
-  const dp = h28.reduce((a, x) => a + (x.dplus || 0), 0), r = getRating();
-  const m28 = ml.filter(x => within(x, 28)), sets = m28.reduce((a, x) => a + (x.id === 'pilates' ? 6 : x.sets || 0), 0);
-  const days = new Set([...h28, ...m28].map(x => dayKey(x.date))).size;
-  const A = [
-    { k: 'end', nm: 'Endurance', ic: '🫁', v: cl01(0.6 * longest / 25 + 0.4 * wk / 35), why: `plus longue sortie (6 sem.) : ${fmt1(toDisp(longest))} ${uD()} · ${fmt1(toDisp(wk))} ${uD()} par semaine` },
-    { k: 'vit', nm: 'Vitesse', ic: '⚡', v: cl01((r - 7) / 10), why: `niveau mesuré en course : ${fmt1(toDisp(r))} ${uS()}` },
-    { k: 'gri', nm: 'Grimpe', ic: '⛰', v: cl01(dp / 4000), why: `${Math.round(dp)} m de D+ en 4 semaines` },
-    { k: 'for', nm: 'Force', ic: '💪', v: cl01(sets / 150), why: `${sets} séries de muscu et pilates en 4 semaines` },
-    { k: 'reg', nm: 'Régularité', ic: '📅', v: cl01(days / 16), why: `${days} jours actifs sur 28` }
-  ];
-  for (const a of A) { a.p = Math.round(a.v * 100); a.lv = Math.min(5, 1 + Math.floor(a.p / 20)); }
-  return A;
-}
-const athOvr = A => Math.round(A.reduce((s, a) => s + a.p, 0) / A.length);
-
-/* ---------- L'entraînement nourrit la carrière (bourses d'entraînement, paliers d'attributs, séances manquées) ---------- */
+/* ---------- L'entraînement nourrit la carrière (bourses d'entraînement, séances manquées) ---------- */
 function crTrainSync() {
   if (isDemo()) return null;
   const C = crGet(), mult = 1 + 0.5 * C.cur.div, now = Date.now();
@@ -5870,13 +5848,6 @@ function crTrainSync() {
     C.cash += sum; C.paid = C.paid.concat(got.map(g => g[0])).slice(-400); changed = true;
     crNews(C, `Bourse d'entraînement : +${cMoney(sum)} pour ${got.length} séance${got.length > 1 ? 's' : ''}${nP ? ` (dont ${nP} du programme, +50 %)` : ''}${nM ? `, muscu et pilates compris` : ''}.`);
     pop = ['💰', 'Entraînement payé', `+${cMoney(sum)} · ${got.length} séance${got.length > 1 ? 's' : ''}`];
-  }
-  // paliers d'attributs : récompense une seule fois par palier atteint
-  const A = athAttrs(), first = !C.attrLv; C.attrLv = C.attrLv || {};
-  for (const a of A) {
-    const was = C.attrLv[a.k] || 0;
-    if (a.lv > was) { C.attrLv[a.k] = a.lv; changed = true;
-      if (!first && was) { const bonus = 100 * a.lv; C.cash += bonus; crNews(C, `${a.ic} ${a.nm} niveau ${a.lv} ! ${a.why}. Prime : ${cMoney(bonus)}.`); pop = [a.ic, a.nm + ' niveau ' + a.lv, '+' + cMoney(bonus)]; } }
   }
   // séances manquées la semaine passée : une note dans le Journal, rien de plus
   try { const w = todayWK.w - 1;
@@ -5900,14 +5871,14 @@ function athForm(C) {
   return ['🔥', 'En forme', 'entraînement régulier, prêt pour la prochaine épreuve', '#3ddc84'];
 }
 
-// conseil d'avant-course selon le parcours et tes attributs (récit seulement)
-function athTip(A, ev, crs) {
-  const g = A.find(a => a.k === 'gri'), e = A.find(a => a.k === 'end'), v = A.find(a => a.k === 'vit'), dpk = crs.dplus / Math.max(1, ev.km);
+// conseil d'avant-course selon le parcours (récit seulement)
+function athTip(ev, crs) {
+  const dpk = crs.dplus / Math.max(1, ev.km);
   let t;
-  if (ev.fmt === 'kom' || dpk >= 30) t = g.p >= 50 ? `Parcours qui grimpe (${Math.round(dpk)} m par km) : ta Grimpe (${g.p}) est un atout.` : `Parcours qui grimpe (${Math.round(dpk)} m par km) : gère les côtes, ta Grimpe (${g.p}) se travaille avec les séances D+.`;
-  else if (ev.km >= 21) t = e.p >= 50 ? `Longue distance : ton Endurance (${e.p}) te permet de partir confiant.` : `Longue distance : ton Endurance (${e.p}) est encore jeune, pars prudemment.`;
-  else if (ev.fmt === 'elim') t = `Élimination : le dernier saute à chaque tour. Ta Vitesse (${v.p}) compte dans les relances.`;
-  else t = v.p >= 50 ? `Course rapide : ta Vitesse (${v.p}) est ton arme.` : `Course rapide : reste au contact, ta Vitesse (${v.p}) progresse à chaque course.`;
+  if (ev.fmt === 'kom' || dpk >= 30) t = `Parcours qui grimpe (${Math.round(dpk)} m par km) : garde des forces pour les côtes.`;
+  else if (ev.km >= 21) t = 'Longue distance : pars prudemment, les ravitos sont là pour toi.';
+  else if (ev.fmt === 'elim') t = 'Élimination : le dernier saute à chaque tour, ne traîne jamais en queue.';
+  else t = 'Course rapide : reste au contact du peloton dès le départ.';
   return `<div class="stats" style="margin-top:6px">💬 ${esc(t)}</div>`;
 }
 
@@ -5915,7 +5886,7 @@ function athTip(A, ev, crs) {
 function renderHome() {
   const box = $('t-car'); if (!box) return;
   safe(crTrainSync);
-  const C = crGet(), D = CDIV[C.cur.div], R = crRank(C), nx = crNext(C), me = R.t[R.rank - 1], lv = levelOf(totalXP()), a = avatar(), A = athAttrs(), F = athForm(C);
+  const C = crGet(), D = CDIV[C.cur.div], R = crRank(C), nx = crNext(C), me = R.t[R.rank - 1], lv = levelOf(totalXP()), a = avatar(), F = athForm(C);
   const started = Object.keys(C.cur.res).length > 0, nm = (C.ath && C.ath.nm) || 'Ton athlète';
   const dis = !ctl.ready || run.w || race.active;
   // reprendre ce qui a été interrompu
@@ -5933,7 +5904,7 @@ function renderHome() {
     nextH = `<div class="gcard gwide gnext"><div class="glabel">🏁 Prochaine épreuve · ${ev.i + 1} sur ${C.cur.evs.length}</div>
       <div class="gtitle">${ev.fmt !== 'std' ? CFMT[ev.fmt][0] + ' ' : ''}${esc(ev.nm)}</div>
       <div class="stats">${CCAT[ev.cat][0]} · ${fmt1(toDisp(ev.km))} ${uD()} · ${Math.round(crs.dplus)} m D+ · ${WX_SKY[wx.sky][0]} ${WX_SKY[wx.sky][1]} · ${WX_TOD[wx.tod][0]} ${WX_TOD[wx.tod][1]} · ${crField(C).length} rivaux</div>
-      <div class="gobj">🎯 <b>${esc(crObjTxt(o))}</b></div>${safe2(() => athTip(A, ev, crs))}
+      <div class="gobj">🎯 <b>${esc(crObjTxt(o))}</b></div>${safe2(() => athTip(ev, crs))}
       <div class="row" style="margin-top:10px"><button class="primary gbig" data-crrun="${nx}" ${dis ? 'disabled' : ''}>▶ Courir</button></div>
       ${!ctl.ready ? '<div class="stats" style="margin-top:6px">Connecte le tapis (ou essaie le mode démo) juste en dessous pour courir.</div>' : ''}</div>`;
   }
@@ -5953,9 +5924,6 @@ function renderHome() {
     else body = `<div class="stats">Rien de prévu sur le tapis. Une séance libre (Entraînement › Séances) rapporte aussi une bourse.</div><button class="glink" id="hmPlan">Voir le programme ›</button>`;
     trainH = `<div class="gcard"><div class="glabel">🏃 Entraînement du jour</div>${body}</div>`;
   } catch (e) {}
-  // attributs
-  const attrH = `<div class="gcard"><div class="glabel">📊 Attributs · ${athOvr(A)} global</div>${A.map(x => `<div class="gattr" title="${esc(x.why)}"><span>${x.ic} ${x.nm}</span><div class="gbar"><i style="width:${Math.max(3, x.p)}%"></i></div><b>${x.p}</b></div>`).join('')}
-      <div class="stats" style="margin-top:6px">Calculés sur ton vrai journal (4 à 6 semaines). Chaque nouveau palier rapporte une prime. Ils ne changent jamais la vitesse du tapis.</div></div>`;
   // classement (extrait)
   const ti = R.rank - 1, rows = R.t.map((x, k) => ({ x, k })).filter(({ k }) => k < 3 || Math.abs(k - ti) <= 1);
   const tabH = `<div class="gcard"><div class="glabel">📊 Classement · ${D.ic} ${D.nm}</div><table class="stand">${rows.map(({ x, k }, j) => `${j && rows[j - 1].k !== k - 1 ? '<tr><td colspan="3" class="stats">…</td></tr>' : ''}<tr class="${x.me ? 'me' : ''}"><td>${k + 1}</td><td>${x.me ? '<b>' + esc(nm === 'Ton athlète' ? 'Toi' : nm) + '</b>' : esc(x.nm)}</td><td style="text-align:right">${x.pts} pts</td></tr>`).join('')}</table>
@@ -5978,7 +5946,7 @@ function renderHome() {
       <div class="stats" style="margin-top:2px">${esc(F[2])}</div></div>
     <button class="gedit" id="hmAth" title="Modifier ton athlète">✎</button></div>`;
   const top = $('gTop'); if (top) { top.innerHTML = `<div class="ghome">${hero}${resume}${nextH}</div>`; top.classList.toggle('hide', box.classList.contains('hide')); bindCareer(top); }
-  box.innerHTML = `<div class="ghome">${trainH}${tabH}${attrH}${rivH}${newsH}${spH}</div>${careerHTML(true).replace('<h2>Carrière</h2>', `<h2 class="gh2">🗓 Saison ${C.season} · ${D.ic} ${D.nm}</h2>`)}`;
+  box.innerHTML = `<div class="ghome">${trainH}${tabH}${rivH}${newsH}${spH}</div>${careerHTML(true).replace('<h2>Carrière</h2>', `<h2 class="gh2">🗓 Saison ${C.season} · ${D.ic} ${D.nm}</h2>`)}`;
   bindCareer(box);
   box.querySelectorAll('[data-hmt]').forEach(b => b.onclick = () => { crTab = b.dataset.hmt; renderHome(); setTimeout(() => { const h = $('crHub'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0); });
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
@@ -5990,14 +5958,13 @@ function renderHome() {
   on('hmAth', () => showAthSheet(false));
 }
 
-/* ---------- Vestiaire : équipement, badges, attributs, boutique, palmarès ---------- */
+/* ---------- Vestiaire : équipement, badges, boutique, palmarès ---------- */
 function renderGear() {
   const box = $('t-gear'); if (!box) return;
-  const C = crGet(), a = avatar(), A = athAttrs();
+  const C = crGet(), a = avatar();
   box.innerHTML = `<h2 class="gh2">🎽 Ton athlète</h2><div class="card"><div style="display:flex;gap:14px;align-items:center"><div class="gav">${athAvatarSVG(a, 96)}</div>
       <div><div class="gname">${esc((C.ath && C.ath.nm) || 'Ton athlète')}</div><div class="stats">${CDIV[C.cur.div].ic} Division ${CDIV[C.cur.div].nm} · 💰 ${cMoney(C.cash)}</div><button id="vxAth" style="margin-top:8px">✎ Nom et couleurs</button></div></div></div>
     <div id="vxCard"></div>
-    <h2 class="gh2">📊 Attributs</h2><div class="card">${A.map(x => `<div class="gattr"><span>${x.ic} ${x.nm}</span><div class="gbar"><i style="width:${Math.max(3, x.p)}%"></i></div><b>${x.p}</b></div><div class="stats" style="margin:-2px 0 8px">Palier ${x.lv}/5 · ${esc(x.why)}</div>`).join('')}</div>
     <h2 class="gh2">🛒 Boutique</h2><div class="card">${crShopHTML(C)}</div>
     <h2 class="gh2">🏅 Palmarès</h2><div class="card">${crHallHTML(C)}</div>`;
   safe(renderGameCard);
@@ -6074,7 +6041,7 @@ $('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news
 /* ---------- Nouveautés (une fois par version) ---------- */
 const NEWS_V = '2026-12-15c';
 const NEWS = [
-  ['🎮', 'PeakRun devient un jeu', 'L\'accueil, c\'est ta carrière : ton athlète, la prochaine épreuve et son objectif, l\'entraînement du jour, le classement, le Journal du trail et tes rivaux. Nouveaux onglets : Entraînement (programme, séances, muscu), Courses, Vestiaire (équipement, badges, boutique, palmarès). Tes séances rapportent une bourse et font monter cinq attributs calculés sur ton vrai journal. Cérémonie de fin de saison avec podium.'],
+  ['🎮', 'PeakRun devient un jeu', 'L\'accueil, c\'est ta carrière : ton athlète, la prochaine épreuve et son objectif, l\'entraînement du jour, le classement, le Journal du trail et tes rivaux. Nouveaux onglets : Entraînement (programme, séances, muscu), Courses, Vestiaire (équipement, badges, boutique, palmarès). Tes séances rapportent une bourse. Cérémonie de fin de saison avec podium.'],
   ['🏆', 'Carrière en saisons', 'Courses › Carrière : chaque saison, 12 épreuves de 5 km à l\'ultra (côtes, élimination, course de nuit) dans l\'ordre que tu veux. Une seule cible par course (temps, place ou rival). 64 rivaux qui vieillissent et progressent, classement de division, montées et descentes de Régionale à Pro, Journal du trail, bourses, boutique et camps d\'entraînement. Ta progression d\'avant est reprise.'],
   ['🌦️', 'Météo et heure en 3D', 'Pluie, brouillard, neige, aube, coucher de soleil ou nuit à la frontale. Course libre › Météo et heure (aléatoire par défaut). Les autres coureurs ralentissent un peu par mauvais temps ; ton tapis, jamais.'],
   ['❤', 'Tapis et ceinture au même endroit', 'En haut de la page : l\'état du tapis et de la ceinture cardio, avec un bouton pour (re)connecter chacun, avant et après la connexion du tapis. La dernière ceinture est retenue.'],
