@@ -1,6 +1,6 @@
 {
   "maj": "2026-12-14",
-  "motDuDj": "Three fresh suggestions today: Khruangbin and Charles Bradley for the groove and soul side, plus Sharon Jones & The Dap-Kings' holiday party record. Ghost Funk Orchestra joins your Groove & Disco mix.",
+  "motDuDj": "Your My mix shelves just got much deeper: about 25 new picks per category, and a brand-new Caribbean & Martinique mix with Marginal, Kassav', Malavoi and Eugène Mona. Your thumbs-ups for Noah Kahan, Mermaid Avenue, Turnstiles and A Charlie Brown Christmas are in your mixes too.",
   "nouveautes": [
     {
       "artiste": "Noah Kahan",
@@ -604,39 +604,220 @@
           "titre": "Geography",
           "yt": "Ot2LYgmanR0",
           "ytListe": "OLAK5uy_mBPO9QDXKWKQI8DvljT-zfwiS-1nsfM7Q",
-          "categorie": "Groove & Disco"
+          "categorie": "Groove & Disco",
+          "aime": true
         },
         {
           "artiste": "Vulfpeck",
           "titre": "Dean Town",
           "yt": "le0BLAEO93g",
-          "categorie": "Groove & Disco"
+          "categorie": "Groove & Disco",
+          "aime": true
         },
         {
           "artiste": "Chromeo",
           "titre": "Night by Night",
           "yt": "6XCcWlgVqHA",
-          "categorie": "Groove & Disco"
+          "categorie": "Groove & Disco",
+          "aime": true
         },
         {
           "artiste": "Steely Dan",
           "titre": "Aja",
           "yt": "XRj0Ohg-y1A",
           "ytListe": "OLAK5uy_ns_zqCLjZ6CXF0cji36OJNwTjH1YRYO_4",
-          "categorie": "Groove & Disco"
+          "categorie": "Groove & Disco",
+          "aime": true
         },
         {
           "artiste": "Tom Misch & Yussef Dayes",
           "titre": "What Kinda Music",
           "yt": "x30wgUCt72k",
           "ytListe": "OLAK5uy_lxzy3zKmi0jbWs2EDXNU4gm-IVR7544dM",
-          "categorie": "Groove & Disco"
+          "categorie": "Groove & Disco",
+          "aime": true
         },
         {
           "artiste": "Ghost Funk Orchestra",
           "titre": "Yours In The Ranks Of Death",
           "yt": "zLjLiNjw6RQ",
-          "categorie": "Groove & Disco"
+          "categorie": "Groove & Disco",
+          "aime": true
+        },
+        {
+          "artiste": "Parcels",
+          "titre": "Tieduprightnow",
+          "yt": "_2qsU8FGU_E",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Parcels",
+          "titre": "Overnight",
+          "yt": "3o6FxtMVkh0",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jungle",
+          "titre": "Busy Earnin'",
+          "yt": "BcsfftwLUf0",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jungle",
+          "titre": "Keep Moving",
+          "yt": "7-lWzQd_xeQ",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "L'Impératrice",
+          "titre": "Agitations tropicales",
+          "yt": "er9q7YA5WyU",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Daft Punk",
+          "titre": "Get Lucky (feat. Pharrell Williams, Nile Rodgers)",
+          "yt": "5NV6Rdv1a3I",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Daft Punk",
+          "titre": "Around the World",
+          "yt": "dwDns8x3Jb4",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jamiroquai",
+          "titre": "Virtual Insanity",
+          "yt": "4JkIs37a2JE",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Earth, Wind & Fire",
+          "titre": "September",
+          "yt": "Gs069dndIYk",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Chic",
+          "titre": "Le Freak",
+          "yt": "aXgSHL7efKg",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Chic",
+          "titre": "Good Times",
+          "yt": "PP_JBPGkd-Y",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Breakbot",
+          "titre": "Baby I'm Yours (feat. Irfane)",
+          "yt": "6okxuiiHx2w",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Franc Moody",
+          "titre": "Dance Moves",
+          "yt": "aZC8Nka2kBg",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Roosevelt",
+          "titre": "Moving On",
+          "yt": "-4FWJmHfLC0",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Khruangbin",
+          "titre": "Time (You and I)",
+          "yt": "oc50wHexbwg",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Polo & Pan",
+          "titre": "Canopée",
+          "yt": "f5IruTV-LGQ",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Masego & FKJ",
+          "titre": "Tadow",
+          "yt": "szQdvAzGNwE",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Purple Disco Machine",
+          "titre": "Hypnotized (ft. Sophie and the Giants)",
+          "yt": "J-aVxW05HYM",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kool & The Gang",
+          "titre": "Celebration",
+          "yt": "sLuNC5RCjY4",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Cory Wong",
+          "titre": "Golden (feat. Cody Fry)",
+          "yt": "zqw6y61p328",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Lettuce",
+          "titre": "Phyllis",
+          "yt": "Citp9ZLFdhc",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Crazy P",
+          "titre": "Like A Fool",
+          "yt": "1HfoFiV9D9g",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "LEISURE",
+          "titre": "Got It Bad",
+          "yt": "FLZhbW8ds1U",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kraak & Smaak",
+          "titre": "Squeeze Me (feat. Ben Westbeech)",
+          "yt": "AYeTwfyx0nw",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Lindstrøm",
+          "titre": "I Feel Space",
+          "yt": "YfcV-bSeQE8",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         }
       ]
     },
@@ -647,27 +828,200 @@
           "artiste": "SOAK",
           "titre": "decembers",
           "yt": "2vYfSUGA63c",
-          "categorie": "Indie & Dreamy"
+          "categorie": "Indie & Dreamy",
+          "aime": true
         },
         {
           "artiste": "Fleetwood Mac",
           "titre": "Rumours",
           "yt": "Y3ywicffOj4",
           "ytListe": "OLAK5uy_lOWvxbyxSakNJBr3T4taG96SuTihpHGn4",
-          "categorie": "Indie & Dreamy"
+          "categorie": "Indie & Dreamy",
+          "aime": true
         },
         {
           "artiste": "Harry Nilsson",
           "titre": "Nilsson Schmilsson",
           "yt": "TsSuueEGQSM",
           "ytListe": "OLAK5uy_k7w1eMAy4dzFiSvkXebAuRTXJXnbA8jKw",
-          "categorie": "Indie & Dreamy"
+          "categorie": "Indie & Dreamy",
+          "aime": true
         },
         {
           "artiste": "The Lemon Twigs",
           "titre": "Everything Harmony",
           "yt": "D5XGx5bWttc",
-          "categorie": "Indie & Dreamy"
+          "categorie": "Indie & Dreamy",
+          "aime": true
+        },
+        {
+          "artiste": "Billy Joel",
+          "titre": "Turnstiles (50th Anniversary)",
+          "yt": "F5LkGKJDc3Q",
+          "ytListe": "OLAK5uy_l91ZsrgK4Gvn-mXCity7SjLGWtHChZtB4",
+          "categorie": "Indie & Dreamy",
+          "aime": true
+        },
+        {
+          "artiste": "Phoenix",
+          "titre": "Lisztomania",
+          "yt": "LYkqnFETRPk",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Tame Impala",
+          "titre": "The Less I Know The Better",
+          "yt": "CDXj-ovszxY",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vampire Weekend",
+          "titre": "A-Punk",
+          "yt": "Xo9x2mA53ms",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Harry Nilsson",
+          "titre": "Everybody's Talkin'",
+          "yt": "BFKDyVPkonc",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Lemon Twigs",
+          "titre": "These Words",
+          "yt": "LncJE2otRVA",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Two Door Cinema Club",
+          "titre": "What You Know",
+          "yt": "2nmYSyBPZPI",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Toro y Moi",
+          "titre": "So Many Details",
+          "yt": "O0_ardwzTrA",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Milky Chance",
+          "titre": "Stolen Dance",
+          "yt": "iX-QaNzd-0Y",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Billy Joel",
+          "titre": "Summer, Highland Falls",
+          "yt": "1tQKW9aquT0",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Mac DeMarco",
+          "titre": "Chamber of Reflection",
+          "yt": "NY8IS0ssnXQ",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Beach House",
+          "titre": "Space Song",
+          "yt": "RBtlPT23PTM",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Weyes Blood",
+          "titre": "Andromeda",
+          "yt": "ZHGw78IJryE",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Small Forward",
+          "titre": "Imagine So",
+          "yt": "5-h9MgczoHI",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Small Forward",
+          "titre": "Bloodhounds",
+          "yt": "ueLjlkWkH88",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Glass Animals",
+          "titre": "Gooey",
+          "yt": "IIA1XQnAv5s",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Big Thief",
+          "titre": "Masterpiece",
+          "yt": "oacUgWXrqwc",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Carole King",
+          "titre": "So Far Away",
+          "yt": "UofYl3dataU",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Todd Rundgren",
+          "titre": "I Saw the Light",
+          "yt": "Ygb2CzxDJhs",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Electric Light Orchestra",
+          "titre": "Telephone Line",
+          "yt": "w1iRhy7Rl8E",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Supertramp",
+          "titre": "Give A Little Bit",
+          "yt": "SHN2PECP2wU",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Beach Boys",
+          "titre": "God Only Knows",
+          "yt": "NADx3-qRxek",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Alvvays",
+          "titre": "Archie, Marry Me",
+          "yt": "ZAn3JdtSrnY",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Real Estate",
+          "titre": "It's Real",
+          "yt": "4HWcViTXdYc",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
         }
       ]
     },
@@ -678,26 +1032,206 @@
           "artiste": "Noah Kahan",
           "titre": "Northern Attitude",
           "yt": "0dw-rBTQ_P8",
-          "categorie": "Folk & Fireside"
+          "categorie": "Folk & Fireside",
+          "aime": true
         },
         {
           "artiste": "Gregory Alan Isakov",
           "titre": "Evening Machines",
           "yt": "ZoucJ5K1Pb4",
-          "categorie": "Folk & Fireside"
+          "categorie": "Folk & Fireside",
+          "aime": true
         },
         {
           "artiste": "Jim Croce",
           "titre": "You Don't Mess Around with Jim",
           "yt": "wNBiH-H5kTw",
           "ytListe": "OLAK5uy_ns9KCBX423MZ-5Kv3uKbE5tH7jt884XlA",
-          "categorie": "Folk & Fireside"
+          "categorie": "Folk & Fireside",
+          "aime": true
         },
         {
           "artiste": "The Paper Kites",
           "titre": "On the Train Ride Home",
           "yt": "gkQFP1rG7wg",
-          "categorie": "Folk & Fireside"
+          "categorie": "Folk & Fireside",
+          "aime": true
+        },
+        {
+          "artiste": "Noah Kahan",
+          "titre": "Live From The Great Divide",
+          "yt": "hd6xSd6hpEI",
+          "categorie": "Folk & Fireside",
+          "aime": true
+        },
+        {
+          "artiste": "Billy Bragg & Wilco",
+          "titre": "Mermaid Avenue: The Complete Sessions",
+          "yt": "C0oVCSYLpk0",
+          "ytListe": "OLAK5uy_l_HjGsVuGJCvmMu0KzxH4tK1rsc0QEkKQ",
+          "categorie": "Folk & Fireside",
+          "aime": true
+        },
+        {
+          "artiste": "Noah Kahan",
+          "titre": "Stick Season",
+          "yt": "JKrDdsgXuso",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Noah Kahan",
+          "titre": "Dial Drunk (Live From Fenway Park)",
+          "yt": "pSogV-xzTyQ",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Gregory Alan Isakov",
+          "titre": "The Stable Song",
+          "yt": "ZFDKagWdr3Y",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jim Croce",
+          "titre": "Time in a Bottle",
+          "yt": "Q29sOLG8xGE",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Paper Kites",
+          "titre": "Bloom",
+          "yt": "8inJtTG_DuU",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Billy Bragg & Wilco",
+          "titre": "California Stars",
+          "yt": "gxzMbAMO73k",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Mt. Joy",
+          "titre": "Silver Lining",
+          "yt": "6VbHsf81sOo",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Lumineers",
+          "titre": "Ho Hey",
+          "yt": "zvCBSSwgtg4",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Caamp",
+          "titre": "Vagabond",
+          "yt": "eh-HsGdunnw",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Lord Huron",
+          "titre": "The Night We Met",
+          "yt": "fe1KbKedrhs",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Head and the Heart",
+          "titre": "Rivers and Roads",
+          "yt": "dpid_Js5mQ8",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleet Foxes",
+          "titre": "White Winter Hymnal",
+          "yt": "DrQRS40OKNE",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bon Iver",
+          "titre": "Holocene",
+          "yt": "TWcyIpul8OE",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Iron & Wine",
+          "titre": "Naked as We Came",
+          "yt": "Nd-A-iiPoLg",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Avett Brothers",
+          "titre": "I and Love and You",
+          "yt": "T0eSpAgqrWo",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Hozier",
+          "titre": "Cherry Wine",
+          "yt": "SdSCCwtNEjA",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Zach Bryan",
+          "titre": "Something in the Orange",
+          "yt": "lA8F9sIhGdg",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "James Taylor",
+          "titre": "Fire and Rain",
+          "yt": "EbD7lfrsY2s",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Cat Stevens",
+          "titre": "Father and Son",
+          "yt": "P6zaCV4niKk",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Simon & Garfunkel",
+          "titre": "The Boxer",
+          "yt": "l3LFML_pxlY",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bahamas",
+          "titre": "Lost in the Light",
+          "yt": "jPJNt1eTVNY",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Milk Carton Kids",
+          "titre": "Snake Eyes",
+          "yt": "iAfIYcRsTQ4",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kings of Convenience",
+          "titre": "Misread",
+          "yt": "7K2QMc7G4rQ",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
         }
       ]
     },
@@ -708,7 +1242,363 @@
           "artiste": "Bon Enfant",
           "titre": "Magie",
           "yt": "H-w2z-qc_ww",
-          "categorie": "Made in Québec"
+          "categorie": "Made in Québec",
+          "aime": true
+        },
+        {
+          "artiste": "Charlotte Cardin",
+          "titre": "Main Girl",
+          "yt": "vNqSzWJAtOM",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Half Moon Run",
+          "titre": "Full Circle",
+          "yt": "azV0Y7v6wsg",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Men I Trust",
+          "titre": "Show Me How",
+          "yt": "lQSi54mKjSE",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Patrick Watson",
+          "titre": "Je te laisserai des mots",
+          "yt": "chWW-sdnSDM",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Feist",
+          "titre": "1234",
+          "yt": "VMWdX2d0v3w",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Hubert Lenoir",
+          "titre": "Fille de personne II",
+          "yt": "kSERHWksvWI",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Clay and Friends",
+          "titre": "Bouge ton thang",
+          "yt": "V2b4Lsrbnk8",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Alaclair Ensemble",
+          "titre": "Ça que c'tait",
+          "yt": "E4ym9r_YraY",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kaytranada",
+          "titre": "10% (feat. Kali Uchis)",
+          "yt": "aHIJnEt21o4",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Leif Vollebekk",
+          "titre": "Into the Ether",
+          "yt": "VzI-7W3xwco",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bon Enfant",
+          "titre": "Diorama",
+          "yt": "WRwsTpzZR04",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bon Enfant",
+          "titre": "Demande spéciale",
+          "yt": "ur3mOTYJ-WA",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Corridor",
+          "titre": "Topographe",
+          "yt": "ARlYyefSZgo",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Klô Pelgag",
+          "titre": "Rémora",
+          "yt": "tRKnjm0SO4I",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jean Leloup",
+          "titre": "1990",
+          "yt": "VI3C6MROOvY",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Robert Charlebois",
+          "titre": "Lindberg",
+          "yt": "fO4XSNAcr-s",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Milk & Bone",
+          "titre": "Daydream",
+          "yt": "GCrdodfyCXQ",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Arcade Fire",
+          "titre": "Everything Now",
+          "yt": "zC30BYR3CUk",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Lisa LeBlanc",
+          "titre": "Aujourd'hui, ma vie c'est d'la marde",
+          "yt": "kF7DW_mZatA",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Dumas",
+          "titre": "J'erre",
+          "yt": "nTOl98ww5z4",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Galaxie",
+          "titre": "Piste 1",
+          "yt": "yggM2MVnuRs",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Ariane Moffatt",
+          "titre": "Je veux tout",
+          "yt": "sBhBPioOZ8E",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Stars",
+          "titre": "Take Me to the Riot",
+          "yt": "VHHXulekinw",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Plants and Animals",
+          "titre": "Bye Bye Bye",
+          "yt": "iWayjwD8R4Q",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Les Cowboys Fringants",
+          "titre": "Les étoiles filantes",
+          "yt": "KIe_3vhxmoA",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        }
+      ]
+    },
+    {
+      "nom": "Caribbean & Martinique",
+      "pistes": [
+        {
+          "artiste": "Marginal",
+          "titre": "Reine",
+          "yt": "QDouw4gCrHE",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Marginal",
+          "titre": "La Grosse Dose",
+          "yt": "wdauPa5gau0",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Marginal",
+          "titre": "G.T.D",
+          "yt": "TJz8DUxfY5s",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jahlys",
+          "titre": "Pilote",
+          "yt": "9okhGDvhT48",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jahlys",
+          "titre": "Bizness",
+          "yt": "cmzCmzlvmS8",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kalash",
+          "titre": "Rouge et bleu (ft. Booba)",
+          "yt": "vq1ztJsbRek",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Meryl",
+          "titre": "Special",
+          "yt": "U6mDqL4oQBA",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Maureen & Limitlezz",
+          "titre": "Shatta Mad",
+          "yt": "OlncOZCS_28",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Shaz",
+          "titre": "Skincare (ft. Krys & Aknose)",
+          "yt": "XbgukvVkP60",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Syé bwa",
+          "yt": "rP6qqMoqspc",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Zouk la sé sèl médikaman nou ni",
+          "yt": "Dd3hjxxcTzw",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Ou lé",
+          "yt": "rbeKu7KWriw",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Edith Lefel",
+          "titre": "La klé",
+          "yt": "ke9WZtYc-Vw",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Edith Lefel",
+          "titre": "La vie trop kout",
+          "yt": "SZLvAO4z5PA",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jocelyne Béroard",
+          "titre": "Siwo",
+          "yt": "bnYPM7Rm4Ic",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jocelyne Béroard & Philippe Lavil",
+          "titre": "Kolé séré",
+          "yt": "JJKdzGJ8ZXs",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Zouk Machine",
+          "titre": "Maldòn",
+          "yt": "oAl64bUEZ8E",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Perle Lama",
+          "titre": "Je te donne mon love",
+          "yt": "1x-ue6IDexE",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Tanya Saint-Val",
+          "titre": "Mi chalè",
+          "yt": "2rtkbgs20kg",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Ralph Thamar",
+          "titre": "Les enfants du soleil",
+          "yt": "k0O7XJSVWrA",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Malavoi",
+          "titre": "La Filo",
+          "yt": "VPUNOjBl2W4",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Malavoi",
+          "titre": "Masibol",
+          "yt": "Wc-N78ZBZDE",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Eugène Mona",
+          "titre": "Bwa brilé",
+          "yt": "nK5QaoL3-gg",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Eugène Mona",
+          "titre": "Ti milo",
+          "yt": "RuWm7r0E3Zw",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "La Perfecta",
+          "titre": "Pa Minyin'",
+          "yt": "Lr88D-6Ouak",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
         }
       ]
     },
@@ -720,27 +1610,192 @@
           "titre": "Time Out",
           "yt": "-DHuW1h1wHw",
           "ytListe": "OLAK5uy_kT4WsarfRaytnvA8aSj-Wq-JtcFN8JQyc",
-          "categorie": "Jazz & Soul"
+          "categorie": "Jazz & Soul",
+          "aime": true
         },
         {
           "artiste": "Durand Jones & The Indications",
           "titre": "Private Space",
           "yt": "2AnXiScwWj4",
-          "categorie": "Jazz & Soul"
+          "categorie": "Jazz & Soul",
+          "aime": true
         },
         {
           "artiste": "Thee Sacred Souls",
           "titre": "Got a Story to Tell",
           "yt": "2_1vnzS1Y18",
           "ytListe": "OLAK5uy_k16L-DXdgDED4tD92pqEijWLj1Mg-yQCg",
-          "categorie": "Jazz & Soul"
+          "categorie": "Jazz & Soul",
+          "aime": true
         },
         {
           "artiste": "Bill Withers",
           "titre": "Just As I Am",
           "yt": "Q1gSWK86o-4",
           "ytListe": "OLAK5uy_lRYRMllp2v7Zh2g9o7nz3DeDFRYbsVTcs",
-          "categorie": "Jazz & Soul"
+          "categorie": "Jazz & Soul",
+          "aime": true
+        },
+        {
+          "artiste": "The Dave Brubeck Quartet",
+          "titre": "Blue Rondo à la Turk",
+          "yt": "vKNZqM0d-xo",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bill Withers",
+          "titre": "Lovely Day",
+          "yt": "bEeaS6fuUoA",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Leon Bridges",
+          "titre": "Coming Home",
+          "yt": "MTrKkqE9p1o",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Michael Kiwanuka",
+          "titre": "Cold Little Heart",
+          "yt": "nOubjLM9Cbc",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Durand Jones & The Indications",
+          "titre": "Morning in America",
+          "yt": "JOkxt4Hf8bw",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Thee Sacred Souls",
+          "titre": "Can I Call You Rose?",
+          "yt": "ibuZrf5dBaA",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Charles Bradley",
+          "titre": "The World (Is Going Up in Flames)",
+          "yt": "IlNZlGWegcc",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jalen Ngonda",
+          "titre": "If You Don't Want My Love",
+          "yt": "djFXtIzAi-g",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Al Green",
+          "titre": "Let's Stay Together",
+          "yt": "XXx6RDzR6eM",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bill Evans",
+          "titre": "Waltz for Debby",
+          "yt": "dH3GSrCmzC8",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Lake Street Dive",
+          "titre": "Good Kisser",
+          "yt": "zxEM6beqREA",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Curtis Mayfield",
+          "titre": "Move On Up",
+          "yt": "6Z66wVo7uNw",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Marvin Gaye",
+          "titre": "What's Going On",
+          "yt": "H-kA3UtBj4M",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Otis Redding",
+          "titre": "(Sittin' On) The Dock of the Bay",
+          "yt": "rTVjnBo96Ug",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Sam Cooke",
+          "titre": "A Change Is Gonna Come",
+          "yt": "wEBlaMOmKV4",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Aretha Franklin",
+          "titre": "I Never Loved a Man (The Way I Love You)",
+          "yt": "dzIUgS3Imu0",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Black Pumas",
+          "titre": "Colors",
+          "yt": "2EntxPIULUI",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Lee Fields & The Expressions",
+          "titre": "Faithful Man",
+          "yt": "6MdsywxNXgU",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Sharon Jones & The Dap-Kings",
+          "titre": "100 Days, 100 Nights",
+          "yt": "vAFJQKi46IU",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Cannonball Adderley",
+          "titre": "Mercy, Mercy, Mercy",
+          "yt": "s4rXEKtC8iY",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Herbie Hancock",
+          "titre": "Cantaloupe Island",
+          "yt": "8B1oIXGX0Io",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Nina Simone",
+          "titre": "Feeling Good",
+          "yt": "ENxXn1HA9TI",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Donny Hathaway",
+          "titre": "A Song for You",
+          "yt": "riwePTnk-Zk",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
         }
       ]
     },
@@ -752,7 +1807,190 @@
           "titre": "Jazz Impressions of Black Orpheus",
           "yt": "49NHKNZvWLc",
           "ytListe": "OLAK5uy_nRbduMQ7wn7i-CqZ4RL3hf8KvpUvdWhdg",
-          "categorie": "Holidays & Cartoons"
+          "categorie": "Holidays & Cartoons",
+          "aime": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "A Charlie Brown Christmas",
+          "ytListe": "OLAK5uy_lhEZLf275riqtg4I_pGTEbBoJcTiyKO7I",
+          "categorie": "Holidays & Cartoons",
+          "aime": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Linus and Lucy",
+          "yt": "zy62WZCVdfg",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Christmas Time Is Here (Instrumental)",
+          "yt": "CBL5iglpY-I",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Christmas Time Is Here (Vocal)",
+          "yt": "r5FQuLywW18",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Skating",
+          "yt": "via5HIjSvCQ",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "O Tannenbaum",
+          "yt": "eXDMxKklcmk",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Great Pumpkin Waltz",
+          "yt": "HgSjTrstz-0",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Christmas Is Coming",
+          "yt": "JMUiwTZvq14",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "My Little Drum",
+          "yt": "UdToRUo4JW4",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Phil Harris & Bruce Reitherman",
+          "titre": "The Bare Necessities (The Jungle Book)",
+          "yt": "6BH-Rxd-NBo",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Louis Prima",
+          "titre": "I Wan'na Be Like You (The Jungle Book)",
+          "yt": "pUnaCAOUWKU",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Roger Miller",
+          "titre": "Oo-De-Lally (Robin Hood)",
+          "yt": "s3OUaBcA-Fo",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Robin Williams",
+          "titre": "Friend Like Me (Aladdin)",
+          "yt": "0hucGsSonsE",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Samuel E. Wright",
+          "titre": "Under the Sea (The Little Mermaid)",
+          "yt": "06okSVu7Fig",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Lin-Manuel Miranda & Opetaia Foa'i",
+          "titre": "We Know The Way (Moana)",
+          "yt": "7K0p3WPj8ks",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Encanto Cast",
+          "titre": "We Don't Talk About Bruno (Encanto)",
+          "yt": "GB6hPH1Xl-k",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Randy Newman",
+          "titre": "You've Got a Friend in Me (Toy Story)",
+          "yt": "5cIPkXjnDKM",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Ella Fitzgerald",
+          "titre": "Jingle Bells",
+          "yt": "DUyxx4Hsjeg",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Nat King Cole",
+          "titre": "The Christmas Song",
+          "yt": "oGoFhyVtQfE",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Darlene Love",
+          "titre": "Christmas (Baby Please Come Home)",
+          "yt": "HseSJqCjlR8",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Ronettes",
+          "titre": "Sleigh Ride",
+          "yt": "XZTzai1H9DM",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Otis Redding",
+          "titre": "Merry Christmas Baby",
+          "yt": "a-XUHL6yKTM",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Donny Hathaway",
+          "titre": "This Christmas",
+          "yt": "Oswkllz_Lvs",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Jackson 5",
+          "titre": "Santa Claus Is Coming To Town",
+          "yt": "HhiUOCo8LYQ",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Dean Martin",
+          "titre": "Let It Snow! Let It Snow! Let It Snow!",
+          "yt": "2TA3IKH8Y5c",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Sharon Jones & The Dap-Kings",
+          "titre": "Ain't No Chimneys in the Projects",
+          "yt": "8MKCR8FVAxI",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
         }
       ]
     }

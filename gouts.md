@@ -39,6 +39,10 @@ L'auditeur a une roue d'albums pour ses sorties de course (trail). Les albums qu
 - Tom Misch & Yussef Dayes | What Kinda Music | yt:x30wgUCt72k | liste:OLAK5uy_lxzy3zKmi0jbWs2EDXNU4gm-IVR7544dM
 - Bill Withers | Just As I Am | yt:Q1gSWK86o-4 | liste:OLAK5uy_lRYRMllp2v7Zh2g9o7nz3DeDFRYbsVTcs
 - Ghost Funk Orchestra | Yours In The Ranks Of Death | yt:zLjLiNjw6RQ
+- Noah Kahan | Live From The Great Divide | yt:hd6xSd6hpEI
+- Billy Bragg & Wilco | Mermaid Avenue: The Complete Sessions | yt:C0oVCSYLpk0 | liste:OLAK5uy_l_HjGsVuGJCvmMu0KzxH4tK1rsc0QEkKQ
+- Billy Joel | Turnstiles (50th Anniversary) | yt:F5LkGKJDc3Q | liste:OLAK5uy_l91ZsrgK4Gvn-mXCity7SjLGWtHChZtB4
+- Vince Guaraldi Trio | A Charlie Brown Christmas | liste:OLAK5uy_lhEZLf275riqtg4I_pGTEbBoJcTiyKO7I
 
 ## Contexte
 - Habite à Québec : la scène québécoise est bienvenue quand elle colle aux goûts
