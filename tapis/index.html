@@ -438,6 +438,7 @@ table.stand tr.me td{color:var(--acc)}
 <section id="t-hist" class="hide"></section>
 
 <section id="t-set" class="hide">
+  <div class="card" style="font-size:14px"><b>📴 Hors ligne</b><div class="stats" id="offlineSt" style="margin-top:4px">Vérification…</div></div>
   <div class="card set">
     <div><label>Unités</label><select id="sUnit"><option value="kmh">km/h et km</option><option value="mph">mi/h et milles</option></select></div>
     <div><label>Vitesse max permise (<span class="unitS">km/h</span>)</label><input id="sMax" type="number" step="0.5" inputmode="decimal"></div>
@@ -3280,7 +3281,7 @@ async function startRace(o) {
   if (run.w || race.active) return toast('Une séance est déjà en cours.');
   safe(musicAutoStart);
   const ghost = o.ghostOther ? o.ghostOther : o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
-  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null, komT: {}, briefTxt: null, groupT: 0, hrWas: false, sprBestOld: null, duelAhead: undefined, duelT: 0, nem: undefined, nemSaid: false, nemAhead: undefined });
+  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null, komT: {}, briefTxt: null, groupT: 0, hrWas: false, sprBestOld: null, duelAhead: undefined, duelT: 0, nem: nemOf(o), nemSaid: false, nemPassed: false, nemAhead: undefined });
   if (o.wx && !o.wxDone) { o.wxDone = true; const f = wxFactor(o.wx); if (f !== 1) o.cpus.forEach((c, k) => { if (c.id !== 'pacer') c.v0 *= f * (1 + ((Race.hash(c.id + 'wx') % 7) - 3) / 1000); }); }
   race.kom = ['session', 'pacer'].includes(o.kind) ? null : safe2(() => komOf(o.course)) || null;
   race.elim = o.elim ? elimSetup(o.course, o.cpus.length) : null;
@@ -3289,7 +3290,7 @@ async function startRace(o) {
   race.spr = race.kom !== undefined && !['session', 'pacer'].includes(o.kind) ? safe2(() => sprintOf(o.course, race.kom)) || null : null; race.sprT = {};
   Voice.unlock(); HR.sum = 0; HR.n = 0; HR.max = 0; hrReset(); safe(recStart);
   if (AP.on) race.setS = race.apMode === 'race' ? Math.round(clampS(apSpeed('race', Race.gradeAt(o.course, 8), true, o.course.D, 0) * (race.goal === 'finish' ? 0.9 : 0.99)) * 10) / 10 : apSpeed(race.apMode, Race.gradeAt(o.course, 8));
-  const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: (o.duel === c.id ? '⚔ ' : '') + c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: ghost.last ? 'Ta dernière fois' : ghost.who ? 'Record de ' + ghost.who : 'Ton record', ghost: true, lane: 0.25 }] : [])];
+  const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: (o.duel === c.id ? '⚔ ' : '') + (c.id === race.nem ? '😈 ' : '') + c.name, color: c.color, nem: c.id === race.nem })), ...(ghost ? [{ id: 'ghost', name: ghost.last ? 'Ta dernière fois' : ghost.who ? 'Record de ' + ghost.who : 'Ton record', ghost: true, lane: 0.25 }] : [])];
   if (!await openArena(o.course, runners, 'me', 'race', o.wx)) { race.active = false; return; }
   $('aTitle').textContent = o.title; wake(true);
   safe(arenaTip);
@@ -3412,7 +3413,7 @@ function raceHUD() {
   $('aClock').textContent = fmtTime(race.t);
   $('aPos').innerHTML = race.o.kind === 'pacer' ? `<b>🐇</b><span>${Math.abs(race.d - race.cpus[0].d) <= 15 ? 'avec' : 'seul'}</span>` : `<b>${meOut && race.state !== 'done' ? '<small style="font-size:.6em">✂</small>' : ''}${ord(pos)}</b><span>/ ${race.elim && race.state !== 'done' && !meOut ? L.length : all.length}</span>`;
   const left = Math.max(0, race.course.D - race.d);
-  $('aInfo').innerHTML = `<div><b>${fmt1(toDisp(race.v))}</b> ${uS()}${race.v >= 3 ? ` <small style="color:#cfd5db">· ${paceTxt(3600, race.v)}</small>` : ''}</div><div><b>${fmt1(Race.gradeAt(race.course, race.d))} %</b> pente · tapis ${fmt1(ctl.incline)} %</div><div><b>${(toDisp(left / 1000)).toFixed(2)}</b> ${uD()} restants · D+ ${Math.round(race.dplus)} m</div>` + (safe2(rvLine) || '') + safe2(hrLine) + safe2(() => { const c = race.o.duel && race.cpus.find(x => x.id === race.o.duel); return c ? `<div>⚔ Duel · ${esc(c.name)} : ${c.time != null ? 'arrivé' : gapTxt(race.d - c.d, race.v)}</div>` : ''; }) + (gd != null ? `<div>${race.ghost.who ? esc(race.ghost.who) : 'Record'} : ${gapTxt(race.d - gd, race.v)}</div>` : '') + safe2(pacerLine);
+  $('aInfo').innerHTML = `<div><b>${fmt1(toDisp(race.v))}</b> ${uS()}${race.v >= 3 ? ` <small style="color:#cfd5db">· ${paceTxt(3600, race.v)}</small>` : ''}</div><div><b>${fmt1(Race.gradeAt(race.course, race.d))} %</b> pente · tapis ${fmt1(ctl.incline)} %</div><div><b>${(toDisp(left / 1000)).toFixed(2)}</b> ${uD()} restants · D+ ${Math.round(race.dplus)} m</div>` + (safe2(rvLine) || '') + safe2(hrLine) + safe2(() => { const c = race.o.duel && race.cpus.find(x => x.id === race.o.duel); return c ? `<div>⚔ Duel · ${esc(c.name)} : ${c.time != null ? 'arrivé' : gapTxt(race.d - c.d, race.v)}</div>` : ''; }) + (safe2(nemLine) || '') + (gd != null ? `<div>${race.ghost.who ? esc(race.ghost.who) : 'Record'} : ${gapTxt(race.d - gd, race.v)}</div>` : '') + safe2(pacerLine);
   const BL = race.elim && race.state !== 'done' ? L : all, k = meOut ? 0 : BL.findIndex(x => x.me), near = BL.slice(Math.max(0, k - 2), Math.min(BL.length, Math.max(0, k - 2) + 5));
   $('aBoard').innerHTML = near.map(x => `<div class="${x.me ? 'me' : ''}"><span>${BL.indexOf(x) + 1}</span><i style="background:${x.color}"></i><span class="nm">${race.o.duel === x.id ? '⚔ ' : ''}${esc(x.name)}${x.arch ? `<small>${esc(x.arch)}</small>` : ''}</span><span class="gp">${x.me ? '' : (x.done ? 'arrivé' : gapTxt(x.d - race.d, race.v))}</span></div>`).join('');
   stripDots([...all.filter(x => !x.me).map(x => ({ d: x.d, color: race.elim && isOut(x.id) ? 'rgba(255,255,255,.22)' : x.color })), ...(gd != null ? [{ d: gd, color: 'rgba(255,255,255,.6)' }] : []), { d: race.d, color: '#ff8a3d', me: true }]);
@@ -3463,10 +3464,10 @@ async function resumeRace() {
   const sn = pendingRace(); if (!sn || !ctl.ready || run.w || race.active) return;
   clearRaceSnap();
   const o = sn.o, ghost = o.ghostOther ? o.ghostOther : o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
-  Object.assign(race, { active: true, state: 'run', o, course: o.course, cpus: o.cpus, ghost, t: sn.t, d: sn.d, v: 0, cd: 0, track: sn.track || [], lastInc: -1, lastIncT: -99, setS: sn.setS, paused: true, dplus: sn.dplus || 0, apMode: sn.apMode, goal: sn.goal, goalM: 1, goalT: -99, goalTxt: '', goalWarned: true, kickSaid: !!sn.kickSaid, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: Math.floor(sn.t / XRATE / 1200), cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: !!sn.lastKmSaid, finalRank: null, climbSaid: null, komT: sn.komT || {}, briefTxt: '', nem: undefined, nemSaid: false, nemAhead: undefined, kom: sn.kom || null, spr: sn.spr || null, sprT: sn.sprT || {}, komBest: sn.komBest || null, komBestOld: sn.komBest || null, elim: sn.elim || null });
+  Object.assign(race, { active: true, state: 'run', o, course: o.course, cpus: o.cpus, ghost, t: sn.t, d: sn.d, v: 0, cd: 0, track: sn.track || [], lastInc: -1, lastIncT: -99, setS: sn.setS, paused: true, dplus: sn.dplus || 0, apMode: sn.apMode, goal: sn.goal, goalM: 1, goalT: -99, goalTxt: '', goalWarned: true, kickSaid: !!sn.kickSaid, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: Math.floor(sn.t / XRATE / 1200), cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: !!sn.lastKmSaid, finalRank: null, climbSaid: null, komT: sn.komT || {}, briefTxt: '', nem: nemOf(o), nemSaid: false, nemPassed: false, nemAhead: undefined, kom: sn.kom || null, spr: sn.spr || null, sprT: sn.sprT || {}, komBest: sn.komBest || null, komBestOld: sn.komBest || null, elim: sn.elim || null });
   race.rvIdx = (o.course.ravitos || []).filter(x => x <= sn.d).length; race.rvHold = false; race.rvSaid = -1;
   HR.sum = 0; HR.n = 0; HR.max = 0; safe(hrReset); recStart(); REC.pts = sn.rec || []; REC.lastT = REC.pts.length ? REC.pts[REC.pts.length - 1][0] : -99;
-  const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: (o.duel === c.id ? '⚔ ' : '') + c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: ghost.last ? 'Ta dernière fois' : ghost.who ? 'Record de ' + ghost.who : 'Ton record', ghost: true, lane: 0.25 }] : [])];
+  const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: (o.duel === c.id ? '⚔ ' : '') + (c.id === race.nem ? '😈 ' : '') + c.name, color: c.color, nem: c.id === race.nem })), ...(ghost ? [{ id: 'ghost', name: ghost.last ? 'Ta dernière fois' : ghost.who ? 'Record de ' + ghost.who : 'Ton record', ghost: true, lane: 0.25 }] : [])];
   if (!await openArena(o.course, runners, 'me', 'race', o.wx)) { race.active = false; return; }
   $('aTitle').textContent = o.title; wake(true); raceHUD();
   toast('Course reprise en pause à ' + fmt1(toDisp(race.d / 1000)) + ' ' + uD() + '. Touche « Reprendre » quand tu es prêt.', 7000);
@@ -3595,12 +3596,27 @@ function duelCue() {
   }
   race.duelAhead = ahead;
 }
+function nemOf(o) { // ta némésis : en carrière, celle de la saison ; ailleurs, ta bête noire de la ligue
+  if (!o || !o.cpus) return null;
+  if (o.career) { const n = safe2(() => crNem(crGet())); return n && o.cpus.some(c => c.id === n.id) ? n.id : null; }
+  const st = Object.values(safe2(() => rivalryStats(raceHist)) || {}).filter(x => x.l > x.w && o.cpus.some(c => c.id === x.id)).sort((a, b) => (b.l - b.w) - (a.l - a.w));
+  return st[0] ? st[0].id : null;
+}
+function nemLine() {
+  const c = race.nem && race.nem !== race.o.duel && race.cpus.find(x => x.id === race.nem); if (!c) return '';
+  let t; if (c.time != null) t = 'déjà arrivée';
+  else { const s = Math.abs(race.d - c.d) / Math.max(1.2, (race.v || 8) / 3.6), d = s >= 60 ? Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0') : Math.round(s) + ' s';
+    t = s < 1 ? 'à côté de toi' : race.d >= c.d ? `tu as ${d} d'avance` : `${d} devant toi`; }
+  return `<div style="color:#ff9b9b">😈 ${esc(c.name)} : <b>${t}</b></div>`;
+}
 function nemesisCue() {
   if (!['free', 'league', 'career'].includes(race.o.kind) || race.state !== 'run') return;
-  if (race.nem === undefined) { const st = Object.values(rivalryStats(raceHist)).filter(x => x.l > x.w && race.cpus.some(c => c.id === x.id)).sort((a, b) => (b.l - b.w) - (a.l - a.w)); race.nem = st[0] ? st[0].id : null; }
-  if (!race.nem || race.nemSaid) return;
+  if (race.nem === undefined) race.nem = nemOf(race.o);
+  if (!race.nem) return;
   const c = race.cpus.find(x => x.id === race.nem); if (!c) return;
   const ahead = c.d > race.d; if (race.nemAhead === undefined) { race.nemAhead = ahead; return; }
+  if (!race.nemAhead && ahead && !race.nemPassed && race.d > 200 && c.time == null) { race.nemPassed = true; toast('😈 ' + c.name + ' te dépasse !', 4500); }
+  if (race.nemSaid) { race.nemAhead = ahead; return; }
   if (race.nemAhead && !ahead && race.d > 200) { race.nemSaid = true; toast('⚔ Tu dépasses ta bête noire, ' + c.name + ' !', 5000); if (Voice.ok()) safe(() => Voice.say('Tu dépasses ta bête noire, ' + c.name.split(' ')[0] + ' ! Tiens bon.')); }
   race.nemAhead = ahead;
 }
@@ -6127,8 +6143,10 @@ rebuildProgram(); applyUnits();
 if (!gstore.get('welcomed', false)) { $('welcomeSheet').classList.remove('hide'); }
 $('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news', NEWS_V); $('welcomeSheet').classList.add('hide'); };
 /* ---------- Nouveautés (une fois par version) ---------- */
-const NEWS_V = '2026-12-15d';
+const NEWS_V = '2026-12-15e';
 const NEWS = [
+  ['😈', 'Ta némésis en course', 'Pendant une course, ta némésis (le rival qui t\'a battu le plus souvent) porte une étiquette rouge et une flèche bien visible dans la 3D, et l\'écart s\'affiche en direct : « 12 s devant toi » ou « tu as 8 s d\'avance ». Le Journal te prévient aussi quand elle te dépasse.'],
+  ['📴', 'Hors ligne', 'Une fois ouverte avec internet, l\'app garde une copie et s\'ouvre même sans réseau, si le navigateur le permet (état dans Réglages).'],
   ['⚔', 'Défis de rival et objectifs de carrière', 'Chaque semaine, un rival te lance un défi basé sur tes vraies séances (D+, distance, sortie longue, muscu…) avec une prime. Nouveaux objectifs de carrière à long terme : monter jusqu\'en Pro, gagner des épreuves, records sur toutes les distances, un podium avant ton jour J.'],
   ['🎮', 'PeakRun devient un jeu', 'L\'accueil, c\'est ta carrière : ton athlète, la prochaine épreuve et son objectif, l\'entraînement du jour, le classement, le Journal du trail et tes rivaux. Nouveaux onglets : Entraînement (programme, séances, muscu), Courses, Vestiaire (équipement, badges, boutique, palmarès). Tes séances rapportent une bourse. Cérémonie de fin de saison avec podium.'],
   ['🏆', 'Carrière en saisons', 'Courses › Carrière : chaque saison, 12 épreuves de 5 km à l\'ultra (côtes, élimination, course de nuit) dans l\'ordre que tu veux. Une seule cible par course (temps, place ou rival). 64 rivaux qui vieillissent et progressent, classement de division, montées et descentes de Régionale à Pro, Journal du trail, bourses, boutique et camps d\'entraînement. Ta progression d\'avant est reprise.'],
@@ -6190,6 +6208,13 @@ safe(newsBanner);
 setTimeout(() => safe(athOnboardCheck), 700);
 </script>
 <script type="module" src="world3d.js"></script>
+<script>
+// mode hors ligne (si le navigateur le permet)
+let OFFLINE_OK = null;
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { OFFLINE_OK = true; try { offlineLine(); } catch (e) {} }).catch(() => { OFFLINE_OK = false; try { offlineLine(); } catch (e) {} });
+else OFFLINE_OK = false;
+function offlineLine() { const el = document.getElementById('offlineSt'); if (el) el.innerHTML = OFFLINE_OK ? '✓ Prête : l\'app s\'ouvre même sans internet (la musique et Strava, eux, en ont besoin).' : OFFLINE_OK === false ? 'Ce navigateur ne garde pas de copie hors ligne : l\'app a besoin d\'internet pour s\'ouvrir.' : 'Vérification…'; }
+</script>
 
 <script>
 /* Regroupe chaque titre (h2) avec ce qui le suit, pour la mise en page en colonnes sur iPad et ordinateur. */
