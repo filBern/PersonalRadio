@@ -3392,7 +3392,7 @@ async function resumeRace() {
   race.rvIdx = (o.course.ravitos || []).filter(x => x <= sn.d).length; race.rvHold = false; race.rvSaid = -1;
   HR.sum = 0; HR.n = 0; HR.max = 0; safe(hrReset); recStart(); REC.pts = sn.rec || []; REC.lastT = REC.pts.length ? REC.pts[REC.pts.length - 1][0] : -99;
   const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: (o.duel === c.id ? '⚔ ' : '') + c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: ghost.last ? 'Ta dernière fois' : ghost.who ? 'Record de ' + ghost.who : 'Ton record', ghost: true, lane: 0.25 }] : [])];
-  if (!await openArena(o.course, runners, 'me', 'race')) { race.active = false; return; }
+  if (!await openArena(o.course, runners, 'me', 'race', o.wx)) { race.active = false; return; }
   $('aTitle').textContent = o.title; wake(true); raceHUD();
   toast('Course reprise en pause à ' + fmt1(toDisp(race.d / 1000)) + ' ' + uD() + '. Touche « Reprendre » quand tu es prêt.', 7000);
 }
@@ -3720,7 +3720,7 @@ function renderRaces() {
   <h2>Saison ${league.season} · ${seasonSet()[1]}</h2>
   <div class="card">
     ${ev ? `<div class="stats">Prochaine épreuve</div><div style="font-size:19px;font-weight:700;margin:2px 0 4px">${esc(ev.title)}</div>
-      <div class="stats">${esc(Program.ROUTES[ev.route].place)} · ${Program.ROUTES[ev.route].km} km · ${Program.ROUTES[ev.route].dplus} m D+${ghosts[Race.courseFromRoute(Program.ROUTES[ev.route], ev.route).key] ? ' · fantôme disponible' : ''}</div>
+      <div class="stats">${esc(Program.ROUTES[ev.route].place)} · ${Program.ROUTES[ev.route].km} km · ${Program.ROUTES[ev.route].dplus} m D+${ghosts[Race.courseFromRoute(Program.ROUTES[ev.route], ev.route).key] ? ' · fantôme disponible' : ''}</div><div class="stats">Météo prévue : ${wxTxt(wxPick('lg' + league.season + ev.id))}</div>
       ${safe2(() => { const st = Race.standings(league), mi = st.findIndex(x => x.me), lad = Race.ladder(getRating()), li = lad.findIndex(x => x.me), d = league.results.length ? (st[mi - 1] || st[mi + 1]) : (lad[li - 1] || lad[li + 1]); return d ? `<div class="stats" style="margin-top:4px">⚔ Duel de l'épreuve : <b style="color:var(--tx)">${esc(d.name)}</b>${league.results.length ? ' (juste ' + (st[mi - 1] ? 'devant' : 'derrière') + ' toi au classement)' : ' (juste au-dessus de ton niveau)'} · +30 XP si tu finis devant</div>` : ''; })}
       <details style="margin-top:8px"><summary>Profil du parcours</summary><div style="margin-top:6px">${safe2(() => profileSVG(Race.courseFromRoute(Program.ROUTES[ev.route], ev.route)))}</div></details>
       <div class="set" style="margin-top:8px;padding:0"><div><label>Objectif du pilote</label><select class="raceGoal">${Object.entries(GOALS).map(([k, l]) => `<option value="${k}" ${(settings.raceGoal || 'auto') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
