@@ -54,27 +54,46 @@ export class World3D {
   constructor(container, opts = {}) {
     this.el = container;
     const now = opts.date || new Date(), month = now.getMonth(), hour = now.getHours();
-    this.winter = opts.winter != null ? opts.winter : (month <= 2 || month === 11);
-    this.dusk = opts.dusk != null ? opts.dusk : (hour >= 17 || hour < 7);
+    // météo et heure : wx = { sky: clear|cloudy|rain|fog|snow, tod: dawn|day|sunset|night } ; sans wx, l'heure réelle décide (comme avant)
+    const wx = this.wx = opts.wx || null;
+    this.winter = opts.winter != null ? opts.winter : (wx && wx.sky === 'snow') || (month <= 2 || month === 11);
+    const tod = wx ? wx.tod : ((hour >= 17 || hour < 7) ? 'sunset' : 'day');
+    this.dusk = tod === 'sunset' || tod === 'night' || tod === 'dawn'; this.night = tod === 'night';
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(this.renderer.domElement);
     this.scene = new THREE.Scene();
-    const sky = this.dusk ? 0x2c3a58 : (this.winter ? 0xc9d8e6 : 0x9cc7e8);
-    this.scene.background = new THREE.Color(sky);
-    this.scene.fog = new THREE.Fog(sky, 25, this.dusk ? 170 : 240);
+    const skyDay = this.winter ? 0xc9d8e6 : 0x9cc7e8, SKY = { dawn: 0xe3b69a, day: skyDay, sunset: 0x2c3a58, night: 0x0a1020 };
+    let sky = new THREE.Color(SKY[tod] || skyDay);
+    const grey = new THREE.Color(this.night ? 0x10141a : 0x8d969e);
+    if (wx && (wx.sky === 'cloudy' || wx.sky === 'rain' || wx.sky === 'snow')) sky.lerp(grey, wx.sky === 'cloudy' ? 0.45 : 0.6);
+    if (wx && wx.sky === 'fog') sky.lerp(new THREE.Color(this.night ? 0x1a1f26 : 0xc4c9cc), 0.75);
+    this.scene.background = sky;
+    const far = wx && wx.sky === 'fog' ? 75 : this.night ? 120 : this.dusk ? 170 : (wx && wx.sky === 'rain') ? 170 : 240;
+    this.scene.fog = new THREE.Fog(sky, wx && wx.sky === 'fog' ? 6 : 25, far);
     this.camera = new THREE.PerspectiveCamera(62, 1, 0.1, 500);
-    const hemi = new THREE.HemisphereLight(this.dusk ? 0x8090b8 : 0xffffff, this.winter ? 0x9aa6b2 : 0x4a6a3a, this.dusk ? 0.9 : 1.6);
+    const dim = wx && ['cloudy', 'rain', 'snow', 'fog'].includes(wx.sky) ? 0.75 : 1;
+    const HI = { dawn: [0xf0c8b0, 1.2], day: [0xffffff, 1.6], sunset: [0x8090b8, 0.9], night: [0x5a6a90, 0.55] }[tod] || [0xffffff, 1.6];
+    const hemi = new THREE.HemisphereLight(HI[0], this.winter ? 0x9aa6b2 : 0x4a6a3a, HI[1] * dim); // la nuit, on garde assez de lumière pour lire le sentier
     this.scene.add(hemi);
-    const sun = new THREE.DirectionalLight(this.dusk ? 0xffc59a : 0xfff4e0, this.dusk ? 0.6 : 1.6); sun.position.set(-40, 80, 30); this.scene.add(sun);
-    // neige qui tombe en hiver (léger : quelques centaines de points autour de la caméra)
-    if (this.winter && opts.snow !== false) {
-      const N = 600, pos = new Float32Array(N * 3);
-      for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 40; pos[i * 3 + 1] = Math.random() * 18; pos[i * 3 + 2] = (Math.random() - 0.5) * 40; }
+    const SI = { dawn: [0xffb98a, 1.0], day: [0xfff4e0, 1.6], sunset: [0xffc59a, 0.6], night: [0x9fb0ff, 0.15] }[tod] || [0xfff4e0, 1.6];
+    const sun = new THREE.DirectionalLight(SI[0], SI[1] * dim); sun.position.set(-40, tod === 'dawn' ? 25 : 80, 30); this.scene.add(sun);
+    // la nuit : frontale du joueur (projecteur qui suit la caméra)
+    if (this.night) {
+      this.lamp = new THREE.SpotLight(0xfff3d6, 40, 45, 0.6, 0.5, 1.2); this.lamp.target = new THREE.Object3D();
+      this.scene.add(this.lamp); this.scene.add(this.lamp.target);
+    }
+    // précipitations : neige (flocons) ou pluie (traits) autour de la caméra, coupées si l'appareil peine
+    const precip = wx ? wx.sky : (this.winter && opts.snow !== false ? 'snow' : null);
+    if (precip === 'snow' || precip === 'rain') {
+      const rain = precip === 'rain', N = rain ? 700 : 600, pos = new Float32Array(N * 3 * (rain ? 2 : 1));
+      for (let i = 0; i < N; i++) { const x = (Math.random() - 0.5) * 40, y = Math.random() * 18, z = (Math.random() - 0.5) * 40;
+        if (rain) { pos.set([x, y, z, x + 0.05, y + 0.55, z], i * 6); } else pos.set([x, y, z], i * 3); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      this.snow = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.09, transparent: true, opacity: 0.85, depthWrite: false }));
-      this.scene.add(this.snow);
+      this.snow = rain ? new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xc8d6e5, transparent: true, opacity: 0.55, depthWrite: false }))
+        : new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.09, transparent: true, opacity: 0.85, depthWrite: false }));
+      this.rain = rain; this.scene.add(this.snow);
     }
     this.runners = new Map();
     this.camPos = new THREE.Vector3(); this.camLook = new THREE.Vector3(); this.camInit = false;
@@ -202,6 +221,7 @@ export class World3D {
     this.runners.clear();
     list.forEach((def, k) => {
       const obj = makeRunner(def.color || '#ccc', { ghost: def.ghost, gear: def.gear });
+      if (this.night && !def.ghost && !(def.gear && def.gear.lamp)) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.05), new THREE.MeshBasicMaterial({ color: 0xfff7c2 })); l.position.set(0, 1.72, 0.15); obj.add(l); } // frontale
       const LANES = [-0.7, 0.7, -1.15, 1.15, -0.4, 0.4]; const lane = def.lane != null ? def.lane : (def.player ? 0 : LANES[(k - 1 + LANES.length) % LANES.length]);
       let label = null;
       if (!def.player) { label = textSprite(def.name, { size: 44, scale: 0.75, color: def.ghost ? '#ddd' : '#fff' }); label.position.y = 2.25; obj.add(label); }
@@ -249,6 +269,7 @@ export class World3D {
       if (!this.camInit) { this.camPos.copy(tp); this.camLook.copy(tl); this.camInit = true; }
       this.camPos.lerp(tp, Math.min(1, dt * 3)); this.camLook.lerp(tl, Math.min(1, dt * 3));
       this.camera.position.copy(this.camPos); this.camera.lookAt(this.camLook);
+      if (this.lamp) { const hp = this.at(d), ah = this.at(d + 14); this.lamp.position.set(hp.x, hp.y + 2.2, hp.z); this.lamp.target.position.set(ah.x, ah.y, ah.z); }
       for (const c of this.chunks) c.visible = c.userData.d1 > d - 120 && c.userData.d0 < d + 420;
       const near = [...this.runners.values()].filter(r => r.label).map(r => [Math.abs(r.shown - d), r]).sort((a, b) => a[0] - b[0]);
       near.forEach(([gap, r], i) => { r.label.visible = gap < 60 && i < 4; });
@@ -256,7 +277,8 @@ export class World3D {
     if (this.snow) {
       if (this.lowQ) this.snow.visible = false;
       else { const a = this.snow.geometry.attributes.position, arr = a.array, t = now / 1000;
-        for (let i = 0; i < arr.length; i += 3) { arr[i + 1] -= dt * 1.4; arr[i] += Math.sin(t + i) * dt * 0.25; if (arr[i + 1] < 0) arr[i + 1] += 18; }
+        if (this.rain) { for (let i = 0; i < arr.length; i += 6) { arr[i + 1] -= dt * 14; arr[i + 4] -= dt * 14; if (arr[i + 1] < 0) { arr[i + 1] += 18; arr[i + 4] += 18; } } }
+        else for (let i = 0; i < arr.length; i += 3) { arr[i + 1] -= dt * 1.4; arr[i] += Math.sin(t + i) * dt * 0.25; if (arr[i + 1] < 0) arr[i + 1] += 18; }
         a.needsUpdate = true; this.snow.position.set(this.camera.position.x, this.camera.position.y - 8, this.camera.position.z); }
     }
     this.renderer.render(this.scene, this.camera);
