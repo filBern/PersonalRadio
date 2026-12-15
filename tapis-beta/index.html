@@ -489,6 +489,7 @@ table.stand tr.me td{color:var(--acc)}
   <h3>Bienvenue dans PeakRun 👋</h3>
   <p style="margin:0 0 10px">Quelques trucs pour bien partir :</p>
   <div class="hrow"><div class="t" style="white-space:normal">🔑 <b style="display:inline">Clé de sécurité</b> : attache toujours la pince. Le bouton STOP du tapis marche en tout temps.</div></div>
+  <div class="hrow"><div class="t" style="white-space:normal">🏆 <b style="display:inline">Ta carrière</b> : crée ton athlète, cours les épreuves de ta saison et monte de la division Régionale jusqu'en Pro. Tes séances d'entraînement rapportent aussi.</div></div>
   <div class="hrow"><div class="t">▶️ <b style="display:inline">Séance du jour</b> : une fois le tapis connecté, ta séance prévue s'affiche en haut. Un toucher et c'est parti.</div></div>
   <div class="hrow"><div class="t">🔊 <b style="display:inline">Annonces vocales</b> : active-les dans Réglages pour entendre les changements de segment et chaque km sans regarder l'écran.</div></div>
   <div class="hrow"><div class="t">📈 <b style="display:inline">Journal</b> : tes séances, tes séries et tes records. Exporte ton profil (Réglages) pour changer d'appareil.</div></div>
@@ -4390,7 +4391,7 @@ function bindCareer(box) {
   box.querySelectorAll('[data-crrun]').forEach(b => b.onclick = () => crRun(+b.dataset.crrun));
   box.querySelectorAll('[data-crskip]').forEach(b => b.onclick = () => crSkip(+b.dataset.crskip));
   box.querySelectorAll('[data-crsp]').forEach(b => b.onclick = () => { if (demoNo()) return; const o = C.cur.offers.find(x => x.id === b.dataset.crsp); C.cur.sp = o; crNews(C, crSpNm(o.id) + ' te commandite pour la saison ' + C.season + '.'); crSave(C); re(); });
-  box.querySelectorAll('[data-crbuy]').forEach(b => b.onclick = () => { if (demoNo()) return; const it = CSHOP.find(x => x.id === b.dataset.crbuy); if (C.cash < it.$) return; C.cash -= it.$; C.owned.push(it.id); crSave(C); toast(it.nm + ' : à toi ! Choisis-le dans Ton coureur › Équipement.'); re(); });
+  box.querySelectorAll('[data-crbuy]').forEach(b => b.onclick = () => { if (demoNo()) return; const it = CSHOP.find(x => x.id === b.dataset.crbuy); if (C.cash < it.$) return; C.cash -= it.$; C.owned.push(it.id); crSave(C); if (typeof gamePop === 'function') gamePop('🎁', it.nm + ' : à toi !', 'Mets-le dans Vestiaire › Équipement.'); else toast(it.nm + ' : à toi !'); re(); });
   box.querySelectorAll('[data-crcamp]').forEach(b => b.onclick = () => { if (demoNo()) return; const cp = CCAMP.find(x => x.id === b.dataset.crcamp); if (C.cash < cp.$) return; C.cash -= cp.$; C.camp = { id: cp.id, since: new Date().toISOString(), wid: 'camp-' + cp.id }; crSave(C); re(); });
   const cg = box.querySelector('#crCampGo'); if (cg) cg.onclick = () => { const cp = CCAMP.find(x => x.id === C.camp.id); startWorkout({ id: C.camp.wid, name: cp.nm, segs: crCampSegs(cp.id) }); };
   const ns = box.querySelector('#crNextS'); if (ns) ns.onclick = () => { if (demoNo()) return; if (typeof showCeremony === 'function') return showCeremony(); crEndSeason(C); crSave(C); crTab = 'hall'; re(); toast('Saison ' + C.season + ' : nouveau calendrier, nouveaux rivaux !'); };
@@ -4522,6 +4523,7 @@ function afterActivity() {
       store.set('bestSeen', now); if (nw.length) setTimeout(() => { toast('⚡ Nouveau meilleur temps : ' + nw.join(', ') + ' !', 7000); safe(() => Voice.say('Nouveau meilleur temps sur ' + nw[0].split(' en ')[0] + ' !')); }, 2000); } catch (e) {}
     try { const seenA = store.get('achSeen', null), okA = Object.keys(ACH).filter(k => ACH[k][1]()); if (seenA) { const nw = okA.filter(k => !seenA.includes(k)); if (nw.length) setTimeout(() => toast('🏆 Équipement gagné : ' + nw.map(k => { for (const g in GEAR) for (const it of GEAR[g]) if (it[0] === k) return it[2]; return k; }).join(', ') + ' (onglet Courses › Équipement)', 7000), 3500); } store.set('achSeen', okA); } catch (e) {}
     store.set('lastLevel', lv.n); store.set('badgesSeen', badgeList().filter(b => b.ok).map(b => b.nm));
+    setTimeout(() => safe(() => { if (typeof crTrainSync === 'function') crTrainSync(); }), 2600); // bourse d'entraînement de la carrière
     renderAll();
   }, 300);
 }
@@ -6049,7 +6051,8 @@ function showCeremony() {
     <div class="gcard"><div class="glabel">🏆 Champions</div>${champs.map(c => `<div>${CDIV[c.div].ic} ${CDIV[c.div].nm} : <b>${esc(c.nm === 'Toi' ? nm : c.nm)}</b></div>`).join('')}</div>
     <div class="row" style="margin-top:12px"><button class="primary gbig" id="cereGo">Saison ${C.season} : c'est parti !</button></div>`;
   sh.classList.remove('hide'); safe(() => Cue.win());
-  $('cereGo').onclick = () => { sh.classList.add('hide'); crTab = 'cal'; safe(renderAll); safe(renderHome); };
+  $('cereGo').onclick = () => { sh.classList.add('hide'); crTab = 'cal'; goTab('car'); safe(renderAll); safe(renderHome); window.scrollTo({ top: 0, behavior: 'smooth' });
+    const C2 = crGet(), ev = C2.cur.evs[0]; setTimeout(() => gamePop(CDIV[C2.cur.div].ic, 'Saison ' + C2.season + ' · ' + CDIV[C2.cur.div].nm, ev ? 'Première épreuve : ' + ev.nm : ''), 500); };
 }
 
 $('bleHint').textContent = navigator.bluetooth ? "Allume le tapis, puis choisis-le dans la liste (souvent « I_TL… »). Ferme l'app iFit avant, sinon elle garde la connexion."
