@@ -183,6 +183,17 @@ export class World3D {
       g.position.set(p.x, p.y, p.z); g.rotation.y = p.h; W.add(g);
     };
     arch(0, 'DÉPART', '#c0392b'); arch(this.course.D, 'ARRIVÉE', '#1e8449');
+    // ravitaillements : arche bleue, table et verres
+    const tab = new THREE.MeshLambertMaterial({ color: 0xe8e2d0 }), cup = new THREE.MeshLambertMaterial({ color: 0x3a8fd6 }), jug = new THREE.MeshLambertMaterial({ color: 0xf39c12 });
+    for (const d of (this.course.ravitos || [])) {
+      arch(d, 'RAVITO', '#1f6fb2');
+      const p = this.at(d + 6), g = new THREE.Group(), lat = 3.2;
+      const top = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 0.9), tab); top.position.y = 0.95; g.add(top);
+      for (const sx of [-1.2, 1.2]) for (const sz of [-0.38, 0.38]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.95, 0.06), tab); l.position.set(sx, 0.47, sz); g.add(l); }
+      for (let k = 0; k < 7; k++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.14, 8), cup); c.position.set(-1.05 + k * 0.35, 1.06, 0.15); g.add(c); }
+      for (const sx of [-0.6, 0.7]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.4, 0.22), jug); j.position.set(sx, 1.19, -0.2); g.add(j); }
+      g.position.set(p.x + Math.cos(p.h) * lat, p.y, p.z - Math.sin(p.h) * lat); g.rotation.y = p.h + Math.PI / 2; W.add(g);
+    }
   }
 
   /* ---------- Coureurs ---------- */
