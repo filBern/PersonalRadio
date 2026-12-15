@@ -897,13 +897,6 @@
           "hypothese": true
         },
         {
-          "artiste": "Bee Gees",
-          "titre": "You Should Be Dancing",
-          "yt": "Ht35ss6gYjk",
-          "categorie": "Groove & Disco",
-          "hypothese": true
-        },
-        {
           "artiste": "Sister Sledge",
           "titre": "He's the Greatest Dancer",
           "yt": "fLLSwHaYk6k",
@@ -1664,13 +1657,6 @@
           "artiste": "Fleet Foxes",
           "titre": "Mykonos",
           "yt": "DT-dxG4WWf4",
-          "categorie": "Folk & Fireside",
-          "hypothese": true
-        },
-        {
-          "artiste": "Bon Iver",
-          "titre": "Skinny Love",
-          "yt": "Daz-_OLM-is",
           "categorie": "Folk & Fireside",
           "hypothese": true
         },
@@ -3011,13 +2997,6 @@
           "artiste": "Sheryl Crow",
           "titre": "Real Gone (Cars)",
           "yt": "LwJlWGnhODM",
-          "categorie": "Holidays & Cartoons",
-          "hypothese": true
-        },
-        {
-          "artiste": "Charles Brown",
-          "titre": "Please Come Home For Christmas",
-          "yt": "vxpgWkqlUvk",
           "categorie": "Holidays & Cartoons",
           "hypothese": true
         },
