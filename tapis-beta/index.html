@@ -5900,6 +5900,17 @@ function athForm(C) {
   return ['🔥', 'En forme', 'entraînement régulier, prêt pour la prochaine épreuve', '#3ddc84'];
 }
 
+// conseil d'avant-course selon le parcours et tes attributs (récit seulement)
+function athTip(A, ev, crs) {
+  const g = A.find(a => a.k === 'gri'), e = A.find(a => a.k === 'end'), v = A.find(a => a.k === 'vit'), dpk = crs.dplus / Math.max(1, ev.km);
+  let t;
+  if (ev.fmt === 'kom' || dpk >= 30) t = g.p >= 50 ? `Parcours qui grimpe (${Math.round(dpk)} m par km) : ta Grimpe (${g.p}) est un atout.` : `Parcours qui grimpe (${Math.round(dpk)} m par km) : gère les côtes, ta Grimpe (${g.p}) se travaille avec les séances D+.`;
+  else if (ev.km >= 21) t = e.p >= 50 ? `Longue distance : ton Endurance (${e.p}) te permet de partir confiant.` : `Longue distance : ton Endurance (${e.p}) est encore jeune, pars prudemment.`;
+  else if (ev.fmt === 'elim') t = `Élimination : le dernier saute à chaque tour. Ta Vitesse (${v.p}) compte dans les relances.`;
+  else t = v.p >= 50 ? `Course rapide : ta Vitesse (${v.p}) est ton arme.` : `Course rapide : reste au contact, ta Vitesse (${v.p}) progresse à chaque course.`;
+  return `<div class="stats" style="margin-top:6px">💬 ${esc(t)}</div>`;
+}
+
 /* ---------- Accueil Carrière ---------- */
 function renderHome() {
   const box = $('t-car'); if (!box) return;
@@ -5922,7 +5933,7 @@ function renderHome() {
     nextH = `<div class="gcard gwide gnext"><div class="glabel">🏁 Prochaine épreuve · ${ev.i + 1} sur ${C.cur.evs.length}</div>
       <div class="gtitle">${ev.fmt !== 'std' ? CFMT[ev.fmt][0] + ' ' : ''}${esc(ev.nm)}</div>
       <div class="stats">${CCAT[ev.cat][0]} · ${fmt1(toDisp(ev.km))} ${uD()} · ${Math.round(crs.dplus)} m D+ · ${WX_SKY[wx.sky][0]} ${WX_SKY[wx.sky][1]} · ${WX_TOD[wx.tod][0]} ${WX_TOD[wx.tod][1]} · ${crField(C).length} rivaux</div>
-      <div class="gobj">🎯 <b>${esc(crObjTxt(o))}</b></div>
+      <div class="gobj">🎯 <b>${esc(crObjTxt(o))}</b></div>${safe2(() => athTip(A, ev, crs))}
       <div class="row" style="margin-top:10px"><button class="primary gbig" data-crrun="${nx}" ${dis ? 'disabled' : ''}>▶ Courir</button></div>
       ${!ctl.ready ? '<div class="stats" style="margin-top:6px">Connecte le tapis (ou essaie le mode démo) juste en dessous pour courir.</div>' : ''}</div>`;
   }
