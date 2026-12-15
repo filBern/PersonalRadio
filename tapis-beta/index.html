@@ -49,6 +49,8 @@ button:disabled{opacity:.35;cursor:default}
 .tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:20px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
 .tabs button{flex:1 0 auto;padding:10px 7px;font-size:13.5px;white-space:nowrap;background:none;color:var(--mut);border-radius:10px}
 @media (max-width:440px){.tabs button{font-size:12.5px;padding:10px 3px}.tabs{gap:2px}}
+.tabs .ti{margin-right:5px}
+@media (max-width:560px){#tabs{gap:2px;padding:4px 3px}#tabs button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;font-size:10px;letter-spacing:-.2px}#tabs button.on{font-weight:600}#tabs .ti{font-size:19px;margin:0}#tabs .tl{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
 .tabs button.on{background:#2a2f36;color:var(--tx);font-weight:650}
 .wk{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .wk button{padding:10px 14px}
@@ -312,7 +314,7 @@ body:not(.idle) #gTop{display:none}#gTop .ghome{margin-bottom:12px}
 .gbar{height:8px;border-radius:5px;background:#ffffff14;overflow:hidden;flex:1}.gbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#3ddc84,#ff8a3d);transition:width .8s ease;animation:gBar .9s ease both}
 .gxp{margin:7px 0 3px;max-width:340px}
 @keyframes gBar{from{width:0!important}}
-.gattr{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}.gattr>span{min-width:98px;flex:none;white-space:nowrap}.gattr .gbar{min-width:40px}.gattr>b{width:28px;text-align:right;font-size:14px}
+.gattr{display:grid;grid-template-columns:1fr auto;gap:3px 8px;margin:7px 0;font-size:14px;align-items:center}.gattr>span{grid-row:1;grid-column:1;white-space:nowrap}.gattr>b{grid-row:1;grid-column:2;font-size:14px}.gattr .gbar{grid-row:2;grid-column:1/-1;height:7px}
 .grival{display:flex;gap:10px;align-items:center;margin:6px 0}.grival>i{width:14px;height:14px;border-radius:50%;flex:none}
 .gnews{padding:6px 0;border-top:1px solid var(--line);font-size:14px}.gnews:first-of-type{border-top:0}
 .glink{background:none;border:0;color:var(--blue);padding:8px 0 0;font-size:14px}
@@ -400,7 +402,7 @@ table.stand tr.me td{color:var(--acc)}
 
 <div id="newsBan" class="card hide" style="display:flex;gap:8px;align-items:center;font-size:14px;padding:10px 12px;margin:10px 0"></div>
 <nav class="tabs" id="tabs">
-  <button data-t="car" class="on">🏆 Carrière</button><button data-t="prog">🏃 Entraînement</button><button data-t="race">🏁 Courses</button><button data-t="gear">🎽 Vestiaire</button><button data-t="hist">📓 Journal</button><button data-t="set">⚙️ Réglages</button>
+  <button data-t="car" class="on"><span class="ti">🏆</span><span class="tl">Carrière</span></button><button data-t="prog"><span class="ti">🏃</span><span class="tl">Entraînement</span></button><button data-t="race"><span class="ti">🏁</span><span class="tl">Courses</span></button><button data-t="gear"><span class="ti">🎽</span><span class="tl">Vestiaire</span></button><button data-t="hist"><span class="ti">📓</span><span class="tl">Journal</span></button><button data-t="set"><span class="ti">⚙️</span><span class="tl">Réglages</span></button>
 </nav>
 <div class="chips hide" id="trainNav"><button class="chip on" data-sub="prog">📅 Programme</button><button class="chip" data-sub="lib">⏱ Séances</button><button class="chip" data-sub="mus">💪 Muscu</button></div>
 
@@ -4295,7 +4297,7 @@ function carXP() { let x = 0; try { x += carGet().res.length * 20; const C = sto
 
 /* ---------- Le hub dans l'onglet Courses ---------- */
 let crTab = 'cal', crFilt = 'all';
-function careerHTML() {
+function careerHTML(compact) {
   const C = crGet(); if (crCheckCamp(C)) crSave(C);
   const D = CDIV[C.cur.div], R = crRank(C), nx = crNext(C), fat = crFatigue(C), sp = C.cur.sp, my = R.t[R.rank - 1];
   const head = `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
@@ -4309,7 +4311,7 @@ function careerHTML() {
   const tabs = [['cal', '📅 Calendrier'], ['tab', '📊 Classement'], ['riv', '⚔ Rivaux'], ['news', '📰 Journal'], ['shop', '🛒 Boutique'], ['hall', '🏅 Palmarès']];
   const nav = `<div class="chips" style="margin:12px 0 8px">${tabs.map(([k, l]) => `<button class="chip ${crTab === k ? 'on' : ''}" data-crt="${k}">${l}</button>`).join('')}</div>`;
   const body = { cal: crCalHTML, tab: crTabHTML, riv: crRivHTML, news: crNewsHTML, shop: crShopHTML, hall: crHallHTML }[crTab](C, R, nx);
-  return `<h2>Carrière</h2><div class="card" id="crHub">${head}${note}${crSpHTML(C)}${nav}${body}</div>`;
+  return `<h2>Carrière</h2><div class="card" id="crHub">${compact ? '' : head + note}${crSpHTML(C)}${nav}${body}</div>`;
 }
 function crSpHTML(C) {
   const sp = C.cur.sp;
@@ -5963,7 +5965,7 @@ function renderHome() {
       <div class="stats" style="margin-top:2px">${esc(F[2])}</div></div>
     <button class="gedit" id="hmAth" title="Modifier ton athlète">✎</button></div>`;
   const top = $('gTop'); if (top) { top.innerHTML = `<div class="ghome">${hero}${resume}${nextH}</div>`; top.classList.toggle('hide', box.classList.contains('hide')); bindCareer(top); }
-  box.innerHTML = `<div class="ghome">${trainH}${tabH}${attrH}${rivH}${newsH}${spH}</div>${careerHTML().replace('<h2>Carrière</h2>', '<h2 class="gh2">🗓 Ta saison</h2>')}`;
+  box.innerHTML = `<div class="ghome">${trainH}${tabH}${attrH}${rivH}${newsH}${spH}</div>${careerHTML(true).replace('<h2>Carrière</h2>', `<h2 class="gh2">🗓 Saison ${C.season} · ${D.ic} ${D.nm}</h2>`)}`;
   bindCareer(box);
   box.querySelectorAll('[data-hmt]').forEach(b => b.onclick = () => { crTab = b.dataset.hmt; renderHome(); setTimeout(() => { const h = $('crHub'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0); });
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
