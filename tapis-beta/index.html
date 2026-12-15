@@ -2833,11 +2833,28 @@ const RCATS = [['fictif', 'Courses fictives (relief varié 0–10 %)'], ['parc',
 /* ---------- Arène 3D (superposée à l'app) ---------- */
 const arena = { open: false, world: null, mode: null };
 function whenWorld() { return window.World3D ? Promise.resolve() : new Promise((res, rej) => { addEventListener('world3d-ready', res, { once: true }); setTimeout(() => rej(new Error('Le moteur 3D ne s\'est pas chargé.')), 8000); }); }
-async function openArena(course, runners, focus, mode) {
+/* ---------- Météo et heure de la journée (3D) : effet léger sur les CPU seulement, jamais sur le tapis ---------- */
+const WX_SKY = { clear: ['☀️', 'Dégagé'], cloudy: ['☁️', 'Nuageux'], rain: ['🌧️', 'Pluie'], fog: ['🌫️', 'Brouillard'], snow: ['❄️', 'Neige'] };
+const WX_TOD = { dawn: ['🌅', 'Aube'], day: ['🌞', 'Jour'], sunset: ['🌇', 'Coucher de soleil'], night: ['🌙', 'Nuit (frontale)'] };
+function wxPick(seedStr) { // tirage (déterministe si seedStr) : la neige surtout l'hiver
+  const r = seedStr != null ? (k => (Race.hash(seedStr + k) % 1000) / 1000) : () => Math.random(), m = new Date().getMonth(), winter = m <= 2 || m === 11;
+  const skies = winter ? [['clear', 3], ['cloudy', 3], ['snow', 3], ['fog', 1], ['rain', 1]] : [['clear', 5], ['cloudy', 3], ['rain', 2], ['fog', 1]];
+  const pick = (L, x) => { const tot = L.reduce((a, b) => a + b[1], 0); let v = x * tot; for (const [k, w] of L) { if ((v -= w) < 0) return k; } return L[0][0]; };
+  return { sky: pick(skies, r('s')), tod: pick([['dawn', 2], ['day', 5], ['sunset', 2], ['night', 2]], r('t')) };
+}
+function wxFactor(wx) { // ralentissement des CPU (pas du joueur)
+  if (!wx) return 1; let f = 1;
+  f *= { rain: 0.98, snow: 0.975, fog: 0.99 }[wx.sky] || 1;
+  if (wx.tod === 'night') f *= 0.99;
+  const m = new Date().getMonth(); if (wx.tod === 'day' && wx.sky === 'clear' && m >= 5 && m <= 7) f *= 0.99; // chaleur de midi en été
+  return f;
+}
+const wxTxt = wx => wx ? WX_SKY[wx.sky][0] + ' ' + WX_SKY[wx.sky][1] + ' · ' + WX_TOD[wx.tod][0] + ' ' + WX_TOD[wx.tod][1] : '';
+async function openArena(course, runners, focus, mode, wx) {
   try { await whenWorld(); } catch (e) { toast(e.message, 6000); return false; }
   $('arena').classList.remove('hide'); document.body.classList.add('noscroll');
   if (arena.world) arena.world.dispose();
-  arena.world = new World3D($('arenaView'));
+  arena.world = new World3D($('arenaView'), wx ? { wx } : {});
   arena.world.camMode = settings.cam || 0;
   $('aCam').onclick = () => { settings.cam = ((settings.cam || 0) + 1) % 3; saveSettings(); if (arena.world) arena.world.camMode = settings.cam; toast(['Caméra : derrière toi', 'Caméra : vue large', 'Caméra : par-dessus l\'épaule'][settings.cam], 1500); };
   arena.world.setCourse(course); arena.world.setRunners(runners); arena.world.update([{ id: focus, d: 0, v: 0 }], focus);
@@ -2907,7 +2924,7 @@ function elimTick() {
 function briefHTML() {
   if (race.briefTxt == null) {
     const c = race.course, k = race.kom, T = race.apMode === 'race' && AP.on ? planRemain(c, 0) / (race.goal === 'finish' ? 0.9 : 1) : null;
-    race.briefTxt = `📋 ${fmt1(toDisp(c.D / 1000))} ${uD()} · ${Math.round(c.dplus)} m D+${k ? ` · <span style="color:#ffd84a">⏱ montée au ${uD()} ${fmt1(toDisp(k.a / 1000))}</span>` : ''}${race.spr ? ` · <span style="color:#7fd4ff">⚡ sprint au ${uD()} ${fmt1(toDisp(race.spr.a / 1000))}</span>` : ''}${race.elim ? ` · <span style="color:#ff6b6b">✂ ${race.elim.cps.length} éliminations</span>` : ''}${T ? ` · temps prévu ≈ ${fmtTime(Math.round(T / 30) * 30)}` : ''}${race.ghost ? ` · record ${fmtTime(race.ghost.time)}` : ''}`;
+    race.briefTxt = `📋 ${fmt1(toDisp(c.D / 1000))} ${uD()} · ${Math.round(c.dplus)} m D+${k ? ` · <span style="color:#ffd84a">⏱ montée au ${uD()} ${fmt1(toDisp(k.a / 1000))}</span>` : ''}${race.spr ? ` · <span style="color:#7fd4ff">⚡ sprint au ${uD()} ${fmt1(toDisp(race.spr.a / 1000))}</span>` : ''}${race.elim ? ` · <span style="color:#ff6b6b">✂ ${race.elim.cps.length} éliminations</span>` : ''}${T ? ` · temps prévu ≈ ${fmtTime(Math.round(T / 30) * 30)}` : ''}${race.ghost ? ` · record ${fmtTime(race.ghost.time)}` : ''}${race.o.wx ? ' · ' + wxTxt(race.o.wx) : ''}`;
   }
   return race.briefTxt;
 }
@@ -3189,6 +3206,7 @@ async function startRace(o) {
   safe(musicAutoStart);
   const ghost = o.ghostOther ? o.ghostOther : o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
   Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null, komT: {}, briefTxt: null, groupT: 0, hrWas: false, sprBestOld: null, duelAhead: undefined, duelT: 0, nem: undefined, nemSaid: false, nemAhead: undefined });
+  if (o.wx && !o.wxDone) { o.wxDone = true; const f = wxFactor(o.wx); if (f !== 1) o.cpus.forEach((c, k) => { if (c.id !== 'pacer') c.v0 *= f * (1 + ((Race.hash(c.id + 'wx') % 7) - 3) / 1000); }); }
   race.kom = ['session', 'pacer'].includes(o.kind) ? null : safe2(() => komOf(o.course)) || null;
   race.elim = o.elim ? elimSetup(o.course, o.cpus.length) : null;
   o.course.ravitos = ['session', 'pacer'].includes(o.kind) ? [] : Race.ravitos(o.course); race.rvIdx = 0; race.rvHold = false; race.rvSaid = -1;
@@ -3197,7 +3215,7 @@ async function startRace(o) {
   Voice.unlock(); HR.sum = 0; HR.n = 0; HR.max = 0; hrReset(); safe(recStart);
   if (AP.on) race.setS = race.apMode === 'race' ? Math.round(clampS(apSpeed('race', Race.gradeAt(o.course, 8), true, o.course.D, 0) * (race.goal === 'finish' ? 0.9 : 0.99)) * 10) / 10 : apSpeed(race.apMode, Race.gradeAt(o.course, 8));
   const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: (o.duel === c.id ? '⚔ ' : '') + c.name, color: c.color })), ...(ghost ? [{ id: 'ghost', name: ghost.last ? 'Ta dernière fois' : ghost.who ? 'Record de ' + ghost.who : 'Ton record', ghost: true, lane: 0.25 }] : [])];
-  if (!await openArena(o.course, runners, 'me', 'race')) { race.active = false; return; }
+  if (!await openArena(o.course, runners, 'me', 'race', o.wx)) { race.active = false; return; }
   $('aTitle').textContent = o.title; wake(true);
   safe(arenaTip);
   const wm = o.kind === 'session' ? 0 : (settings.warmMin ?? 5);
@@ -3569,7 +3587,7 @@ function startLeagueRace() {
   const course = Race.courseFromRoute(r, ev.route);
   // duel : le coureur juste devant toi au classement (ou dans l'échelle des niveaux en début de saison)
   const duel = safe2(() => { const st = Race.standings(league), mi = st.findIndex(x => x.me); if (league.results.length) return (st[mi - 1] || st[mi + 1] || {}).id; const lad = Race.ladder(getRating()), li = lad.findIndex(x => x.me); return (lad[li - 1] || lad[li + 1] || {}).id; }) || null;
-  startRace({ kind: 'league', event: ev, title: ev.title, course, cpus: Race.leagueField(idx), ghostKey: course.key, startKmh: clampS(settings.p.race), duel });
+  startRace({ kind: 'league', wx: wxPick('lg' + league.season + ev.id), event: ev, title: ev.title, course, cpus: Race.leagueField(idx), ghostKey: course.key, startKmh: clampS(settings.p.race), duel });
 }
 /* profil de dénivelé d'un parcours (SVG), coloré selon la pente */
 function gradeColor(g) { return g < 1 ? '#5b6b7a' : g < 4 ? '#4cc38a' : g < 6 ? '#e8c547' : g < 8 ? '#ff9b42' : '#ff5c5c'; }
@@ -3615,7 +3633,8 @@ function startFreeRace() {
   if (!cpus.length) return toast('Aucun coureur dans cette plage : choisis un autre peloton.');
   const elim = $('frFmt') && $('frFmt').value === 'elim';
   const gv = $('frGhostP') ? $('frGhostP').value : '', gp = gv === '__last' ? safe2(() => { const g = lastGhost(r.name + (cutKm ? ' (' + cutKm + ' premiers km)' : '')); return g ? { name: g.who, g } : null; }) || null : gv ? safe2(() => otherGhosts(course.key).find(x => x.id === gv)) : null;
-  startRace({ kind: 'free', elim, title: (elim ? 'Élimination · ' : '') + r.name + (cutKm ? ' (' + cutKm + ' premiers km)' : ''), course, cpus, ghostOther: gp ? { ...gp.g, who: gp.name } : null, ghostKey: $('frGhost').checked || gp ? course.key : null, startKmh: clampS(settings.p.race) });
+  const wv = $('frWx') ? $('frWx').value : 'rand', wx = wv === 'rand' ? wxPick() : wv === 'now' ? null : { sky: wv.split(':')[0], tod: wv.split(':')[1] };
+  startRace({ kind: 'free', elim, wx, title: (elim ? 'Élimination · ' : '') + r.name + (cutKm ? ' (' + cutKm + ' premiers km)' : ''), course, cpus, ghostOther: gp ? { ...gp.g, who: gp.name } : null, ghostKey: $('frGhost').checked || gp ? course.key : null, startKmh: clampS(settings.p.race) });
 }
 /* ---------- Course de la semaine : même parcours et même peloton pour toute la semaine ---------- */
 function cotwInfo() {
@@ -3720,6 +3739,7 @@ function renderRaces() {
     <div><label>Fantôme</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);padding-top:8px"><input type="checkbox" id="frGhost" checked style="width:auto"> Mon record</label></div>
     <div><label>Ravitos (10 km et +)</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);padding-top:8px"><input type="checkbox" class="rvWalk" ${settings.rvWalk !== false ? 'checked' : ''} style="width:auto"> M'arrêter au ravito (je repars quand je veux)</label></div>
     <div class="full" id="frGPbox" style="display:none"><label>Autre fantôme</label><select id="frGhostP"></select></div>
+    <div><label>Météo et heure</label><select id="frWx"><option value="rand">🎲 Aléatoire</option><option value="now">Selon l'heure réelle</option>${Object.entries(WX_SKY).map(([k, [ic, l]]) => `<optgroup label="${ic} ${l}">${Object.entries(WX_TOD).map(([t, [ic2, l2]]) => `<option value="${k}:${t}">${ic} ${l} · ${ic2} ${l2}</option>`).join('')}</optgroup>`).join('')}</select></div>
     <div><label>Format</label><select id="frFmt"><option value="classic">Classique</option><option value="elim">Élimination : le dernier saute</option></select></div>
     <div><label>Objectif du pilote</label><select class="raceGoal">${Object.entries(GOALS).map(([k, l]) => `<option value="${k}" ${(settings.raceGoal || 'auto') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <div class="full"><button class="primary" id="btnFree" style="width:100%" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Lancer la course</button></div>
@@ -3764,10 +3784,10 @@ function renderRaces() {
   $('frRoute').onchange = fillDist; $('frDist').onchange = drawProf; fillDist();
   // on se souvient des derniers choix de course libre
   safe(() => { const F = settings.free || {}; if (!Program.ROUTES[frSel]) { frSel = 'f_cretes'; $('frRoute').value = frSel; fillDist(); }
-    for (const [id, k] of [['frDist', 'dist'], ['frDiff', 'diff'], ['frN', 'n'], ['frFmt', 'fmt']]) if (F[k] != null && [...$(id).options].some(o => o.value === String(F[k]))) $(id).value = String(F[k]);
+    for (const [id, k] of [['frDist', 'dist'], ['frDiff', 'diff'], ['frN', 'n'], ['frFmt', 'fmt'], ['frWx', 'wx']]) if (F[k] != null && [...$(id).options].some(o => o.value === String(F[k]))) $(id).value = String(F[k]);
     if (F.ghost != null) $('frGhost').checked = !!F.ghost; drawProf();
-    const save = () => { settings.free = { route: $('frRoute').value, dist: $('frDist').value, diff: $('frDiff').value, n: $('frN').value, fmt: $('frFmt').value, ghost: $('frGhost').checked }; saveSettings(); };
-    for (const id of ['frRoute', 'frDist', 'frDiff', 'frN', 'frFmt', 'frGhost']) $(id).addEventListener('change', save); });
+    const save = () => { settings.free = { route: $('frRoute').value, dist: $('frDist').value, diff: $('frDiff').value, n: $('frN').value, fmt: $('frFmt').value, wx: $('frWx').value, ghost: $('frGhost').checked }; saveSettings(); };
+    for (const id of ['frRoute', 'frDist', 'frDiff', 'frN', 'frFmt', 'frWx', 'frGhost']) $(id).addEventListener('change', save); });
   if ($('btnNewSeason')) $('btnNewSeason').onclick = () => {
     safe(() => { if (league.results.length && !isDemo()) { const stF = Race.standings(league), mi = stF.findIndex(x => x.me); const arc = store.get('seasons', []); arc.push({ season: league.season, rank: mi + 1, of: stF.length, pts: stF[mi].pts, wins: stF[mi].wins, top: stF.slice(0, 3).map(x => x.name), date: new Date().toISOString() }); store.set('seasons', arc); store.set('seasonsDone', store.get('seasonsDone', 0) + 1); } });
     league = { season: league.season + 1, baseline: null, results: [] }; store.set('league', league); renderRaces(); };
