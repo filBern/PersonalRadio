@@ -412,11 +412,12 @@ function majPiste(){
  const it=file[pos],box=$('#tVotes');const ok=it&&it.titre&&it.artiste&&it.artiste!=='Your pick';box.hidden=!ok;if(!ok)return;
  const v=votes[cle(it)]?.v;box.querySelector('[data-tvote="1"]').classList.toggle('on',v===1);box.querySelector('[data-tvote="-1"]').classList.toggle('on',v===-1);
 }
+// Mélange (utilisé par « More picks » et par « Play my mix »)
+const mel=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function nouvelles(){
  const vus=new Set((data.vue||data.suggestions||[]).map(cle));
  const pool=[...(data.suggestions||[]),...(data.reserve||[])].filter(it=>votes[cle(it)]?.v!==-1);
  if(!pool.length){toast('No other picks in the crate this week.');return}
- const mel=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  let pick=mel(pool.filter(it=>!vus.has(cle(it)))).slice(0,8);
  if(pick.length<8)pick=pick.concat(mel(pool.filter(it=>vus.has(cle(it)))).slice(0,8-pick.length));
  data.vue=pick;rendre();$('#suggestions-liste').scrollTo({left:0,behavior:'smooth'});
