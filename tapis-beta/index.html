@@ -4093,16 +4093,23 @@ function crRank(C) { const t = crTable(C); return { rank: t.findIndex(x => x.me)
 const crMyRes = C => C.cur.evs.map(e => C.cur.res[e.i] && C.cur.res[e.i].me ? { ...C.cur.res[e.i].me, km: e.km } : null).filter(Boolean);
 
 /* ---------- Objectif d'une épreuve (un seul) ---------- */
+// némésis de la saison : le rival présent qui t'a battu au moins deux fois, plus souvent que toi
+function crNem(C) {
+  const H = C.h2h || {}, f = crField(C);
+  const n = f.map(c => [c, H[c.id]]).filter(([, h]) => h && h.s === C.season && h.sl >= 2 && h.sl > h.sw).sort((a, b) => (b[1].sl - b[1].sw) - (a[1].sl - a[1].sw))[0];
+  return n ? n[0] : null;
+}
 function crObj(C, ev) {
   const course = crCourse(ev), me = getRating(), f = crField(C).slice().sort((a, b) => b.v - a.v);
   if (ev.obj === 'time') return { k: 'time', t: Math.round(crRef(course) * 10 / (me * (1.004 + 0.006 * C.cur.div)) / 5) * 5 };
   if (ev.obj === 'kom') return { k: 'kom', x: 3 };
+  if (ev.obj === 'rival') { const n = crNem(C); if (n && n.v < me * 1.12) return { k: 'rival', id: n.id, nm: n.nm, nem: 1 }; }
   if (ev.obj === 'rival') { const above = f.filter(c => c.v > me).pop() || f[f.length - 1]; return { k: 'rival', id: above.id, nm: above.nm }; }
   const exp = 1 + f.filter(c => c.v > me * 1.005).length, x = [1, 3, 5, 8, 10, 12, 15].find(n => n >= Math.max(1, Math.round(exp * 0.8))) || 15;
   return { k: 'top', x };
 }
 function crObjTxt(o) {
-  return o.k === 'time' ? 'Finis en moins de ' + fmtTime(o.t) : o.k === 'top' ? (o.x === 1 ? 'Gagne la course' : 'Finis dans le top ' + o.x) : o.k === 'kom' ? 'Top ' + o.x + ' de la montée chronométrée' : 'Finis devant ' + o.nm;
+  return o.k === 'time' ? 'Finis en moins de ' + fmtTime(o.t) : o.k === 'top' ? (o.x === 1 ? 'Gagne la course' : 'Finis dans le top ' + o.x) : o.k === 'kom' ? 'Top ' + o.x + ' de la montée chronométrée' : 'Finis devant ' + o.nm + (o.nem ? ' (ta némésis)' : '');
 }
 
 /* ---------- Fatigue : récupération après une épreuve ---------- */
@@ -4154,7 +4161,10 @@ function careerFinish(rows, me, myTime) {
     if (r.id === 'me' || !C.cast.some(c => c.id === r.id)) continue;
     const h = C.h2h[r.id] = C.h2h[r.id] || { w: 0, l: 0, sw: 0, sl: 0, s: C.season };
     if (h.s !== C.season) { h.sw = 0; h.sl = 0; h.s = C.season; }
-    if (me.rank && (!r.rank || r.rank > me.rank)) { h.w++; h.sw++; } else { h.l++; h.sl++; }
+    const wasNem = h.nem === C.season, beat = me.rank && (!r.rank || r.rank > me.rank);
+    if (beat) { h.w++; h.sw++; } else { h.l++; h.sl++; }
+    if (!beat && !wasNem && h.sl >= 2 && h.sl > h.sw) { h.nem = C.season; crNews(C, `${cNm(r.id)} t'a encore devancé : c'est ta némésis de la saison ${C.season}. Le Journal promet une revanche.`); }
+    if (beat && wasNem) crNews(C, `Revanche ! Tu finis devant ta némésis ${cNm(r.id)} (${h.sw}–${h.sl} cette saison).`);
   }
   const pr = C.prs[ev.cat]; if (!pr || myTime < pr.t) { C.prs[ev.cat] = { t: Math.round(myTime), nm: ev.nm, s: C.season }; if (pr) notes.push('⚡ Record ' + CCAT[ev.cat][0] + ' en carrière !'); }
   const w = rows.find(r => r.rank === 1), wn = w ? (w.id === 'me' ? 'toi' : cNm(w.id)) : '?';
@@ -4199,6 +4209,14 @@ function crEndSeason(C) {
     const g = c.age <= 3 ? 0.02 + 0.025 * crnd('gr' + s + c.id) : c.age <= 7 ? 0.004 * crnd('gr' + s + c.id) : -0.01 - 0.012 * crnd('gr' + s + c.id);
     c.v = +(c.v * (1 + g)).toFixed(2); c.vh = (c.vh || []).concat([[s + 1, c.v]]).slice(-12);
     if ((c.age >= 10 && crnd('rt' + s + c.id) < 0.35) || c.v < 7) { c.ret = s; retired.push(c); } }
+  { // trophées de fin de saison : révélation (meilleure progression) et rival de l'année (plus de duels)
+    const prog = C.cast.filter(c => !c.ret && (c.vh || []).length > 1).map(c => [c, c.vh[c.vh.length - 1][1] - c.vh[c.vh.length - 2][1]]).sort((a, b) => b[1] - a[1])[0];
+    const riv = Object.entries(C.h2h || {}).filter(([, h]) => h.s === s && h.sw + h.sl > 0).sort((a, b) => (b[1].sw + b[1].sl) - (a[1].sw + a[1].sl))[0];
+    const aw = [];
+    if (prog && prog[1] > 0) aw.push(`révélation : ${prog[0].nm} (+${fmt1(toDisp(prog[1]))} ${uS()})`);
+    if (riv) aw.push(`rival de l'année : ${cNm(riv[0])} (${riv[1].sw}–${riv[1].sl})`);
+    if (aw.length) { crNews(C, `🏅 Trophées de la saison ${s} · ${aw.join(' · ')}.`); C.hall[C.hall.length - 1].aw = aw; }
+  }
   if (retired.length) crNews(C, ('Retraite : ' + retired.slice(0, 4).map(c => c.nm).join(', ') + (retired.length > 4 ? ' et ' + (retired.length - 4) + ' autres' : '')).replace(/\.?$/, '. Merci pour les souvenirs !'));
   C.season = s + 1;
   // rééquilibrer : 16 par division (les plus forts montent, les plus faibles descendent), puis nouveaux talents
@@ -4305,7 +4323,7 @@ function crShopHTML(C) {
 }
 function crHallHTML(C) {
   const order = ['5', '10', '15', '21', '28', '42', '50'];
-  return `<b>Tes saisons</b>${C.hall.length ? `<table class="stand">${C.hall.slice().reverse().map(h => `<tr><td>Saison ${h.s}</td><td>${CDIV[h.div].ic} ${CDIV[h.div].nm}</td><td>${h.rank <= 3 ? ['🥇', '🥈', '🥉'][h.rank - 1] + ' ' : ''}${ord(h.rank)}/${h.of} · ${h.pts} pts${h.up ? ' ⬆' : h.down ? ' ⬇' : ''}</td></tr>`).join('')}</table>` : '<div class="stats">Ta première saison n\'est pas encore terminée.</div>'}
+  return `<b>Tes saisons</b>${C.hall.length ? `<table class="stand">${C.hall.slice().reverse().map(h => `<tr><td>Saison ${h.s}</td><td>${CDIV[h.div].ic} ${CDIV[h.div].nm}</td><td>${h.rank <= 3 ? ['🥇', '🥈', '🥉'][h.rank - 1] + ' ' : ''}${ord(h.rank)}/${h.of} · ${h.pts} pts${h.up ? ' ⬆' : h.down ? ' ⬇' : ''}</td></tr>${h.aw ? `<tr><td colspan="3" class="stats" style="padding-top:0;white-space:normal;text-align:left">🏅 ${esc(h.aw.join(' · '))}</td></tr>` : ''}`).join('')}</table>` : '<div class="stats">Ta première saison n\'est pas encore terminée.</div>'}
     ${C.legacy ? `<div class="stats">Avant les saisons : ${C.legacy.n} courses de l'ancienne carrière.</div>` : ''}
     <b style="display:block;margin-top:10px">Records par distance (carrière)</b>${order.filter(k => C.prs[k]).map(k => `<div class="stats">${CCAT[k][0]} : <b style="color:var(--tx)">${fmtTime(C.prs[k].t)}</b> · ${esc(C.prs[k].nm)} (saison ${C.prs[k].s})</div>`).join('') || '<div class="stats">Aucun encore.</div>'}
     <b style="display:block;margin-top:10px">Temple de la renommée</b>${C.champs.length ? C.champs.slice(-12).reverse().map(x => `<div class="stats">Saison ${x.s} · ${CDIV[x.div].ic} ${CDIV[x.div].nm} : ${esc(x.nm)}</div>`).join('') : '<div class="stats">Les champions de chaque division apparaîtront ici.</div>'}`;
