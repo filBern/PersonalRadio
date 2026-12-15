@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#101214">
-<title>Tapis · TrailQuest</title>
+<title>PeakRun</title>
+<meta name="apple-mobile-web-app-title" content="PeakRun">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
 <style>
 #toast{z-index:40}
 :root{--bg:#101214;--card:#1a1d21;--line:#2a2e34;--tx:#eef0f2;--mut:#8d949c;--acc:#3ddc84;--inc:#ff8a3d;--red:#ff4d4f;--blue:#4ea1ff;--long:#6ea0d6;--dplus:#5ea883;--int:#e66e60;--easy:#78aaa4}
@@ -289,7 +292,7 @@ body:has(#arena:not(.hide)) #musPanel{bottom:calc(env(safe-area-inset-bottom) + 
 <body>
 <main>
 <header>
-  <h1>Tapis</h1>
+  <h1>PeakRun</h1>
   <div style="display:flex;gap:8px;align-items:center"><span class="pill hrChip hide" style="color:#ff6b6b"></span><button class="pill" id="btnProf"></button><div id="status" class="pill"><span class="dot"></span><span id="statusTx">Déconnecté</span></div></div>
 </header>
 
@@ -436,7 +439,7 @@ body:has(#arena:not(.hide)) #musPanel{bottom:calc(env(safe-area-inset-bottom) + 
   <div class="row" style="margin-top:8px"><button id="btnProfClose">Fermer</button></div>
 </div></div>
 <div id="welcomeSheet" class="sheet hide"><div class="sheetBox">
-  <h3>Bienvenue dans Tapis 👋</h3>
+  <h3>Bienvenue dans PeakRun 👋</h3>
   <p style="margin:0 0 10px">Quelques trucs pour bien partir :</p>
   <div class="hrow"><div class="t" style="white-space:normal">🔑 <b style="display:inline">Clé de sécurité</b> : attache toujours la pince. Le bouton STOP du tapis marche en tout temps.</div></div>
   <div class="hrow"><div class="t">▶️ <b style="display:inline">Séance du jour</b> : une fois le tapis connecté, ta séance prévue s'affiche en haut. Un toucher et c'est parti.</div></div>
@@ -1829,7 +1832,7 @@ $('btnExport').onclick = async () => {
   const txt = JSON.stringify(data), name = 'tapis-' + PROFILE.name.replace(/[^\w-]+/g, '_') + '-' + dayKey(new Date()) + '.json';
   try {
     const file = new File([txt], name, { type: 'application/json' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Sauvegarde Tapis' }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Sauvegarde PeakRun' }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast('Fichier de sauvegarde créé.');
@@ -1838,7 +1841,7 @@ $('btnImport').onclick = () => { if (run.w || race.active) return toast('Termine
 $('fImport').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   let d; try { d = JSON.parse(await f.text()); } catch (err) { return toast('Ce fichier n\'est pas une sauvegarde valide.'); }
-  if (!d || d.app !== 'tapis' || !d.data || typeof d.data !== 'object') return toast('Ce fichier n\'est pas une sauvegarde de l\'app Tapis.');
+  if (!d || d.app !== 'tapis' || !d.data || typeof d.data !== 'object') return toast('Ce fichier n\'est pas une sauvegarde de PeakRun.');
   const n = Object.keys(d.data).length;
   if (!confirm(`Remplacer les données du profil « ${PROFILE.name} » par la sauvegarde de « ${d.profile || '?'} » (${n} éléments, ${d.date ? new Date(d.date).toLocaleDateString('fr-CA') : 'date inconnue'}) ?\nLes données actuelles de ce profil seront écrasées.`)) return;
   const pfx = pfxOf(PID);
@@ -4953,7 +4956,7 @@ function stravaDesc(x, extra) {
   if (x.km) parts.push((+x.km).toFixed(2).replace('.', ',') + ' km'); if (x.dplus) parts.push('D+ ' + x.dplus + ' m'); if (x.hr) parts.push('pouls moyen ' + x.hr);
   if (x.rank) parts.push('course virtuelle : ' + (x.rank === 1 ? '1er' : x.rank + 'e') + ' sur ' + x.of);
   if (x.note) parts.push('📝 ' + x.note);
-  return [parts.join(' · '), extra, 'Fait sur tapis avec l\'app Tapis'].filter(Boolean).join('\n');
+  return [parts.join(' · '), extra, 'Fait sur tapis avec PeakRun'].filter(Boolean).join('\n');
 }
 async function stravaUploadRun(tok, it) {
   const x = it.x, fd = new FormData();
@@ -4982,7 +4985,7 @@ async function stravaCreateMus(tok, it) {
   try { if (Array.isArray(x.det)) { const g = []; for (const [ex, kg, r, t] of x.det) { let G = g.find(y => y.ex === ex); if (!G) g.push(G = { ex, s: [] }); G.s.push(t ? r + ' s' : (kg ? String(kg).replace('.', ',') + ' kg × ' : '') + r); }
     det = g.map(G => ((typeof MX !== 'undefined' && MX[G.ex] && MX[G.ex].nm) || G.ex) + ' : ' + G.s.join(', ')).join('\n'); } } catch (e) {}
   const desc = [x.vol ? Math.round(x.vol) + ' kg soulevés au total' : '', x.sets ? x.sets + ' séries' : '', x.rpe ? 'effort ' + x.rpe + '/10' : ''].filter(Boolean).join(' · ');
-  const body = { name: x.name || (pil ? 'Pilates' : 'Musculation'), sport_type: pil ? 'Pilates' : 'WeightTraining', start_date_local: local, elapsed_time: Math.max(60, Math.round(x.sec || 0)), description: [desc, det, 'Séance guidée avec l\'app Tapis'].filter(Boolean).join('\n'), trainer: 1 };
+  const body = { name: x.name || (pil ? 'Pilates' : 'Musculation'), sport_type: pil ? 'Pilates' : 'WeightTraining', start_date_local: local, elapsed_time: Math.max(60, Math.round(x.sec || 0)), description: [desc, det, 'Séance guidée avec PeakRun'].filter(Boolean).join('\n'), trainer: 1 };
   const r = await fetch(STRAVA.api + '/activities', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error('création refusée (' + r.status + ') ' + (j.message || ''));
@@ -5003,7 +5006,7 @@ function renderStravaCard() {
     : `<details ${c.clientId ? '' : 'open'} style="margin-top:8px"><summary style="cursor:pointer;font-weight:650">Comment faire (une seule fois, 3 minutes)</summary>
         <ol style="margin:8px 0 0 18px;padding:0;font-size:14px;line-height:1.5">
           <li>Sur strava.com (connecté avec <b>le compte de ce profil</b>), va dans Paramètres › <b>API</b> : <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener" style="color:#fc6a3b">strava.com/settings/api</a>.</li>
-          <li>Crée une application : nom « Tapis », catégorie « Training », site web : l'adresse de cette page, et <b>Domaine du rappel d'autorisation</b> : <code>${esc(location.hostname)}</code>.</li>
+          <li>Crée une application : nom « PeakRun », catégorie « Training », site web : l'adresse de cette page, et <b>Domaine du rappel d'autorisation</b> : <code>${esc(location.hostname)}</code>.</li>
           <li>Copie l'<b>ID client</b> et le <b>secret client</b> ci-dessous, puis touche Connecter et accepte « Téléverser tes activités ».</li></ol>
         <div class="stats" style="margin-top:6px">Le secret reste sur cet appareil, dans ce profil seulement. Une nouvelle application Strava accepte un seul athlète : c'est parfait pour un compte personnel.</div></details>
       <div class="set" style="margin-top:10px"><div><label>ID client</label><input id="stId" inputmode="numeric" value="${esc(c.clientId)}" placeholder="ex. 123456"></div>
