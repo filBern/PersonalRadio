@@ -3454,7 +3454,7 @@ function finishRace() {
   safe(() => { const m = race.spr && race.sprT.me; if (m && m.e != null && !isDemo()) { const sb = store.get('sprBest', {}), v = Math.round((m.e - m.s) * 10) / 10; race.sprBestOld = sb[race.course.key] || null; if (!sb[race.course.key] || v < sb[race.course.key]) { sb[race.course.key] = v; store.set('sprBest', sb); } if (sprBoard()[0] && sprBoard()[0].id === 'me') store.set('sprWins', store.get('sprWins', 0) + 1); } });
   safe(() => { if (race.o.cotw && !isDemo()) { const cw = store.get('cotw', {}); if (!cw[race.o.cotw] || myTime < cw[race.o.cotw]) { cw[race.o.cotw] = Math.round(myTime); store.set('cotw', cw); } } });
   safe(() => { const m = race.kom && race.komT.me; if (m && m.e != null && !isDemo()) { const kb = store.get('komBest', {}), v = Math.round(m.e - m.s); if (!kb[race.course.key] || v < kb[race.course.key]) { kb[race.course.key] = v; store.set('komBest', kb); } if (komBoard()[0] && komBoard()[0].id === 'me') store.set('komWins', store.get('komWins', 0) + 1); } });
-  let hd = null;
+  let hd = null; const carHTML = race.o.kind === 'career' ? safe2(() => careerFinish(rows, me, myTime)) : '';
   if (isDemo()) {} else {
   if (race.o.kind === 'league') { league.results.push({ eventId: race.o.event.id, date: new Date().toISOString(), rows }); store.set('league', league); }
   if (race.o.kind === 'session' && race.o.sessionId) { done[race.o.sessionId] = new Date().toISOString(); store.set('done', done); }
@@ -3474,8 +3474,9 @@ function finishRace() {
     ${safe2(() => { const prev = raceHist.find((x, i) => x.title === race.o.title && x.km === +(race.course.D / 1000).toFixed(1) && (isDemo() || i > 0)); return prev ? `<p class="small">La dernière fois ici (${new Date(prev.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' })}) : ${prev.rank ? ord(prev.rank) + ' sur ' + prev.of + ', ' : ''}${fmtTime(prev.time)} (${myTime < prev.time ? '<span style="color:#3ddc84">' + fmtTime(prev.time - myTime) + ' de mieux</span>' : fmtTime(myTime - prev.time) + ' de plus'}).</p>` : ''; })}
     ${safe2(() => { const k = rows.find(r => r.kom), p = rows.find(r => r.spr); return (k ? `<p>⏱ Prime de la montagne : <b>${k.id === 'me' ? 'toi' : esc(k.name)}</b> (+3 pts au classement)</p>` : '') + (p ? `<p>⚡ Prime du sprint : <b>${p.id === 'me' ? 'toi' : esc(p.name)}</b> (+2 pts)</p>` : ''); })}
     ${HR.n > 30 && !(isDemo() && !HR.dev) ? `<p>❤ Pouls moyen <b>${Math.round(HR.sum / HR.n)}</b>${HR.max ? ' · max ' + HR.max : ''}</p>` : ''}
+    ${carHTML}
     ${safe2(komResult)}${safe2(() => { const m = race.spr && race.sprT.me; if (!m || m.e == null) return ''; const b = sprBoard(), pos = b.findIndex(x => x.id === 'me') + 1, my = m.e - m.s; return `<p>⚡ <b>Sprint chronométré</b> (${race.spr.len} m) : <b>${fmtTime(my)}</b> · ${pos === 1 ? '<b style="color:#7fd4ff">meilleur temps !</b>' : ord(pos) + ' temps sur ' + b.length} · ${fmt1(toDisp(race.spr.len / my * 3.6))} ${uS()}${race.sprBestOld ? (my < race.sprBestOld ? ' · nouveau record (' + fmtTime(race.sprBestOld) + ' avant)' : ' · ton record : ' + fmtTime(race.sprBestOld)) : ''}</p>`; })}
-    ${race.o.kind === 'league' || race.o.kind === 'free' ? safe2(() => rivalsResult(rows, me)) : ''}
+    ${['league', 'free', 'career'].includes(race.o.kind) ? safe2(() => rivalsResult(rows, me)) : ''}
     ${safe2(() => splitsHTML(race.track, myTime, race.course, prevG))}
     <table>${lines}</table>
     ${race.learned ? `<p class="small">Pilote auto : ${race.learned} préférence${race.learned > 1 ? 's' : ''} apprise${race.learned > 1 ? 's' : ''} pendant cette course.</p>` : ''}${isDemo() ? '<p class="small">Mode démo : rien n\'est enregistré (niveau, saison, record).</p>' : ''}<p class="small">Le tapis ralentit à 4 km/h pour la récupération.</p>
@@ -3520,7 +3521,7 @@ function duelCue() {
   race.duelAhead = ahead;
 }
 function nemesisCue() {
-  if (!['free', 'league'].includes(race.o.kind) || race.state !== 'run') return;
+  if (!['free', 'league', 'career'].includes(race.o.kind) || race.state !== 'run') return;
   if (race.nem === undefined) { const st = Object.values(rivalryStats(raceHist)).filter(x => x.l > x.w && race.cpus.some(c => c.id === x.id)).sort((a, b) => (b.l - b.w) - (a.l - a.w)); race.nem = st[0] ? st[0].id : null; }
   if (!race.nem || race.nemSaid) return;
   const c = race.cpus.find(x => x.id === race.nem); if (!c) return;
@@ -3729,6 +3730,7 @@ function renderRaces() {
     <table class="stand">${st.map((x, k) => ({ x, k })).filter(({ x, k }) => k < 5 || Math.abs(k - (meRank - 1)) <= 3).map(({ x, k }, j, arr) => (j > 0 && arr[j - 1].k !== k - 1 ? '<tr><td></td><td style="color:var(--mut)">…</td><td></td></tr>' : '') + `<tr class="${x.me ? 'me' : ''}"><td>${k + 1}</td><td><i style="background:${x.color}"></i>${esc(x.name)} ${x.arch ? `<small>${esc(x.arch)}</small>` : ''}${(() => { const p = prevRank[x.id]; if (p == null || p === k) return ''; return p > k ? ` <small style="color:#3ddc84">▲${p - k}</small>` : ` <small style="color:#ff8080">▼${k - p}</small>`; })()}</td><td>${x.pts} pts</td></tr>`).join('')}</table>${safe2(() => { const c = {}; for (const r of league.results) for (const x of r.rows) if (x.kom) c[x.id] = (c[x.id] || 0) + 1; const b = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; if (!b) return ''; const nm = b[0] === 'me' ? 'Toi' : (st.find(x => x.id === b[0]) || {}).name; return `<div class="stats">⏱ Meilleur grimpeur de la saison : <b style="color:#ffd84a">${esc(nm || '')}</b> (${b[1]} prime${b[1] > 1 ? 's' : ''} de la montagne)</div>`; })}<div class="stats">${st.length} coureurs au classement.${(() => { if (!league.results.length || meRank < 2) return meRank === 1 && league.results.length ? ' <b style="color:var(--acc)">Tu mènes la saison !</b>' : ''; const a = st[meRank - 2], m = st[meRank - 1], left = seasonEvents().length - league.results.filter(r => seasonEvents().some(e => e.id === r.eventId)).length; return ` Tu es à <b style="color:var(--tx)">${a.pts - m.pts} pt${a.pts - m.pts > 1 ? 's' : ''}</b> de ${esc(a.name)}${left > 0 ? ' · ' + left + ' épreuve' + (left > 1 ? 's' : '') + ' à courir.' : a.name.endsWith('.') ? '' : '.'}`; })()}</div>
     <h2 style="margin-top:16px">Calendrier</h2>${evHTML}${safe2(palmaresHTML)}
   </div>
+  ${safe2(careerHTML)}
   <h2>Course libre</h2>
   <div class="card set">
     <div class="full"><label>Tracé (${Object.keys(Program.ROUTES).length} parcours)</label><select id="frRoute">${RCATS.map(([c, lbl]) => `<optgroup label="${lbl}">${Object.entries(Program.ROUTES).filter(([, r]) => r.cat === c).sort((a, b) => a[1].km - b[1].km).map(([k, r]) => `<option value="${k}" ${k === frSel ? 'selected' : ''}>${esc(r.name)} · ${r.km} km · ${r.dplus} m D+</option>`).join('')}</optgroup>`).join('')}</select><div class="stats" id="frInfo" style="margin-top:4px"></div><div id="frProf" style="margin-top:8px"></div></div>
@@ -3757,6 +3759,7 @@ function renderRaces() {
     box.prepend(nav); });
   if ($('btnLeague')) $('btnLeague').onclick = startLeagueRace;
   if ($('btnCotw')) $('btnCotw').onclick = startCotw;
+  safe(() => bindCareer(box));
   if ($('btnRandom')) $('btnRandom').onclick = () => { // parcours fictif de 4 à 10 km, élimination une fois sur quatre
     const keys = Object.keys(Program.ROUTES).filter(k => Program.ROUTES[k].cat === 'fictif' && Program.ROUTES[k].km >= 4 && Program.ROUTES[k].km <= 10), rk = keys[Math.floor(Math.random() * keys.length)], r = Program.ROUTES[rk];
     const course = Race.courseFromRoute(r, rk), me = getRating(), elim = Math.random() < 0.25;
@@ -3894,6 +3897,126 @@ $('aWMinus').onclick = () => nudge(-settings.stepKmh, 0); $('aWPlus').onclick = 
 $('aWPause').onclick = () => $('btnPause').click(); $('aWSkip').onclick = () => $('btnSkip').click();
 $('aWStop').onclick = () => { if (run.w && !confirm('Arrêter la séance ?')) return; $('btnStop').click(); endWorkout3D(false); };
 
+/* ================= Mode carrière : des courses locales aux ultras =================
+   5 paliers d'épreuves (parcours existants, moteur de course habituel). On débloque le palier suivant avec
+   un podium ou des objectifs de temps calculés sur ton niveau. Points, commanditaires fictifs, équipement.
+   Tout est gardé dans le profil (clé « career ») ; rien n'est enregistré en mode démo. */
+const CAR_TIERS = [
+  { id: 'loc', nm: 'Courses locales', sub: 'autour de 5 km', ev: ['f_sprint', 'g_lucioles', 'f_bosses', 'bromont5', 'g_coups'] },
+  { id: 'reg', nm: 'Régional', sub: 'autour de 10 km', ev: ['g_orignal', 'f_cretes', 'f_dragon', 'pioui', 'loups'] },
+  { id: 'demi', nm: 'Demi et trails', sub: '15 à 21 km', ev: ['chicchocs15', 'f_ultra', 'duchesnay', 'uthc20', 'f_demi'] },
+  { id: 'mont', nm: 'Montagne', sub: '23 à 42 km', ev: ['albert23', 'duch25', 'uthc28', 'qmt30', 'g_sommets'] },
+  { id: 'ultra', nm: 'Ultras', sub: '48 km et plus', ev: ['duch48', 'qmt50', 'uthc65'] }
+];
+// commanditaires inventés (aucune vraie marque)
+const CAR_SP = [
+  { id: 'racine', nm: 'Racine & Roc', what: 'souliers de trail', ic: '👟', tier: 0, gear: 'Souliers Racine & Roc',
+    obj: [['top5', 'Finis dans le top 5 d\'une course carrière'], ['target', 'Bats un objectif de temps'], ['three', 'Termine 3 courses carrière']] },
+  { id: 'seve', nm: 'Sève Turbo', what: 'gels à l\'érable', ic: '🍁', tier: 1, gear: 'Veste Sève Turbo',
+    obj: [['ten', 'Termine une course carrière de 10 km ou plus'], ['kom3', 'Top 3 d\'une montée chronométrée en carrière'], ['podium', 'Monte sur un podium']] },
+  { id: 'brume', nm: 'Brumevent', what: 'vêtements techniques', ic: '🧥', tier: 2, gear: 'Maillot Brumevent',
+    obj: [['wet', 'Termine une course sous la pluie, la neige ou le brouillard'], ['night', 'Termine une course de nuit'], ['long', 'Termine une course de 21 km ou plus']] },
+  { id: 'sommet', nm: 'Altimètre Sommet', what: 'montres de montagne', ic: '⌚', tier: 3, gear: 'Maillot Altimètre Sommet',
+    obj: [['win', 'Gagne une course carrière'], ['mountain', 'Termine une course du palier Montagne'], ['targets5', 'Bats 5 objectifs de temps']] }
+];
+const carGet = () => Object.assign({ res: [], sp: null, spDone: {}, spAll: [] }, store.get('career', {}));
+const carEvId = (t, rk) => CAR_TIERS[t].id + ':' + rk;
+const carRoute = rk => Program.ROUTES[rk];
+// temps de référence d'un parcours pour un coureur « régulier » à 10 km/h, avec l'inclinaison max du tapis
+const carRefCache = {};
+function carRef(rk) {
+  const k = rk + ':' + maxI(); if (carRefCache[k]) return carRefCache[k];
+  const c = Race.courseFromRoute(carRoute(rk), rk), r = Race.makeCPU({ id: 'ref', name: 'ref', arch: 'regulier' }, 10, 1); r.a = { ...Race.ARCH.regulier, noise: 0 };
+  Race.finishAll([r], c, maxI(), 0); return (carRefCache[k] = r.time);
+}
+// objectif de temps : un peu mieux que ton niveau actuel, un peu plus exigeant à chaque palier
+const carTarget = (t, rk) => Math.round(carRef(rk) * 10 / (getRating() * (1.005 + 0.005 * t)) / 5) * 5;
+const carPts = r => (r.rank === 1 ? 100 : r.rank === 2 ? 70 : r.rank === 3 ? 50 : r.rank && r.rank <= 10 ? 25 : 10) + (r.met ? 30 : 0);
+function carBest(C) { // meilleur résultat par épreuve
+  const b = {}; for (const r of C.res) { const o = b[r.ev]; if (!o || carPts(r) > carPts(o) || (carPts(r) === carPts(o) && r.t < o.t)) b[r.ev] = r; } return b;
+}
+function carTierDone(C, t, B) {
+  B = B || carBest(C); const ids = CAR_TIERS[t].ev.map(rk => carEvId(t, rk)), rs = ids.map(id => B[id]).filter(Boolean);
+  const pod = rs.some(r => r.rank && r.rank <= 3), met = rs.filter(r => r.met).length;
+  return { n: rs.length, need: Math.max(1, ids.length - 1), pod, met, ok: rs.length >= ids.length - 1 && (pod || met >= 2) };
+}
+function carUnlocked(C, B) { let u = 0; for (let t = 0; t < CAR_TIERS.length - 1; t++) { if (carTierDone(C, t, B).ok) u = t + 1; else break; } return u; }
+function carStats(C) {
+  const B = carBest(C), pts = Object.values(B).reduce((a, r) => a + carPts(r), 0) + C.spAll.length * 100;
+  return { B, pts, lvl: Math.floor(pts / 150) + 1, wins: C.res.filter(r => r.rank === 1).length, tier: carUnlocked(C, B) };
+}
+// objectifs du commanditaire (comptés depuis la signature)
+function carObjDone(C, sp, o) {
+  const R = C.res.filter(r => !C.sp || r.date >= C.sp.since);
+  return ({ top5: () => R.some(r => r.rank && r.rank <= 5), target: () => R.some(r => r.met), three: () => R.length >= 3, ten: () => R.some(r => r.km >= 10),
+    kom3: () => R.some(r => r.kom && r.kom <= 3), podium: () => R.some(r => r.rank && r.rank <= 3), wet: () => R.some(r => r.wx && ['rain', 'snow', 'fog'].includes(r.wx.sky)),
+    night: () => R.some(r => r.wx && r.wx.tod === 'night'), long: () => R.some(r => r.km >= 21), win: () => R.some(r => r.rank === 1),
+    mountain: () => R.some(r => r.tier === 3), targets5: () => R.filter(r => r.met).length >= 5 })[o]();
+}
+// après une course carrière (hors démo) : objectifs du commanditaire et équipement
+function carAfter(C) {
+  const out = []; const sp = C.sp && CAR_SP.find(x => x.id === C.sp.id); if (!sp) return out;
+  for (const [o, txt] of sp.obj) { const k = sp.id + ':' + o; if (!C.spDone[k] && carObjDone(C, sp, o)) { C.spDone[k] = new Date().toISOString(); out.push('✅ ' + txt + ' (+60 XP)'); } }
+  if (!C.spAll.includes(sp.id) && sp.obj.every(([o]) => C.spDone[sp.id + ':' + o])) { C.spAll.push(sp.id); out.push('🎁 Contrat rempli avec ' + sp.nm + ' : ' + sp.gear + ' débloqué (Équipement) et +100 points carrière'); }
+  return out;
+}
+function carXP() { const C = carGet(); return Object.keys(C.spDone).length * 60 + C.res.length * 20; }
+
+/* ---------- Lancer une épreuve ---------- */
+function startCareer(t, rk) {
+  const C = carGet(), S = carStats(C); if (t > S.tier) return toast('Palier verrouillé.');
+  const r = carRoute(rk), course = Race.courseFromRoute(r, rk), me = getRating(), id = carEvId(t, rk), seed = Race.hash('car' + id) % 1000000;
+  const cpus = Race.pickField(me - 2 + 0.3 * t, me + 1 + 0.6 * t, 12 + 2 * t, seed);
+  if (cpus.length < 6) cpus.push(...Race.pickField(0, 99, 12, seed).filter(c => !cpus.some(x => x.id === c.id)).slice(0, 8 - cpus.length));
+  startRace({ kind: 'career', career: { t, rk, id, target: carTarget(t, rk) }, wx: wxPick('car' + id), title: CAR_TIERS[t].nm + ' · ' + r.name, course, cpus, ghostKey: course.key, startKmh: clampS(settings.p.race) });
+}
+// fin de course : enregistrement et texte du bilan
+function careerFinish(rows, me, myTime) {
+  const k = race.o.career, met = myTime <= k.target, m = race.kom && race.komT.me && race.komT.me.e != null ? komBoard().findIndex(x => x.id === 'me') + 1 : 0;
+  const r = { ev: k.id, tier: k.t, date: new Date().toISOString(), t: Math.round(myTime), rank: me.rank, of: rows.length, target: k.target, met, km: +(race.course.D / 1000).toFixed(1), wx: race.o.wx || null, kom: m || undefined };
+  const C = carGet(), before = carStats(C), prevBest = before.B[k.id];
+  let notes = [];
+  if (!isDemo()) { C.res.push(r); C.res = C.res.slice(-300); notes = carAfter(C); store.set('career', C); }
+  const after = isDemo() ? before : carStats(C), gain = isDemo() ? 0 : after.pts - before.pts;
+  if (after.tier > before.tier) notes.unshift('🔓 Nouveau palier débloqué : ' + CAR_TIERS[after.tier].nm + ' !');
+  if (!C.sp && CAR_SP.some(s => s.tier <= after.tier) && !isDemo()) notes.push('🤝 Un commanditaire veut te signer : choisis-le dans Carrière.');
+  return `<div class="rbox" style="padding:10px 12px;margin:8px 0;background:#ffffff08"><b>🏆 Carrière</b>
+    <div class="stats">Objectif de temps ${fmtTime(k.target)} : ${met ? '<b style="color:#3ddc84">réussi</b>' : 'manqué de ' + fmtTime(myTime - k.target)}${prevBest ? ' · meilleur avant : ' + (prevBest.rank ? ord(prevBest.rank) + ', ' : '') + fmtTime(prevBest.t) : ''}</div>
+    <div class="stats">${isDemo() ? 'Mode démo : rien n\'est enregistré.' : gain > 0 ? '+' + gain + ' points carrière (total ' + after.pts + ')' : 'Pas de points de plus : ton meilleur résultat ici reste en tête.'}</div>
+    ${notes.map(n => `<div class="stats" style="color:var(--tx)">${esc(n)}</div>`).join('')}</div>`;
+}
+
+/* ---------- Onglet Courses : section Carrière ---------- */
+function careerHTML() {
+  const C = carGet(), S = carStats(C), sp = C.sp && CAR_SP.find(x => x.id === C.sp.id);
+  const medal = r => !r ? '' : r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : r.rank ? ord(r.rank) : '✓';
+  let note = '';
+  try { if (PLAN && todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS) { const s = PLAN.session(todayWK.w, todayWK.k); if (s && s.segs && !done[s.id]) note = `<div class="stats" style="margin:6px 0">💡 Une course carrière ne remplace pas « ${esc(s.title)} » prévue aujourd'hui : garde-la pour un jour de repos ou à la place d'une sortie facile.</div>`; } } catch (e) {}
+  const tiers = CAR_TIERS.map((T, t) => {
+    const lock = t > S.tier, D = carTierDone(C, t, S.B);
+    const rows = T.ev.filter(rk => carRoute(rk)).map(rk => { const id = carEvId(t, rk), r = carRoute(rk), b = S.B[id], wx = wxPick('car' + id);
+      return `<div class="ev"><div><b>${esc(r.name)}</b><div class="stats">${r.km} km · ${r.dplus} m D+ · ${WX_SKY[wx.sky][0]}${WX_TOD[wx.tod][0]}${lock ? '' : ' · objectif ' + fmtTime(safe2(() => carTarget(t, rk)) || 0)}</div></div>
+        <div class="res" style="display:flex;gap:8px;align-items:center">${b ? `<span>${medal(b)} ${fmtTime(b.t)}${b.met ? ' ⏱✓' : ''}</span>` : ''}${lock ? '🔒' : `<button data-car="${t}|${rk}" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Courir</button>`}</div></div>`; }).join('');
+    const head = `${t + 1}. ${T.nm} <span class="stats">· ${T.sub}</span>${D.ok ? ' ✅' : lock ? ' 🔒' : ''}`;
+    const req = t < CAR_TIERS.length - 1 ? `<div class="stats" style="margin:4px 0">Pour débloquer la suite : ${D.need} épreuves terminées (${D.n}/${D.need}) et un podium${D.pod ? ' ✓' : ''} ou 2 objectifs de temps (${D.met}/2).</div>` : '';
+    return t === S.tier ? `<h3 style="margin:14px 0 4px;font-size:16px">${head}</h3>${req}${rows}` : `<details style="margin-top:10px"><summary>${head}</summary>${!lock ? req : ''}${rows}</details>`;
+  }).join('');
+  const avail = CAR_SP.filter(s => s.tier <= S.tier);
+  const spHTML = sp ? `<div class="hrow" style="border:0"><div style="font-size:24px;width:30px">${sp.ic}</div><div class="t"><b>${esc(sp.nm)} <span class="stats">· ${esc(sp.what)}</span></b>${sp.obj.map(([o, txt]) => `<span style="display:block">${C.spDone[sp.id + ':' + o] ? '✅' : '⬜'} ${esc(txt)}</span>`).join('')}<span style="display:block">Contrat rempli : ${esc(sp.gear)} et +100 points.</span></div></div>${avail.length > 1 ? '<button id="carSpChange" style="margin-top:6px">Changer de commanditaire</button>' : ''}`
+    : avail.length ? `<div class="stats">Choisis un commanditaire : il te donne 3 objectifs (+60 XP chacun) et de l'équipement exclusif.</div><div class="chips" style="margin-top:6px">${avail.map(s => `<button class="chip" data-sp="${s.id}">${s.ic} ${esc(s.nm)}${C.spAll.includes(s.id) ? ' ✓' : ''}</button>`).join('')}</div>` : '<div class="stats">Un premier commanditaire t\'attend après ta première course.</div>';
+  return `<h2>Carrière</h2><div class="card">
+    <div style="display:flex;gap:12px;align-items:center"><div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#ff8a3d,#e8c547);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#1a1d21">${S.lvl}</div>
+      <div style="flex:1"><b style="font-size:17px">Niveau carrière ${S.lvl}</b><div class="stats">${S.pts} points · palier ${esc(CAR_TIERS[S.tier].nm)} · ${S.wins} victoire${S.wins > 1 ? 's' : ''}${sp ? ' · ' + sp.ic + ' ' + esc(sp.nm) : ''}</div></div></div>
+    ${note}${tiers}
+    <h3 style="margin:16px 0 6px;font-size:16px">Commanditaire</h3>${spHTML}
+    <p class="stats" style="margin-top:10px">La météo et l'heure de chaque épreuve sont fixes. Les objectifs de temps suivent ton niveau. Les courses carrière sont facultatives : ton programme passe d'abord.</p></div>`;
+}
+function bindCareer(box) {
+  box.querySelectorAll('[data-car]').forEach(b => b.onclick = () => { const [t, rk] = b.dataset.car.split('|'); startCareer(+t, rk); });
+  box.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { if (isDemo()) return toast('Mode démo : rien n\'est enregistré.'); const C = carGet(); C.sp = { id: b.dataset.sp, since: new Date().toISOString() }; store.set('career', C); toast('Contrat signé avec ' + CAR_SP.find(x => x.id === b.dataset.sp).nm + ' !'); renderRaces(); });
+  const ch = box.querySelector('#carSpChange'); if (ch) ch.onclick = () => { if (!confirm('Changer de commanditaire ? Les objectifs en cours repartent de zéro.')) return; const C = carGet(); C.sp = null; store.set('career', C); renderRaces(); };
+}
+
 /* ================= Progression façon jeu : XP, niveaux, équipement, badges, défis, lièvres, « pas à 100 % », cardio =================
    Inspiré de ce que font bien Zwift (XP, déblocages, RoboPacers, défis de la semaine), Peloton (points, séries, badges),
    Runna (« Not Feeling 100% », allures qui s'adaptent) et iFIT (SmartAdjust, cardio). Tout est calculé à partir de l'historique :
@@ -3908,6 +4031,7 @@ function totalXP() {
   for (const r of rh) if (r.rank) xp += r.rank === 1 ? 80 : r.rank <= 3 ? 40 : r.rank <= 10 ? 15 : 0, xp += Math.max(0, (r.of || 0) - (r.rank || 0)) * 2;
   xp += Object.values(ch).filter(Boolean).length * 150;
   xp += Object.keys(store.get('cotw', {})).length * 100; // course de la semaine
+  try { xp += carXP(); } catch (e) {} // carrière
   xp += rh.filter(r => r.duel && r.duel.won).length * 30; // duels de ligue gagnés
   xp += store.get('muscu', []).length * 40; // séances de renforcement
   xp += badgeList().filter(b => b.ok).length * 50;
@@ -3931,7 +4055,12 @@ const ACH = {
   sprint: ['Signe le meilleur temps d\'un sprint chronométré', () => store.get('sprWins', 0) >= 1],
   champion: ['Termine une saison de ligue sur le podium', () => store.get('seasons', []).some(x => x.rank <= 3)]
 };
-GEAR.shirt.push(['kom', '#f7d117', 'Jaune du grimpeur'], ['sprint', '#2fb4ff', 'Bleu éclair']); GEAR.shoes.push(['podium', '#d4af37', 'Dorés']); GEAR.vest.push(['remi', '#7a1f1f', 'Veste du tombeur']); GEAR.hat.push(['champion', 'couronne', 'Couronne de champion']);
+GEAR.shirt.push(['kom', '#f7d117', 'Jaune du grimpeur'], ['sprint', '#2fb4ff', 'Bleu éclair']);
+// équipement des commanditaires de la carrière (contrat rempli)
+for (const [id, k, v, l] of [['racine', 'shoes', '#7a5230', 'Racine & Roc'], ['seve', 'vest', '#c0712b', 'Sève Turbo'], ['brume', 'shirt', '#2e5e8c', 'Brumevent'], ['sommet', 'shirt', '#4a2e6e', 'Altimètre Sommet']]) {
+  ACH['sp_' + id] = ['Remplis le contrat du commanditaire ' + l + ' (Carrière)', () => { try { return carGet().spAll.includes(id); } catch (e) { return false; } }];
+  GEAR[k].push(['sp_' + id, v, l]);
+} GEAR.shoes.push(['podium', '#d4af37', 'Dorés']); GEAR.vest.push(['remi', '#7a1f1f', 'Veste du tombeur']); GEAR.hat.push(['champion', 'couronne', 'Couronne de champion']);
 const gearLocked = (lv0, n) => typeof lv0 === 'string' ? !(ACH[lv0] && ACH[lv0][1]()) : n < lv0;
 const GEAR_LBL = { shirt: 'Maillot', hat: 'Couvre-chef', shoes: 'Souliers', vest: 'Veste', lamp: 'Lampe' };
 function avatar() { return Object.assign({ shirt: '#ff8a3d', hat: '', shoes: '#f2f2f2', vest: '', lamp: false }, store.get('avatar', {})); }
@@ -5271,8 +5400,10 @@ rebuildProgram(); applyUnits();
 if (!gstore.get('welcomed', false)) { $('welcomeSheet').classList.remove('hide'); }
 $('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news', NEWS_V); $('welcomeSheet').classList.add('hide'); };
 /* ---------- Nouveautés (une fois par version) ---------- */
-const NEWS_V = '2026-12-14';
+const NEWS_V = '2026-12-15';
 const NEWS = [
+  ['🏆', 'Mode carrière', 'Courses › Carrière : des courses locales de 5 km jusqu\'aux ultras. Débloque chaque palier avec un podium ou des objectifs de temps calculés sur ton niveau, gagne des points et signe avec un commanditaire (objectifs, XP et équipement exclusif).'],
+  ['🌦️', 'Météo et heure en 3D', 'Pluie, brouillard, neige, aube, coucher de soleil ou nuit à la frontale. Course libre › Météo et heure (aléatoire par défaut). Les autres coureurs ralentissent un peu par mauvais temps ; ton tapis, jamais.'],
   ['❤', 'Tapis et ceinture au même endroit', 'En haut de la page : l\'état du tapis et de la ceinture cardio, avec un bouton pour (re)connecter chacun, avant et après la connexion du tapis. La dernière ceinture est retenue.'],
   ['📡', 'Autres tapis Bluetooth (expérimental)', 'Nouveau bouton « Autre tapis Bluetooth » : l\'app reconnaît la norme FTMS (Horizon, Xterra, Sole et Spirit récents, Echelon, Domyos récents, beaucoup de tapis de marche…), les WalkingPad, les tapis FitShow et les anciens Domyos. Jamais essayé sur ces tapis : reste près du bouton STOP la première fois.'],
   ['👟', 'Capteur de foulée', 'N\'importe quel tapis avec un Stryd, un Zwift RunPod ou un capteur Garmin : l\'app suit ta vitesse, et te dit quoi régler à la main.'],
