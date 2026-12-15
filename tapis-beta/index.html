@@ -4097,6 +4097,9 @@ function badgeList() {
     ['👑', 'Roi de la montagne', 'Signe le meilleur temps d\'une montée chronométrée', store.get('komWins', 0) >= 1],
     ['✂', 'Survivant', 'Finis dans le top 3 d\'une course à élimination', rh.some(r => r.elim && r.rank && r.rank <= 3)],
     ['⚔', 'Duelliste', 'Gagne 5 duels de ligue', rh.filter(r => r.duel && r.duel.won).length >= 5],
+    ['🏁', 'Carrière lancée', 'Débloque le palier Régional en carrière', (() => { try { return carStats(carGet()).tier >= 1; } catch (e) { return false; } })()],
+    ['🏔️', 'Montagnard', 'Débloque le palier Montagne en carrière', (() => { try { return carStats(carGet()).tier >= 3; } catch (e) { return false; } })()],
+    ['🦉', 'Coureur de nuit', 'Termine une course carrière de nuit à la frontale', (() => { try { return carGet().res.some(r => r.wx && r.wx.tod === 'night'); } catch (e) { return false; } })()],
     ['📅', 'Semaine parfaite', 'Fais toutes les séances de tapis d\'une semaine du programme', (() => { try { const dn = store.get('done', {}); for (let w = 1; w <= PLAN.WEEKS; w++) { let nT = 0, nD = 0; for (let k = 0; k < 7; k++) { const x = PLAN.session(w, k); if (x && x.segs) { nT++; if (dn[x.id]) nD++; } } if (nT && nD === nT) return true; } } catch (e) {} return false; })()]
   ].map(([ic, nm, ds, ok]) => ({ ic, nm, ds, ok: !!ok }));
 }
