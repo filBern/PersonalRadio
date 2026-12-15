@@ -4309,9 +4309,9 @@ function careerHTML(compact) {
   let note = '';
   const fit = crPlanFit(C, nx);
   if (fit) note = `<div class="stats" style="margin:8px 0 0">💡 « ${esc(fit.s.title)} » (≈ ${fmt1(toDisp(fit.km))} ${uD()}) est prévue aujourd'hui. ${fit.ev ? `L'épreuve ${fit.ev.i + 1} (${esc(fit.ev.nm)}) a presque la même distance : elle peut la remplacer si c'est une sortie continue (pas pour des intervalles).` : 'Aucune épreuve ouverte n\'a cette distance : une épreuve de carrière ne la remplace pas. Garde la carrière pour un jour libre ou à la place d\'une sortie facile.'}</div>`;
-  const tabs = [['cal', '📅 Calendrier'], ['tab', '📊 Classement'], ['riv', '⚔ Rivaux'], ['news', '📰 Journal'], ['shop', '🛒 Boutique'], ['hall', '🏅 Palmarès']];
+  const tabs = [['cal', '📅 Calendrier'], ['tab', '📊 Classement'], ['riv', '⚔ Rivaux'], ['news', '📰 Journal'], ['goals', '🎯 Objectifs'], ['shop', '🛒 Boutique'], ['hall', '🏅 Palmarès']];
   const nav = `<div class="chips" style="margin:12px 0 8px">${tabs.map(([k, l]) => `<button class="chip ${crTab === k ? 'on' : ''}" data-crt="${k}">${l}</button>`).join('')}</div>`;
-  const body = { cal: crCalHTML, tab: crTabHTML, riv: crRivHTML, news: crNewsHTML, shop: crShopHTML, hall: crHallHTML }[crTab](C, R, nx);
+  const body = { cal: crCalHTML, tab: crTabHTML, riv: crRivHTML, news: crNewsHTML, goals: C => crGoalsHTML(C), shop: crShopHTML, hall: crHallHTML }[crTab](C, R, nx);
   return `<h2>Carrière</h2><div class="card" id="crHub">${compact ? '' : head + note}${crSpHTML(C)}${nav}${body}</div>`;
 }
 function crSpHTML(C) {
@@ -5856,6 +5856,7 @@ function crTrainSync() {
       C.missW = w; changed = true;
       if (nT && nD < nT) crNews(C, `Semaine ${w} du programme : ${nD} séance${nD > 1 ? 's' : ''} sur ${nT}. Le Journal note un léger manque de préparation : rien de grave, on reprend cette semaine.`);
       else if (nT) crNews(C, `Semaine ${w} du programme complète (${nT}/${nT}) : l'équipe technique est ravie.`); } } catch (e) {}
+  for (const f of [crChalSync, crGoalSync]) { const r = safe2(() => f(C)); if (r) { changed = true; if (r.pop) pop = r.pop; } }
   if (changed) crSave(C);
   if (pop) setTimeout(() => gamePop(...pop), 400);
   return pop;
@@ -5880,6 +5881,93 @@ function athTip(ev, crs) {
   else if (ev.fmt === 'elim') t = 'Élimination : le dernier saute à chaque tour, ne traîne jamais en queue.';
   else t = 'Course rapide : reste au contact du peloton dès le départ.';
   return `<div class="stats" style="margin-top:6px">💬 ${esc(t)}</div>`;
+}
+
+/* ---------- Défis de rival (un par semaine, sur tes vraies séances) ---------- */
+function crWeekData(t0, t1) {
+  const h = store.get('history', []).filter(x => { const d = Date.parse(x.date); return d >= t0 && d < t1; });
+  const ml = (safe2(() => musLog()) || []).filter(x => { const d = Date.parse(x.date); return d >= t0 && d < t1; });
+  return { km: h.reduce((a, x) => a + (x.km || 0), 0), dp: h.reduce((a, x) => a + (x.dplus || 0), 0), n: h.length, long: Math.max(0, ...h.map(x => x.km || 0)), mus: ml.length };
+}
+const CHAL = {
+  dp: ['⛰', v => `${Math.round(v)} m de D+`, v => Math.round(v) + ' m'],
+  km: ['🏃', v => `${fmt1(toDisp(v))} ${uD()} sur le tapis`, v => fmt1(toDisp(v)) + ' ' + uD()],
+  n: ['📅', v => `${v} séances de course`, v => String(v)],
+  long: ['🫁', v => `une sortie d'au moins ${fmt1(toDisp(v))} ${uD()}`, v => fmt1(toDisp(v)) + ' ' + uD()],
+  mus: ['💪', v => `${v} séances de muscu ou de pilates`, v => String(v)]
+};
+const wkStart = d => Date.parse(mondayKey(d) + 'T00:00');
+function crChalVal(ch) { const w = crWeekData(ch.t0, ch.t0 + 7 * 864e5); return w[ch.k]; }
+function crChalNew(C, t0) {
+  const f = crField(C); if (!f.length) return null;
+  const nem = safe2(() => crNem(C)), r = getRating(), riv = nem || f.slice().sort((p, q) => Math.abs(p.v - r) - Math.abs(q.v - r))[Race.hash('rv' + t0) % 3] || f[0];
+  const avg = crWeekData(t0 - 28 * 864e5, t0), ks = Object.keys(CHAL), k = ks[Race.hash('ck' + t0 + C.season) % ks.length];
+  const q = { dp: Math.max(150, Math.round(avg.dp / 4 * 1.2 / 50) * 50), km: Math.max(10, Math.round(avg.km / 4 * 1.15)), n: Math.min(6, Math.max(3, Math.round(avg.n / 4) + 1)),
+    long: Math.max(8, Math.round(avg.long * 1.05 * 2) / 2), mus: Math.min(4, Math.max(2, Math.round(avg.mus / 4) + 1)) }[k];
+  return { t0, id: riv.id, k, goal: q, $: Math.round(3 * CDIV[C.cur.div].cash) * 100, done: false };
+}
+function crChalSync(C) {
+  const now = Date.now(), t0 = wkStart(now); let changed = false, pop = null;
+  const ch = C.chal;
+  if (ch && ch.t0 !== t0 && !ch.done) { const v = crChalVal(ch); crNews(C, `Défi raté : ${cNm(ch.id)} voulait ${CHAL[ch.k][1](ch.goal)} et tu t'es arrêté à ${CHAL[ch.k][2](v)}. Une nouvelle semaine commence.`); changed = true; }
+  if (!ch || ch.t0 !== t0) { const n = crChalNew(C, t0); if (n) { C.chal = n; changed = true; crNews(C, `⚔ ${cNm(n.id)} te lance un défi : ${CHAL[n.k][1](n.goal)} d'ici dimanche. Prime : ${cMoney(n.$)}.`); } }
+  const c = C.chal;
+  if (c && !c.done && crChalVal(c) >= c.goal) { c.done = true; C.cash += c.$; changed = true; crNews(C, `Défi relevé ! ${CHAL[c.k][1](c.goal)} : ${cNm(c.id)} te doit ${cMoney(c.$)}.`); pop = ['⚔', 'Défi relevé', '+' + cMoney(c.$)]; }
+  return changed ? { pop } : null;
+}
+function crChalHTML(C) {
+  const c = C.chal; if (!c) return '';
+  const v = crChalVal(c), p = Math.min(100, Math.round(100 * v / c.goal)), left = Math.max(0, Math.ceil((c.t0 + 7 * 864e5 - Date.now()) / 864e5));
+  return `<div class="gcard"><div class="glabel">⚔ Défi de ${esc(cNm(c.id))}</div><div>${CHAL[c.k][0]} <b>${esc(CHAL[c.k][1](c.goal))}</b> cette semaine</div>
+    <div class="gbar" style="margin:8px 0 4px"><i style="width:${Math.max(3, p)}%"></i></div>
+    <div class="stats">${c.done ? '<b style="color:#3ddc84">✓ Défi relevé</b> · ' + cMoney(c.$) + ' empochés' : `${esc(CHAL[c.k][2](v))} sur ${esc(CHAL[c.k][2](c.goal))} · encore ${left} jour${left > 1 ? 's' : ''} · prime ${cMoney(c.$)}`}</div></div>`;
+}
+
+/* ---------- Objectifs de carrière à long terme (une prime chacun, une seule fois) ---------- */
+function crGoalDay() { const q = store.get('quest', null); const g = q && q.goalDate ? new Date(q.goalDate + 'T23:59') : safe2(() => { const d = PLAN.dateOf(PLAN.WEEKS, 6); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 23, 59); }); return g; }
+function crLTG(C) {
+  const maxDiv = Math.max(C.div, C.cur.div, ...C.hall.map(h => h.div)), all = C.all || [], wins = all.filter(r => r.rank === 1).length, nPR = Object.keys(C.prs || {}).length;
+  const gd = crGoalDay(), jx = gd ? Math.ceil((gd - Date.now()) / 864e5) : null;
+  const podJ = all.some(r => r.km >= 15 && r.rank && r.rank <= 3 && (!gd || Date.parse(r.date) <= gd));
+  return [
+    { id: 'nat', ic: '🍁', nm: 'Monter en division Nationale', v: maxDiv >= 1 ? 1 : 0, of: 1, $: 1000 },
+    { id: 'eli', ic: '⭐', nm: 'Monter en division Élite', v: maxDiv >= 2 ? 1 : 0, of: 1, $: 2500 },
+    { id: 'pro', ic: '🏆', nm: 'Atteindre la division Pro', v: maxDiv >= 3 ? 1 : 0, of: 1, $: 6000 },
+    { id: 'jday', ic: '🎯', nm: 'Un podium sur une épreuve de 15 km ou plus avant ton jour J' + (jx > 0 ? ` (J-${jx})` : ''), v: podJ ? 1 : 0, of: 1, $: 2000, miss: !podJ && jx != null && jx < 0 },
+    { id: 'win1', ic: '🥇', nm: 'Gagner une épreuve', v: Math.min(1, wins), of: 1, $: 500 },
+    { id: 'win10', ic: '🥇', nm: 'Gagner 10 épreuves', v: Math.min(10, wins), of: 10, $: 3000 },
+    { id: 'champ', ic: '👑', nm: 'Être champion de ta division', v: C.hall.some(h => h.rank === 1) ? 1 : 0, of: 1, $: 4000 },
+    { id: 'pr4', ic: '⚡', nm: 'Avoir un record en carrière sur 4 distances', v: Math.min(4, nPR), of: 4, $: 800 },
+    { id: 'pr7', ic: '⚡', nm: 'Avoir un record en carrière sur les 7 distances', v: Math.min(7, nPR), of: 7, $: 2500 },
+    { id: 'sp3', ic: '🤝', nm: 'Remplir 3 contrats de commanditaire', v: Math.min(3, C.spWon.length), of: 3, $: 1500 },
+    { id: 's3', ic: '🗓', nm: 'Terminer 3 saisons', v: Math.min(3, C.hall.length), of: 3, $: 1500 }
+  ];
+}
+function crGoalSync(C) {
+  const first = !C.ltg; C.ltg = C.ltg || {}; let changed = first, pop = null;
+  for (const g of crLTG(C)) {
+    if (C.ltg[g.id] || g.v < g.of) continue;
+    C.ltg[g.id] = new Date().toISOString(); changed = true;
+    if (first) continue; // déjà atteint avant cette version : pas de prime rétroactive
+    const $ = Math.round(g.$ * CDIV[C.cur.div].cash); C.cash += $;
+    crNews(C, `🎯 Objectif de carrière atteint : ${g.nm.replace(/ \(J-\d+\)$/, '')}. Prime : ${cMoney($)}.`); pop = [g.ic, 'Objectif de carrière', '+' + cMoney($)];
+  }
+  return changed ? { pop } : null;
+}
+function crGoalRow(C, g) {
+  const ok = !!C.ltg && !!C.ltg[g.id], p = Math.round(100 * g.v / g.of);
+  return `<div style="margin:9px 0"><div style="display:flex;gap:8px;justify-content:space-between"><span>${g.ic} ${esc(g.nm)}</span><b style="white-space:nowrap;${ok ? 'color:#3ddc84' : ''}">${ok ? '✓' : g.miss ? 'raté' : g.of > 1 ? g.v + '/' + g.of : ''}</b></div>
+    ${ok || g.miss ? '' : `<div class="gbar" style="margin-top:4px;height:6px"><i style="width:${Math.max(3, p)}%"></i></div><div class="stats">prime ${cMoney(g.$ * CDIV[C.cur.div].cash)}</div>`}</div>`;
+}
+function crGoalsHTML(C) {
+  const L = crLTG(C), open = L.filter(g => !(C.ltg && C.ltg[g.id]) && !g.miss), done = L.filter(g => C.ltg && C.ltg[g.id]);
+  return `<div style="font-weight:800;font-size:15px;margin-bottom:4px">🎯 Objectifs de carrière</div><div class="stats">Chacun rapporte une prime une seule fois. La prime grandit avec ta division.</div>
+    ${open.map(g => crGoalRow(C, g)).join('')}${done.length ? `<b style="display:block;margin-top:10px">Réussis</b>${done.map(g => crGoalRow(C, g)).join('')}` : ''}${L.filter(g => g.miss && !(C.ltg && C.ltg[g.id])).map(g => crGoalRow(C, g)).join('')}`;
+}
+function crGoalsCard(C) {
+  const open = crLTG(C).filter(g => !(C.ltg && C.ltg[g.id]) && !g.miss).sort((a, b) => (b.id === 'jday') - (a.id === 'jday') || b.v / b.of - a.v / a.of).slice(0, 3);
+  if (!open.length) return '';
+  return `<div class="gcard"><div class="glabel">🎯 Objectifs de carrière</div>${open.map(g => crGoalRow(C, g)).join('')}<button class="glink" data-hmt="goals">Tous les objectifs ›</button></div>`;
 }
 
 /* ---------- Accueil Carrière ---------- */
@@ -5946,7 +6034,7 @@ function renderHome() {
       <div class="stats" style="margin-top:2px">${esc(F[2])}</div></div>
     <button class="gedit" id="hmAth" title="Modifier ton athlète">✎</button></div>`;
   const top = $('gTop'); if (top) { top.innerHTML = `<div class="ghome">${hero}${resume}${nextH}</div>`; top.classList.toggle('hide', box.classList.contains('hide')); bindCareer(top); }
-  box.innerHTML = `<div class="ghome">${trainH}${tabH}${rivH}${newsH}${spH}</div>${careerHTML(true).replace('<h2>Carrière</h2>', `<h2 class="gh2">🗓 Saison ${C.season} · ${D.ic} ${D.nm}</h2>`)}`;
+  box.innerHTML = `<div class="ghome">${trainH}${safe2(() => crChalHTML(C)) || ''}${safe2(() => crGoalsCard(C)) || ''}${tabH}${rivH}${newsH}${spH}</div>${careerHTML(true).replace('<h2>Carrière</h2>', `<h2 class="gh2">🗓 Saison ${C.season} · ${D.ic} ${D.nm}</h2>`)}`;
   bindCareer(box);
   box.querySelectorAll('[data-hmt]').forEach(b => b.onclick = () => { crTab = b.dataset.hmt; renderHome(); setTimeout(() => { const h = $('crHub'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0); });
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
@@ -6039,8 +6127,9 @@ rebuildProgram(); applyUnits();
 if (!gstore.get('welcomed', false)) { $('welcomeSheet').classList.remove('hide'); }
 $('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news', NEWS_V); $('welcomeSheet').classList.add('hide'); };
 /* ---------- Nouveautés (une fois par version) ---------- */
-const NEWS_V = '2026-12-15c';
+const NEWS_V = '2026-12-15d';
 const NEWS = [
+  ['⚔', 'Défis de rival et objectifs de carrière', 'Chaque semaine, un rival te lance un défi basé sur tes vraies séances (D+, distance, sortie longue, muscu…) avec une prime. Nouveaux objectifs de carrière à long terme : monter jusqu\'en Pro, gagner des épreuves, records sur toutes les distances, un podium avant ton jour J.'],
   ['🎮', 'PeakRun devient un jeu', 'L\'accueil, c\'est ta carrière : ton athlète, la prochaine épreuve et son objectif, l\'entraînement du jour, le classement, le Journal du trail et tes rivaux. Nouveaux onglets : Entraînement (programme, séances, muscu), Courses, Vestiaire (équipement, badges, boutique, palmarès). Tes séances rapportent une bourse. Cérémonie de fin de saison avec podium.'],
   ['🏆', 'Carrière en saisons', 'Courses › Carrière : chaque saison, 12 épreuves de 5 km à l\'ultra (côtes, élimination, course de nuit) dans l\'ordre que tu veux. Une seule cible par course (temps, place ou rival). 64 rivaux qui vieillissent et progressent, classement de division, montées et descentes de Régionale à Pro, Journal du trail, bourses, boutique et camps d\'entraînement. Ta progression d\'avant est reprise.'],
   ['🌦️', 'Météo et heure en 3D', 'Pluie, brouillard, neige, aube, coucher de soleil ou nuit à la frontale. Course libre › Météo et heure (aléatoire par défaut). Les autres coureurs ralentissent un peu par mauvais temps ; ton tapis, jamais.'],
