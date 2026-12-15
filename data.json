@@ -26,7 +26,7 @@
       "pourquoi": "A 50th-anniversary reissue of his 1976 piano-pop classic, home of \"New York State of Mind\". A natural neighbour to Nilsson Schmilsson and Steely Dan, which you both liked. (The player runs the original album.)",
       "yt": "F5LkGKJDc3Q",
       "ytListe": "OLAK5uy_l91ZsrgK4Gvn-mXCity7SjLGWtHChZtB4",
-      "categorie": "Indie & Dreamy"
+      "categorie": "Classic Rock"
     }
   ],
   "suggestions": [
@@ -494,7 +494,7 @@
       "pourquoi": "The ultimate 70s soft-rock LP. If it's not on your shelf yet, it belongs there.",
       "yt": "Y3ywicffOj4",
       "ytListe": "OLAK5uy_lOWvxbyxSakNJBr3T4taG96SuTihpHGn4",
-      "categorie": "Indie & Dreamy"
+      "categorie": "Classic Rock"
     },
     {
       "artiste": "Harry Nilsson",
@@ -611,6 +611,7 @@
     "Groove & Disco",
     "Indie & Dreamy",
     "Folk & Fireside",
+    "Classic Rock",
     "Made in Québec",
     "Caribbean & Martinique",
     "Jazz & Soul",
@@ -639,14 +640,6 @@
           "artiste": "Chromeo",
           "titre": "Night by Night",
           "yt": "6XCcWlgVqHA",
-          "categorie": "Groove & Disco",
-          "aime": true
-        },
-        {
-          "artiste": "Steely Dan",
-          "titre": "Aja",
-          "yt": "XRj0Ohg-y1A",
-          "ytListe": "OLAK5uy_ns_zqCLjZ6CXF0cji36OJNwTjH1YRYO_4",
           "categorie": "Groove & Disco",
           "aime": true
         },
@@ -883,13 +876,6 @@
           "hypothese": true
         },
         {
-          "artiste": "Steely Dan",
-          "titre": "Peg",
-          "yt": "x1D1z4ha748",
-          "categorie": "Groove & Disco",
-          "hypothese": true
-        },
-        {
           "artiste": "Daft Punk",
           "titre": "Digital Love",
           "yt": "FxzBvqY5PP0",
@@ -1077,14 +1063,6 @@
           "aime": true
         },
         {
-          "artiste": "Fleetwood Mac",
-          "titre": "Rumours",
-          "yt": "Y3ywicffOj4",
-          "ytListe": "OLAK5uy_lOWvxbyxSakNJBr3T4taG96SuTihpHGn4",
-          "categorie": "Indie & Dreamy",
-          "aime": true
-        },
-        {
           "artiste": "Harry Nilsson",
           "titre": "Nilsson Schmilsson",
           "yt": "TsSuueEGQSM",
@@ -1096,14 +1074,6 @@
           "artiste": "The Lemon Twigs",
           "titre": "Everything Harmony",
           "yt": "D5XGx5bWttc",
-          "categorie": "Indie & Dreamy",
-          "aime": true
-        },
-        {
-          "artiste": "Billy Joel",
-          "titre": "Turnstiles (50th Anniversary)",
-          "yt": "F5LkGKJDc3Q",
-          "ytListe": "OLAK5uy_l91ZsrgK4Gvn-mXCity7SjLGWtHChZtB4",
           "categorie": "Indie & Dreamy",
           "aime": true
         },
@@ -1164,13 +1134,6 @@
           "hypothese": true
         },
         {
-          "artiste": "Billy Joel",
-          "titre": "Summer, Highland Falls",
-          "yt": "1tQKW9aquT0",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
-        },
-        {
           "artiste": "Mac DeMarco",
           "titre": "Chamber of Reflection",
           "yt": "NY8IS0ssnXQ",
@@ -1227,34 +1190,6 @@
           "hypothese": true
         },
         {
-          "artiste": "Todd Rundgren",
-          "titre": "I Saw the Light",
-          "yt": "Ygb2CzxDJhs",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
-        },
-        {
-          "artiste": "Electric Light Orchestra",
-          "titre": "Telephone Line",
-          "yt": "w1iRhy7Rl8E",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
-        },
-        {
-          "artiste": "Supertramp",
-          "titre": "Give A Little Bit",
-          "yt": "SHN2PECP2wU",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
-        },
-        {
-          "artiste": "The Beach Boys",
-          "titre": "God Only Knows",
-          "yt": "NADx3-qRxek",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
-        },
-        {
           "artiste": "Alvvays",
           "titre": "Archie, Marry Me",
           "yt": "ZAn3JdtSrnY",
@@ -1265,13 +1200,6 @@
           "artiste": "Real Estate",
           "titre": "It's Real",
           "yt": "4HWcViTXdYc",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
-        },
-        {
-          "artiste": "Fleetwood Mac",
-          "titre": "Everywhere",
-          "yt": "YF1R0hc5Q2I",
           "categorie": "Indie & Dreamy",
           "hypothese": true
         },
@@ -1300,20 +1228,6 @@
           "artiste": "Two Door Cinema Club",
           "titre": "Undercover Martyn",
           "yt": "zyCnbGik59g",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
-        },
-        {
-          "artiste": "Electric Light Orchestra",
-          "titre": "Mr. Blue Sky",
-          "yt": "aQUlA8Hcv4s",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
-        },
-        {
-          "artiste": "Gerry Rafferty",
-          "titre": "Baker Street",
-          "yt": "Fo6aKnRnBxM",
           "categorie": "Indie & Dreamy",
           "hypothese": true
         },
@@ -1402,30 +1316,9 @@
           "hypothese": true
         },
         {
-          "artiste": "Fleetwood Mac",
-          "titre": "Dreams",
-          "yt": "PgagPdVM7bk",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
-        },
-        {
-          "artiste": "America",
-          "titre": "Ventura Highway",
-          "yt": "Wtc4I9QoK4Q",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
-        },
-        {
           "artiste": "The Lemon Twigs",
           "titre": "My Golden Years",
           "yt": "jnylB5ylyw4",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
-        },
-        {
-          "artiste": "Big Star",
-          "titre": "Thirteen",
-          "yt": "9tZT_FdAxpY",
           "categorie": "Indie & Dreamy",
           "hypothese": true
         },
@@ -1454,20 +1347,6 @@
           "artiste": "Tame Impala",
           "titre": "Feels Like We Only Go Backwards",
           "yt": "wycjnCCgUes",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
-        },
-        {
-          "artiste": "10cc",
-          "titre": "I'm Not In Love",
-          "yt": "ZXMeMt6GWvI",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
-        },
-        {
-          "artiste": "Christine McVie",
-          "titre": "Got a Hold on Me",
-          "yt": "Xg1t-fqhbf8",
           "categorie": "Indie & Dreamy",
           "hypothese": true
         },
@@ -1818,13 +1697,6 @@
           "artiste": "John Denver",
           "titre": "Take Me Home, Country Roads",
           "yt": "1vrEljMfXYo",
-          "categorie": "Folk & Fireside",
-          "hypothese": true
-        },
-        {
-          "artiste": "Neil Young",
-          "titre": "Harvest Moon",
-          "yt": "qVi0UvFu8Yo",
           "categorie": "Folk & Fireside",
           "hypothese": true
         },
@@ -3705,6 +3577,140 @@
           "titre": "Almost There (The Princess and the Frog)",
           "yt": "qLrLr-h8r5U",
           "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        }
+      ]
+    },
+    {
+      "nom": "Classic Rock",
+      "pistes": [
+        {
+          "artiste": "Steely Dan",
+          "titre": "Aja",
+          "yt": "XRj0Ohg-y1A",
+          "ytListe": "OLAK5uy_ns_zqCLjZ6CXF0cji36OJNwTjH1YRYO_4",
+          "categorie": "Classic Rock",
+          "aime": true
+        },
+        {
+          "artiste": "Steely Dan",
+          "titre": "Peg",
+          "yt": "x1D1z4ha748",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Rumours",
+          "yt": "Y3ywicffOj4",
+          "ytListe": "OLAK5uy_lOWvxbyxSakNJBr3T4taG96SuTihpHGn4",
+          "categorie": "Classic Rock",
+          "aime": true
+        },
+        {
+          "artiste": "Billy Joel",
+          "titre": "Turnstiles (50th Anniversary)",
+          "yt": "F5LkGKJDc3Q",
+          "ytListe": "OLAK5uy_l91ZsrgK4Gvn-mXCity7SjLGWtHChZtB4",
+          "categorie": "Classic Rock",
+          "aime": true
+        },
+        {
+          "artiste": "Billy Joel",
+          "titre": "Summer, Highland Falls",
+          "yt": "1tQKW9aquT0",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Todd Rundgren",
+          "titre": "I Saw the Light",
+          "yt": "Ygb2CzxDJhs",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Electric Light Orchestra",
+          "titre": "Telephone Line",
+          "yt": "w1iRhy7Rl8E",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Supertramp",
+          "titre": "Give A Little Bit",
+          "yt": "SHN2PECP2wU",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Beach Boys",
+          "titre": "God Only Knows",
+          "yt": "NADx3-qRxek",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Everywhere",
+          "yt": "YF1R0hc5Q2I",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Electric Light Orchestra",
+          "titre": "Mr. Blue Sky",
+          "yt": "aQUlA8Hcv4s",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Gerry Rafferty",
+          "titre": "Baker Street",
+          "yt": "Fo6aKnRnBxM",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Dreams",
+          "yt": "PgagPdVM7bk",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "America",
+          "titre": "Ventura Highway",
+          "yt": "Wtc4I9QoK4Q",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Big Star",
+          "titre": "Thirteen",
+          "yt": "9tZT_FdAxpY",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "10cc",
+          "titre": "I'm Not In Love",
+          "yt": "ZXMeMt6GWvI",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Christine McVie",
+          "titre": "Got a Hold on Me",
+          "yt": "Xg1t-fqhbf8",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Neil Young",
+          "titre": "Harvest Moon",
+          "yt": "qVi0UvFu8Yo",
+          "categorie": "Classic Rock",
           "hypothese": true
         }
       ]

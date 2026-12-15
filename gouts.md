@@ -11,6 +11,7 @@ Ce fichier guide les recommandations de Personal Radio. L'auditeur peut le modif
 - Marginal (rap et dancehall de la Martinique)
 - Teddy Bear (demandé avec Marginal, dans la même veine antillaise ; ne pas confondre avec TeddyBear, chanteur pop belge : en cas de doute, vérifier l'artiste avant de le suggérer)
 - Musique martiniquaise et antillaise en général : shatta et dancehall (Shaz, Jahlys, Kalash, Meryl…), zouk (Kassav', Edith Lefel, Jocelyne Béroard, Ralph Thamar, Perle Lama…), biguine et musique traditionnelle (Malavoi, La Perfecta, Eugène Mona). À intégrer régulièrement, autant pour courir que pour le quotidien.
+- Classic rock (années 60-80 : Fleetwood Mac, Supertramp, ELO, Steely Dan, Neil Young, etc.) : aime ça, en veut plus
 
 ## Repères tirés de sa roue « Prochain 33 tours »
 L'auditeur a une roue d'albums pour ses sorties de course (trail). Les albums qu'elle propose donnent le ton de ce qu'il aime : disco-funk groovy, indie pop lumineuse, folk pop entraînante, artistes québécois. Albums de cette roue (déjà connus : ne pas les re-suggérer, mais s'en servir comme repères) :
@@ -45,7 +46,7 @@ L'auditeur a une roue d'albums pour ses sorties de course (trail). Les albums qu
 - Vince Guaraldi Trio | A Charlie Brown Christmas | liste:OLAK5uy_lhEZLf275riqtg4I_pGTEbBoJcTiyKO7I
 
 ## Contexte
-- Habite à Québec : la scène québécoise est bienvenue quand elle colle aux goûts
+- La scène québécoise est bienvenue quand elle colle aux goûts
 - Collectionne les vinyles (33 tours)
 
 ## N'a pas aimé (votes 👎 et notes)
