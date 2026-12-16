@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-15",
-  "motDuDj": "Two Martinican zouk classics from Kassav' and Edith Lefel join today's picks, alongside Boz Scaggs' Silk Degrees, and every My mix category now holds at least 59 songs.",
+  "maj": "2026-12-16",
+  "motDuDj": "Today's picks add The Doobie Brothers' Minute by Minute, Lee Fields' Special Night and L'Impératrice's Tako Tsubo, and the Classic Rock and Indie & Dreamy mixes grow with dozens of new songs.",
   "nouveautes": [
     {
       "artiste": "Noah Kahan",
@@ -39,22 +39,6 @@
       "categorie": "Holidays & Cartoons"
     },
     {
-      "artiste": "Khruangbin",
-      "titre": "Con Todo El Mundo",
-      "pourquoi": "Since you just liked Ghost Funk Orchestra, here is more cinematic, psychedelic groove. You know Mordechai from your wheel; this earlier record is dreamier and mostly instrumental.",
-      "yt": "7hlGqj3ImQI",
-      "ytListe": "OLAK5uy_kGt1g25dzgnX_xZ3Ak04qm5hsGcTADzDU",
-      "categorie": "Groove & Disco"
-    },
-    {
-      "artiste": "Charles Bradley",
-      "titre": "Changes",
-      "pourquoi": "Raw, heartfelt soul from the Daptone family, including his famous Black Sabbath cover. If Thee Sacred Souls and Bill Withers hit home, this one will too.",
-      "yt": "xi49yirJiEA",
-      "ytListe": "OLAK5uy_lPRMXG0o3iyyE4mAcdiNWN0alJrZtLdIM",
-      "categorie": "Jazz & Soul"
-    },
-    {
       "artiste": "Kassav'",
       "titre": "Majestik Zouk",
       "pourquoi": "Martinique's zouk giants at their 1989 peak: bright brass, rolling rhythms and the classic 'Ou lé'. The full-album version of the Caribbean grooves in your mix.",
@@ -63,19 +47,35 @@
       "categorie": "Caribbean & Martinique"
     },
     {
-      "artiste": "Edith Lefel",
-      "titre": "Si seulement",
-      "pourquoi": "The Martinican singer's warm late-90s zouk love album, built around its much-covered title track. Tender and danceable at the same time.",
-      "yt": "TLnxAC7Spno",
-      "ytListe": "OLAK5uy_l4u2sFqgg6S_Qwl6q3wHga_aRiOzumCjA",
-      "categorie": "Caribbean & Martinique"
-    },
-    {
       "artiste": "Boz Scaggs",
       "titre": "Silk Degrees",
       "pourquoi": "Since you liked Steely Dan's Aja: 1976 blue-eyed soul and disco-funk polish, played by the musicians who would soon form Toto.",
       "yt": "Zy3AEU0CkdI",
       "ytListe": "OLAK5uy_nZTh1HEzA-0BEvwFzgp4mURFvMXV0LBXw",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "The Doobie Brothers",
+      "titre": "Minute by Minute",
+      "pourquoi": "Since you gave Boz Scaggs' Silk Degrees a thumbs-up, here is its 1978 soul-rock cousin: Michael McDonald's voice, 'What a Fool Believes' and smooth West Coast grooves from start to finish.",
+      "yt": "V_Eriq_jNZY",
+      "albumComplet": true,
+      "categorie": "Classic Rock"
+    },
+    {
+      "artiste": "Lee Fields & The Expressions",
+      "titre": "Special Night",
+      "pourquoi": "Deep, heartfelt modern soul in the same Daptone-era spirit as Charles Bradley's Changes, which you liked. Big horns, slow-burning ballads and a voice that carries every word.",
+      "yt": "nNa6F_fEtMw",
+      "albumComplet": true,
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "L'Impératrice",
+      "titre": "Tako Tsubo",
+      "pourquoi": "The Parisian disco-funk band you already love, on their glossy 2021 album: shimmering basslines, dreamy vocals and grooves made for a long run or a late kitchen dance.",
+      "yt": "rJJ4vMQpRyE",
+      "ytListe": "OLAK5uy_nbKzd1uNAlyo7QMHl2UXOZYSzKOtGZEU4",
       "categorie": "Groove & Disco"
     }
   ],
@@ -349,6 +349,17 @@
   ],
   "historique": [
     {
+      "semaine": "2026-12-16",
+      "titres": [
+        "Sharon Jones & The Dap-Kings — It's a Holiday Soul Party",
+        "Kassav' — Majestik Zouk",
+        "Boz Scaggs — Silk Degrees",
+        "The Doobie Brothers — Minute by Minute",
+        "Lee Fields & The Expressions — Special Night",
+        "L'Impératrice — Tako Tsubo"
+      ]
+    },
+    {
       "semaine": "2026-12-15",
       "titres": [
         "Sharon Jones & The Dap-Kings — It's a Holiday Soul Party",
@@ -446,20 +457,6 @@
     }
   ],
   "reserve": [
-    {
-      "artiste": "Leif Vollebekk",
-      "titre": "Twin Solitude",
-      "pourquoi": "Montréal folk-soul with piano, harmonica and late-night warmth. For snowy evenings, next to your Noah Kahan.",
-      "yt": "nVFVk5j6QKg",
-      "categorie": "Made in Québec"
-    },
-    {
-      "artiste": "Patrick Watson",
-      "titre": "Wave",
-      "pourquoi": "Cinematic Montréal songwriting, hushed and gorgeous. Feels like a film soundtrack, which you love.",
-      "yt": "MF-6mBuSGos",
-      "categorie": "Made in Québec"
-    },
     {
       "artiste": "Feist",
       "titre": "Let It Die",
@@ -604,6 +601,22 @@
       "pourquoi": "A 1972 blend of folk, soul and jazz with lush Charles Stepney arrangements. A natural next step after Bill Withers' Just As I Am.",
       "yt": "EPfNoS953qc",
       "ytListe": "OLAK5uy_lMei7l9mehJbOu5fvU_9JsJsvqZSM6nJk",
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Khruangbin",
+      "titre": "Con Todo El Mundo",
+      "pourquoi": "Since you just liked Ghost Funk Orchestra, here is more cinematic, psychedelic groove. You know Mordechai from your wheel; this earlier record is dreamier and mostly instrumental.",
+      "yt": "7hlGqj3ImQI",
+      "ytListe": "OLAK5uy_kGt1g25dzgnX_xZ3Ak04qm5hsGcTADzDU",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Charles Bradley",
+      "titre": "Changes",
+      "pourquoi": "Raw, heartfelt soul from the Daptone family, including his famous Black Sabbath cover. If Thee Sacred Souls and Bill Withers hit home, this one will too.",
+      "yt": "xi49yirJiEA",
+      "ytListe": "OLAK5uy_lPRMXG0o3iyyE4mAcdiNWN0alJrZtLdIM",
       "categorie": "Jazz & Soul"
     }
   ],
@@ -1049,6 +1062,22 @@
           "yt": "rpuPCcw-cDU",
           "categorie": "Groove & Disco",
           "hypothese": true
+        },
+        {
+          "artiste": "Khruangbin",
+          "titre": "Con Todo El Mundo",
+          "yt": "7hlGqj3ImQI",
+          "ytListe": "OLAK5uy_kGt1g25dzgnX_xZ3Ak04qm5hsGcTADzDU",
+          "aime": true,
+          "categorie": "Groove & Disco"
+        },
+        {
+          "artiste": "Boz Scaggs",
+          "titre": "Silk Degrees",
+          "yt": "Zy3AEU0CkdI",
+          "ytListe": "OLAK5uy_nZTh1HEzA-0BEvwFzgp4mURFvMXV0LBXw",
+          "aime": true,
+          "categorie": "Groove & Disco"
         }
       ]
     },
@@ -1391,6 +1420,118 @@
           "yt": "dYEpFJhuu1E",
           "categorie": "Indie & Dreamy",
           "hypothese": true
+        },
+        {
+          "artiste": "Clairo",
+          "titre": "Juna",
+          "yt": "TsxAVFQkXQ8",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Faye Webster",
+          "titre": "Kingston",
+          "yt": "TTReFZIAnpU",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Faye Webster",
+          "titre": "Right Side of My Neck",
+          "yt": "UwHI4MMM_DI",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Andy Shauf",
+          "titre": "The Magician",
+          "yt": "PN0RPWII7gY",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Andy Shauf",
+          "titre": "Wasted On You",
+          "yt": "ceywBoMeMoY",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Steve Lacy",
+          "titre": "Dark Red",
+          "yt": "x-OzspEcQG8",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Steve Lacy",
+          "titre": "Bad Habit",
+          "yt": "VF-FGf_ZZiI",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Homeshake",
+          "titre": "Every Single Thing",
+          "yt": "0aOzT11GMKM",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Crumb",
+          "titre": "Locket",
+          "yt": "BqnG_Ei35JE",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Drugdealer",
+          "titre": "Suddenly (feat. Weyes Blood)",
+          "yt": "eU4lQDu9rNE",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Weyes Blood",
+          "titre": "Everyday",
+          "yt": "AJ-BFlTo5ag",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Father John Misty",
+          "titre": "Chateau Lobby #4 (in C for Two Virgins)",
+          "yt": "wmD3RTPaDvw",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Father John Misty",
+          "titre": "Real Love Baby",
+          "yt": "IOspC5B69L4",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Field Music",
+          "titre": "Count It Up",
+          "yt": "9e15OffiGdY",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Mac DeMarco",
+          "titre": "My Kind of Woman",
+          "yt": "wIuBcb2T55Q",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Toro y Moi",
+          "titre": "Ordinary Pleasure",
+          "yt": "7hJb9MxI2NY",
+          "hypothese": true,
+          "categorie": "Indie & Dreamy"
         }
       ]
     },
@@ -2348,20 +2489,6 @@
           "hypothese": true
         },
         {
-          "artiste": "Edith Lefel",
-          "titre": "La klé",
-          "yt": "ke9WZtYc-Vw",
-          "categorie": "Caribbean & Martinique",
-          "hypothese": true
-        },
-        {
-          "artiste": "Edith Lefel",
-          "titre": "La vie trop kout",
-          "yt": "SZLvAO4z5PA",
-          "categorie": "Caribbean & Martinique",
-          "hypothese": true
-        },
-        {
           "artiste": "Jocelyne Béroard",
           "titre": "Siwo",
           "yt": "bnYPM7Rm4Ic",
@@ -2689,6 +2816,14 @@
           "yt": "7NV-oxPRgAk",
           "categorie": "Caribbean & Martinique",
           "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Majestik Zouk",
+          "yt": "hQ_009zaAsM",
+          "ytListe": "OLAK5uy_lXh1j7JjPh8AS3NP4SZnEJG1FCDegKTUI",
+          "aime": true,
+          "categorie": "Caribbean & Martinique"
         }
       ]
     },
@@ -2906,7 +3041,8 @@
           "titre": "Changes",
           "yt": "xi49yirJiEA",
           "categorie": "Jazz & Soul",
-          "hypothese": true
+          "aime": true,
+          "ytListe": "OLAK5uy_lPRMXG0o3iyyE4mAcdiNWN0alJrZtLdIM"
         },
         {
           "artiste": "Lee Morgan",
@@ -3578,6 +3714,14 @@
           "yt": "qLrLr-h8r5U",
           "categorie": "Holidays & Cartoons",
           "hypothese": true
+        },
+        {
+          "artiste": "Sharon Jones & The Dap-Kings",
+          "titre": "It's a Holiday Soul Party",
+          "yt": "29LmNUQSAdk",
+          "ytListe": "OLAK5uy_kZkwf7rdoEiBI69CaQQymAqH7Y-_9BGNs",
+          "aime": true,
+          "categorie": "Holidays & Cartoons"
         }
       ]
     },
@@ -3712,6 +3856,181 @@
           "yt": "qVi0UvFu8Yo",
           "categorie": "Classic Rock",
           "hypothese": true
+        },
+        {
+          "artiste": "The Doobie Brothers",
+          "titre": "What a Fool Believes",
+          "yt": "ZK4_G4ZhvbA",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "The Doobie Brothers",
+          "titre": "Listen to the Music",
+          "yt": "nbVE-1rHyVY",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Toto",
+          "titre": "Africa",
+          "yt": "FTQbiNvZqaY",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Eagles",
+          "titre": "Peaceful Easy Feeling",
+          "yt": "QRMIgT3thFM",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Eagles",
+          "titre": "Take It Easy",
+          "yt": "5igDtWadYms",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Tom Petty",
+          "titre": "Free Fallin'",
+          "yt": "1lWJXDG2i0A",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Elton John",
+          "titre": "Tiny Dancer",
+          "yt": "yYcyacLRPNs",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Elton John",
+          "titre": "Rocket Man",
+          "yt": "DtVBCG6ThDk",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Daryl Hall & John Oates",
+          "titre": "Rich Girl",
+          "yt": "AmHE65RAkSY",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Bruce Springsteen",
+          "titre": "Thunder Road",
+          "yt": "dHlqklrplaQ",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "The Kinks",
+          "titre": "Waterloo Sunset",
+          "yt": "N_MqfF0WBsU",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "The Beatles",
+          "titre": "Here Comes The Sun",
+          "yt": "KQetemT1sWc",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Christopher Cross",
+          "titre": "Sailing",
+          "yt": "MEO6gYCFbr0",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Creedence Clearwater Revival",
+          "titre": "Have You Ever Seen The Rain",
+          "yt": "JKES3yfnD9U",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Dire Straits",
+          "titre": "Sultans Of Swing",
+          "yt": "h0ffIJ7ZO4U",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "The Cars",
+          "titre": "Drive",
+          "yt": "xuZA6qiJVfU",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Van Morrison",
+          "titre": "Into the Mystic",
+          "yt": "RqIbexmAJu0",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Stevie Nicks",
+          "titre": "Edge of Seventeen",
+          "yt": "UmPgMc3R8zg",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Chicago",
+          "titre": "Saturday in the Park",
+          "yt": "HjylD7esXDo",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Little River Band",
+          "titre": "Reminiscing",
+          "yt": "LKmtHlcjhTM",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Supertramp",
+          "titre": "The Logical Song",
+          "yt": "kln_bIndDJg",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Boz Scaggs",
+          "titre": "Lowdown",
+          "yt": "I-hKBmTAADo",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Neil Young",
+          "titre": "Heart of Gold",
+          "yt": "c7eB7Wns1-M",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Paul Simon",
+          "titre": "50 Ways to Leave Your Lover",
+          "yt": "ABXtWqmArUU",
+          "hypothese": true,
+          "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "George Harrison",
+          "titre": "What Is Life",
+          "yt": "fiH9edd25Bc",
+          "hypothese": true,
+          "categorie": "Classic Rock"
         }
       ]
     }

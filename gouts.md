@@ -44,6 +44,11 @@ L'auditeur a une roue d'albums pour ses sorties de course (trail). Les albums qu
 - Billy Bragg & Wilco | Mermaid Avenue: The Complete Sessions | yt:C0oVCSYLpk0 | liste:OLAK5uy_l_HjGsVuGJCvmMu0KzxH4tK1rsc0QEkKQ
 - Billy Joel | Turnstiles (50th Anniversary) | yt:F5LkGKJDc3Q | liste:OLAK5uy_l91ZsrgK4Gvn-mXCity7SjLGWtHChZtB4
 - Vince Guaraldi Trio | A Charlie Brown Christmas | liste:OLAK5uy_lhEZLf275riqtg4I_pGTEbBoJcTiyKO7I
+- Sharon Jones & The Dap-Kings | It's a Holiday Soul Party | yt:29LmNUQSAdk | liste:OLAK5uy_kZkwf7rdoEiBI69CaQQymAqH7Y-_9BGNs
+- Khruangbin | Con Todo El Mundo | yt:7hlGqj3ImQI | liste:OLAK5uy_kGt1g25dzgnX_xZ3Ak04qm5hsGcTADzDU
+- Charles Bradley | Changes | yt:xi49yirJiEA | liste:OLAK5uy_lPRMXG0o3iyyE4mAcdiNWN0alJrZtLdIM
+- Kassav' | Majestik Zouk | yt:hQ_009zaAsM | liste:OLAK5uy_lXh1j7JjPh8AS3NP4SZnEJG1FCDegKTUI
+- Boz Scaggs | Silk Degrees | yt:Zy3AEU0CkdI | liste:OLAK5uy_nZTh1HEzA-0BEvwFzgp4mURFvMXV0LBXw
 
 ## Contexte
 - La scène québécoise est bienvenue quand elle colle aux goûts
@@ -62,6 +67,8 @@ L'auditeur a une roue d'albums pour ses sorties de course (trail). Les albums qu
 - Kokoroko | Could We Be More | yt:__ebFZ4HxEk
 - Julie Andrews & cast | Mary Poppins (Original Soundtrack) | yt:5C2tomu8Qdc
 - Stan Getz & João Gilberto | Getz/Gilberto | yt:N-TKOh0zsvU | liste:OLAK5uy_n28yFFbkSgdByyJtdloLL8vAqSbD9Xx9k
+- Edith Lefel | Si seulement | yt:TLnxAC7Spno | liste:OLAK5uy_l4u2sFqgg6S_Qwl6q3wHga_aRiOzumCjA
 
 ## Notes de l'auditeur
 - (ajoute ce que tu veux ici)
+- Retirés du mix Caribbean & Martinique après le 👎 sur « Si seulement » : Edith Lefel | La klé ; Edith Lefel | La vie trop kout
