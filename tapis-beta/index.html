@@ -3284,7 +3284,7 @@ function loopCourse(c) {
   const ck = (c.key || c.name) + ':' + Math.round(c.D) + ':' + Math.round(c.dplus);
   if (LOOPC.has(ck)) return LOOPC.get(ck);
   const r = (k => () => (Race.hash(ck + 'L' + (k++)) % 10000) / 10000)(0);
-  const laps = Math.max(1, Math.min(20, Math.round(c.D / 1500))), Lp = c.D / laps, H = c.dplus / laps;
+  const laps = Math.max(1, Math.min(40, Math.round(c.D / 600))), Lp = c.D / laps, H = c.dplus / laps;
   let up = 0, upL = 0, gmax = 0; for (const s of c.sections) if (s.g > 0.5) { up += s.len * s.g; upL += s.len; gmax = Math.max(gmax, s.g); }
   const gC = upL ? up / upL : 2, cap = Math.max(4, Math.min(15, gmax || 6));
   const nC = H < 1 ? 0 : H < 8 ? 1 : H < 30 ? 2 : 3;
