@@ -6280,8 +6280,9 @@ rebuildProgram(); applyUnits();
 if (!gstore.get('welcomed', false)) { $('welcomeSheet').classList.remove('hide'); }
 $('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news', NEWS_V); $('welcomeSheet').classList.add('hide'); };
 /* ---------- Nouveautés (une fois par version) ---------- */
-const NEWS_V = '2026-12-16a';
+const NEWS_V = '2026-12-16b';
 const NEWS = [
+  ['➰', 'Circuits qui se croisent', 'Les circuits ne sont plus tous ronds : en 8, avec une boucle intérieure, en trèfle ou de forme libre. Aux croisements, la piste passe sur un pont au-dessus de l\'autre (toujours au moins 5,5 m de dégagement), placé là où le parcours monte déjà : même distance, même D+.'],
   ['🗺', 'Quatre cartes de circuit', 'Fête foraine (tours de 600 m), Grande forêt (2,5 km, chalets et feux de camp), Côte du phare (5 km, phares et voiliers) et Vallée des sommets (tours jusqu\'à 10 km, grandes montagnes, drapeaux de prière). Les montées s\'enchaînent : plusieurs rampes d\'affilée avec de courts paliers avant de redescendre. Un écran de chargement présente la carte avant le départ. Choix de la carte dans Course libre.'],
   ['🛤', 'Courses en circuit', 'Les courses 3D deviennent des pistes de jeu en boucle : rampes, ponts sur piliers, tunnels, maisons et spectateurs. Au départ, la caméra montre tout le circuit puis plonge vers toi (touche l\'écran pour l\'abréger). Même distance et même D+ ; les descentes restent à 0 % sur le tapis. Tu peux revenir au tracé d\'origine dans Réglages.'],
   ['😈', 'Ta némésis en course', 'Pendant une course, ta némésis (le rival qui t\'a battu le plus souvent) porte une étiquette rouge et une flèche bien visible dans la 3D, et l\'écart s\'affiche en direct : « 12 s devant toi » ou « tu as 8 s d\'avance ». Le Journal te prévient aussi quand elle te dépasse.'],
