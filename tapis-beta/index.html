@@ -329,11 +329,63 @@ table.stand tr.me td{color:var(--acc)}
 #gamePop .gpIc{font-size:40px}#gamePop .gpT{font-size:20px;font-weight:900;margin-top:4px}#gamePop .gpS{color:var(--mut);margin-top:4px}
 @media (prefers-reduced-motion:reduce){.gcard,.ghero,.gpod,.gbar i{animation:none}#gamePop{transition:none}}
 </style>
+
+<style>
+/* ===== Style PeakRun : vert forêt, accent lime, titres condensés (repris de la maquette, en version sombre pour le sous-sol) ===== */
+@font-face{font-family:"PR Cond";src:url(fonts/bc-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"PR Cond";src:url(fonts/bc-800.woff2) format("woff2");font-weight:800 900;font-display:swap}
+@font-face{font-family:"PR Sans";src:url(fonts/dm-400.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:"PR Sans";src:url(fonts/dm-700.woff2) format("woff2");font-weight:600 900;font-display:swap}
+:root{--bg:#0f1d17;--card:#16291f;--line:#284235;--tx:#f1efe4;--mut:#9db3a5;--acc:#d6f36b;--hi:#e0673a;--deep:#13251c}
+html,body{font-family:"PR Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button{background:#22392d}
+.primary{background:var(--acc);color:#13251c}
+.m{background:#122219}
+.m .v,.gtitle,.gname,h1,.cnum{font-family:"PR Cond","PR Sans",sans-serif;letter-spacing:.2px}
+.m .v{font-weight:800}
+h2{font-family:"PR Cond","PR Sans",sans-serif;font-size:15px;letter-spacing:1.6px;color:var(--mut);font-weight:700}
+h2::before{content:"";display:inline-block;width:7px;height:7px;background:var(--acc);transform:rotate(45deg);margin:0 9px 2px 1px;vertical-align:middle}
+.brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;letter-spacing:1px;line-height:1}
+.brand .logo{width:34px;height:34px;flex:none}
+.brand span{display:flex;flex-direction:column}
+.brand small{font-family:"PR Sans",sans-serif;font-size:9.5px!important;letter-spacing:2.2px;text-transform:uppercase;color:var(--mut);margin:4px 0 0 1px!important;font-weight:600}
+body.focus .brand small{display:none}body.focus .brand .logo{width:24px;height:24px}
+.card,.gcard{border-radius:14px}
+.glabel{color:var(--acc);letter-spacing:1.4px}
+.gtitle{font-size:28px;font-weight:800;text-transform:uppercase;line-height:1.02;margin:6px 0 8px}
+.gname{font-size:28px;text-transform:uppercase;letter-spacing:.6px}
+.gbar i{background:linear-gradient(90deg,var(--acc),var(--hi))}
+.glv{background:var(--acc);border-color:var(--deep)}
+/* carte athlète : dégradé forêt et courbes de niveau */
+.ghero{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' fill='none' stroke='%23d6f36b' stroke-opacity='.13' stroke-width='1.4'%3E%3Cpath d='M-20 60C80 20 160 110 260 70S440 10 620 60'/%3E%3Cpath d='M-20 100C90 60 170 150 270 110S450 50 620 100'/%3E%3Cpath d='M-20 140C100 100 180 190 280 150S460 90 620 140'/%3E%3Cpath d='M-20 180C110 140 190 230 290 190S470 130 620 180'/%3E%3Cpath d='M-20 220C120 180 200 270 300 230S480 170 620 220'/%3E%3Cpath d='M-20 260C130 220 210 310 310 270S490 210 620 260'/%3E%3C/svg%3E") center/cover no-repeat,linear-gradient(135deg,#1d3a2c,#13251c 70%);border:1px solid #d6f36b26}
+/* prochaine épreuve : la grande carte « focus » de la maquette, avec la montagne */
+.gnext{position:relative;overflow:hidden;padding:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170'%3E%3Cpath d='M0 170 110 30l40 52 28-36 82 124Z' fill='%23234a37'/%3E%3Cpath d='M110 30 92 54l14-6 10 12 8-10Z' fill='%23d6f36b'/%3E%3Cpath d='M150 82 178 46l82 124H120Z' fill='%231a3a2b'/%3E%3Cpath d='M178 46l-10 13 12-4 8 6Z' fill='%23f1efe4' fill-opacity='.8'/%3E%3C/svg%3E") right -10px bottom -6px/auto 78% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' fill='none' stroke='%23d6f36b' stroke-opacity='.13' stroke-width='1.4'%3E%3Cpath d='M-20 60C80 20 160 110 260 70S440 10 620 60'/%3E%3Cpath d='M-20 100C90 60 170 150 270 110S450 50 620 100'/%3E%3Cpath d='M-20 140C100 100 180 190 280 150S460 90 620 140'/%3E%3Cpath d='M-20 180C110 140 190 230 290 190S470 130 620 180'/%3E%3Cpath d='M-20 220C120 180 200 270 300 230S480 170 620 220'/%3E%3Cpath d='M-20 260C130 220 210 310 310 270S490 210 620 260'/%3E%3C/svg%3E") center/cover no-repeat,linear-gradient(140deg,#24483a,#1a3529 55%,#14281f);border:1px solid #d6f36b33}
+.gnext .glabel{display:inline-block;border:1px solid #d6f36b66;padding:5px 9px;border-radius:4px;font-size:11px}
+.gnext .glabel::before{content:"◆ ";}
+.gnext .gtitle{font-size:clamp(30px,6vw,46px);max-width:80%;text-shadow:0 2px 14px #0006}
+.gnext .stats,.gnext .gobj{max-width:72%}
+.gnext .gobj{background:#0f1d17aa;border-color:#d6f36b40}
+@media (max-width:600px){.gnext{background-size:auto 46%,cover,auto;background-position:right -20px bottom -4px,center,0 0}.gnext .stats,.gnext .gobj{max-width:none}.gnext .gtitle{max-width:none}.brand small{display:none}.brand{font-size:24px}}
+.gnext .gbig{width:auto;padding:13px 26px;border-radius:6px}
+.gnext .gtitle::after,.hero-dot{content:".";color:var(--hi)}
+.gresume{border-color:var(--acc);background:#d6f36b12}
+/* onglets */
+.tabs button.on{background:var(--acc);color:#13251c;font-weight:700}
+@media (min-width:700px){body:not(.focus) .tabs{background:rgba(15,29,23,.94)}body:not(.focus) .tabs button.on{background:none;color:var(--tx);border-bottom-color:var(--acc)}}
+@media (min-width:1000px) and (orientation:landscape){
+  body:not(.focus)::before{content:"";position:fixed;left:0;top:0;bottom:0;width:calc(max(0px,(100vw - 1500px)/2) + 280px);background:#13251c;border-right:1px solid #284235;z-index:0}
+  body:not(.focus) main>header,body:not(.focus) .tabs{z-index:2}
+  body:not(.focus) .tabs{background:none!important}
+  body:not(.focus) .tabs button{border-left:0;border-radius:8px;margin:2px 0;padding:12px 16px}
+  body:not(.focus) .tabs button.on{background:var(--acc);color:#13251c;border-left:0;font-weight:700}
+  body:not(.focus) .tabs button:not(.on):hover{background:#ffffff0d}
+}
+</style>
 </head>
 <body>
 <main>
 <header>
-  <h1>PeakRun</h1>
+  <h1 class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 61 58H3Z" fill="#d6f36b"/><path d="M12 58 28 30l6 9 7-12 15 31Z" fill="#13251c"/><path d="M28 30l-4 7 4-2 3 3Z" fill="#f1efe4"/></svg><span>PEAKRUN<small>S'entraîner pour grimper</small></span></h1>
   <div style="display:flex;gap:8px;align-items:center"><span class="pill hrChip hide" style="color:#ff6b6b"></span><button class="pill" id="btnProf"></button><div id="status" class="pill"><span class="dot"></span><span id="statusTx">Déconnecté</span></div></div>
 </header>
 <div id="gTop"></div>
@@ -3289,16 +3341,17 @@ function loopCourse(c) {
   const gC = upL ? up / upL : 2, cap = Math.max(4, Math.min(15, gmax || 6));
   const nC = H < 1 ? 0 : H < 8 ? 1 : H < 30 ? 2 : 3;
   let w = Array.from({ length: nC }, () => 0.6 + r()), ws = w.reduce((a, b) => a + b, 0); w = w.map(x => x / ws);
-  let cl = w.map(x => ({ h: H * x, g: Math.max(1, Math.min(cap, gC * (0.75 + r() * 0.5))), top: 30 + r() * 70 }));
-  const len = () => cl.reduce((a, x) => a + x.h / x.g * 100 + x.h / Math.min(25, Math.max(4, x.g * 1.4)) * 100 + x.top, 0);
-  for (let k = 0; k < 40 && len() > Lp * 0.8; k++) cl.forEach(x => { x.g = Math.min(20, x.g * 1.12); x.top *= 0.9; });
+  let cl = w.map(x => { const gg = Math.max(1, Math.min(cap, gC * (0.75 + r() * 0.5))); return { h: H * x, g: gg, gd: Math.min(12, Math.max(3, gg * 0.9)), top: 30 + r() * 70 }; });
+  const len = () => cl.reduce((a, x) => a + x.h / x.g * 100 + x.h / x.gd * 100 + x.top, 0);
+  // s'il manque de place : on raccourcit d'abord les descentes (gratuites sur le tapis), puis les montées
+  for (let k = 0; k < 40 && len() > Lp * 0.8; k++) cl.forEach(x => { if (x.gd < 15) x.gd = Math.min(15, x.gd * 1.15); else x.g = Math.min(20, x.g * 1.1); x.top *= 0.92; });
   // les plats au sol se partagent le reste du tour
   const rest = Math.max(0, Lp - len()), fw = Array.from({ length: nC + 1 }, (_, k) => k === 0 ? 1.4 : 0.6 + r()), fs = fw.reduce((a, b) => a + b, 0);
   const lap = [];
   fw.forEach((x, k) => {
     lap.push({ len: rest * x / fs, g: 0, n: k === 0 ? 'Ligne droite' : 'Plat' });
     const m = cl[k]; if (!m) return;
-    const gd = Math.min(25, Math.max(4, m.g * 1.4));
+    const gd = m.gd;
     lap.push({ len: m.h / m.g * 100, g: Math.round(m.g * 10) / 10, n: 'Rampe' }, { len: m.top, g: 0, n: 'Passerelle' }, { len: m.h / gd * 100, g: -Math.round(gd * 10) / 10, n: 'Descente' });
   });
   // corrige l'arrondi des pentes pour que chaque tour finisse exactement au sol
