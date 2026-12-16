@@ -206,20 +206,50 @@ export class World3D {
 
   /* ---------- Circuit en boucle, style piste de jouet ---------- */
   setLoop(course) {
-    const Lp = this.Lp = course.lapLen, r = rng(hash('loop' + (course.key || course.name || 'x')));
-    let a2 = 0.16 + r() * 0.16, a3 = 0.08 + r() * 0.12, a4 = r() * 0.08, a5 = 0.03 + r() * 0.06, p2 = r() * 6.28, p3 = r() * 6.28, p4 = r() * 6.28, p5 = r() * 6.28; const sx = 1.2 + r() * 0.5;
-    { const ss = a2 + a3 + a4 + a5; if (ss > 0.62) { const f = 0.62 / ss; a2 *= f; a3 *= f; a4 *= f; a5 *= f; } } // la boucle ne se croise jamais
-    const M = 2000, X = [], Z = [], cum = [0];
-    for (let k = 0; k <= M; k++) { const t = k / M * Math.PI * 2, rr = 1 + a2 * Math.sin(2 * t + p2) + a3 * Math.sin(3 * t + p3) + a4 * Math.sin(4 * t + p4) + a5 * Math.sin(5 * t + p5); X.push(Math.cos(t) * rr * sx); Z.push(Math.sin(t) * rr); if (k) cum.push(cum[k - 1] + Math.hypot(X[k] - X[k - 1], Z[k] - Z[k - 1])); }
-    const sc = Lp / cum[M], n = Math.max(40, Math.round(Lp / STEP)); this.lstep = Lp / n;
-    const P = this.P = { x: new Float32Array(n), y: new Float32Array(n), z: new Float32Array(n), h: new Float32Array(n), n, loop: true };
+    const Lp = this.Lp = course.lapLen, r = rng(hash('loop' + (course.key || course.name || 'x') + (course.mapV || '')));
+    const n = Math.max(40, Math.round(Lp / STEP)), st = this.lstep = Lp / n, CLR = 5.5, NEAR = 7;
     const S = course.sections, elev = s => { let k = 0; while (k < S.length - 1 && S[k + 1].d0 <= s) k++; const q = S[k]; return Math.max(0, q.y0 + (s - q.d0) * q.g / 100); };
-    let k = 0;
-    for (let i = 0; i < n; i++) {
-      const s = i * this.lstep / sc; while (k < M - 1 && cum[k + 1] < s) k++;
-      const t = (s - cum[k]) / Math.max(1e-9, cum[k + 1] - cum[k]);
-      P.x[i] = (X[k] + (X[k + 1] - X[k]) * t) * sc; P.z[i] = (Z[k] + (Z[k + 1] - Z[k]) * t) * sc; P.y[i] = elev(i * this.lstep);
+    const Y = new Float32Array(n); for (let i = 0; i < n; i++) Y[i] = elev(i * st);
+    // formes de circuit : irrégulière, en 8, avec boucle intérieure, en trèfle (les trois dernières se croisent)
+    const TAU = Math.PI * 2, shapes = {
+      blob: q => { const a = [0.16 + q() * 0.16, 0.08 + q() * 0.12, q() * 0.08, 0.03 + q() * 0.06, q() * 0.04], p = a.map(() => q() * TAU), sx = 1.2 + q() * 0.9, sm = a.reduce((u, v) => u + v, 0), f = sm > 0.62 ? 0.62 / sm : 1;
+        return t => { let rr = 1; a.forEach((v, k) => { rr += v * f * Math.sin((k + 2) * t + p[k]); }); return [Math.cos(t) * rr * sx, Math.sin(t) * rr]; }; },
+      huit: q => { const a = 0.15 * q(), p = q() * TAU, c = 0.8 + q() * 0.6, sk = (q() - 0.5) * 0.6; return t => { const x = Math.sin(t) * (1 + a * Math.sin(3 * t + p)), z = Math.sin(t) * Math.cos(t) * c; return [x, z + sk * x * x]; }; },
+      boucle: q => { const bb = 0.35 + q() * 0.3, e = 0.8 + q() * 0.4, a = 0.08 * q(), p = q() * TAU; return t => { const rr = bb + Math.cos(t) + a * Math.sin(3 * t + p); return [rr * Math.cos(t), rr * Math.sin(t) * e]; }; },
+      trefle: q => { const a = 0.55 + q() * 0.25, m = q() < 0.5 ? -2 : -3, p = q() * TAU, e = 0.85 + q() * 0.3; return t => [Math.cos(t) + a * Math.cos(m * t + p), (Math.sin(t) + a * Math.sin(m * t + p)) * e]; }
+    };
+    const build = f => { // la forme, remise à la longueur d'un tour et échantillonnée tous les STEP mètres
+      const M = 3000, X = [], Z = [], cum = [0];
+      for (let k = 0; k <= M; k++) { const [x, z] = f(k / M * TAU); X.push(x); Z.push(z); if (k) cum.push(cum[k - 1] + Math.hypot(X[k] - X[k - 1], Z[k] - Z[k - 1])); }
+      const sc = Lp / cum[M], x = new Float32Array(n), z = new Float32Array(n); let k = 0;
+      for (let i = 0; i < n; i++) { const s = i * st / sc; while (k < M - 1 && cum[k + 1] < s) k++; const t = (s - cum[k]) / Math.max(1e-9, cum[k + 1] - cum[k]); x[i] = (X[k] + (X[k + 1] - X[k]) * t) * sc; z[i] = (Z[k] + (Z[k + 1] - Z[k]) * t) * sc; }
+      // virage trop serré ? (rayon < 9 m) : forme refusée
+      for (let i = 0; i < n; i += 2) { const a = (i - 3 + n) % n, c = (i + 3) % n, h1 = Math.atan2(x[i] - x[a], z[i] - z[a]), h2 = Math.atan2(x[c] - x[i], z[c] - z[i]), dh = Math.abs(Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1))); if (dh > 3 * st / 9) return null; }
+      // paires de points proches mais éloignés sur la piste : ce sont les croisements
+      const cell = new Map(), key = (u, v) => u * 73856093 ^ v * 19349663, pairs = [];
+      for (let i = 0; i < n; i++) { const u = Math.floor(x[i] / NEAR), v = Math.floor(z[i] / NEAR); for (let du = -1; du <= 1; du++) for (let dv = -1; dv <= 1; dv++) { const L = cell.get(key(u + du, v + dv)); if (L) for (const j of L) { const ds = Math.min(Math.abs(i - j), n - Math.abs(i - j)) * st; if (ds > 40 && Math.hypot(x[i] - x[j], z[i] - z[j]) < NEAR) pairs.push([i, j]); } } const kk = key(u, v); if (!cell.has(kk)) cell.set(kk, []); cell.get(kk).push(i); }
+      return { x, z, pairs };
+    };
+    // on cherche le décalage qui met une montée au-dessus de chaque croisement (au moins 5,5 m de dégagement)
+    const fit = g => { let best = null; const step = Math.max(1, Math.floor(n / 300));
+      for (let o = 0; o < n; o += step) { let ok = true, pen = 0; for (const [i, j] of g.pairs) { const a = Y[(i - o + n) % n], b = Y[(j - o + n) % n], d = Math.abs(a - b); if (d < CLR) { ok = false; break; } pen += Math.max(0, Math.max(a, b) - 12) + Math.min(a, b); } if (ok && (!best || pen < best.pen)) best = { o, pen }; }
+      return best; };
+    const order = ['huit', 'boucle', 'trefle', 'blob'].sort(() => r() - 0.5), cross = r() < 0.75;
+    let pick = null;
+    for (const nm of cross ? order.filter(s => s !== 'blob').concat('blob') : ['blob']) for (let tries = 0; tries < 3 && !pick; tries++) {
+      const g = build(shapes[nm](r)); if (!g) continue; if (nm !== 'blob' && !g.pairs.length) continue;
+      const f = fit(g); if (f) pick = { nm, g, o: f.o };
+      if (pick) break;
     }
+    if (!pick) { const g = build(shapes.blob(r)) || build(shapes.blob(() => 0.3)); pick = { nm: 'blob', g, o: 0 }; }
+    const { x, z, pairs } = pick.g, o = pick.o; this.shape = pick.nm;
+    const P = this.P = { x: new Float32Array(n), y: Y, z: new Float32Array(n), h: new Float32Array(n), n, loop: true };
+    for (let i = 0; i < n; i++) { P.x[i] = x[(i + o) % n]; P.z[i] = z[(i + o) % n]; }
+    // autour des croisements : pont à piliers (pas de colline), et pas de décor sur l'autre piste
+    this.xNear = new Uint8Array(n); this.xUnder = new Uint8Array(n);
+    for (const [a0, b0] of pairs) { const i = (a0 - o + n) % n, j = (b0 - o + n) % n, up = Y[i] > Y[j] ? i : j, lo = up === i ? j : i;
+      for (let k = -10; k <= 10; k++) { this.xNear[(up + k + n) % n] = 1; this.xNear[(lo + k + n) % n] = 1; } for (let k = -3; k <= 3; k++) this.xUnder[(up + k + n) % n] = 1; }
+    this.crossings = pairs.length;
     for (let i = 0; i < n; i++) { const a = (i + 1) % n, b = (i - 1 + n) % n; P.h[i] = Math.atan2(P.x[a] - P.x[b], P.z[a] - P.z[b]); }
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, ymax = 0;
     for (let i = 0; i < n; i++) { x0 = Math.min(x0, P.x[i]); x1 = Math.max(x1, P.x[i]); z0 = Math.min(z0, P.z[i]); z1 = Math.max(z1, P.z[i]); ymax = Math.max(ymax, P.y[i]); }
@@ -250,7 +280,7 @@ export class World3D {
     const far = (x, z, m) => { for (let i = 0; i < n; i += 2) { const dx = P.x[i] - x, dz = P.z[i] - z; if (dx * dx + dz * dz < m * m) return false; } return true; };
     // hauteur du sol à côté de la piste : 0 sur le plateau, ou sur la pente des grandes collines (null : sous un pont)
     const ssY = y => { const t = Math.min(1, Math.max(0, (y - 8) / 10)); return t * t * (3 - 2 * t); };
-    const gY = (i, L) => { const y = P.y[i], s = ssY(y); if (s <= 0) return 0; if (s < 0.95) return null; const bot = y * (1 - s); return Math.max(bot, y - 0.45 - (Math.abs(L) - HW) / 1.5); };
+    const gY = (i, L) => { const y = P.y[i], s = this.xNear[i] ? 0 : ssY(y); if (this.xNear[i]) return null; if (s <= 0) return 0; if (s < 0.95) return null; const bot = y * (1 - s); return Math.max(bot, y - 0.45 - (Math.abs(L) - HW) / 1.5); };
     const sideAt = (i, lat) => { const h = P.h[i]; return [P.x[i] + Math.cos(h) * lat, P.z[i] - Math.sin(h) * lat]; };
     // le « lac » sombre, puis des îlots de neige (ou de gazon) le long de la piste, comme un décor de train miniature
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(B.R * 16 + 3000, B.R * 16 + 3000), lam(TH.sea)); sea.rotation.x = -Math.PI / 2; sea.position.set(B.cx, -0.4, B.cz); W.add(sea);
@@ -279,7 +309,7 @@ export class World3D {
     if (TH.neon) { ribbon(-HW - 0.7, -HW - 0.1, 0.01, 0.01, glow(TH.neon[0])); ribbon(HW + 0.1, HW + 0.7, 0.01, 0.01, glow(TH.neon[1])); }
     // talus de montagne sous les grandes hauteurs : la piste devient un chemin de crête
     { const ss = y => { const t = Math.min(1, Math.max(0, (y - 8) / 10)); return t * t * (3 - 2 * t); }, pos = [], idx = [];
-      for (const sd of [-1, 1]) { const o = pos.length / 3; for (let i = 0; i < n; i++) { const h = P.h[i], y = P.y[i], s = ss(y), bot = y * (1 - s), lat = HW + (y - bot) * 1.5; pos.push(P.x[i] + Math.cos(h) * sd * HW, y - 0.45, P.z[i] - Math.sin(h) * sd * HW, P.x[i] + Math.cos(h) * sd * lat, bot - 0.3, P.z[i] - Math.sin(h) * sd * lat); }
+      for (const sd of [-1, 1]) { const o = pos.length / 3; for (let i = 0; i < n; i++) { const h = P.h[i], y = P.y[i], s = this.xNear[i] ? 0 : ss(y), bot = y * (1 - s), lat = HW + (y - bot) * 1.5; pos.push(P.x[i] + Math.cos(h) * sd * HW, y - 0.45, P.z[i] - Math.sin(h) * sd * HW, P.x[i] + Math.cos(h) * sd * lat, bot - 0.3, P.z[i] - Math.sin(h) * sd * lat); }
         for (let i = 0; i < n; i++) { const a = o + i * 2, b = o + ((i + 1) % n) * 2; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
       const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setIndex(idx); gg.computeVertexNormals();
       const rm = new THREE.Mesh(gg, new THREE.MeshLambertMaterial({ color: win ? (VK === 'sommets' ? 0xd3dbe3 : 0xe4eaf0) : TH.ridge, side: THREE.DoubleSide })); W.add(rm); }
@@ -291,12 +321,12 @@ export class World3D {
     if (VK === 'sommets') for (let i = 0; i < n; i += 2) if (P.y[i] > 6) for (const sd of [-1, 1]) { const [x, z] = sideAt(i, sd * (HW + 0.05)); put(bulbs, x, P.y[i] + TOP + 1.1 + ((i >> 1) % 2) * 0.15, z, P.h[i], 2.2, 2.8, 0.4); bcol.push(BC[(i >> 1) % 5]); }
     const bulbG = VK === 'sommets' ? new THREE.BoxGeometry(0.2, 0.2, 0.2) : new THREE.SphereGeometry(0.11, 8, 6); this.bulbs = inst(bulbG, new THREE.MeshBasicMaterial({ color: 0xffffff }), bulbs, bcol); this.bulbCol = bcol;
     // piliers rouges et jaunes sous les ponts
-    const pilR = [], pilY = []; for (let i = 0; i < n; i += 3) if (P.y[i] > 0.9) for (const sd of [-1, 1]) { const [x, z] = sideAt(i, sd * (HW - 0.35)); put((i / 3) % 2 ? pilR : pilY, x, -0.4, z, P.h[i], 1, P.y[i] + 0.4, 1); }
+    const pilR = [], pilY = []; for (let i = 0; i < n; i += 3) if (P.y[i] > 0.9 && !this.xUnder[i]) for (const sd of [-1, 1]) { const [x, z] = sideAt(i, sd * (HW - 0.35)); put((i / 3) % 2 ? pilR : pilY, x, -0.4, z, P.h[i], 1, P.y[i] + 0.4, 1); }
     const pilG = new THREE.BoxGeometry(0.7, 1, 0.7); pilG.translate(0, 0.5, 0); inst(pilG, lam(0xd8442f), pilR); inst(pilG, lam(0xf2b632), pilY);
     // tunnels verts sur les longs plats
     const tun = lam(0x2fbf55), tunD = lam(0x1f8a3d); let tn = 0;
     for (let i = Math.floor(n * 0.15); i < n - 12 && tn < 2; i++) {
-      let ok = true; for (let k = 0; k < 9; k++) if (P.y[(i + k) % n] > 0.02) { ok = false; break; }
+      let ok = true; for (let k = 0; k < 9; k++) if (P.y[(i + k) % n] > 0.02 || this.xNear[(i + k) % n]) { ok = false; break; }
       if (!ok || r() > 0.15) continue;
       const p = this.at((i + 4) * this.lstep), g = new THREE.Group(), L = 22;
       for (const sx of [-1, 1]) { const wall = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.6, L), tun); wall.position.set(sx * (HW + 0.9), 1.8, 0); g.add(wall); }
@@ -310,7 +340,7 @@ export class World3D {
     const poolMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: this.night ? 0.9 : dark ? 0.75 : 0.45 });
     const poolG = new THREE.PlaneGeometry(1, 1); poolG.rotateX(-Math.PI / 2);
     const lampP = [], lampH = [], pools = [];
-    for (let i = 0; i < n; i += 9) { if (P.y[i] > 0.1) continue; const sd = (i / 9) % 2 ? 1 : -1, [x, z] = sideAt(i, sd * (HW + 1.6)); put(lampP, x, 0, z); put(lampH, x, 0, z); put(pools, x, 0.05, z, 0, 14, 1, 14); }
+    for (let i = 0; i < n; i += 9) { if (P.y[i] > 0.1 || this.xNear[i]) continue; const sd = (i / 9) % 2 ? 1 : -1, [x, z] = sideAt(i, sd * (HW + 1.6)); put(lampP, x, 0, z); put(lampH, x, 0, z); put(pools, x, 0.05, z, 0, 14, 1, 14); }
     const lpG = new THREE.CylinderGeometry(0.08, 0.11, 4.2, 6); lpG.translate(0, 2.1, 0); const lhG = new THREE.SphereGeometry(0.34, 10, 8); lhG.translate(0, 4.35, 0);
     inst(lpG, lam(0x1d232b), lampP); inst(lhG, glow(0xfff1b8), lampH); inst(poolG, poolMat, pools);
     // sapins, maisons, spectateurs en bois sur les îlots
@@ -319,7 +349,7 @@ export class World3D {
     const HC = [0xf4efe6, 0x2b3a55, 0xbfe3ff, 0xf6c1c1, 0x1f2a3a];
     for (let k = 0; k < 400 && houses.length < Math.min(20, 5 + Math.round(this.Lp / 250)); k++) { const i = Math.floor(r() * n), L = (r() < 0.5 ? -1 : 1) * (9 + r() * 8), gy = gY(i, L), [x, z] = sideAt(i, L); if (gy == null || !far(x, z, 8)) continue; const s2 = 0.9 + r() * 0.5; put(houses, x, gy - 0.6, z, P.h[i], s2, s2 * (0.9 + r() * 0.5), s2); roofs.push(m4.clone()); hcol.push(new THREE.Color(HC[Math.floor(r() * HC.length)])); }
     const PC = [0x3ddc84, 0xff6b6b, 0x4ea1ff, 0xffd84a, 0xb07cff, 0xff9f43].map(c => new THREE.Color(c));
-    for (let i = 0; i < n; i += 4) { if (P.y[i] > 0.1 || r() > 0.5) continue; const [x, z] = sideAt(i, (r() < 0.5 ? -1 : 1) * (HW + 2.4 + r() * 3)); if (!far(x, z, HW + 1.8)) continue; const s2 = 0.9 + r() * 0.3; put(pegB, x, 0, z, 0, s2); put(pegH, x, 0, z, 0, s2); pcol.push(PC[Math.floor(r() * PC.length)]); }
+    for (let i = 0; i < n; i += 4) { if (P.y[i] > 0.1 || this.xNear[i] || r() > 0.5) continue; const [x, z] = sideAt(i, (r() < 0.5 ? -1 : 1) * (HW + 2.4 + r() * 3)); if (!far(x, z, HW + 1.8)) continue; const s2 = 0.9 + r() * 0.3; put(pegB, x, 0, z, 0, s2); put(pegH, x, 0, z, 0, s2); pcol.push(PC[Math.floor(r() * PC.length)]); }
     const coneGeo = new THREE.ConeGeometry(1.2, 4, 7); coneGeo.translate(0, 2.9, 0); const trunkGeo = new THREE.CylinderGeometry(0.16, 0.22, 1.1, 6); trunkGeo.translate(0, 0.55, 0);
     const capGeo = new THREE.ConeGeometry(0.66, 1.5, 7); capGeo.translate(0, 4.2, 0);
     if (VK === 'foret' && !win) { // forêt d'automne : feuillus orange, rouges et jaunes parmi quelques sapins
@@ -371,14 +401,14 @@ export class World3D {
     inst(new THREE.BoxGeometry(HW * 2 + 0.2, 0.5, 0.8), lam(0xb88a52), beams);
     // arches d'ampoules au-dessus de la piste, comme à l'entrée d'une fête foraine
     const archB = [], archC = [];
-    for (let i = 20; i < n - 10 && VK === 'fete'; i += 38) { if (P.y[i] > 0.1) continue; const h = P.h[i];
+    for (let i = 20; i < n - 10 && VK === 'fete'; i += 38) { if (P.y[i] > 0.1 || this.xNear[i]) continue; const h = P.h[i];
       for (let k = 0; k <= 14; k++) { const a = k / 14 * Math.PI, lat = Math.cos(a) * (HW + 0.6), yy = Math.sin(a) * 4.6; put(archB, P.x[i] + Math.cos(h) * lat, P.y[i] + TOP + yy, P.z[i] - Math.sin(h) * lat, 0, 1.4); archC.push(BC[k % BC.length]); }
       for (const sd of [-1, 1]) { const [x, z] = sideAt(i, sd * (HW + 0.6)); put(posts, x, 0, z, 0, 1); }
     }
     inst(bulbG, new THREE.MeshBasicMaterial({ color: 0xffffff }), archB, archC);
     // clôtures blanches et bonshommes de neige sur les îlots
     const fp = [], fr = [], sm = [];
-    for (let k = 0; k < 40; k++) { const i = Math.floor(r() * n); if (P.y[i] > 0.1) continue; const sd = r() < 0.5 ? -1 : 1, h = P.h[i];
+    for (let k = 0; k < 40; k++) { const i = Math.floor(r() * n); if (P.y[i] > 0.1 || this.xNear[i]) continue; const sd = r() < 0.5 ? -1 : 1, h = P.h[i];
       for (let j = 0; j < 8; j++) { const ii = (i + j) % n; const [x, z] = sideAt(ii, sd * (HW + 4.2)); if (!far(x, z, HW + 3)) continue; put(fp, x, 0, z, P.h[ii], 1); put(fr, x, 0.55, z, P.h[ii], 1, 1, this.lstep + 0.2); } }
     const fpG = new THREE.BoxGeometry(0.12, 0.9, 0.12); fpG.translate(0, 0.45, 0); inst(fpG, railM, fp); inst(new THREE.BoxGeometry(0.06, 0.12, 1), railM, fr);
     if (win) { for (let k = 0; k < Math.min(14, n / 25); k++) { const i = Math.floor(r() * n), [x, z] = sideAt(i, (r() < 0.5 ? -1 : 1) * (HW + 5 + r() * 4)); if (far(x, z, HW + 4)) put(sm, x, 0, z, r() * 6.28, 0.9 + r() * 0.3); }
