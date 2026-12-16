@@ -329,11 +329,63 @@ table.stand tr.me td{color:var(--acc)}
 #gamePop .gpIc{font-size:40px}#gamePop .gpT{font-size:20px;font-weight:900;margin-top:4px}#gamePop .gpS{color:var(--mut);margin-top:4px}
 @media (prefers-reduced-motion:reduce){.gcard,.ghero,.gpod,.gbar i{animation:none}#gamePop{transition:none}}
 </style>
+
+<style>
+/* ===== Style PeakRun : vert forêt, accent lime, titres condensés (repris de la maquette, en version sombre pour le sous-sol) ===== */
+@font-face{font-family:"PR Cond";src:url(fonts/bc-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"PR Cond";src:url(fonts/bc-800.woff2) format("woff2");font-weight:800 900;font-display:swap}
+@font-face{font-family:"PR Sans";src:url(fonts/dm-400.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:"PR Sans";src:url(fonts/dm-700.woff2) format("woff2");font-weight:600 900;font-display:swap}
+:root{--bg:#0f1d17;--card:#16291f;--line:#284235;--tx:#f1efe4;--mut:#9db3a5;--acc:#d6f36b;--hi:#e0673a;--deep:#13251c}
+html,body{font-family:"PR Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button{background:#22392d}
+.primary{background:var(--acc);color:#13251c}
+.m{background:#122219}
+.m .v,.gtitle,.gname,h1,.cnum{font-family:"PR Cond","PR Sans",sans-serif;letter-spacing:.2px}
+.m .v{font-weight:800}
+h2{font-family:"PR Cond","PR Sans",sans-serif;font-size:15px;letter-spacing:1.6px;color:var(--mut);font-weight:700}
+h2::before{content:"";display:inline-block;width:7px;height:7px;background:var(--acc);transform:rotate(45deg);margin:0 9px 2px 1px;vertical-align:middle}
+.brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;letter-spacing:1px;line-height:1}
+.brand .logo{width:34px;height:34px;flex:none}
+.brand span{display:flex;flex-direction:column}
+.brand small{font-family:"PR Sans",sans-serif;font-size:9.5px!important;letter-spacing:2.2px;text-transform:uppercase;color:var(--mut);margin:4px 0 0 1px!important;font-weight:600}
+body.focus .brand small{display:none}body.focus .brand .logo{width:24px;height:24px}
+.card,.gcard{border-radius:14px}
+.glabel{color:var(--acc);letter-spacing:1.4px}
+.gtitle{font-size:28px;font-weight:800;text-transform:uppercase;line-height:1.02;margin:6px 0 8px}
+.gname{font-size:28px;text-transform:uppercase;letter-spacing:.6px}
+.gbar i{background:linear-gradient(90deg,var(--acc),var(--hi))}
+.glv{background:var(--acc);border-color:var(--deep)}
+/* carte athlète : dégradé forêt et courbes de niveau */
+.ghero{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' fill='none' stroke='%23d6f36b' stroke-opacity='.13' stroke-width='1.4'%3E%3Cpath d='M-20 60C80 20 160 110 260 70S440 10 620 60'/%3E%3Cpath d='M-20 100C90 60 170 150 270 110S450 50 620 100'/%3E%3Cpath d='M-20 140C100 100 180 190 280 150S460 90 620 140'/%3E%3Cpath d='M-20 180C110 140 190 230 290 190S470 130 620 180'/%3E%3Cpath d='M-20 220C120 180 200 270 300 230S480 170 620 220'/%3E%3Cpath d='M-20 260C130 220 210 310 310 270S490 210 620 260'/%3E%3C/svg%3E") center/cover no-repeat,linear-gradient(135deg,#1d3a2c,#13251c 70%);border:1px solid #d6f36b26}
+/* prochaine épreuve : la grande carte « focus » de la maquette, avec la montagne */
+.gnext{position:relative;overflow:hidden;padding:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170'%3E%3Cpath d='M0 170 110 30l40 52 28-36 82 124Z' fill='%23234a37'/%3E%3Cpath d='M110 30 92 54l14-6 10 12 8-10Z' fill='%23d6f36b'/%3E%3Cpath d='M150 82 178 46l82 124H120Z' fill='%231a3a2b'/%3E%3Cpath d='M178 46l-10 13 12-4 8 6Z' fill='%23f1efe4' fill-opacity='.8'/%3E%3C/svg%3E") right -10px bottom -6px/auto 78% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' fill='none' stroke='%23d6f36b' stroke-opacity='.13' stroke-width='1.4'%3E%3Cpath d='M-20 60C80 20 160 110 260 70S440 10 620 60'/%3E%3Cpath d='M-20 100C90 60 170 150 270 110S450 50 620 100'/%3E%3Cpath d='M-20 140C100 100 180 190 280 150S460 90 620 140'/%3E%3Cpath d='M-20 180C110 140 190 230 290 190S470 130 620 180'/%3E%3Cpath d='M-20 220C120 180 200 270 300 230S480 170 620 220'/%3E%3Cpath d='M-20 260C130 220 210 310 310 270S490 210 620 260'/%3E%3C/svg%3E") center/cover no-repeat,linear-gradient(140deg,#24483a,#1a3529 55%,#14281f);border:1px solid #d6f36b33}
+.gnext .glabel{display:inline-block;border:1px solid #d6f36b66;padding:5px 9px;border-radius:4px;font-size:11px}
+.gnext .glabel::before{content:"◆ ";}
+.gnext .gtitle{font-size:clamp(30px,6vw,46px);max-width:80%;text-shadow:0 2px 14px #0006}
+.gnext .stats,.gnext .gobj{max-width:72%}
+.gnext .gobj{background:#0f1d17aa;border-color:#d6f36b40}
+@media (max-width:600px){.gnext{background-size:auto 46%,cover,auto;background-position:right -20px bottom -4px,center,0 0}.gnext .stats,.gnext .gobj{max-width:none}.gnext .gtitle{max-width:none}.brand small{display:none}.brand{font-size:24px}}
+.gnext .gbig{width:auto;padding:13px 26px;border-radius:6px}
+.gnext .gtitle::after,.hero-dot{content:".";color:var(--hi)}
+.gresume{border-color:var(--acc);background:#d6f36b12}
+/* onglets */
+.tabs button.on{background:var(--acc);color:#13251c;font-weight:700}
+@media (min-width:700px){body:not(.focus) .tabs{background:rgba(15,29,23,.94)}body:not(.focus) .tabs button.on{background:none;color:var(--tx);border-bottom-color:var(--acc)}}
+@media (min-width:1000px) and (orientation:landscape){
+  body:not(.focus)::before{content:"";position:fixed;left:0;top:0;bottom:0;width:calc(max(0px,(100vw - 1500px)/2) + 280px);background:#13251c;border-right:1px solid #284235;z-index:0}
+  body:not(.focus) main>header,body:not(.focus) .tabs{z-index:2}
+  body:not(.focus) .tabs{background:none!important}
+  body:not(.focus) .tabs button{border-left:0;border-radius:8px;margin:2px 0;padding:12px 16px}
+  body:not(.focus) .tabs button.on{background:var(--acc);color:#13251c;border-left:0;font-weight:700}
+  body:not(.focus) .tabs button:not(.on):hover{background:#ffffff0d}
+}
+</style>
 </head>
 <body>
 <main>
 <header>
-  <h1>PeakRun</h1>
+  <h1 class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 61 58H3Z" fill="#d6f36b"/><path d="M12 58 28 30l6 9 7-12 15 31Z" fill="#13251c"/><path d="M28 30l-4 7 4-2 3 3Z" fill="#f1efe4"/></svg><span>PEAKRUN<small>S'entraîner pour grimper</small></span></h1>
   <div style="display:flex;gap:8px;align-items:center"><span class="pill hrChip hide" style="color:#ff6b6b"></span><button class="pill" id="btnProf"></button><div id="status" class="pill"><span class="dot"></span><span id="statusTx">Déconnecté</span></div></div>
 </header>
 <div id="gTop"></div>
@@ -438,6 +490,7 @@ table.stand tr.me td{color:var(--acc)}
 <section id="t-hist" class="hide"></section>
 
 <section id="t-set" class="hide">
+  <div class="card" style="font-size:14px"><label style="display:flex;gap:10px;align-items:center;font-size:14px;color:inherit"><input type="checkbox" id="sLoop" style="width:auto" onchange="settings.loop3d=this.checked;saveSettings()"> <span><b>🛤 Courses en circuit</b><br><span class="stats">La course 3D devient plusieurs tours d'une piste de jeu, avec ponts et descentes. Même distance et même D+. Décoche pour garder le tracé d'origine.</span></span></label></div>
   <div class="card" style="font-size:14px"><b>📴 Hors ligne</b><div class="stats" id="offlineSt" style="margin-top:4px">Vérification…</div></div>
   <div class="card set">
     <div><label>Unités</label><select id="sUnit"><option value="kmh">km/h et km</option><option value="mph">mi/h et milles</option></select></div>
@@ -1423,7 +1476,7 @@ function applyUnits() {
   document.querySelectorAll('.unitS').forEach(e => e.textContent = uS());
   document.querySelectorAll('.unitD').forEach(e => e.textContent = uD());
   $('sVoice').checked = !!settings.voice; $('sWater').checked = !!settings.water; $('sCue').value = settings.cueMode || 'sons';
-  $('sUnit').value = settings.unit; $('sMax').value = fmt1(toDisp(settings.maxKmh)); $('sStep').value = fmt1(toDisp(settings.stepKmh));
+  $('sLoop').checked = settings.loop3d !== false; $('sUnit').value = settings.unit; $('sMax').value = fmt1(toDisp(settings.maxKmh)); $('sStep').value = fmt1(toDisp(settings.stepKmh));
   document.querySelectorAll('[data-p]').forEach(e => e.value = fmt1(toDisp(settings.p[e.dataset.p])));
   renderAll(); render();
 }
@@ -2930,10 +2983,11 @@ async function openArena(course, runners, focus, mode, wx) {
   try { await whenWorld(); } catch (e) { toast(e.message, 6000); return false; }
   $('arena').classList.remove('hide'); document.body.classList.add('noscroll');
   if (arena.world) arena.world.dispose();
-  arena.world = new World3D($('arenaView'), wx ? { wx } : {});
+  arena.world = new World3D($('arenaView'), { ...(wx ? { wx } : {}), loop: !!course.loop });
   arena.world.camMode = settings.cam || 0;
   $('aCam').onclick = () => { settings.cam = ((settings.cam || 0) + 1) % 3; saveSettings(); if (arena.world) arena.world.camMode = settings.cam; toast(['Caméra : derrière toi', 'Caméra : vue large', 'Caméra : par-dessus l\'épaule'][settings.cam], 1500); };
   arena.world.setCourse(course); arena.world.setRunners(runners); arena.world.update([{ id: focus, d: 0, v: 0 }], focus);
+  if (course.loop) arena.world.intro(7500); // vue d'ensemble du circuit, puis zoom vers toi
   arena.open = true; arena.mode = mode; arena.course = course;
   drawStrip(course); safe(drawMiniMap);
   $('aResults').classList.add('hide'); $('aCount').classList.add('hide'); $('aNext').classList.add('hide');
@@ -3272,6 +3326,49 @@ function apLearn(mode, g, wanted) {
   return b;
 }
 
+/* ---------- Circuit en boucle (style piste de jouet) ----------
+   La course devient N tours d'une boucle. Même distance et même D+ que le parcours d'origine :
+   chaque tour a ses montées (ponts), ses passerelles et ses descentes. Les descentes restent à 0 % sur le tapis. */
+const LOOPC = new Map();
+function loopOn() { return settings.loop3d !== false; }
+function loopCourse(c) {
+  if (!c || c.loop || c.D < 800) return c;
+  const ck = (c.key || c.name) + ':' + Math.round(c.D) + ':' + Math.round(c.dplus);
+  if (LOOPC.has(ck)) return LOOPC.get(ck);
+  const r = (k => () => (Race.hash(ck + 'L' + (k++)) % 10000) / 10000)(0);
+  const laps = Math.max(1, Math.min(40, Math.round(c.D / 600))), Lp = c.D / laps, H = c.dplus / laps;
+  let up = 0, upL = 0, gmax = 0; for (const s of c.sections) if (s.g > 0.5) { up += s.len * s.g; upL += s.len; gmax = Math.max(gmax, s.g); }
+  const gC = upL ? up / upL : 2, cap = Math.max(4, Math.min(15, gmax || 6));
+  const nC = H < 1 ? 0 : H < 8 ? 1 : H < 30 ? 2 : 3;
+  let w = Array.from({ length: nC }, () => 0.6 + r()), ws = w.reduce((a, b) => a + b, 0); w = w.map(x => x / ws);
+  let cl = w.map(x => { const gg = Math.max(1, Math.min(cap, gC * (0.75 + r() * 0.5))); return { h: H * x, g: gg, gd: Math.min(12, Math.max(3, gg * 0.9)), top: 30 + r() * 70 }; });
+  const len = () => cl.reduce((a, x) => a + x.h / x.g * 100 + x.h / x.gd * 100 + x.top, 0);
+  // s'il manque de place : on raccourcit d'abord les descentes (gratuites sur le tapis), puis les montées
+  for (let k = 0; k < 40 && len() > Lp * 0.8; k++) cl.forEach(x => { if (x.gd < 15) x.gd = Math.min(15, x.gd * 1.15); else x.g = Math.min(20, x.g * 1.1); x.top *= 0.92; });
+  // les plats au sol se partagent le reste du tour
+  const rest = Math.max(0, Lp - len()), fw = Array.from({ length: nC + 1 }, (_, k) => k === 0 ? 1.4 : 0.6 + r()), fs = fw.reduce((a, b) => a + b, 0);
+  const lap = [];
+  fw.forEach((x, k) => {
+    lap.push({ len: rest * x / fs, g: 0, n: k === 0 ? 'Ligne droite' : 'Plat' });
+    const m = cl[k]; if (!m) return;
+    const gd = m.gd;
+    lap.push({ len: m.h / m.g * 100, g: Math.round(m.g * 10) / 10, n: 'Rampe' }, { len: m.top, g: 0, n: 'Passerelle' }, { len: m.h / gd * 100, g: -Math.round(gd * 10) / 10, n: 'Descente' });
+  });
+  // corrige l'arrondi des pentes pour que chaque tour finisse exactement au sol
+  const net = lap.reduce((a, s) => a + s.len * s.g / 100, 0), last = [...lap].reverse().find(s => s.g < 0); if (last) last.len += net / (-last.g) * 100;
+  const tot = lap.reduce((a, s) => a + s.len, 0); lap.forEach(s => { s.len *= Lp / tot; });
+  const secs = []; for (let k = 0; k < laps; k++) lap.filter(s => s.len > 0.5).forEach(s => secs.push({ ...s }));
+  const meta = { ...c }; delete meta.sections; delete meta.D; delete meta.dplus; delete meta.ravitos; delete meta.key; delete meta.name;
+  const L = Race.makeCourse(c.key, c.name, secs, { ...meta, loop: true, laps, lapLen: Lp, baseDplus: c.dplus });
+  LOOPC.set(ck, L); return L;
+}
+function lapLine() {
+  const c = race.course; if (!c || !c.loop || c.laps < 2) return '';
+  const k = Math.min(c.laps, Math.floor(race.d / c.lapLen) + 1);
+  if (race.state === 'run' && race.lapSaid !== k) { if (race.lapSaid != null) toast(k === c.laps ? '🔔 Dernier tour !' : `🔁 Tour ${k} sur ${c.laps}`, 2500); race.lapSaid = k; }
+  return `<div>🔁 Tour <b>${k}</b>/${c.laps}</div>`;
+}
+
 /* ---------- État de la course ---------- */
 const race = { active: false };
 function safe2(f) { try { return f() || ''; } catch (e) { try { log('extra : ' + (e && e.message)); } catch (e2) {} return ''; } }
@@ -3280,8 +3377,9 @@ async function startRace(o) {
   if (!ctl.ready) return toast('Connecte d\'abord le tapis (ou lance le mode démo).');
   if (run.w || race.active) return toast('Une séance est déjà en cours.');
   safe(musicAutoStart);
+  if (loopOn() && !['session', 'pacer'].includes(o.kind)) o.course = loopCourse(o.course);
   const ghost = o.ghostOther ? o.ghostOther : o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
-  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null, komT: {}, briefTxt: null, groupT: 0, hrWas: false, sprBestOld: null, duelAhead: undefined, duelT: 0, nem: nemOf(o), nemSaid: false, nemPassed: false, nemAhead: undefined });
+  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null, komT: {}, briefTxt: null, groupT: 0, hrWas: false, sprBestOld: null, duelAhead: undefined, duelT: 0, nem: nemOf(o), lapSaid: null, nemSaid: false, nemPassed: false, nemAhead: undefined });
   if (o.wx && !o.wxDone) { o.wxDone = true; const f = wxFactor(o.wx); if (f !== 1) o.cpus.forEach((c, k) => { if (c.id !== 'pacer') c.v0 *= f * (1 + ((Race.hash(c.id + 'wx') % 7) - 3) / 1000); }); }
   race.kom = ['session', 'pacer'].includes(o.kind) ? null : safe2(() => komOf(o.course)) || null;
   race.elim = o.elim ? elimSetup(o.course, o.cpus.length) : null;
@@ -3413,7 +3511,7 @@ function raceHUD() {
   $('aClock').textContent = fmtTime(race.t);
   $('aPos').innerHTML = race.o.kind === 'pacer' ? `<b>🐇</b><span>${Math.abs(race.d - race.cpus[0].d) <= 15 ? 'avec' : 'seul'}</span>` : `<b>${meOut && race.state !== 'done' ? '<small style="font-size:.6em">✂</small>' : ''}${ord(pos)}</b><span>/ ${race.elim && race.state !== 'done' && !meOut ? L.length : all.length}</span>`;
   const left = Math.max(0, race.course.D - race.d);
-  $('aInfo').innerHTML = `<div><b>${fmt1(toDisp(race.v))}</b> ${uS()}${race.v >= 3 ? ` <small style="color:#cfd5db">· ${paceTxt(3600, race.v)}</small>` : ''}</div><div><b>${fmt1(Race.gradeAt(race.course, race.d))} %</b> pente · tapis ${fmt1(ctl.incline)} %</div><div><b>${(toDisp(left / 1000)).toFixed(2)}</b> ${uD()} restants · D+ ${Math.round(race.dplus)} m</div>` + (safe2(rvLine) || '') + safe2(hrLine) + safe2(() => { const c = race.o.duel && race.cpus.find(x => x.id === race.o.duel); return c ? `<div>⚔ Duel · ${esc(c.name)} : ${c.time != null ? 'arrivé' : gapTxt(race.d - c.d, race.v)}</div>` : ''; }) + (safe2(nemLine) || '') + (gd != null ? `<div>${race.ghost.who ? esc(race.ghost.who) : 'Record'} : ${gapTxt(race.d - gd, race.v)}</div>` : '') + safe2(pacerLine);
+  $('aInfo').innerHTML = `<div><b>${fmt1(toDisp(race.v))}</b> ${uS()}${race.v >= 3 ? ` <small style="color:#cfd5db">· ${paceTxt(3600, race.v)}</small>` : ''}</div><div><b>${fmt1(Race.gradeAt(race.course, race.d))} %</b> pente · tapis ${fmt1(ctl.incline)} %</div><div><b>${(toDisp(left / 1000)).toFixed(2)}</b> ${uD()} restants · D+ ${Math.round(race.dplus)} m</div>` + (safe2(lapLine) || '') + (safe2(rvLine) || '') + safe2(hrLine) + safe2(() => { const c = race.o.duel && race.cpus.find(x => x.id === race.o.duel); return c ? `<div>⚔ Duel · ${esc(c.name)} : ${c.time != null ? 'arrivé' : gapTxt(race.d - c.d, race.v)}</div>` : ''; }) + (safe2(nemLine) || '') + (gd != null ? `<div>${race.ghost.who ? esc(race.ghost.who) : 'Record'} : ${gapTxt(race.d - gd, race.v)}</div>` : '') + safe2(pacerLine);
   const BL = race.elim && race.state !== 'done' ? L : all, k = meOut ? 0 : BL.findIndex(x => x.me), near = BL.slice(Math.max(0, k - 2), Math.min(BL.length, Math.max(0, k - 2) + 5));
   $('aBoard').innerHTML = near.map(x => `<div class="${x.me ? 'me' : ''}"><span>${BL.indexOf(x) + 1}</span><i style="background:${x.color}"></i><span class="nm">${race.o.duel === x.id ? '⚔ ' : ''}${esc(x.name)}${x.arch ? `<small>${esc(x.arch)}</small>` : ''}</span><span class="gp">${x.me ? '' : (x.done ? 'arrivé' : gapTxt(x.d - race.d, race.v))}</span></div>`).join('');
   stripDots([...all.filter(x => !x.me).map(x => ({ d: x.d, color: race.elim && isOut(x.id) ? 'rgba(255,255,255,.22)' : x.color })), ...(gd != null ? [{ d: gd, color: 'rgba(255,255,255,.6)' }] : []), { d: race.d, color: '#ff8a3d', me: true }]);
@@ -3464,7 +3562,7 @@ async function resumeRace() {
   const sn = pendingRace(); if (!sn || !ctl.ready || run.w || race.active) return;
   clearRaceSnap();
   const o = sn.o, ghost = o.ghostOther ? o.ghostOther : o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
-  Object.assign(race, { active: true, state: 'run', o, course: o.course, cpus: o.cpus, ghost, t: sn.t, d: sn.d, v: 0, cd: 0, track: sn.track || [], lastInc: -1, lastIncT: -99, setS: sn.setS, paused: true, dplus: sn.dplus || 0, apMode: sn.apMode, goal: sn.goal, goalM: 1, goalT: -99, goalTxt: '', goalWarned: true, kickSaid: !!sn.kickSaid, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: Math.floor(sn.t / XRATE / 1200), cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: !!sn.lastKmSaid, finalRank: null, climbSaid: null, komT: sn.komT || {}, briefTxt: '', nem: nemOf(o), nemSaid: false, nemPassed: false, nemAhead: undefined, kom: sn.kom || null, spr: sn.spr || null, sprT: sn.sprT || {}, komBest: sn.komBest || null, komBestOld: sn.komBest || null, elim: sn.elim || null });
+  Object.assign(race, { active: true, state: 'run', o, course: o.course, cpus: o.cpus, ghost, t: sn.t, d: sn.d, v: 0, cd: 0, track: sn.track || [], lastInc: -1, lastIncT: -99, setS: sn.setS, paused: true, dplus: sn.dplus || 0, apMode: sn.apMode, goal: sn.goal, goalM: 1, goalT: -99, goalTxt: '', goalWarned: true, kickSaid: !!sn.kickSaid, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: Math.floor(sn.t / XRATE / 1200), cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: !!sn.lastKmSaid, finalRank: null, climbSaid: null, komT: sn.komT || {}, briefTxt: '', nem: nemOf(o), lapSaid: null, nemSaid: false, nemPassed: false, nemAhead: undefined, kom: sn.kom || null, spr: sn.spr || null, sprT: sn.sprT || {}, komBest: sn.komBest || null, komBestOld: sn.komBest || null, elim: sn.elim || null });
   race.rvIdx = (o.course.ravitos || []).filter(x => x <= sn.d).length; race.rvHold = false; race.rvSaid = -1;
   HR.sum = 0; HR.n = 0; HR.max = 0; safe(hrReset); recStart(); REC.pts = sn.rec || []; REC.lastT = REC.pts.length ? REC.pts[REC.pts.length - 1][0] : -99;
   const runners = [playerDef(), ...o.cpus.map(c => ({ id: c.id, name: (o.duel === c.id ? '⚔ ' : '') + (c.id === race.nem ? '😈 ' : '') + c.name, color: c.color, nem: c.id === race.nem })), ...(ghost ? [{ id: 'ghost', name: ghost.last ? 'Ta dernière fois' : ghost.who ? 'Record de ' + ghost.who : 'Ton record', ghost: true, lane: 0.25 }] : [])];
@@ -3684,6 +3782,7 @@ function startLeagueRace() {
 /* profil de dénivelé d'un parcours (SVG), coloré selon la pente */
 function gradeColor(g) { return g < 1 ? '#5b6b7a' : g < 4 ? '#4cc38a' : g < 6 ? '#e8c547' : g < 8 ? '#ff9b42' : '#ff5c5c'; }
 function profileSVG(course) {
+  if (loopOn()) course = loopCourse(course);
   const W = 600, H = 170, padL = 50, padB = 20, padT = 10, w = W - padL - 8, h = H - padB - padT, D = course.D;
   const pts = [[0, course.sections[0].y0]]; for (const s of course.sections) pts.push([s.d0 + s.len, s.y0 + s.len * s.g / 100]);
   let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
@@ -6143,8 +6242,9 @@ rebuildProgram(); applyUnits();
 if (!gstore.get('welcomed', false)) { $('welcomeSheet').classList.remove('hide'); }
 $('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news', NEWS_V); $('welcomeSheet').classList.add('hide'); };
 /* ---------- Nouveautés (une fois par version) ---------- */
-const NEWS_V = '2026-12-15e';
+const NEWS_V = '2026-12-15f';
 const NEWS = [
+  ['🛤', 'Courses en circuit', 'Les courses 3D deviennent des pistes de jeu en boucle : rampes, ponts sur piliers, tunnels, maisons et spectateurs. Au départ, la caméra montre tout le circuit puis plonge vers toi (touche l\'écran pour l\'abréger). Même distance et même D+ ; les descentes restent à 0 % sur le tapis. Tu peux revenir au tracé d\'origine dans Réglages.'],
   ['😈', 'Ta némésis en course', 'Pendant une course, ta némésis (le rival qui t\'a battu le plus souvent) porte une étiquette rouge et une flèche bien visible dans la 3D, et l\'écart s\'affiche en direct : « 12 s devant toi » ou « tu as 8 s d\'avance ». Le Journal te prévient aussi quand elle te dépasse.'],
   ['📴', 'Hors ligne', 'Une fois ouverte avec internet, l\'app garde une copie et s\'ouvre même sans réseau, si le navigateur le permet (état dans Réglages).'],
   ['⚔', 'Défis de rival et objectifs de carrière', 'Chaque semaine, un rival te lance un défi basé sur tes vraies séances (D+, distance, sortie longue, muscu…) avec une prime. Nouveaux objectifs de carrière à long terme : monter jusqu\'en Pro, gagner des épreuves, records sur toutes les distances, un podium avant ton jour J.'],
