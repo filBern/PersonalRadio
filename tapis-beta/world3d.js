@@ -232,6 +232,12 @@ export class World3D {
     const W = this.world = new THREE.Group(); this.scene.add(W); this.chunks = []; W.userData.d0 = -1e12; W.userData.d1 = 1e12;
     const P = this.P, n = P.n, B = this.box, win = this.winter, road = this.course.cat === 'route', dark = this.dusk;
     this.spin = [];
+    const VK = this.course.mapV || 'fete', TH = {
+      fete: { sea: this.night ? 0x1b4660 : dark ? 0x22506a : 0x2a5674, blob: 0x5fae4e, ridge: 0x5a9a4a, bulbs: 'fair', neon: [0xff5fa8, 0x3fe0ff] },
+      foret: { sea: this.night ? 0x173828 : 0x24452f, blob: 0x8c7a36, ridge: 0x7a7a3a, bulbs: 'warm', neon: null },
+      cote: { sea: this.night ? 0x174a63 : dark ? 0x1f6a86 : 0x2b8aa8, blob: 0xe6d3a3, ridge: 0x6f9a52, bulbs: 'sea', neon: [0x3fe0ff, 0x3fe0ff] },
+      sommets: { sea: win ? 0xc9d6e0 : 0x35573c, blob: 0x6f9a52, ridge: 0x6b6258, bulbs: null, neon: null }
+    }[VK] || {}; this.theme = VK;
     // parc éclairé : une lumière d'ambiance en plus, surtout le soir, pour que la neige et les manèges ressortent
     W.add(new THREE.HemisphereLight(0xbfd4ff, 0x2a3f55, this.night ? 1.3 : dark ? 0.8 : 0.25));
     if (this.night) { this.scene.background = new THREE.Color(0x14223a); if (this.scene.fog) this.scene.fog.color = new THREE.Color(0x14223a); }
@@ -242,17 +248,20 @@ export class World3D {
     const inst = (geo, mtl, arr, colors) => { if (!arr.length) return null; const im = new THREE.InstancedMesh(geo, mtl, arr.length); arr.forEach((m, k) => { im.setMatrixAt(k, m); if (colors) im.setColorAt(k, colors[k]); }); im.computeBoundingSphere(); W.add(im); return im; };
     const put = (arr, x, y, z, rot = 0, sx = 1, sy = sx, sz = sx) => { v.set(x, y, z); q.setFromAxisAngle(up, rot); s3.set(sx, sy, sz); m4.compose(v, q, s3); arr.push(m4.clone()); };
     const far = (x, z, m) => { for (let i = 0; i < n; i += 2) { const dx = P.x[i] - x, dz = P.z[i] - z; if (dx * dx + dz * dz < m * m) return false; } return true; };
+    // hauteur du sol à côté de la piste : 0 sur le plateau, ou sur la pente des grandes collines (null : sous un pont)
+    const ssY = y => { const t = Math.min(1, Math.max(0, (y - 8) / 10)); return t * t * (3 - 2 * t); };
+    const gY = (i, L) => { const y = P.y[i], s = ssY(y); if (s <= 0) return 0; if (s < 0.95) return null; const bot = y * (1 - s); return Math.max(bot, y - 0.45 - (Math.abs(L) - HW) / 1.5); };
     const sideAt = (i, lat) => { const h = P.h[i]; return [P.x[i] + Math.cos(h) * lat, P.z[i] - Math.sin(h) * lat]; };
     // le « lac » sombre, puis des îlots de neige (ou de gazon) le long de la piste, comme un décor de train miniature
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(B.R * 16 + 3000, B.R * 16 + 3000), lam(this.night ? 0x1b4660 : dark ? 0x22506a : 0x2a5674)); sea.rotation.x = -Math.PI / 2; sea.position.set(B.cx, -0.4, B.cz); W.add(sea);
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(B.R * 16 + 3000, B.R * 16 + 3000), lam(TH.sea)); sea.rotation.x = -Math.PI / 2; sea.position.set(B.cx, -0.4, B.cz); W.add(sea);
     const blobs = []; const blobG = new THREE.CircleGeometry(1, 18); blobG.rotateX(-Math.PI / 2);
-    for (let i = 0; i < n; i += 2) for (const sd of [-1, 1]) { const [x, z] = sideAt(i, sd * (3 + r() * 9)); put(blobs, x + (r() - 0.5) * 4, 0, z + (r() - 0.5) * 4, r() * 6.28, 7 + r() * 8, 1, 5 + r() * 7); }
+    for (let i = 0; i < n; i += 2) for (const sd of [-1, 1]) { if (P.y[i] > 8) continue; const [x, z] = sideAt(i, sd * (3 + r() * 9)); put(blobs, x + (r() - 0.5) * 4, 0, z + (r() - 0.5) * 4, r() * 6.28, 7 + r() * 8, 1, 5 + r() * 7); }
     // les manèges : une grande roue et des carrousels sur leurs îles, dans les grands espaces libres
     const spots = []; for (let k = 0; k < 500; k++) { const x = B.x0 - 30 + r() * (B.x1 - B.x0 + 60), z = B.z0 - 30 + r() * (B.z1 - B.z0 + 60); let dmin = 1e9; for (let i = 0; i < n; i += 3) dmin = Math.min(dmin, Math.hypot(P.x[i] - x, P.z[i] - z)); spots.push([dmin, x, z]); }
     spots.sort((a, b) => b[0] - a[0]);
     const rides = []; for (const s of spots) { if (s[0] < 20) break; if (rides.every(t => Math.hypot(t[1] - s[1], t[2] - s[2]) > 45)) rides.push(s); if (rides.length >= 6) break; }
     rides.forEach(([dm, x, z]) => put(blobs, x, 0, z, r() * 6.28, Math.min(dm - 4, 26), 1, Math.min(dm - 4, 22)));
-    inst(blobG, lam(win ? 0xf2f6fa : 0x5fae4e), blobs);
+    inst(blobG, lam(win ? 0xf2f6fa : TH.blob), blobs);
     // la piste en bois
     const HW = road ? 2.2 : 1.7, TOP = 0.28, wood = lam(road ? 0x6d6f75 : 0xd2a466), side = lam(road ? 0x4b4d52 : 0x9a6c3c), groove = lam(road ? 0xf2f2f2 : 0x8a5c30);
     const ribbon = (l0, l1, dy0, dy1, mat) => {
@@ -267,11 +276,20 @@ export class World3D {
     ribbon(-HW, -HW, TOP + 0.18, TOP, side); ribbon(HW, HW, TOP + 0.18, TOP, side);
     for (const l of road ? [0] : [-0.62, 0.62]) ribbon(l - 0.09, l + 0.09, TOP + 0.03, TOP + 0.03, groove);
     // bande lumineuse rose et turquoise sous la piste (le contour néon du plateau)
-    ribbon(-HW - 0.7, -HW - 0.1, -0.02 + 0.03, -0.02 + 0.03, glow(0xff5fa8)); ribbon(HW + 0.1, HW + 0.7, 0.01, 0.01, glow(0x3fe0ff));
+    if (TH.neon) { ribbon(-HW - 0.7, -HW - 0.1, 0.01, 0.01, glow(TH.neon[0])); ribbon(HW + 0.1, HW + 0.7, 0.01, 0.01, glow(TH.neon[1])); }
+    // talus de montagne sous les grandes hauteurs : la piste devient un chemin de crête
+    { const ss = y => { const t = Math.min(1, Math.max(0, (y - 8) / 10)); return t * t * (3 - 2 * t); }, pos = [], idx = [];
+      for (const sd of [-1, 1]) { const o = pos.length / 3; for (let i = 0; i < n; i++) { const h = P.h[i], y = P.y[i], s = ss(y), bot = y * (1 - s), lat = HW + (y - bot) * 1.5; pos.push(P.x[i] + Math.cos(h) * sd * HW, y - 0.45, P.z[i] - Math.sin(h) * sd * HW, P.x[i] + Math.cos(h) * sd * lat, bot - 0.3, P.z[i] - Math.sin(h) * sd * lat); }
+        for (let i = 0; i < n; i++) { const a = o + i * 2, b = o + ((i + 1) % n) * 2; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
+      const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setIndex(idx); gg.computeVertexNormals();
+      const rm = new THREE.Mesh(gg, new THREE.MeshLambertMaterial({ color: win ? (VK === 'sommets' ? 0xd3dbe3 : 0xe4eaf0) : TH.ridge, side: THREE.DoubleSide })); W.add(rm); }
     // guirlandes : ampoules de couleur sur les deux rebords, tous les 4 m
     const bulbs = [], bcol = [], BC = [0xff4d5e, 0xffd84a, 0x3ddc84, 0x4ea1ff, 0xff7ad9, 0xff9f43].map(c => new THREE.Color(c));
-    for (let i = 0; i < n; i++) for (const sd of [-1, 1]) { const [x, z] = sideAt(i, sd * (HW - 0.08)); put(bulbs, x, P.y[i] + TOP + 0.3, z, 0, 1); bcol.push(BC[(i + (sd > 0 ? 3 : 0)) % BC.length]); }
-    const bulbG = new THREE.SphereGeometry(0.11, 8, 6); this.bulbs = inst(bulbG, new THREE.MeshBasicMaterial({ color: 0xffffff }), bulbs, bcol); this.bulbCol = bcol;
+    const BW = [new THREE.Color(0xffd27a), new THREE.Color(0xffb84d)], BS = [new THREE.Color(0xf4fbff), new THREE.Color(0x7fd8ff)], every = TH.bulbs === 'fair' ? 1 : TH.bulbs === 'sea' ? 2 : 3;
+    if (TH.bulbs) for (let i = 0; i < n; i += every) for (const sd of [-1, 1]) { const [x, z] = sideAt(i, sd * (HW - 0.08)); put(bulbs, x, P.y[i] + TOP + 0.3, z, 0, 1); bcol.push(TH.bulbs === 'fair' ? BC[(i + (sd > 0 ? 3 : 0)) % BC.length] : (TH.bulbs === 'warm' ? BW : BS)[(i / every) % 2]); }
+    // drapeaux de prière colorés sur les crêtes (vallée des sommets)
+    if (VK === 'sommets') for (let i = 0; i < n; i += 2) if (P.y[i] > 6) for (const sd of [-1, 1]) { const [x, z] = sideAt(i, sd * (HW + 0.05)); put(bulbs, x, P.y[i] + TOP + 1.1 + ((i >> 1) % 2) * 0.15, z, P.h[i], 2.2, 2.8, 0.4); bcol.push(BC[(i >> 1) % 5]); }
+    const bulbG = VK === 'sommets' ? new THREE.BoxGeometry(0.2, 0.2, 0.2) : new THREE.SphereGeometry(0.11, 8, 6); this.bulbs = inst(bulbG, new THREE.MeshBasicMaterial({ color: 0xffffff }), bulbs, bcol); this.bulbCol = bcol;
     // piliers rouges et jaunes sous les ponts
     const pilR = [], pilY = []; for (let i = 0; i < n; i += 3) if (P.y[i] > 0.9) for (const sd of [-1, 1]) { const [x, z] = sideAt(i, sd * (HW - 0.35)); put((i / 3) % 2 ? pilR : pilY, x, -0.4, z, P.h[i], 1, P.y[i] + 0.4, 1); }
     const pilG = new THREE.BoxGeometry(0.7, 1, 0.7); pilG.translate(0, 0.5, 0); inst(pilG, lam(0xd8442f), pilR); inst(pilG, lam(0xf2b632), pilY);
@@ -297,14 +315,19 @@ export class World3D {
     inst(lpG, lam(0x1d232b), lampP); inst(lhG, glow(0xfff1b8), lampH); inst(poolG, poolMat, pools);
     // sapins, maisons, spectateurs en bois sur les îlots
     const firs = [], houses = [], roofs = [], hcol = [], pegB = [], pegH = [], pcol = [];
-    for (let k = 0; k < n * 3 && firs.length < Math.min(500, n * 1.2); k++) { const i = Math.floor(r() * n), [x, z] = sideAt(i, (r() < 0.5 ? -1 : 1) * (6 + r() * 12)); if (!far(x, z, 5.5)) continue; const s2 = 0.7 + r() * 0.8; put(firs, x, 0, z, r() * 6.28, s2, s2 * (0.8 + r() * 0.5), s2); }
+    for (let k = 0; k < n * 3 && firs.length < Math.min(1400, n * 1.2); k++) { const i = Math.floor(r() * n), L = (r() < 0.5 ? -1 : 1) * (6 + r() * 12), gy = gY(i, L), [x, z] = sideAt(i, L); if (gy == null || !far(x, z, 5.5)) continue; const s2 = 0.7 + r() * 0.8; put(firs, x, gy, z, r() * 6.28, s2, s2 * (0.8 + r() * 0.5), s2); }
     const HC = [0xf4efe6, 0x2b3a55, 0xbfe3ff, 0xf6c1c1, 0x1f2a3a];
-    for (let k = 0; k < 400 && houses.length < Math.min(20, 5 + Math.round(this.Lp / 250)); k++) { const i = Math.floor(r() * n), [x, z] = sideAt(i, (r() < 0.5 ? -1 : 1) * (9 + r() * 8)); if (!far(x, z, 8)) continue; const s2 = 0.9 + r() * 0.5; put(houses, x, 0, z, P.h[i], s2, s2 * (0.9 + r() * 0.5), s2); roofs.push(m4.clone()); hcol.push(new THREE.Color(HC[Math.floor(r() * HC.length)])); }
+    for (let k = 0; k < 400 && houses.length < Math.min(20, 5 + Math.round(this.Lp / 250)); k++) { const i = Math.floor(r() * n), L = (r() < 0.5 ? -1 : 1) * (9 + r() * 8), gy = gY(i, L), [x, z] = sideAt(i, L); if (gy == null || !far(x, z, 8)) continue; const s2 = 0.9 + r() * 0.5; put(houses, x, gy - 0.6, z, P.h[i], s2, s2 * (0.9 + r() * 0.5), s2); roofs.push(m4.clone()); hcol.push(new THREE.Color(HC[Math.floor(r() * HC.length)])); }
     const PC = [0x3ddc84, 0xff6b6b, 0x4ea1ff, 0xffd84a, 0xb07cff, 0xff9f43].map(c => new THREE.Color(c));
     for (let i = 0; i < n; i += 4) { if (P.y[i] > 0.1 || r() > 0.5) continue; const [x, z] = sideAt(i, (r() < 0.5 ? -1 : 1) * (HW + 2.4 + r() * 3)); if (!far(x, z, HW + 1.8)) continue; const s2 = 0.9 + r() * 0.3; put(pegB, x, 0, z, 0, s2); put(pegH, x, 0, z, 0, s2); pcol.push(PC[Math.floor(r() * PC.length)]); }
     const coneGeo = new THREE.ConeGeometry(1.2, 4, 7); coneGeo.translate(0, 2.9, 0); const trunkGeo = new THREE.CylinderGeometry(0.16, 0.22, 1.1, 6); trunkGeo.translate(0, 0.55, 0);
     const capGeo = new THREE.ConeGeometry(0.66, 1.5, 7); capGeo.translate(0, 4.2, 0);
-    inst(trunkGeo, lam(0x5a3f2a), firs); inst(coneGeo, lam(0x24533a), firs); if (win) inst(capGeo, lam(0xf4f7fa), firs);
+    if (VK === 'foret' && !win) { // forêt d'automne : feuillus orange, rouges et jaunes parmi quelques sapins
+      const dec = firs.filter((_, k) => k % 3), fir2 = firs.filter((_, k) => !(k % 3)), AC = [0xe0672a, 0xd8442f, 0xf2b632, 0xc9551f, 0xa8321f].map(c => new THREE.Color(c));
+      const crown = new THREE.IcosahedronGeometry(1.7, 1); crown.translate(0, 3.2, 0); const tr2 = new THREE.CylinderGeometry(0.18, 0.26, 2.2, 6); tr2.translate(0, 1.1, 0);
+      inst(tr2, lam(0x5a3f2a), dec); inst(crown, new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), dec, dec.map((_, k) => AC[k % AC.length]));
+      inst(trunkGeo, lam(0x5a3f2a), fir2); inst(coneGeo, lam(0x24533a), fir2);
+    } else { inst(trunkGeo, lam(0x5a3f2a), firs); inst(coneGeo, lam(0x24533a), firs); if (win) inst(capGeo, lam(0xf4f7fa), firs); }
     const hG = new THREE.BoxGeometry(5, 4, 5); hG.translate(0, 2, 0); const rG = new THREE.ConeGeometry(4.1, 2.8, 4); rG.rotateY(Math.PI / 4); rG.translate(0, 5.4, 0);
     const winG = new THREE.BoxGeometry(5.06, 1, 1.2); winG.translate(0, 2.4, 0);
     inst(hG, new THREE.MeshLambertMaterial({ color: 0xffffff }), houses, hcol); inst(rG, lam(0xe0452f), roofs); inst(winG, glow(0xffd877), houses); // fenêtres éclairées
@@ -313,7 +336,10 @@ export class World3D {
     // manèges
     // manèges, petits trains et kiosques sur les îles libres
     this.trains = [];
-    rides.forEach(([dm, x, z], k) => { const R = dm - 6;
+    if (VK === 'foret') rides.forEach(([dm, x, z]) => this.cabin(W, x, z, r));
+    else if (VK === 'cote') rides.forEach(([dm, x, z], k) => (k % 2 ? this.boat(W, x, z, Math.min(dm - 8, 30), r) : this.lighthouse(W, x, z)));
+    else if (VK === 'sommets') { rides.forEach(([dm, x, z]) => this.cabin(W, x, z, r)); this.bigMountains(W, r); }
+    else rides.forEach(([dm, x, z], k) => { const R = dm - 6;
       if (k === 0) this.ferris(W, x, z, Math.min(16, R));
       else if (k % 3 === 1 && R >= 9) this.toyTrain(W, x, z, Math.min(18, R), r);
       else if (k % 3 === 2) this.carousel(W, x, z);
@@ -325,8 +351,8 @@ export class World3D {
     sgr.addColorStop(0, 'rgba(10,20,40,0.55)'); sgr.addColorStop(1, 'rgba(10,20,40,0)'); sg.fillStyle = sgr; sg.fillRect(0, 0, 64, 64);
     const shM = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }), shG = new THREE.PlaneGeometry(1, 1); shG.rotateX(-Math.PI / 2);
     const shads = [], posOf = m => new THREE.Vector3().setFromMatrixPosition(m);
-    for (const m of firs) { const p = posOf(m); put(shads, p.x + 0.8, 0.02, p.z + 0.8, 0, 4.2); }
-    for (const m of houses) { const p = posOf(m); put(shads, p.x + 1.5, 0.02, p.z + 1.5, 0, 10); }
+    for (const m of firs) { const p = posOf(m); put(shads, p.x + 0.8, p.y + 0.02, p.z + 0.8, 0, 4.2); }
+    for (const m of houses) { const p = posOf(m); put(shads, p.x + 1.5, Math.max(0, p.y + 0.62), p.z + 1.5, 0, 10); }
     for (const m of pegB) { const p = posOf(m); put(shads, p.x + 0.3, 0.02, p.z + 0.3, 0, 1.6); }
     inst(shG, shM, shads);
     // neige sur les toits
@@ -345,7 +371,7 @@ export class World3D {
     inst(new THREE.BoxGeometry(HW * 2 + 0.2, 0.5, 0.8), lam(0xb88a52), beams);
     // arches d'ampoules au-dessus de la piste, comme à l'entrée d'une fête foraine
     const archB = [], archC = [];
-    for (let i = 20; i < n - 10; i += 38) { if (P.y[i] > 0.1) continue; const h = P.h[i];
+    for (let i = 20; i < n - 10 && VK === 'fete'; i += 38) { if (P.y[i] > 0.1) continue; const h = P.h[i];
       for (let k = 0; k <= 14; k++) { const a = k / 14 * Math.PI, lat = Math.cos(a) * (HW + 0.6), yy = Math.sin(a) * 4.6; put(archB, P.x[i] + Math.cos(h) * lat, P.y[i] + TOP + yy, P.z[i] - Math.sin(h) * lat, 0, 1.4); archC.push(BC[k % BC.length]); }
       for (const sd of [-1, 1]) { const [x, z] = sideAt(i, sd * (HW + 0.6)); put(posts, x, 0, z, 0, 1); }
     }
@@ -372,7 +398,7 @@ export class World3D {
       const sgn = textSprite('GARE PEAKRUN', { size: 40, bg: '#2b3a55', scale: 1.2 }); sgn.position.set(0, 5.2, 0); g.add(sgn);
       g.position.set(p.x + Math.cos(p.h) * lat, 0, p.z - Math.sin(p.h) * lat); g.rotation.y = p.h; W.add(g); }
     // ballons colorés près de l'arche de départ
-    { const p = this.at(4); for (const sd of [-1, 1]) for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), lam(BC[(k + (sd > 0 ? 2 : 0)) % BC.length].getHex())); const lat = sd * (HW + 0.9) + (r() - 0.5) * 0.9; b.position.set(p.x + Math.cos(p.h) * lat + (r() - 0.5), 4.6 + r() * 1.6, p.z - Math.sin(p.h) * lat + (r() - 0.5)); b.scale.y = 1.2; W.add(b); } }
+    if (VK === 'fete') { const p = this.at(4); for (const sd of [-1, 1]) for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), lam(BC[(k + (sd > 0 ? 2 : 0)) % BC.length].getHex())); const lat = sd * (HW + 3.2) + (r() - 0.5) * 0.9; b.position.set(p.x + Math.cos(p.h) * lat + (r() - 0.5), 4.6 + r() * 1.6, p.z - Math.sin(p.h) * lat + (r() - 0.5)); b.scale.y = 1.2; W.add(b); } }
     this.addMarkers(W, 'DÉPART · ARRIVÉE');
   }
   // grande roue : jante lumineuse, rayons, nacelles de couleur ; elle tourne lentement
@@ -419,6 +445,45 @@ export class World3D {
     for (let k = 0; k < 6; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 2.6), lam(C[k % 2])); st.position.set(-1.375 + k * 0.55, 2.75, 0.2); st.rotation.x = -0.25; g.add(st); }
     const lt = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.3, 0.1), new THREE.MeshBasicMaterial({ color: 0xffd877 })); lt.position.set(0, 2.45, 0.95); g.add(lt);
     g.position.set(x, 0, z); g.rotation.y = -a + Math.PI / 2; W.add(g);
+  }
+  // chalet en rondins avec feu de camp (forêt, sommets)
+  cabin(W, x, z, r) {
+    const lam = c => new THREE.MeshLambertMaterial({ color: c }), g = new THREE.Group();
+    const b = new THREE.Mesh(new THREE.BoxGeometry(6, 3.4, 5), lam(0x7a5232)); b.position.y = 1.7; g.add(b);
+    const rf = new THREE.Mesh(new THREE.ConeGeometry(5.2, 2.8, 4), lam(this.winter ? 0xf4f7fa : 0x3a2a1e)); rf.rotation.y = Math.PI / 4; rf.scale.set(1.15, 1, 0.95); rf.position.y = 4.8; g.add(rf);
+    for (const sx of [-1.5, 1.5]) { const wd = new THREE.Mesh(new THREE.BoxGeometry(1, 0.9, 0.1), new THREE.MeshBasicMaterial({ color: 0xffd877 })); wd.position.set(sx, 1.9, 2.52); g.add(wd); }
+    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2, 0.7), lam(0x6b6258)); ch.position.set(1.6, 5.6, -0.8); g.add(ch);
+    const fire = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.2, 7), new THREE.MeshBasicMaterial({ color: 0xff8a2a })); fire.position.set(0, 0.6, 6); g.add(fire);
+    for (let k = 0; k < 5; k++) { const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.3, 6), lam(0x5a3f2a)); lg.rotation.z = Math.PI / 2; lg.rotation.y = k / 5 * Math.PI; lg.position.set(0, 0.12, 6); g.add(lg); }
+    const glowM = new THREE.MeshBasicMaterial({ color: 0xffb04d, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }), gl = new THREE.Mesh(new THREE.CircleGeometry(4, 20), glowM); gl.rotation.x = -Math.PI / 2; gl.position.set(0, 0.06, 6); g.add(gl);
+    g.position.set(x, 0, z); g.rotation.y = r() * 6.28; W.add(g); this.spin.push({ o: fire, ax: 'y', v: 2.5, flick: fire });
+  }
+  // phare rayé avec son faisceau qui tourne (côte)
+  lighthouse(W, x, z) {
+    const lam = c => new THREE.MeshLambertMaterial({ color: c }), g = new THREE.Group();
+    const rock = new THREE.Mesh(new THREE.CylinderGeometry(6, 8, 1.6, 10), lam(0x6b6258)); rock.position.y = 0.4; g.add(rock);
+    for (let k = 0; k < 6; k++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(2.2 - k * 0.18, 2.4 - k * 0.18, 2.6, 16), lam(k % 2 ? 0xffffff : 0xd8442f)); s.position.y = 1.2 + k * 2.6 + 1.3; g.add(s); }
+    const room = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 1.8, 12), new THREE.MeshBasicMaterial({ color: 0xfff1b8 })); room.position.y = 18.1; g.add(room);
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(1.8, 1.6, 12), lam(0x1d232b)); cap.position.y = 19.8; g.add(cap);
+    const beam = new THREE.Group(); beam.position.y = 18.1; const bm = new THREE.Mesh(new THREE.ConeGeometry(4, 40, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff1b8, transparent: true, opacity: this.night || this.dusk ? 0.22 : 0.08, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    bm.rotation.z = Math.PI / 2; bm.position.x = 20; beam.add(bm); g.add(beam);
+    g.position.set(x, 0, z); W.add(g); this.spin.push({ o: beam, ax: 'y', v: 0.6 });
+  }
+  // voilier qui fait des ronds dans l'eau (côte)
+  boat(W, x, z, R, r) {
+    if (R < 6) return this.lighthouse(W, x, z);
+    const lam = c => new THREE.MeshLambertMaterial({ color: c }), orbit = new THREE.Group(), b = new THREE.Group();
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1, 5), lam([0xd8442f, 0x2b3a55, 0xf4efe6][Math.floor(r() * 3)])); hull.position.y = 0.1; b.add(hull);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 5.5, 6), lam(0xf4efe6)); mast.position.y = 3.2; b.add(mast);
+    const sail = new THREE.Mesh(new THREE.ConeGeometry(1.6, 4.6, 3), lam(0xffffff)); sail.scale.z = 0.08; sail.position.set(0, 3.4, 0.5); b.add(sail);
+    b.position.x = R; orbit.add(b); orbit.position.set(x, 0, z); W.add(orbit); this.spin.push({ o: orbit, ax: 'y', v: 0.05 + r() * 0.05 });
+  }
+  // grandes montagnes enneigées tout autour (vallée des sommets)
+  bigMountains(W, r) {
+    const B = this.box, lam = c => new THREE.MeshLambertMaterial({ color: c, flatShading: true }), N = 16;
+    for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2 + r() * 0.3, d = B.R * (1.35 + r() * 0.5) + 120, h = B.R * (0.25 + r() * 0.3) + 60, rad = h * (0.9 + r() * 0.5);
+      const m = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 7), lam(0x4b5560)); m.position.set(B.cx + Math.cos(a) * d, h / 2 - 1, B.cz + Math.sin(a) * d); m.rotation.y = r() * 6; W.add(m);
+      const sn = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.36, h * 0.36, 7), lam(0xf4f7fa)); sn.position.set(m.position.x, h - h * 0.18 - 1 + 0.5, m.position.z); sn.rotation.y = m.rotation.y; W.add(sn); }
   }
   // carrousel : toit rayé, ampoules, chevaux de bois qui tournent
   carousel(W, x, z) {
@@ -487,6 +552,7 @@ export class World3D {
   }
   frame() {
     const now = performance.now(), raw = (now - this.last) / 1000, dt = Math.min(0.1, raw); this.last = now;
+    if (!this.P) return; // la carte se construit encore (écran de chargement)
     // qualité adaptative : si l'appareil peine (moins de ~35 images/s), on réduit la résolution de rendu
     if (raw < 0.5) { this.fN = (this.fN || 0) + 1; this.fS = (this.fS || 0) + raw; }
     if (this.fN >= 90 || this.fS > 3) {
@@ -543,7 +609,7 @@ export class World3D {
       const ch = T.cars[0].userData.chim; ch.getWorldPosition(tmp);
       for (const s of T.smoke) { s.userData.t += dt * 0.45; if (s.userData.t >= 1) { s.userData.t -= 1; s.position.copy(tmp); s.position.y += 0.4; } const u = s.userData.t; s.position.y += dt * 1.6; s.scale.setScalar(0.5 + u * 2.2); s.material.opacity = 0.85 * (1 - u); }
     }
-    if (this.spin) for (const s of this.spin) { s.o.rotation[s.ax] += s.v * dt; if (s.cabs) for (const c of s.cabs) c.rotation.z = -s.o.rotation.z; }
+    if (this.spin) for (const s of this.spin) { s.o.rotation[s.ax] += s.v * dt; if (s.flick) s.flick.scale.y = 0.8 + Math.sin(now / 90 + s.v) * 0.2 + Math.random() * 0.1; if (s.cabs) for (const c of s.cabs) c.rotation.z = -s.o.rotation.z; }
     if (this.bulbs && !this.lowQ && (this.twk = (this.twk || 0) + dt) > 0.5) { this.twk = 0; this.tw = ((this.tw || 0) + 1) % 3; const im = this.bulbs, C = this.bulbCol, c = new THREE.Color(); for (let k = 0; k < C.length; k++) { c.copy(C[k]); if ((k >> 1) % 3 === this.tw) c.multiplyScalar(0.35); im.setColorAt(k, c); } im.instanceColor.needsUpdate = true; } // guirlandes qui clignotent
     if (this.snow) {
       if (this.lowQ) this.snow.visible = false;

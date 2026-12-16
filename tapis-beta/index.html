@@ -380,6 +380,17 @@ body.focus .brand small{display:none}body.focus .brand .logo{width:24px;height:2
   body:not(.focus) .tabs button.on{background:var(--acc);color:#13251c;border-left:0;font-weight:700}
   body:not(.focus) .tabs button:not(.on):hover{background:#ffffff0d}
 }
+#aLoad{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' fill='none' stroke='%23d6f36b' stroke-opacity='.10' stroke-width='1.4'%3E%3Cpath d='M-20 60C80 20 160 110 260 70S440 10 620 60'/%3E%3Cpath d='M-20 120C90 80 170 170 270 130S450 70 620 120'/%3E%3Cpath d='M-20 180C110 140 190 230 290 190S470 130 620 180'/%3E%3Cpath d='M-20 240C130 200 210 290 310 250S490 190 620 240'/%3E%3C/svg%3E") center/cover,radial-gradient(circle at 50% 40%,#1d3a2c,#0c1812 75%);transition:opacity .5s}
+#aLoad.out{opacity:0;pointer-events:none}
+#aLoad .ldIn{text-align:center;padding:24px;max-width:440px}
+#aLoad .ldK{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:var(--acc);margin:14px 0 4px;font-weight:700}
+#aLoad .ldT{font-family:"PR Cond",sans-serif;font-weight:800;font-size:clamp(34px,8vw,54px);text-transform:uppercase;line-height:1}
+#aLoad .ldT span{color:var(--hi)}
+#aLoad .ldS{color:var(--mut);font-size:14px;margin-top:8px}
+#aLoad .ldBar{height:6px;border-radius:3px;background:#ffffff14;margin:22px auto 16px;width:220px;overflow:hidden}
+#aLoad .ldBar i{display:block;height:100%;width:40%;background:var(--acc);border-radius:3px;animation:ldGo 1.1s ease-in-out infinite}
+@keyframes ldGo{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+#aLoad .ldTip{font-size:13px;color:var(--tx);opacity:.85}
 </style>
 </head>
 <body>
@@ -2979,6 +2990,15 @@ function wxFactor(wx) { // ralentissement des CPU (pas du joueur)
   return f;
 }
 const wxTxt = wx => wx ? WX_SKY[wx.sky][0] + ' ' + WX_SKY[wx.sky][1] + ' · ' + WX_TOD[wx.tod][0] + ' ' + WX_TOD[wx.tod][1] : '';
+function arenaLoader(c) { // écran de chargement pendant la construction de la carte
+  const V = MAPV[c.mapV] || MAPV.fete, el = document.createElement('div'); el.id = 'aLoad';
+  const tips = ['Les descentes restent à 0 % sur le tapis : profites-en pour relâcher.', 'Touche l\'écran pendant la vue d\'ensemble pour l\'abréger.', 'Le bouton STOP du tapis marche toujours, même si l\'app décroche.', 'Dans les rampes enchaînées, garde de la marge pour la dernière.'];
+  el.innerHTML = `<div class="ldIn"><svg viewBox="0 0 64 64" width="56" height="56"><path d="M32 5 61 58H3Z" fill="#d6f36b"/><path d="M12 58 28 30l6 9 7-12 15 31Z" fill="#13251c"/><path d="M28 30l-4 7 4-2 3 3Z" fill="#f1efe4"/></svg>
+    <div class="ldK">Préparation du circuit</div><div class="ldT">${esc(V.nm.replace(/^\S+\s/, ''))}<span>.</span></div>
+    <div class="ldS">${c.laps > 1 ? c.laps + ' tours de ' + fmt1(toDisp(c.lapLen / 1000)) + ' ' + uD() : '1 grand tour de ' + fmt1(toDisp(c.D / 1000)) + ' ' + uD()} · ${Math.round(c.dplus)} m D+${c.stairs > 1 ? ' · jusqu\'à ' + c.stairs + ' rampes enchaînées' : ''}</div>
+    <div class="ldBar"><i></i></div><div class="ldTip">💡 ${tips[Math.floor(Math.random() * tips.length)]}</div></div>`;
+  $('arena').appendChild(el); return el;
+}
 async function openArena(course, runners, focus, mode, wx) {
   try { await whenWorld(); } catch (e) { toast(e.message, 6000); return false; }
   $('arena').classList.remove('hide'); document.body.classList.add('noscroll');
@@ -2986,7 +3006,12 @@ async function openArena(course, runners, focus, mode, wx) {
   arena.world = new World3D($('arenaView'), { ...(wx ? { wx } : {}), loop: !!course.loop });
   arena.world.camMode = settings.cam || 0;
   $('aCam').onclick = () => { settings.cam = ((settings.cam || 0) + 1) % 3; saveSettings(); if (arena.world) arena.world.camMode = settings.cam; toast(['Caméra : derrière toi', 'Caméra : vue large', 'Caméra : par-dessus l\'épaule'][settings.cam], 1500); };
-  arena.world.setCourse(course); arena.world.setRunners(runners); arena.world.update([{ id: focus, d: 0, v: 0 }], focus);
+  const ld = course.loop ? arenaLoader(course) : null;
+  if (ld) await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 60)))); // laisse l'écran de chargement s'afficher
+  const t0 = performance.now();
+  try { arena.world.setCourse(course); } catch (e) { if (ld) ld.remove(); throw e; }
+  arena.world.setRunners(runners); arena.world.update([{ id: focus, d: 0, v: 0 }], focus);
+  if (ld) { await new Promise(ok => setTimeout(ok, Math.max(0, 1100 - (performance.now() - t0)))); ld.classList.add('out'); setTimeout(() => ld.remove(), 600); }
   if (course.loop) arena.world.intro(7500); // vue d'ensemble du circuit, puis zoom vers toi
   arena.open = true; arena.mode = mode; arena.course = course;
   drawStrip(course); safe(drawMiniMap);
@@ -3331,35 +3356,46 @@ function apLearn(mode, g, wanted) {
    chaque tour a ses montées (ponts), ses passerelles et ses descentes. Les descentes restent à 0 % sur le tapis. */
 const LOOPC = new Map();
 function loopOn() { return settings.loop3d !== false; }
-function loopCourse(c) {
+// les cartes de circuit : longueur visée d'un tour, et combien de montées s'enchaînent sans redescendre
+const MAPV = {
+  fete: { nm: '🎡 Fête foraine', lap: 600, steps: [1, 2], blocks: [1, 2] },
+  foret: { nm: '🌲 Grande forêt', lap: 2500, steps: [2, 3], blocks: [2, 3] },
+  cote: { nm: '⛵ Côte du phare', lap: 5000, steps: [2, 3], blocks: [1, 3] },
+  sommets: { nm: '🏔 Vallée des sommets', lap: 10000, steps: [3, 5], blocks: [1, 2] }
+};
+function mapPick(c) { const v = settings.mapV; if (v && MAPV[v]) return v; const ks = Object.keys(MAPV); return ks[Race.hash('mv' + (c.key || c.name)) % ks.length]; }
+function loopCourse(c, vk) {
   if (!c || c.loop || c.D < 800) return c;
-  const ck = (c.key || c.name) + ':' + Math.round(c.D) + ':' + Math.round(c.dplus);
+  vk = vk || mapPick(c); const V = MAPV[vk];
+  const ck = vk + ':' + (c.key || c.name) + ':' + Math.round(c.D) + ':' + Math.round(c.dplus);
   if (LOOPC.has(ck)) return LOOPC.get(ck);
-  const r = (k => () => (Race.hash(ck + 'L' + (k++)) % 10000) / 10000)(0);
-  const laps = Math.max(1, Math.min(40, Math.round(c.D / 600))), Lp = c.D / laps, H = c.dplus / laps;
+  const r = (k => () => (Race.hash(ck + 'L' + (k++)) % 10000) / 10000)(0), ri = ([a, b]) => a + Math.floor(r() * (b - a + 1));
+  const laps = Math.max(1, Math.min(40, Math.max(Math.ceil(c.D / 10000), Math.round(c.D / V.lap)))), Lp = c.D / laps, H = c.dplus / laps;
   let up = 0, upL = 0, gmax = 0; for (const s of c.sections) if (s.g > 0.5) { up += s.len * s.g; upL += s.len; gmax = Math.max(gmax, s.g); }
   const gC = upL ? up / upL : 2, cap = Math.max(4, Math.min(15, gmax || 6));
-  const nC = H < 1 ? 0 : H < 8 ? 1 : H < 30 ? 2 : 3;
-  let w = Array.from({ length: nC }, () => 0.6 + r()), ws = w.reduce((a, b) => a + b, 0); w = w.map(x => x / ws);
-  let cl = w.map(x => { const gg = Math.max(1, Math.min(cap, gC * (0.75 + r() * 0.5))); return { h: H * x, g: gg, gd: Math.min(12, Math.max(3, gg * 0.9)), top: 30 + r() * 70 }; });
-  const len = () => cl.reduce((a, x) => a + x.h / x.g * 100 + x.h / x.gd * 100 + x.top, 0);
+  const nB = H < 1 ? 0 : H < 8 ? 1 : ri(V.blocks);
+  let w = Array.from({ length: nB }, () => 0.6 + r()), ws = w.reduce((a, b) => a + b, 0); w = w.map(x => x / ws);
+  // chaque bloc : plusieurs rampes d'affilée avec de courts paliers, un sommet, puis la descente
+  const bl = w.map(x => { const h = H * x, ns = h < 4 ? 1 : ri(V.steps); let sw = Array.from({ length: ns }, () => 0.6 + r()); const ss = sw.reduce((a, b) => a + b, 0);
+    const steps = sw.map(y => ({ h: h * y / ss, g: Math.max(1, Math.min(cap, gC * (0.8 + r() * 0.45))), pal: 20 + r() * 50 }));
+    return { h, steps, top: 30 + r() * 70, gd: Math.min(12, Math.max(3, gC * 0.9)) }; });
+  const len = () => bl.reduce((a, b) => a + b.steps.reduce((s, x, k) => s + x.h / x.g * 100 + (k < b.steps.length - 1 ? x.pal : 0), 0) + b.top + b.h / b.gd * 100, 0);
   // s'il manque de place : on raccourcit d'abord les descentes (gratuites sur le tapis), puis les montées
-  for (let k = 0; k < 40 && len() > Lp * 0.8; k++) cl.forEach(x => { if (x.gd < 15) x.gd = Math.min(15, x.gd * 1.15); else x.g = Math.min(20, x.g * 1.1); x.top *= 0.92; });
-  // les plats au sol se partagent le reste du tour
-  const rest = Math.max(0, Lp - len()), fw = Array.from({ length: nC + 1 }, (_, k) => k === 0 ? 1.4 : 0.6 + r()), fs = fw.reduce((a, b) => a + b, 0);
+  for (let k = 0; k < 50 && len() > Lp * 0.85; k++) bl.forEach(b => { if (b.gd < 15) b.gd = Math.min(15, b.gd * 1.15); else b.steps.forEach(x => { x.g = Math.min(20, x.g * 1.1); }); b.top *= 0.92; b.steps.forEach(x => { x.pal *= 0.92; }); });
+  const rest = Math.max(0, Lp - len()), fw = Array.from({ length: nB + 1 }, (_, k) => k === 0 ? 1.4 : 0.6 + r()), fs = fw.reduce((a, b) => a + b, 0);
   const lap = [];
   fw.forEach((x, k) => {
     lap.push({ len: rest * x / fs, g: 0, n: k === 0 ? 'Ligne droite' : 'Plat' });
-    const m = cl[k]; if (!m) return;
-    const gd = m.gd;
-    lap.push({ len: m.h / m.g * 100, g: Math.round(m.g * 10) / 10, n: 'Rampe' }, { len: m.top, g: 0, n: 'Passerelle' }, { len: m.h / gd * 100, g: -Math.round(gd * 10) / 10, n: 'Descente' });
+    const b = bl[k]; if (!b) return;
+    b.steps.forEach((s, j) => { lap.push({ len: s.h / s.g * 100, g: Math.round(s.g * 10) / 10, n: b.steps.length > 1 ? `Rampe ${j + 1}/${b.steps.length}` : 'Rampe' }); if (j < b.steps.length - 1) lap.push({ len: s.pal, g: 0, n: 'Palier' }); });
+    lap.push({ len: b.top, g: 0, n: b.h > 25 ? 'Sommet' : 'Passerelle' }, { len: b.h / b.gd * 100, g: -Math.round(b.gd * 10) / 10, n: 'Descente' });
   });
   // corrige l'arrondi des pentes pour que chaque tour finisse exactement au sol
   const net = lap.reduce((a, s) => a + s.len * s.g / 100, 0), last = [...lap].reverse().find(s => s.g < 0); if (last) last.len += net / (-last.g) * 100;
   const tot = lap.reduce((a, s) => a + s.len, 0); lap.forEach(s => { s.len *= Lp / tot; });
   const secs = []; for (let k = 0; k < laps; k++) lap.filter(s => s.len > 0.5).forEach(s => secs.push({ ...s }));
   const meta = { ...c }; delete meta.sections; delete meta.D; delete meta.dplus; delete meta.ravitos; delete meta.key; delete meta.name;
-  const L = Race.makeCourse(c.key, c.name, secs, { ...meta, loop: true, laps, lapLen: Lp, baseDplus: c.dplus });
+  const L = Race.makeCourse(c.key, c.name, secs, { ...meta, loop: true, laps, lapLen: Lp, baseDplus: c.dplus, mapV: vk, stairs: Math.max(0, ...bl.map(b => b.steps.length)) });
   LOOPC.set(ck, L); return L;
 }
 function lapLine() {
@@ -3932,6 +3968,7 @@ function renderRaces() {
     <div><label>Ravitos (10 km et +)</label><label style="display:flex;gap:8px;align-items:center;color:var(--tx);padding-top:8px"><input type="checkbox" class="rvWalk" ${settings.rvWalk !== false ? 'checked' : ''} style="width:auto"> M'arrêter au ravito (je repars quand je veux)</label></div>
     <div class="full" id="frGPbox" style="display:none"><label>Autre fantôme</label><select id="frGhostP"></select></div>
     <div><label>Météo et heure</label><select id="frWx"><option value="rand">🎲 Aléatoire</option><option value="now">Selon l'heure réelle</option>${Object.entries(WX_SKY).map(([k, [ic, l]]) => `<optgroup label="${ic} ${l}">${Object.entries(WX_TOD).map(([t, [ic2, l2]]) => `<option value="${k}:${t}">${ic} ${l} · ${ic2} ${l2}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <div><label>Carte du circuit</label><select id="frMap"><option value="auto">🎲 Selon le parcours</option>${Object.entries(MAPV).map(([k, v]) => `<option value="${k}">${v.nm} · tour d'env. ${v.lap >= 1000 ? Math.round(v.lap / 1000) + ' km' : v.lap + ' m'}</option>`).join('')}</select></div>
     <div><label>Format</label><select id="frFmt"><option value="classic">Classique</option><option value="elim">Élimination : le dernier saute</option></select></div>
     <div><label>Objectif du pilote</label><select class="raceGoal">${Object.entries(GOALS).map(([k, l]) => `<option value="${k}" ${(settings.raceGoal || 'auto') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <div class="full"><button class="primary" id="btnFree" style="width:100%" ${!ctl.ready || run.w || race.active ? 'disabled' : ''}>Lancer la course</button></div>
@@ -3977,6 +4014,7 @@ function renderRaces() {
     $('frGhostP').innerHTML = '<option value="">Personne (mon record seulement)</option>' + (lg ? `<option value="__last">Ma dernière fois · ${fmtTime(lg.time)} (${new Date(lg.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' })})</option>` : '') + og.map(x => `<option value="${esc(x.id)}">Record de ${esc(x.name)} · ${fmtTime(x.g.time)}</option>`).join('');
     if (og.some(x => x.id === cur)) $('frGhostP').value = cur; });
   $('frRoute').onchange = fillDist; $('frDist').onchange = drawProf; fillDist();
+  if ($('frMap')) { $('frMap').value = MAPV[settings.mapV] ? settings.mapV : 'auto'; $('frMap').onchange = () => { settings.mapV = $('frMap').value === 'auto' ? null : $('frMap').value; saveSettings(); drawProf(); }; }
   // on se souvient des derniers choix de course libre
   safe(() => { const F = settings.free || {}; if (!Program.ROUTES[frSel]) { frSel = 'f_cretes'; $('frRoute').value = frSel; fillDist(); }
     for (const [id, k] of [['frDist', 'dist'], ['frDiff', 'diff'], ['frN', 'n'], ['frFmt', 'fmt'], ['frWx', 'wx']]) if (F[k] != null && [...$(id).options].some(o => o.value === String(F[k]))) $(id).value = String(F[k]);
@@ -6242,8 +6280,9 @@ rebuildProgram(); applyUnits();
 if (!gstore.get('welcomed', false)) { $('welcomeSheet').classList.remove('hide'); }
 $('btnWelcome').onclick = () => { gstore.set('welcomed', true); gstore.set('news', NEWS_V); $('welcomeSheet').classList.add('hide'); };
 /* ---------- Nouveautés (une fois par version) ---------- */
-const NEWS_V = '2026-12-15f';
+const NEWS_V = '2026-12-16a';
 const NEWS = [
+  ['🗺', 'Quatre cartes de circuit', 'Fête foraine (tours de 600 m), Grande forêt (2,5 km, chalets et feux de camp), Côte du phare (5 km, phares et voiliers) et Vallée des sommets (tours jusqu\'à 10 km, grandes montagnes, drapeaux de prière). Les montées s\'enchaînent : plusieurs rampes d\'affilée avec de courts paliers avant de redescendre. Un écran de chargement présente la carte avant le départ. Choix de la carte dans Course libre.'],
   ['🛤', 'Courses en circuit', 'Les courses 3D deviennent des pistes de jeu en boucle : rampes, ponts sur piliers, tunnels, maisons et spectateurs. Au départ, la caméra montre tout le circuit puis plonge vers toi (touche l\'écran pour l\'abréger). Même distance et même D+ ; les descentes restent à 0 % sur le tapis. Tu peux revenir au tracé d\'origine dans Réglages.'],
   ['😈', 'Ta némésis en course', 'Pendant une course, ta némésis (le rival qui t\'a battu le plus souvent) porte une étiquette rouge et une flèche bien visible dans la 3D, et l\'écart s\'affiche en direct : « 12 s devant toi » ou « tu as 8 s d\'avance ». Le Journal te prévient aussi quand elle te dépasse.'],
   ['📴', 'Hors ligne', 'Une fois ouverte avec internet, l\'app garde une copie et s\'ouvre même sans réseau, si le navigateur le permet (état dans Réglages).'],
