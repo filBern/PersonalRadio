@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-16",
-  "motDuDj": "Today's picks add The Doobie Brothers' Minute by Minute, Lee Fields' Special Night and L'Impératrice's Tako Tsubo, and the Classic Rock and Indie & Dreamy mixes grow with dozens of new songs.",
+  "maj": "2026-12-17",
+  "motDuDj": "New today: Ben Howard's Every Kingdom, ELO's A New World Record and a Martinique chanté Nwel Christmas album, plus the Alan Parsons Project's 50th-anniversary reissue. Your Classic Rock mix grows to 60 songs, and your latest folk thumbs-ups are saved in My mix.",
   "nouveautes": [
     {
       "artiste": "Noah Kahan",
@@ -27,33 +27,17 @@
       "yt": "F5LkGKJDc3Q",
       "ytListe": "OLAK5uy_l91ZsrgK4Gvn-mXCity7SjLGWtHChZtB4",
       "categorie": "Classic Rock"
+    },
+    {
+      "artiste": "The Alan Parsons Project",
+      "titre": "Tales of Mystery and Imagination (50th Anniversary Edition)",
+      "sortie": "2026-12-11",
+      "pourquoi": "A 50th-anniversary reissue of the 1976 Edgar Allan Poe concept album: lush, cinematic soft-prog from the engineer behind Dark Side of the Moon. A good fit next to the Supertramp and ELO in your Classic Rock mix.",
+      "ytListe": "OLAK5uy_nM8ODkGY6GDagw-FTEjKakmuviGTi2k5Q",
+      "categorie": "Classic Rock"
     }
   ],
   "suggestions": [
-    {
-      "artiste": "Sharon Jones & The Dap-Kings",
-      "titre": "It's a Holiday Soul Party",
-      "pourquoi": "Brassy Daptone soul for the holidays, with 'Funky Little Drummer Boy' as the highlight. A warmer, funkier companion to your Charlie Brown Christmas evenings.",
-      "yt": "29LmNUQSAdk",
-      "ytListe": "OLAK5uy_kZkwf7rdoEiBI69CaQQymAqH7Y-_9BGNs",
-      "categorie": "Holidays & Cartoons"
-    },
-    {
-      "artiste": "Kassav'",
-      "titre": "Majestik Zouk",
-      "pourquoi": "Martinique's zouk giants at their 1989 peak: bright brass, rolling rhythms and the classic 'Ou lé'. The full-album version of the Caribbean grooves in your mix.",
-      "yt": "hQ_009zaAsM",
-      "ytListe": "OLAK5uy_lXh1j7JjPh8AS3NP4SZnEJG1FCDegKTUI",
-      "categorie": "Caribbean & Martinique"
-    },
-    {
-      "artiste": "Boz Scaggs",
-      "titre": "Silk Degrees",
-      "pourquoi": "Since you liked Steely Dan's Aja: 1976 blue-eyed soul and disco-funk polish, played by the musicians who would soon form Toto.",
-      "yt": "Zy3AEU0CkdI",
-      "ytListe": "OLAK5uy_nZTh1HEzA-0BEvwFzgp4mURFvMXV0LBXw",
-      "categorie": "Groove & Disco"
-    },
     {
       "artiste": "The Doobie Brothers",
       "titre": "Minute by Minute",
@@ -77,6 +61,29 @@
       "yt": "rJJ4vMQpRyE",
       "ytListe": "OLAK5uy_nbKzd1uNAlyo7QMHl2UXOZYSzKOtGZEU4",
       "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Ben Howard",
+      "titre": "Every Kingdom",
+      "pourquoi": "Since you just gave 'Old Pine' a thumbs-up, here is the whole 2011 debut it comes from: warm, rolling acoustic guitar, 'Keep Your Head Up' and 'The Wolves', perfect for a cold-weather run or a quiet evening.",
+      "yt": "x8ccDb6n5Wg",
+      "ytListe": "OLAK5uy_mlN7vZ23JL0v90m7VW1D53UgPOQP32kfo",
+      "categorie": "Folk & Fireside"
+    },
+    {
+      "artiste": "Electric Light Orchestra",
+      "titre": "A New World Record",
+      "pourquoi": "You already love 'Mr. Blue Sky' and 'Telephone Line' in your Classic Rock mix; this 1976 record is where Jeff Lynne's string-drenched pop really took off, with 'Livin' Thing', 'Telephone Line' and 'Do Ya' all on one record.",
+      "yt": "H48j3KGBomU",
+      "ytListe": "OLAK5uy_m1_5HiaD-Qx-oEzF67vQTzYX4OTl96rTU",
+      "categorie": "Classic Rock"
+    },
+    {
+      "artiste": "Various Artists",
+      "titre": "Chanté Nwel (Passez Noël aux Antilles)",
+      "pourquoi": "A seasonal detour to Martinique and Guadeloupe: the chanté Nwel tradition, where Christmas carols turn into drum-driven, call-and-response block parties. A festive companion to the Kassav' and Malavoi in your Caribbean mix.",
+      "ytListe": "OLAK5uy_llIetV19qntGPNtayC0noet7tVT-n_kAA",
+      "categorie": "Caribbean & Martinique"
     }
   ],
   "playlists": [
@@ -348,6 +355,17 @@
     }
   ],
   "historique": [
+    {
+      "semaine": "2026-12-17",
+      "titres": [
+        "The Doobie Brothers — Minute by Minute",
+        "Lee Fields & The Expressions — Special Night",
+        "L'Impératrice — Tako Tsubo",
+        "Ben Howard — Every Kingdom",
+        "Electric Light Orchestra — A New World Record",
+        "Various Artists — Chanté Nwel (Passez Noël aux Antilles)"
+      ]
+    },
     {
       "semaine": "2026-12-16",
       "titres": [
@@ -670,6 +688,22 @@
           "yt": "zLjLiNjw6RQ",
           "categorie": "Groove & Disco",
           "aime": true
+        },
+        {
+          "artiste": "Khruangbin",
+          "titre": "Con Todo El Mundo",
+          "yt": "7hlGqj3ImQI",
+          "ytListe": "OLAK5uy_kGt1g25dzgnX_xZ3Ak04qm5hsGcTADzDU",
+          "aime": true,
+          "categorie": "Groove & Disco"
+        },
+        {
+          "artiste": "Boz Scaggs",
+          "titre": "Silk Degrees",
+          "yt": "Zy3AEU0CkdI",
+          "ytListe": "OLAK5uy_nZTh1HEzA-0BEvwFzgp4mURFvMXV0LBXw",
+          "aime": true,
+          "categorie": "Groove & Disco"
         },
         {
           "artiste": "Parcels",
@@ -1064,20 +1098,25 @@
           "hypothese": true
         },
         {
-          "artiste": "Khruangbin",
-          "titre": "Con Todo El Mundo",
-          "yt": "7hlGqj3ImQI",
-          "ytListe": "OLAK5uy_kGt1g25dzgnX_xZ3Ak04qm5hsGcTADzDU",
-          "aime": true,
-          "categorie": "Groove & Disco"
+          "artiste": "Jungle",
+          "titre": "Casio",
+          "yt": "7nJRGARveVc",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         },
         {
-          "artiste": "Boz Scaggs",
-          "titre": "Silk Degrees",
-          "yt": "Zy3AEU0CkdI",
-          "ytListe": "OLAK5uy_nZTh1HEzA-0BEvwFzgp4mURFvMXV0LBXw",
-          "aime": true,
-          "categorie": "Groove & Disco"
+          "artiste": "Vulfpeck",
+          "titre": "1612",
+          "yt": "jRHQPG1xd9o",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "L'Impératrice",
+          "titre": "Peur des filles",
+          "yt": "yhESPMwKBRU",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         }
       ]
     },
@@ -1532,6 +1571,27 @@
           "yt": "7hJb9MxI2NY",
           "hypothese": true,
           "categorie": "Indie & Dreamy"
+        },
+        {
+          "artiste": "Vampire Weekend",
+          "titre": "Oxford Comma",
+          "yt": "P_i1xk07o4g",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Tame Impala",
+          "titre": "Borderline",
+          "yt": "2g5xkLqIElU",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Phoenix",
+          "titre": "If I Ever Feel Better",
+          "yt": "ub36ffWAqgQ",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
         }
       ]
     },
@@ -1579,6 +1639,34 @@
           "titre": "Mermaid Avenue: The Complete Sessions",
           "yt": "C0oVCSYLpk0",
           "ytListe": "OLAK5uy_l_HjGsVuGJCvmMu0KzxH4tK1rsc0QEkKQ",
+          "categorie": "Folk & Fireside",
+          "aime": true
+        },
+        {
+          "artiste": "The Lumineers",
+          "titre": "Ho Hey",
+          "yt": "zvCBSSwgtg4",
+          "categorie": "Folk & Fireside",
+          "aime": true
+        },
+        {
+          "artiste": "Hozier",
+          "titre": "Cherry Wine",
+          "yt": "SdSCCwtNEjA",
+          "categorie": "Folk & Fireside",
+          "aime": true
+        },
+        {
+          "artiste": "Caamp",
+          "titre": "By and By",
+          "yt": "wo4HVz8aWXE",
+          "categorie": "Folk & Fireside",
+          "aime": true
+        },
+        {
+          "artiste": "Ben Howard",
+          "titre": "Old Pine",
+          "yt": "x8ccDb6n5Wg",
           "categorie": "Folk & Fireside",
           "aime": true
         },
@@ -1632,20 +1720,6 @@
           "hypothese": true
         },
         {
-          "artiste": "The Lumineers",
-          "titre": "Ho Hey",
-          "yt": "zvCBSSwgtg4",
-          "categorie": "Folk & Fireside",
-          "hypothese": true
-        },
-        {
-          "artiste": "Caamp",
-          "titre": "Vagabond",
-          "yt": "eh-HsGdunnw",
-          "categorie": "Folk & Fireside",
-          "hypothese": true
-        },
-        {
           "artiste": "The Head and the Heart",
           "titre": "Rivers and Roads",
           "yt": "dpid_Js5mQ8",
@@ -1677,13 +1751,6 @@
           "artiste": "The Avett Brothers",
           "titre": "I and Love and You",
           "yt": "T0eSpAgqrWo",
-          "categorie": "Folk & Fireside",
-          "hypothese": true
-        },
-        {
-          "artiste": "Hozier",
-          "titre": "Cherry Wine",
-          "yt": "SdSCCwtNEjA",
           "categorie": "Folk & Fireside",
           "hypothese": true
         },
@@ -1740,13 +1807,6 @@
           "artiste": "The Lumineers",
           "titre": "Ophelia",
           "yt": "uU8ea6wPQZs",
-          "categorie": "Folk & Fireside",
-          "hypothese": true
-        },
-        {
-          "artiste": "Caamp",
-          "titre": "By and By",
-          "yt": "wo4HVz8aWXE",
           "categorie": "Folk & Fireside",
           "hypothese": true
         },
@@ -1817,13 +1877,6 @@
           "artiste": "Novo Amor",
           "titre": "Anchor",
           "yt": "v1ty548LSw0",
-          "categorie": "Folk & Fireside",
-          "hypothese": true
-        },
-        {
-          "artiste": "Ben Howard",
-          "titre": "Old Pine",
-          "yt": "x8ccDb6n5Wg",
           "categorie": "Folk & Fireside",
           "hypothese": true
         },
@@ -1971,6 +2024,27 @@
           "artiste": "Passenger",
           "titre": "Let Her Go",
           "yt": "_k_uoxLSTuA",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Hozier",
+          "titre": "Work Song",
+          "yt": "nH7bjV0Q_44",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Ben Howard",
+          "titre": "Keep Your Head Up",
+          "yt": "AJwV5zmKcGY",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Lumineers",
+          "titre": "Cleopatra",
+          "yt": "9uQUFqdTZag",
           "categorie": "Folk & Fireside",
           "hypothese": true
         }
@@ -2405,12 +2479,41 @@
           "yt": "6fVNpdrlOxw",
           "categorie": "Made in Québec",
           "hypothese": true
+        },
+        {
+          "artiste": "Men I Trust",
+          "titre": "Seven",
+          "yt": "pnY7m5CK-as",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Men I Trust",
+          "titre": "Numb",
+          "yt": "xAz_DzPUjrM",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Charlotte Cardin",
+          "titre": "Confetti",
+          "yt": "SSq873g-xC4",
+          "categorie": "Made in Québec",
+          "hypothese": true
         }
       ]
     },
     {
       "nom": "Caribbean & Martinique",
       "pistes": [
+        {
+          "artiste": "Kassav'",
+          "titre": "Majestik Zouk",
+          "yt": "hQ_009zaAsM",
+          "ytListe": "OLAK5uy_lXh1j7JjPh8AS3NP4SZnEJG1FCDegKTUI",
+          "aime": true,
+          "categorie": "Caribbean & Martinique"
+        },
         {
           "artiste": "Marginal",
           "titre": "Reine",
@@ -2819,11 +2922,24 @@
         },
         {
           "artiste": "Kassav'",
-          "titre": "Majestik Zouk",
-          "yt": "hQ_009zaAsM",
-          "ytListe": "OLAK5uy_lXh1j7JjPh8AS3NP4SZnEJG1FCDegKTUI",
-          "aime": true,
-          "categorie": "Caribbean & Martinique"
+          "titre": "Syé bwa",
+          "yt": "wcvvjyRzJK8",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Marginal",
+          "titre": "Sablier",
+          "yt": "H1ExqOl4G-Q",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Marginal",
+          "titre": "Modie",
+          "yt": "9Z9y5vBeC_U",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
         }
       ]
     },
@@ -2860,6 +2976,14 @@
           "ytListe": "OLAK5uy_lRYRMllp2v7Zh2g9o7nz3DeDFRYbsVTcs",
           "categorie": "Jazz & Soul",
           "aime": true
+        },
+        {
+          "artiste": "Charles Bradley",
+          "titre": "Changes",
+          "yt": "xi49yirJiEA",
+          "categorie": "Jazz & Soul",
+          "aime": true,
+          "ytListe": "OLAK5uy_lPRMXG0o3iyyE4mAcdiNWN0alJrZtLdIM"
         },
         {
           "artiste": "Bill Withers",
@@ -3035,14 +3159,6 @@
           "yt": "N3H1iH_j9S8",
           "categorie": "Jazz & Soul",
           "hypothese": true
-        },
-        {
-          "artiste": "Charles Bradley",
-          "titre": "Changes",
-          "yt": "xi49yirJiEA",
-          "categorie": "Jazz & Soul",
-          "aime": true,
-          "ytListe": "OLAK5uy_lPRMXG0o3iyyE4mAcdiNWN0alJrZtLdIM"
         },
         {
           "artiste": "Lee Morgan",
@@ -3267,6 +3383,27 @@
           "yt": "XKNkamlodJc",
           "categorie": "Jazz & Soul",
           "hypothese": true
+        },
+        {
+          "artiste": "Bill Withers",
+          "titre": "Use Me",
+          "yt": "NuYDKzky4z0",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Durand Jones & The Indications",
+          "titre": "Witchoo",
+          "yt": "d7vTtnevlO4",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Leon Bridges",
+          "titre": "Bad Bad News",
+          "yt": "FJOGT1axUV4",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
         }
       ]
     },
@@ -3287,6 +3424,14 @@
           "ytListe": "OLAK5uy_lhEZLf275riqtg4I_pGTEbBoJcTiyKO7I",
           "categorie": "Holidays & Cartoons",
           "aime": true
+        },
+        {
+          "artiste": "Sharon Jones & The Dap-Kings",
+          "titre": "It's a Holiday Soul Party",
+          "yt": "29LmNUQSAdk",
+          "ytListe": "OLAK5uy_kZkwf7rdoEiBI69CaQQymAqH7Y-_9BGNs",
+          "aime": true,
+          "categorie": "Holidays & Cartoons"
         },
         {
           "artiste": "Vince Guaraldi Trio",
@@ -3716,12 +3861,25 @@
           "hypothese": true
         },
         {
-          "artiste": "Sharon Jones & The Dap-Kings",
-          "titre": "It's a Holiday Soul Party",
-          "yt": "29LmNUQSAdk",
-          "ytListe": "OLAK5uy_kZkwf7rdoEiBI69CaQQymAqH7Y-_9BGNs",
-          "aime": true,
-          "categorie": "Holidays & Cartoons"
+          "artiste": "José Feliciano",
+          "titre": "Feliz Navidad",
+          "yt": "N8NcQzMQN_U",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Waitresses",
+          "titre": "Christmas Wrapping",
+          "yt": "nud2TQNahaU",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Paul McCartney",
+          "titre": "Wonderful Christmastime",
+          "yt": "e6C1HBwVDZU",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
         }
       ]
     },
@@ -3735,13 +3893,6 @@
           "ytListe": "OLAK5uy_ns_zqCLjZ6CXF0cji36OJNwTjH1YRYO_4",
           "categorie": "Classic Rock",
           "aime": true
-        },
-        {
-          "artiste": "Steely Dan",
-          "titre": "Peg",
-          "yt": "x1D1z4ha748",
-          "categorie": "Classic Rock",
-          "hypothese": true
         },
         {
           "artiste": "Fleetwood Mac",
@@ -3758,6 +3909,13 @@
           "ytListe": "OLAK5uy_l91ZsrgK4Gvn-mXCity7SjLGWtHChZtB4",
           "categorie": "Classic Rock",
           "aime": true
+        },
+        {
+          "artiste": "Steely Dan",
+          "titre": "Peg",
+          "yt": "x1D1z4ha748",
+          "categorie": "Classic Rock",
+          "hypothese": true
         },
         {
           "artiste": "Billy Joel",
@@ -4031,6 +4189,125 @@
           "yt": "fiH9edd25Bc",
           "hypothese": true,
           "categorie": "Classic Rock"
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Go Your Own Way",
+          "yt": "oiosqtFLBBA",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Electric Light Orchestra",
+          "titre": "Livin' Thing",
+          "yt": "H48j3KGBomU",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Supertramp",
+          "titre": "Breakfast in America",
+          "yt": "D6bA59wDgYE",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Steely Dan",
+          "titre": "Do It Again",
+          "yt": "aQnW-MxAU6U",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Daryl Hall & John Oates",
+          "titre": "You Make My Dreams",
+          "yt": "EErSKhC0CZs",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Doobie Brothers",
+          "titre": "Long Train Runnin'",
+          "yt": "TnGzgenHpvU",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Tom Petty and the Heartbreakers",
+          "titre": "American Girl",
+          "yt": "J7bAeH7iJFc",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Band",
+          "titre": "The Weight",
+          "yt": "VaQDFk0fDTk",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Neil Young",
+          "titre": "Old Man",
+          "yt": "ZKCiC-H2Xbg",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "America",
+          "titre": "A Horse with No Name",
+          "yt": "na47wMFfQCo",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Gerry Rafferty",
+          "titre": "Right Down the Line",
+          "yt": "jVD5rOXMu-w",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Supertramp",
+          "titre": "Goodbye Stranger",
+          "yt": "eVRxeAnHhc4",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Electric Light Orchestra",
+          "titre": "Don't Bring Me Down",
+          "yt": "z9nkzaOPP6g",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Boston",
+          "titre": "More Than a Feeling",
+          "yt": "t4QK8RxCAwo",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Steely Dan",
+          "titre": "Reelin' In The Years",
+          "yt": "GaH25Sghoqc",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Crosby, Stills & Nash",
+          "titre": "Southern Cross",
+          "yt": "chhJukhxeHE",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Landslide",
+          "yt": "RAkOm7XLoQQ",
+          "categorie": "Classic Rock",
+          "hypothese": true
         }
       ]
     }
