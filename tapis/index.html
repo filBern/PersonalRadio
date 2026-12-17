@@ -2809,11 +2809,11 @@ function tick() {
         run.segT -= curSeg().d; run.idx++; changed = true;
         if (run.idx >= run.w.segs.length) { endWorkout(true); return; }
       }
-      if (changed) { const n = curSeg(); queue.push(() => setTarget(segSpeed(n), segInc(n))); beep(); if (dt <= 2.5) safe(() => Voice.ok() && Voice.say((run.idx === run.w.segs.length - 1 ? 'Dernier segment. ' : '') + segSpeech(n), true)); }
+      if (changed) { const n = curSeg(); run.spdT = performance.now(); queue.push(() => setTarget(segSpeed(n), segInc(n))); beep(); if (dt <= 2.5) safe(() => Voice.ok() && Voice.say((run.idx === run.w.segs.length - 1 ? 'Dernier segment. ' : '') + segSpeech(n), true)); }
       safe(() => preposition());
       safe(() => ivTick());
       safe(() => workoutCues(dt));
-      safe(() => { hrSimTick(dt); const ha = hrGovern(dt, 'run'); if (ha !== (run.hrAdj || 0)) { run.hrAdj = ha; const s = curSeg(); if (s) queue.push(() => setTarget(segSpeed(s), null)); } });
+      safe(() => { hrSimTick(dt); const ha = hrGovern(dt, 'run'); if (ha !== (run.hrAdj || 0) && (ha < (run.hrAdj || 0) || performance.now() - (run.spdT || 0) > SPEED_GAP * 1000)) { run.hrAdj = ha; run.spdT = performance.now(); const s = curSeg(); if (s) queue.push(() => setTarget(segSpeed(s), null)); } });
     } else if (run.wasRunning && !running && !run.paused && queue.length === 0) {
       run.paused = true; log('tapis arrêté depuis la console ou la clé de sécurité'); toast("Le tapis s'est arrêté. Entraînement en pause.", 5000);
     }
@@ -2951,6 +2951,7 @@ async function wake(on) { try { if (on && navigator.wakeLock) wl = await navigat
 // l'écran se rallume après un passage en arrière-plan : on redemande à le garder allumé
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && (run.w || (typeof race !== 'undefined' && race.active))) wake(true); });
 /* ================= Mode course (CPU, fantôme, saison) et vue 3D ================= */
+const SPEED_GAP = 20; // secondes minimum entre deux changements de vitesse automatiques
 const XRATE = +(new URLSearchParams(location.search).get('x') || 1); // accélère la simulation (tests en démo)
 const getRating = () => store.get('rating', null) || +(settings.p.race * 1.08).toFixed(2);
 let frSel = (typeof settings !== 'undefined' && settings.free && settings.free.route) || 'f_cretes';
@@ -3415,7 +3416,7 @@ async function startRace(o) {
   safe(musicAutoStart);
   if (loopOn() && !['session', 'pacer'].includes(o.kind)) o.course = loopCourse(o.course);
   const ghost = o.ghostOther ? o.ghostOther : o.ghostKey && ghosts[o.ghostKey] ? ghosts[o.ghostKey] : null;
-  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null, komT: {}, briefTxt: null, groupT: 0, hrWas: false, sprBestOld: null, duelAhead: undefined, duelT: 0, nem: nemOf(o), lapSaid: null, nemSaid: false, nemPassed: false, nemAhead: undefined });
+  Object.assign(race, { active: true, state: 'count', o, course: o.course, cpus: o.cpus, ghost, t: 0, d: 0, v: 0, cd: 5, track: [], lastInc: -1, lastIncT: -99, setS: o.startKmh, paused: false, dplus: 0, apMode: o.kind === 'session' ? 'easy' : 'race', goal: o.kind === 'session' ? 'auto' : (settings.raceGoal || 'auto'), goalM: 1, goalT: -99, goalTxt: '', goalWarned: false, kickSaid: false, lastAuto: 0, manual: null, lastSentS: null, lastSendT: -99, walkWas: false, learned: 0, waterSaid: 0, cdSaid: null, kmSaid: null, posSaid: null, posT: 0, lastKmSaid: false, finalRank: null, climbSaid: null, komT: {}, briefTxt: null, groupT: 0, hrWas: false, sprBestOld: null, duelAhead: undefined, duelT: 0, nem: nemOf(o), lapSaid: null, nemSaid: false, nemPassed: false, nemAhead: undefined });
   if (o.wx && !o.wxDone) { o.wxDone = true; const f = wxFactor(o.wx); if (f !== 1) o.cpus.forEach((c, k) => { if (c.id !== 'pacer') c.v0 *= f * (1 + ((Race.hash(c.id + 'wx') % 7) - 3) / 1000); }); }
   race.kom = ['session', 'pacer'].includes(o.kind) ? null : safe2(() => komOf(o.course)) || null;
   race.elim = o.elim ? elimSetup(o.course, o.cpus.length) : null;
@@ -3498,7 +3499,10 @@ function raceTick(dt) {
       const walkR = !!race.rvHold;
       const autoOn = AP.on && !race.manual, base0 = autoOn ? (race.lastAuto = raceAutoSpeed(gAhead)) : race.setS, base = walkR ? Math.min(base0, settings.p.hike) : base0, des = hrApply(base, hadj);
       if (autoOn || hadj < 0 || race.hrWas) { if (Math.abs(des - (race.lastSentS || 0)) >= 0.25) wantS = des; }
-      race.hrWas = hadj < 0;
+      // au moins 20 s entre deux changements de vitesse automatiques. Exceptions : ralentir parce que le pouls est trop haut, ou un ravito
+      const urgent = walkR !== !!race.walkWas || (hadj < 0 && wantS != null && wantS < (race.lastSentS || 0));
+      if (wantS != null && !urgent && race.t - race.lastSendT < SPEED_GAP * XRATE) wantS = null;
+      race.walkWas = walkR; race.hrWas = hadj < 0;
       const incChange = Math.abs(inc - race.lastInc) >= 0.5;
       if ((incChange || wantS != null) && race.t - race.lastIncT > 4 * XRATE && queue.length === 0) {
         race.lastIncT = race.t; if (incChange) race.lastInc = inc;
