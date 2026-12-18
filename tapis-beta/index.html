@@ -413,8 +413,8 @@ body:not(.focus) main>header{
 body:not(.focus) main>header>div{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap;justify-content:flex-end;width:auto!important;gap:8px}
 body:not(.focus) main>header .pill{width:auto!important}
 .brand{font-family:"PR Cond",system-ui,sans-serif;font-size:28px!important;font-weight:800;letter-spacing:.02em!important;color:var(--tx)}
-.brand .logo{width:38px;height:38px}
-.brand .logo path:first-child{fill:#126c76}.brand .logo path:nth-child(2){fill:#ffffff}.brand .logo path:nth-child(3){fill:#ffffff}
+.brand .logo{width:42px;height:42px;flex:none}
+
 .brand small{color:var(--mut)!important;letter-spacing:.13em!important}
 .card,.gcard{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 2px 5px #213e4c08!important}
 .ghero{background:linear-gradient(110deg,#fff,#eaf4f5)!important;border:1px solid var(--line)!important;border-radius:16px!important}
@@ -498,12 +498,47 @@ body:not(.focus) #trainNav{margin:0 0 14px!important}
 #gamePop{background:#fff!important;color:var(--tx)!important;border-color:var(--line)!important;box-shadow:0 12px 32px #213e4c30!important}
 body:not(.focus) .tabs .ti{font-size:15px!important;margin:0!important}
 @media(max-width:700px){body:not(.focus) .tabs .ti{display:none!important}}
+
+/* Surfaces secondaires et bilans */
+.days7 label,.movebox,.kpi,.tbox,.endNote,.nb,.bdg,.seglist,.prof,.m,
+body.focus #upNext:not(:empty),body.focus #upNext2:not(:empty){
+  background:#eaf2f5!important;color:var(--tx)!important;border-color:var(--line)!important;
+}
+.rbox,.rAct{background:#fff!important;color:var(--tx)!important;border-color:var(--line)!important}
+.rbox p,.splits summary,.rbox small,.stand small{color:var(--mut)!important}
+.rbox tr.me td,.stand tr.me td{color:#914611;font-weight:700}
+.toast{background:#fff!important;color:var(--tx)!important;border-color:var(--line)!important;box-shadow:0 4px 16px #213e4c24}
+.notice{color:#65441e!important}
+.route{color:#315d85!important}
+.planHead .jx,.chip.on{background:var(--acc);color:#fff!important}
+#edRows input.nm{color:var(--tx)!important}
+.pbars .v{background:#dce7ec}
+.pbars .now i{box-shadow:0 0 0 2px #527482}
+.gresume{background:#fff5e7!important;border-color:#e5c797!important}
+/* Couleurs de texte sur les surfaces claires. Le HUD de course conserve ses couleurs sur la 3D. */
+body:not(:has(#arena:not(.hide))) [style*="color:#3ddc84" i]{color:#147349!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#ffd84a" i]{color:#795600!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#ff6b6b" i]{color:#a92e39!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#ff8080" i]{color:#a92e39!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#ff9b9b" i]{color:#a92e39!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#7fd4ff" i]{color:#155e84!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#7fc4ff" i]{color:#175da6!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#8fc1ff" i]{color:#175da6!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#cfd5db" i]{color:#506775!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#9aa3ad" i]{color:#506775!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#9aa3ac" i]{color:#506775!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#e8c547" i]{color:#795600!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#ffb27a" i]{color:#914611!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#ff8a3d" i]{color:#914611!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#d9b3ea" i]{color:#71468b!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#4cc38a" i]{color:#147349!important}
+body:not(:has(#arena:not(.hide))) [style*="background:#b07cc633" i]{background:#f1e7f7!important}
 </style>
 </head>
 <body>
 <main>
 <header>
-  <h1 class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 61 58H3Z" fill="#d6f36b"/><path d="M12 58 28 30l6 9 7-12 15 31Z" fill="#13251c"/><path d="M28 30l-4 7 4-2 3 3Z" fill="#f1efe4"/></svg><span>PEAKRUN<small>S'entraîner pour grimper</small></span></h1>
+  <h1 class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#126c76"/><path d="M7 46 28 14l13 20 8-12 10 17-7 1-4-7-8 13-12-20-13 20Z" fill="#fff"/><path d="M15 54c13-1 21-5 29-10 5-3 10-4 15-4v6c-7 0-11 2-16 5-8 5-17 8-28 9Z" fill="#f0ae56"/></svg><span>PEAKRUN<small>S'entraîner pour grimper</small></span></h1>
   <div style="display:flex;gap:8px;align-items:center"><span class="pill hrChip hide" style="color:#ff6b6b"></span><button class="pill" id="btnProf"></button><div id="status" class="pill"><span class="dot"></span><span id="statusTx">Déconnecté</span></div></div>
 </header>
 <nav class="tabs" id="tabs">
@@ -1965,15 +2000,15 @@ function showSessionDetail(date) {
   const X = t => (t / T * W).toFixed(1), Ys = v => (H - 4 - v / vmax * (H - 14)).toFixed(1), Ya = a => (H - 2 - (a - lo) / (hi - lo) * (H * 0.55)).toFixed(1);
   const area = `0,${H} ` + pts.map(p => X(p[0]) + ',' + Ya(p[2])).join(' ') + ` ${W},${H}`, line = sm.map(p => X(p[0]) + ',' + Ys(p[1])).join(' ');
   const hrs = pts.filter(p => p[3] > 0), hmax = hrs.length ? Math.max(...hrs.map(p => p[3])) : 0, hmin = hrs.length ? Math.min(...hrs.map(p => p[3])) : 0;
-  const hrLineS = hrs.length > 2 ? `<polyline points="${hrs.map(p => X(p[0]) + ',' + (H - 4 - (p[3] - hmin + 5) / (hmax - hmin + 10) * (H - 14)).toFixed(1)).join(' ')}" fill="none" stroke="#ff6b6b" stroke-width="1.5" stroke-opacity=".8" vector-effect="non-scaling-stroke"/>` : '';
+  const hrLineS = hrs.length > 2 ? `<polyline points="${hrs.map(p => X(p[0]) + ',' + (H - 4 - (p[3] - hmin + 5) / (hmax - hmin + 10) * (H - 14)).toFixed(1)).join(' ')}" fill="none" stroke="#a92e39" stroke-width="1.5" stroke-opacity=".8" vector-effect="non-scaling-stroke"/>` : '';
   $('endBox').innerHTML = `<h3>${esc(x.name)}</h3><div class="endSub">${new Date(x.date).toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
     <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${fmt1(toDisp(x.km))}</b><span>${uD()}</span></div><div class="kpi"><b>${fmtTime(x.sec)}</b><span>Durée</span></div><div class="kpi"><b>${x.dplus || 0}</b><span>D+ (m)</span></div></div>
-    ${hasT ? '' : '<div class="stats" style="margin-top:10px">Pas de tracé détaillé pour cette séance (enregistré seulement pour les plus récentes).</div><div class="hide">'}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:150px;margin-top:12px;background:#14171a;border-radius:12px"><polygon points="${area}" fill="#5ea88340"/><polyline points="${line}" fill="none" stroke="#3ddc84" stroke-width="2" vector-effect="non-scaling-stroke"/>${hrLineS}</svg>
+    ${hasT ? '' : '<div class="stats" style="margin-top:10px">Pas de tracé détaillé pour cette séance (enregistré seulement pour les plus récentes).</div><div class="hide">'}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:150px;margin-top:12px;background:#eaf2f5;border-radius:12px"><polygon points="${area}" fill="#5ea88340"/><polyline points="${line}" fill="none" stroke="#147349" stroke-width="2" vector-effect="non-scaling-stroke"/>${hrLineS}</svg>
     <div class="stats" style="font-size:11px;display:flex;justify-content:space-between;margin-top:2px"><span>0:00</span><span>${fmtTime(T / 2)}</span><span>${fmtTime(T)}</span></div>
     <div class="stats" style="font-size:12px;margin-top:2px"><span style="color:#3ddc84">━</span> vitesse (max ${fmt1(toDisp(Math.max(...sm.map(p => p[1]))))} ${uS()}) · <span style="color:#5ea883">▇</span> relief${hrs.length > 2 ? ` · <span style="color:#ff6b6b">━</span> pouls (${hmin}–${hmax})` : ''}</div>${hasT ? '' : '</div>'}
     ${(() => { const cap = (typeof hrCfg === 'function' && hrCfg().cap) || 0; if (!cap || hrs.length < 3) return ''; let above = 0, tot = 0; for (let k = 1; k < pts.length; k++) if (pts[k][3] > 0) { const dt = pts[k][0] - pts[k - 1][0]; tot += dt; if (pts[k][3] > cap) above += dt; } return tot ? `<div class="endNote">❤ Pouls moyen ${Math.round(hrs.reduce((a, p) => a + p[3], 0) / hrs.length)} · ${above >= 30 ? fmtDur(above) + ' au-dessus de ton plafond (' + cap + ')' : 'toujours sous ton plafond (' + cap + ') 👍'}</div>` : ''; })()}
     ${hasT ? wkSplitsHTML(pts, x.sec, x.km * 1000) : ''}
-    <div class="endNote"><label for="detNote" style="color:var(--mut);font-size:13px">Note (souliers, sensations, météo…)</label><textarea id="detNote" rows="2" maxlength="300" style="width:100%;margin-top:4px;background:#0f1114;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit">${esc(x.note || '')}</textarea></div>
+    <div class="endNote"><label for="detNote" style="color:var(--mut);font-size:13px">Note (souliers, sensations, météo…)</label><textarea id="detNote" rows="2" maxlength="300" style="width:100%;margin-top:4px;background:#fff;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit">${esc(x.note || '')}</textarea></div>
     <div class="row" style="margin-top:14px"><button id="detTcx">⇪ Exporter (TCX)</button><button class="primary" id="endClose">Fermer</button></div>`;
   $('endSheet').classList.remove('hide');
   $('endClose').onclick = () => $('endSheet').classList.add('hide');
