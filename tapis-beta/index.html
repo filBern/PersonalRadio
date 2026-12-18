@@ -533,6 +533,23 @@ body:not(:has(#arena:not(.hide))) [style*="color:#ff8a3d" i]{color:#914611!impor
 body:not(:has(#arena:not(.hide))) [style*="color:#d9b3ea" i]{color:#71468b!important}
 body:not(:has(#arena:not(.hide))) [style*="color:#4cc38a" i]{color:#147349!important}
 body:not(:has(#arena:not(.hide))) [style*="background:#b07cc633" i]{background:#f1e7f7!important}
+.prof{display:block!important;height:auto!important;overflow:visible!important;padding:0!important;background:transparent!important}
+.prProfile{width:100%;padding:12px;margin:8px 0;background:#f5f9fa;border:1px solid #d4e2e8;border-radius:12px;color:#172d3b;font-family:"PR Sans",system-ui,sans-serif}
+.prProfileHead,.prPlotHeading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.prProfileHead{font-size:14px;margin-bottom:8px}
+.prProfileHead span,.prPlotHeading span,.prAxisCaption,.prTimeAxis,.prPlotScale{color:#506775;font-size:11px;font-variant-numeric:tabular-nums}
+.prPlotRow+.prPlotRow{margin-top:9px}
+.prPlotHeading{font-size:12px;margin-bottom:3px}
+.prPlotGrid{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px}
+.prPlotScale{display:flex;flex-direction:column;justify-content:space-between;text-align:right;line-height:1}
+.prPlotGrid svg{display:block;width:100%;height:52px;overflow:visible}
+.prTimeAxis{display:flex;justify-content:space-between;margin:3px 0 0 34px}
+.prAxisCaption{text-align:center;margin-left:34px}
+.prPlotDetails{margin:7px 0 0;border-top:1px solid #d4e2e8;padding-top:5px}
+.prPlotDetails summary{color:#126c76;font-size:12px;font-weight:700}
+.prSegmentList>div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid #d4e2e8;font-size:12px}
+.prSegmentList span{color:#506775}
+
 </style>
 </head>
 <body>
@@ -1649,13 +1666,50 @@ document.querySelectorAll('#trainNav button').forEach(b => b.onclick = () => goT
 
 /* ---------------- Profil (inclinaison dans le temps, couleur = vitesse) ---------------- */
 function profileHTML(segs, activeIdx = -1, h = 44) {
-  const tot = segs.reduce((a, s) => a + s.d, 0) || 1;
-  const smin = Math.min(...segs.map(s => s.s)), smax = Math.max(...segs.map(s => s.s), smin + 0.1);
-  return segs.map((s, k) => {
-    const t = (s.s - smin) / (smax - smin), hue = 200 - 190 * t;
-    return `<i class="${k === activeIdx ? 'on' : ''}" style="flex:${s.d / tot};height:${Math.max(6, s.i * 10)}%;background:hsl(${hue},70%,55%)"></i>`;
-  }).join('');
+  if (!Array.isArray(segs) || !segs.length) return '';
+  const total = segs.reduce((a, s) => a + Math.max(0, +s.d || 0), 0);
+  if (!total) return '';
+  const num = n => Number(n).toLocaleString('fr-CA', { maximumFractionDigits: 1 });
+  const tick = s => s >= 60 && s % 60 === 0 ? num(s / 60) + ' min' : fmtTime(s);
+  let elapsed = 0;
+  const parts = segs.map((s, i) => {
+    const start = elapsed; elapsed += Math.max(0, +s.d || 0);
+    return { start, end: elapsed, incline: +s.i || 0, speed: toDisp(+s.s || 0), i, name: s.n || '' };
+  });
+  function plot(key, label, unit, color, fill) {
+    const vals = parts.map(p => p[key]);
+    const lo = Math.min(0, Math.floor(Math.min(...vals)));
+    const hi = Math.max(lo + 1, Math.ceil(Math.max(...vals)));
+    const y = v => +(56 - (v - lo) / (hi - lo) * 52).toFixed(2);
+    const x = t => +(t / total * 600).toFixed(2);
+    let line = '', marks = '', highlight = '';
+    parts.forEach((p, i) => {
+      const a = x(p.start), b = x(p.end), yy = y(p[key]);
+      line += (i ? ' L' : 'M') + a + ' ' + yy + ' L' + b + ' ' + yy;
+      if (i) marks += '<path d="M' + a + ' 4 V56" stroke="#a7bdc7" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>';
+      if (i === activeIdx) highlight = '<rect x="' + a + '" y="2" width="' + (b - a) + '" height="56" fill="#126c76" opacity=".13"/>';
+    });
+    const area = line + ' L600 56 L0 56 Z';
+    const range = Math.min(...vals) === Math.max(...vals) ? num(vals[0]) : num(Math.min(...vals)) + '–' + num(Math.max(...vals));
+    return '<div class="prPlotRow"><div class="prPlotHeading"><b>' + label + '</b><span>' + range + ' ' + unit + '</span></div>' +
+      '<div class="prPlotGrid"><div class="prPlotScale"><span>' + num(hi) + '</span><span>' + num(lo) + '</span></div>' +
+      '<svg viewBox="0 0 600 60" preserveAspectRatio="none" role="img" aria-label="' + label + ' : ' + range + ' ' + unit + '">' +
+      '<path d="M0 4 H600 M0 30 H600 M0 56 H600" stroke="#c4d4dc" vector-effect="non-scaling-stroke"/>' +
+      '<path d="' + area + '" fill="' + fill + '"/>' + highlight + marks +
+      '<path d="' + line + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+      '</svg></div></div>';
+  }
+  const detail = activeIdx < 0 ? '<details class="prPlotDetails"><summary>Détail des segments</summary><div class="prSegmentList">' +
+    parts.map(p => '<div><b>' + (p.i + 1) + '. ' + esc(p.name || 'Segment') + '</b><span>' + fmtTime(p.start) + '–' + fmtTime(p.end) +
+      ' · ' + num(p.speed) + ' ' + uS() + ' · ' + num(p.incline) + ' %</span></div>').join('') + '</div></details>' : '';
+  return '<div class="prProfile"><div class="prProfileHead"><b>Profil de séance</b><span>' +
+    (activeIdx >= 0 ? 'Segment ' + (activeIdx + 1) + ' sur ' + parts.length : parts.length + ' segments') + '</span></div>' +
+    plot('incline', 'Inclinaison', '%', '#9a571c', '#f6dfc3') +
+    plot('speed', 'Vitesse', uS(), '#126c76', '#cce7e8') +
+    '<div class="prTimeAxis"><span>' + tick(0) + '</span><span>' + tick(total / 2) + '</span><span>' + tick(total) + '</span></div>' +
+    '<div class="prAxisCaption">Temps écoulé</div>' + detail + '</div>';
 }
+
 const segKm = segs => segs.reduce((a, s) => a + s.s * s.d / 3600, 0);
 const segDplus = segs => segs.reduce((a, s) => a + s.s * s.d / 3600 * 10 * s.i, 0);
 
@@ -6562,5 +6616,156 @@ function offlineLine() { const el = document.getElementById('offlineSt'); if (el
 })();
 
 </script>
+<style>
+/* Lecteur audio de séance */
+body.pr-training #musPanel{display:none!important}
+#prAudioBar[hidden]{display:none!important}
+#prAudioBar{
+  position:fixed;bottom:0;left:0;right:0;width:100%;z-index:25;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:#fff;color:#172d3b;border-top:1px solid #b6d3df;
+  box-shadow:0 -4px 20px #213e4c20;
+}
+#prAudioBar .prAudioInfo{flex:1 1 250px;min-width:0}
+#prAudioBar .prAudioLabel{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#126c76;font-weight:700}
+#prAudioTitle{font-size:17px;font-weight:700;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+#prAudioHint{font-size:12px;color:#506775}
+#prAudioBar .prAudioControls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#prAudioBar button{min-height:40px;padding:8px 12px}
+body.pr-audio-visible .aBottom{bottom:var(--pr-audio-height,90px)}
+body.pr-audio-visible:not(:has(#arena:not(.hide))) main{padding-bottom:calc(var(--pr-audio-height,90px) + 20px)!important}
+@media(max-width:600px){
+  #prAudioBar{gap:7px;padding-top:8px}
+  #prAudioBar .prAudioInfo{flex-basis:100%}
+  #prAudioBar .prAudioControls{width:100%}
+  body.pr-audio-visible:not(:has(#arena:not(.hide))) .tabs{bottom:var(--pr-audio-height,90px)!important}
+}
+</style>
+<script>
+(function(){
+  const originalPanel=musicPanel, originalPlay=musicPlay;
+  const audio=new Audio();
+  audio.preload='metadata';
+  let files=[], index=-1, bar=null, visible=false, wasTraining=false;
+  const training=()=>!!(run.w || race.active && race.state!=='done' || w3.on || ctl.mode===2 || ctl.mode===3);
+  const name=f=>f.name.replace(/\.[^.]+$/,'');
+  async function readTitle(file,item){
+    try{
+      const b=new Uint8Array(await file.slice(0,262144).arrayBuffer());
+      if(b[0]!==73 || b[1]!==68 || b[2]!==51 || ![3,4].includes(b[3]) || b[5]&0x40) return;
+      const syncsafe=(i)=>((b[i]&127)<<21)|((b[i+1]&127)<<14)|((b[i+2]&127)<<7)|(b[i+3]&127);
+      const limit=Math.min(b.length,10+syncsafe(6)); let title='',artist='';
+      for(let i=10;i+10<=limit;){
+        const tag=String.fromCharCode(...b.slice(i,i+4));
+        const n=b[3]===4?syncsafe(i+4):((b[i+4]<<24)|(b[i+5]<<16)|(b[i+6]<<8)|b[i+7]);
+        if(!n || n<1 || i+10+n>limit) break;
+        if(tag==='TIT2' || tag==='TPE1'){
+          const enc=b[i+10], bytes=b.slice(i+11,i+10+n);
+          const codec=enc===0?'iso-8859-1':enc===1?'utf-16':enc===2?'utf-16be':'utf-8';
+          const value=new TextDecoder(codec).decode(bytes).replace(/\0/g,'').trim();
+          if(tag==='TIT2') title=value; else artist=value;
+        }
+        i+=10+n;
+      }
+      if(title){item.title=(artist?artist+' — ':'')+title; paint();}
+    }catch(e){}
+  }
+  function ensure(){
+    if(bar) return;
+    bar=document.createElement('section'); bar.id='prAudioBar'; bar.hidden=true;
+    bar.setAttribute('aria-label','Lecteur audio');
+    bar.innerHTML='<div class="prAudioInfo"><div class="prAudioLabel">Musique · audio local</div><div id="prAudioTitle" aria-live="polite">Aucun titre sélectionné</div><div id="prAudioHint">Choisis des fichiers audio sur cet appareil.</div></div>'+
+      '<div class="prAudioControls"><button id="prPrev" aria-label="Titre précédent">⏮</button><button id="prPlay" class="primary" aria-label="Lecture ou pause">▶</button><button id="prNext" aria-label="Titre suivant">⏭</button><button id="prChoose">Choisir des fichiers</button><button id="prClose" aria-label="Fermer le lecteur">✕</button></div>'+
+      '<input id="prFiles" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple hidden>';
+    document.body.appendChild(bar);
+    const el=id=>document.getElementById(id);
+    el('prChoose').onclick=()=>el('prFiles').click();
+    el('prFiles').onchange=e=>{
+      const chosen=[...e.target.files]; if(!chosen.length) return;
+      audio.pause(); files.forEach(x=>URL.revokeObjectURL(x.url));
+      files=chosen.map(f=>({url:URL.createObjectURL(f),title:name(f)}));
+      chosen.forEach((f,i)=>readTitle(f,files[i])); index=-1;
+      e.target.value=''; select(0,true);
+    };
+    el('prPrev').onclick=()=>select(index-1,true);
+    el('prNext').onclick=()=>select(index+1,true);
+    el('prPlay').onclick=()=>{if(index<0){el('prFiles').click();return;} if(audio.paused) play(); else audio.pause();};
+    el('prClose').onclick=()=>{audio.pause();show(false);};
+    audio.onplay=paint; audio.onpause=paint; audio.onended=()=>{if(index+1<files.length) select(index+1,true); else paint();};
+    audio.onerror=()=>{el('prAudioHint').textContent='Ce format audio ne peut pas être lu par ce navigateur.';};
+    if(typeof ResizeObserver!=='undefined') new ResizeObserver(size).observe(bar);
+    document.addEventListener('fullscreenchange',()=>{
+      const parent=document.fullscreenElement || document.body;
+      if(bar.parentElement!==parent) parent.appendChild(bar);
+      size();
+    });
+  }
+  function size(){if(bar && visible) document.body.style.setProperty('--pr-audio-height',bar.getBoundingClientRect().height+'px');}
+  function show(on){
+    ensure(); visible=on; MUS.open=on; bar.hidden=!on;
+    document.body.classList.toggle('pr-audio-visible',on);
+    if(on){paint();size();}
+  }
+  function paint(){
+    if(!bar) return;
+    $('prAudioTitle').textContent=index>=0?files[index].title:'Aucun titre sélectionné';
+    $('prPlay').textContent=audio.paused?'▶':'⏸';
+    $('prPrev').disabled=files.length<2; $('prNext').disabled=files.length<2;
+    $('prAudioHint').textContent=index>=0?(index+1)+' / '+files.length:'Choisis des fichiers audio sur cet appareil.';
+    size();
+  }
+  function play(){
+    if(MUS.ready) {try{MUS.player.pauseVideo();}catch(e){}}
+    const promise=audio.play();
+    if(promise) promise.catch(()=>{if(bar) $('prAudioHint').textContent='Appuie sur Lecture pour démarrer.';});
+  }
+  function select(i,start){
+    if(!files.length) return;
+    index=(i+files.length)%files.length; audio.src=files[index].url;
+    if(start) play(); paint();
+  }
+  function sync(){
+    const active=training();
+    document.body.classList.toggle('pr-training',active);
+    if(active && !wasTraining){
+      const hadPanel=MUS.open, hadVideo=musicPlaying();
+      if(MUS.ready){try{MUS.player.pauseVideo();}catch(e){}}
+      if(hadPanel || hadVideo){
+        const p=$('musPanel'); if(p) p.classList.add('hide');
+        MUS.open=false; show(true);
+      }
+    }
+    wasTraining=active;
+  }
+  musicPanel=function(open){
+    if(training() || visible){
+      if(open==null) open=!visible;
+      const p=$('musPanel'); if(p) p.classList.add('hide');
+      MUS.open=false; show(open); return;
+    }
+    originalPanel(open);
+    const panel=$('musPanel');
+    if(panel && !$('prLocalBtn')){
+      const b=document.createElement('button'); b.id='prLocalBtn'; b.textContent='Écouter des fichiers audio locaux';
+      b.style.width='100%'; b.style.marginTop='8px'; panel.querySelector('.mpBody').appendChild(b);
+      b.onclick=()=>{originalPanel(false);show(true);$('prFiles').click();};
+    }
+  };
+  musicPlay=function(src){
+    if(training()){show(true);return;}
+    audio.pause(); return originalPlay(src);
+  };
+  musicAutoStart=function(){
+    if(!settings.musAuto) return;
+    const p=$('musPanel'); if(p) p.classList.add('hide');
+    MUS.open=false; show(true);
+    if(index>=0 && audio.paused) play();
+  };
+  setInterval(sync,400);
+  sync();
+})();
+</script>
+
 </body>
 </html>
