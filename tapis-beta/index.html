@@ -280,14 +280,6 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   #t-race.lay2,#t-mus.lay2,#t-hist.lay2{column-count:3}
   #days{grid-template-columns:repeat(3,1fr)}
 }
-#musPanel{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:60;width:248px;background:rgba(18,21,24,.96);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);overflow:hidden}
-#musPanel .mpHead{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:14px}#musPanel .mpHead span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut);font-size:12px}#musPanel .mpHead button{padding:4px 10px}
-#musPanel .mpBody{padding:0 10px 10px}#musPanel .mpVid{display:flex;justify-content:center}#musPanel .mpVid iframe,#musPanel #musYT{width:200px;height:200px;border-radius:10px}
-#musPanel .mpCtl{display:flex;gap:6px;margin:8px 0}#musPanel .mpCtl button{flex:1;padding:10px 0;font-size:18px}
-#musPanel .mpVol{display:flex;align-items:center;gap:6px;font-size:14px}#musPanel .mpVol input{flex:1}
-#musPanel select{width:100%;margin-top:8px;font-size:14px}#musPanel .mpOpt{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:var(--mut);margin-top:8px}#musPanel .mpOpt input{width:auto}
-#musPanel.mini .mpVol,#musPanel.mini select,#musPanel.mini .mpOpt{display:none}
-body:has(#arena:not(.hide)) #musPanel{bottom:calc(env(safe-area-inset-bottom) + 190px)}
 .musBtn.on{box-shadow:0 0 0 2px var(--acc) inset}
 /* ===================== PeakRun, le jeu ===================== */
 #trainNav{margin:-4px 0 12px}
@@ -462,7 +454,6 @@ input,select,textarea{background:white!important;color:var(--tx)!important;borde
 #trainNav .chip.on{background:#dceef0!important;color:#145c65!important;border-color:#b6d7db!important}
 #connectCard{padding:16px!important;gap:10px}
 #connectCard .row button{min-width:0}
-#musPanel{background:#fff!important;border-color:var(--line)!important;box-shadow:0 8px 24px #213e4c26!important}
 th,td,hr{border-color:var(--line)!important}
 @media(min-width:1000px){body:not(.focus) main>header{padding:10px 0 18px!important}}
 @media(max-width:700px){
@@ -550,6 +541,15 @@ body:not(:has(#arena:not(.hide))) [style*="background:#b07cc633" i]{background:#
 .prSegmentList>div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid #d4e2e8;font-size:12px}
 .prSegmentList span{color:#506775}
 
+
+.homeTraining{padding:16px!important}
+.homeTrainTitle{font-size:22px!important;margin:4px 0!important}
+.homeTrainAction{width:auto;margin:10px 0 0}
+.homeTraining .glink{display:block}
+.homeCareerDetails{margin:12px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.homeCareerDetails>summary{color:var(--acc);font-weight:700;font-size:14px}
+.homeCareerBody{padding-top:10px}
+.homeCareerBody .gcard{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -5922,137 +5922,18 @@ setTimeout(() => { safe(stravaCallback); setTimeout(() => safe(() => stravaSync(
 window.addEventListener('online', () => safe(() => stravaSync()));
 safe(renderStravaCard);
 
-/* ================= Musique : lecteur YouTube relié à la radio perso (data.json du même site) =================
-   Les albums, playlists et mix viennent de ../data.json (le site de musique, garni chaque jour).
-   Le lecteur reste visible (exigence de YouTube) dans un petit panneau, aussi par-dessus la course 3D.
-   La voix de l'app baisse la musique le temps d'une annonce. */
-const MUS = { data: null, player: null, ready: false, q: null, vol: 70, duck: false, open: false, idx: 0, title: '', api: false };
-async function musicLoad() {
-  if (MUS.data) return MUS.data;
-  try { const r = await fetch('../data.json?v=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; MUS.data = await r.json(); }
-  catch (e) { MUS.data = { err: true }; }
-  return MUS.data;
-}
-// sources jouables : { id, nm, sub, kind:'album'|'list', yt, ytListe, ids:[...] , items:[...] }
-function musicSources(d) {
-  const out = [], tr = p => ({ yt: p.yt, nm: (p.artiste ? p.artiste + ' — ' : '') + (p.titre || '') });
-  const all = [];
-  for (const m of d.mesMix || []) { const ps = (m.pistes || []).filter(p => p.yt); if (ps.length) { const nl = ps.filter(p => !p.hypothese).length, nh = ps.length - nl; out.push({ id: 'mix:' + m.nom, grp: 'Mes mix', nm: m.nom, sub: nl + ' aimée' + (nl > 1 ? 's' : '') + (nh ? ' + ' + nh + ' à découvrir' : '') + ' · puis radio', ids: ps.map(p => p.yt), seeds: ps.filter(p => !p.hypothese).map(p => p.yt), items: ps.map(tr), shuffle: true, radio: true }); all.push(...ps); } }
-  for (const p of d.playlists || []) { const ps = (p.pistes || []).filter(x => x.yt); if (ps.length) { out.push({ id: 'pl:' + p.nom, grp: 'Playlists de la semaine', nm: p.nom, sub: p.humeur || '', ids: ps.map(x => x.yt), items: ps.map(tr) }); all.push(...ps); } }
-  if (all.length) { const seen = new Set(), u = all.filter(p => !seen.has(p.yt) && seen.add(p.yt)); out.unshift({ id: 'run', grp: 'Pour courir', nm: '🏃 Tout mélangé', sub: u.length + ' pistes de tes mix et playlists · puis radio', ids: u.map(p => p.yt), seeds: u.filter(p => !p.hypothese).map(p => p.yt), items: u.map(tr), shuffle: true, radio: true }); }
-  const albs = ['nouveautes', 'suggestions', 'reserve'].flatMap(k => d[k] || []).filter(a => a.ytListe || a.yt);
-  if (albs.length) out.splice(all.length ? 1 : 0, 0, { id: 'radio', grp: 'Pour courir', nm: '📻 Radio : tous les albums à la suite', sub: albs.length + ' albums, ordre aléatoire', albums: albs.map(a => ({ yt: a.yt, ytListe: a.ytListe, nm: a.artiste + ' — ' + a.titre })) });
-  for (const [grp, key] of [['Nouveautés', 'nouveautes'], ['Suggestions', 'suggestions'], ['Réserve', 'reserve']])
-    for (const a of d[key] || []) if (a.yt || a.ytListe) out.push({ id: key + ':' + a.artiste + a.titre, grp, nm: a.artiste + ' — ' + a.titre, sub: 'album', yt: a.yt, ytListe: a.ytListe, items: [{ yt: a.yt, nm: a.artiste + ' — ' + a.titre }] });
-  return out;
-}
-function musicApi() {
-  if (MUS.api) return; MUS.api = true; safe(musicHookVoice);
-  window.onYouTubeIframeAPIReady = () => {
-    MUS.player = new YT.Player('musYT', { width: 200, height: 200, playerVars: { playsinline: 1, rel: 0, controls: 1, origin: location.origin },
-      events: { onReady: () => { MUS.ready = true; MUS.player.setVolume(MUS.vol); if (MUS.q) musicPlay(MUS.q); }, onStateChange: e => { if (e && e.data === 0) { if (MUS.albQ) { MUS.albI++; musicAlbum(); } else musicRadio(); } musicPaint(); }, onError: e => { log('musique : piste illisible (' + e.data + '), suivante'); try { MUS.player.nextVideo(); } catch (x) {} } } });
-  };
-  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => toast('YouTube ne répond pas : vérifie la connexion internet.'); document.body.appendChild(s);
-}
-function musicPlay(src) {
-  MUS.q = src; store.set('musLast', src.id); MUS.title = src.nm;
-  if (!MUS.ready) { musicApi(); musicPaint(); return; }
-  const P = MUS.player;
-  if (src.albums) { MUS.albQ = src.albums.slice().sort(() => Math.random() - 0.5); MUS.albI = 0; return musicAlbum(); }
-  MUS.albQ = null;
-  if (src.ytListe) P.loadPlaylist({ listType: 'playlist', list: src.ytListe, index: 0 });
-  else if (src.ids) { const ids = src.shuffle ? src.ids.slice().sort(() => Math.random() - 0.5) : src.ids; P.loadPlaylist(ids.slice(0, 150), 0); }
-  else P.loadVideoById(src.yt);
-  P.setVolume(MUS.duck ? Math.round(MUS.vol * 0.3) : MUS.vol);
-  musicPaint();
-}
-// quand un mix se termine : « Mix » YouTube automatique lancé à partir d'une chanson que tu aimes (suite sans fin de chansons voisines)
-function musicRadio() {
-  const q = MUS.q; if (!q || !q.radio || !MUS.ready) return;
-  const seeds = (q.seeds && q.seeds.length ? q.seeds : q.ids) || []; if (!seeds.length) return;
-  const s = seeds[Math.floor(Math.random() * seeds.length)];
-  try { MUS.player.loadPlaylist({ listType: 'playlist', list: 'RD' + s, index: 0 }); MUS.title = q.nm + ' · radio'; log('musique : radio YouTube à partir de ' + s); } catch (e) {}
-}
-function musicAlbum() {
-  const a = MUS.albQ && MUS.albQ[MUS.albI % MUS.albQ.length]; if (!a) return; MUS.title = a.nm;
-  try { if (a.ytListe) MUS.player.loadPlaylist({ listType: 'playlist', list: a.ytListe, index: 0 }); else MUS.player.loadVideoById(a.yt); MUS.player.setVolume(MUS.duck ? Math.round(MUS.vol * 0.3) : MUS.vol); } catch (e) {}
-  log('musique : album ' + a.nm); musicPaint();
-}
-function musicCmd(c) {
-  const P = MUS.player; if (!MUS.ready || !P) return;
-  try {
-    if (c === 'toggle') (P.getPlayerState() === 1 ? P.pauseVideo() : P.playVideo());
-    if (c === 'next') { const pl = P.getPlaylist && P.getPlaylist(), i = P.getPlaylistIndex && P.getPlaylistIndex(); if (MUS.albQ && (!pl || i >= pl.length - 1)) { MUS.albI++; musicAlbum(); } else if (!MUS.albQ && MUS.q && MUS.q.radio && pl && i >= pl.length - 1) musicRadio(); else P.nextVideo(); }
-    if (c === 'prev') P.previousVideo();
-  } catch (e) {}
-  setTimeout(musicPaint, 300);
-}
-function musicVol(v) { MUS.vol = Math.max(0, Math.min(100, v)); store.set('musVol', MUS.vol); try { if (MUS.ready && !MUS.duck) MUS.player.setVolume(MUS.vol); } catch (e) {} musicPaint(); }
-// la voix de l'app baisse la musique pendant l'annonce
-function musicDuck(on) { MUS.duck = on; try { if (MUS.ready) MUS.player.setVolume(on ? Math.round(MUS.vol * 0.3) : MUS.vol); } catch (e) {} }
-function musicHookVoice() {
-  if (typeof Voice === 'undefined' || Voice._musHook) return; Voice._musHook = true;
-  const orig = Voice.say.bind(Voice);
-  Voice.say = (txt, urgent) => {
-    if (!txt || !Voice.ok() || !MUS.ready) return orig(txt, urgent);
-    musicDuck(true); orig(txt, urgent);
-    const t0 = Date.now(), iv = setInterval(() => { let sp = false; try { sp = speechSynthesis.speaking; } catch (e) {} if ((!sp && Date.now() - t0 > 600) || Date.now() - t0 > 15000) { clearInterval(iv); musicDuck(false); } }, 250);
-  };
-}
-function musicNow() { try { const d = MUS.ready && MUS.player.getVideoData(); return d && d.title ? d.title : ''; } catch (e) { return ''; } }
-function musicPlaying() { try { return MUS.ready && MUS.player.getPlayerState() === 1; } catch (e) { return false; } }
-/* ---------- Panneau flottant ---------- */
-function musicPanel(show) {
-  let el = $('musPanel');
-  if (!el) {
-    el = document.createElement('div'); el.id = 'musPanel'; el.className = 'hide';
-    el.innerHTML = `<div class="mpHead"><b>🎵 Musique</b><span id="mpNow"></span><button id="mpMin" aria-label="Réduire">▾</button></div>
-      <div class="mpBody"><div class="mpVid"><div id="musYT"></div></div>
-        <div class="mpCtl"><button id="mpPrev" aria-label="Précédente">⏮</button><button id="mpPlay" class="primary" aria-label="Lecture ou pause">▶</button><button id="mpNext" aria-label="Suivante">⏭</button></div>
-        <div class="mpVol"><span>🔈</span><input type="range" id="mpVol" min="0" max="100" step="5"><span>🔊</span></div>
-        <select id="mpSrc"><option value="">Choisir un mix, une playlist ou un album…</option></select>
-        <label class="mpOpt"><input type="checkbox" id="mpAuto"> Lancer la musique au début d'une séance ou d'une course</label></div>`;
-    document.body.appendChild(el);
-    $('mpMin').onclick = () => { el.classList.toggle('mini'); $('mpMin').textContent = el.classList.contains('mini') ? '▴' : '▾'; };
-    $('mpPrev').onclick = () => musicCmd('prev'); $('mpNext').onclick = () => musicCmd('next');
-    $('mpPlay').onclick = () => { if (!MUS.q) { const s = $('mpSrc'); if (s.options.length > 1) { s.selectedIndex = 1; s.onchange(); } return; } musicCmd('toggle'); };
-    $('mpVol').value = MUS.vol; $('mpVol').oninput = e => musicVol(+e.target.value);
-    $('mpAuto').checked = !!settings.musAuto; $('mpAuto').onchange = e => { settings.musAuto = e.target.checked; store.set('settings', settings); };
-    musicLoad().then(d => {
-      const s = $('mpSrc');
-      if (d.err) { s.innerHTML = '<option>Radio introuvable (data.json)</option>'; return; }
-      const src = musicSources(d); MUS.srcs = src; let grp = '', html = '<option value="">Choisir un mix, une playlist ou un album…</option>';
-      for (const x of src) { if (x.grp !== grp) { if (grp) html += '</optgroup>'; html += `<optgroup label="${esc(x.grp)}">`; grp = x.grp; } html += `<option value="${esc(x.id)}">${esc(x.nm)}${x.sub && x.sub !== 'album' ? ' · ' + esc(x.sub.slice(0, 40)) : ''}</option>`; }
-      s.innerHTML = html + '</optgroup>'; const last = store.get('musLast', ''); if (last && src.some(x => x.id === last)) s.value = last;
-      s.onchange = () => { const x = src.find(y => y.id === s.value); if (x) musicPlay(x); };
-    });
-    musicApi();
-  }
-  if (show != null) { MUS.open = show; el.classList.toggle('hide', !show); }
-  musicPaint();
-}
-function musicPaint() {
-  const el = $('musPanel'); if (!el) return;
-  const pl = musicPlaying(), t = musicNow();
-  $('mpPlay').textContent = pl ? '⏸' : '▶'; $('mpNow').textContent = t ? ' · ' + t : (MUS.title ? ' · ' + MUS.title : '');
-  document.querySelectorAll('.musBtn').forEach(b => b.classList.toggle('on', pl));
-}
-// lancement automatique au début d'une séance ou d'une course
-function musicAutoStart() {
-  if (!settings.musAuto) return;
-  musicPanel(true); if (!$('musPanel').classList.contains('mini')) $('mpMin').click();
-  if (musicPlaying()) return;
-  musicLoad().then(d => { if (d.err) return; const src = MUS.srcs || musicSources(d), last = store.get('musLast', ''), x = src.find(y => y.id === last) || src[0]; if (x) { if (MUS.q && MUS.ready) musicCmd('toggle'); else musicPlay(x); } });
-}
+/* Musique locale : les commandes sont gérées par la barre inférieure. */
+const MUS = { open: false };
+let openLocalMusic = () => {};
+function musicPanel(show) { openLocalMusic(show); }
+function musicAutoStart() {}
 // boutons d'ouverture : barre du haut et vue 3D
 function musicButtons() {
   const sb = $('setupBar');
-  if (sb && !$('sbMus')) { const r = document.createElement('div'); r.className = 'sbRow'; r.innerHTML = '<span class="sbIco">🎵</span><div class="sbTx"><b>Musique</b><span>Tes mix et albums de la radio, par YouTube</span></div><button id="sbMus" class="musBtn">Ouvrir</button>'; sb.appendChild(r); $('sbMus').onclick = () => musicPanel(!(MUS.open)); }
+  if (sb && !$('sbMus')) { const r = document.createElement('div'); r.className = 'sbRow'; r.innerHTML = '<span class="sbIco">🎵</span><div class="sbTx"><b>Musique</b><span>Fichiers audio de cet appareil</span></div><button id="sbMus" class="musBtn">Ouvrir</button>'; sb.appendChild(r); $('sbMus').onclick = () => musicPanel(!(MUS.open)); }
   const top = $('aCam'); if (top && !$('aMus')) { const b = document.createElement('button'); b.className = 'glass musBtn'; b.id = 'aMus'; b.title = 'Musique'; b.style.cssText = 'color:#fff;font-size:18px;padding:8px 11px'; b.textContent = '🎵'; top.after(b); b.onclick = () => musicPanel(!(MUS.open)); }
 }
 setTimeout(() => safe(musicButtons), 0);
-setInterval(() => { if (MUS.open) musicPaint(); }, 2000);
-MUS.vol = store.get('musVol', 70);
 
 /* ================= Profils et questionnaire ================= */
 function renderProfChip() { $('btnProf').textContent = '👤 ' + PROFILE.name + ' ▾'; }
@@ -6147,6 +6028,14 @@ let trainSub = 'prog';
 function goTab(t) {
   if (!TAB_SECS.includes(t)) t = 'car';
   const main = TRAIN_SUB.includes(t) ? 'prog' : t;
+  if (['gear', 'hist', 'set'].includes(main)) {
+    const nav = $('tabs'), more = nav && nav.querySelector('[data-pr-more]');
+    if (nav && more) {
+      nav.classList.add('pr-more-open');
+      more.setAttribute('aria-expanded', 'true');
+      more.textContent = 'Fermer';
+    }
+  }
   if (main === 'prog') trainSub = t;
   document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === main));
   TAB_SECS.forEach(s => { const el = $('t-' + s); if (el) el.classList.toggle('hide', s !== t); });
@@ -6326,6 +6215,7 @@ function crGoalsCard(C) {
 }
 
 /* ---------- Accueil Carrière ---------- */
+let homeCareerOpen = false;
 function renderHome() {
   const box = $('t-car'); if (!box) return;
   safe(crTrainSync);
@@ -6351,34 +6241,27 @@ function renderHome() {
       <div class="row" style="margin-top:10px"><button class="primary gbig" data-crrun="${nx}" ${dis ? 'disabled' : ''}>▶ Courir</button></div>
       ${!ctl.ready ? '<div class="stats" style="margin-top:6px">Connecte le tapis (ou essaie le mode démo) juste en dessous pour courir.</div>' : ''}</div>`;
   }
-  // entraînement du jour
+  // Une seule carte d'entraînement sur l'accueil.
   let trainH = '';
   try {
-    const inPlan = todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS, today = inPlan ? PLAN.session(todayWK.w, todayWK.k) : null, nt = nextTapisSession(), fit = crPlanFit(C, nx);
-    const pay = s => Math.round((25 + 6 * (s.km || 0) + (s.dplus || 0) / 20) * (1 + 0.5 * C.cur.div) * 1.5);
-    let body;
-    if (today && done[today.id]) body = `<div class="gtitle" style="font-size:17px">✅ ${esc(today.title)} : faite</div><div class="stats">Bravo, la bourse d'entraînement est versée. Récupère bien.</div>`;
-    else if (today && !today.segs) body = `<div class="gtitle" style="font-size:17px">${today.tag === 'muscu' || /muscu|pilates|renfo/i.test(today.title) ? '💪' : '🌿'} ${esc(today.title)}</div><div class="stats">${esc(today.detail || '')}</div>
-      <button style="width:100%;margin-top:10px" id="hmMus">💪 Ouvrir la muscu</button><button class="glink" id="hmPlan">Voir le programme ›</button>`;
-    else if (nt) { const s = nt.s; body = `<div class="gtitle" style="font-size:17px">${esc(s.title)}${nt.off ? ` <span class="stats">· ${nt.off === 1 ? 'demain' : 'dans ' + nt.off + ' jours'}</span>` : ''}</div>
-      <div class="stats">${fmtDur(s.sec)} · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ ${Math.round(s.dplus / 10) * 10} m · récompense ≈ ${cMoney(pay(s))}</div>
-      ${fit && fit.ev ? `<div class="stats" style="color:#3ddc84;margin-top:4px">✅ L'épreuve ${fit.ev.i + 1} a presque la même distance : elle peut la remplacer si c'est une sortie continue.</div>` : ''}
-      ${nt.off === 0 ? `<button class="primary" id="hmTrain" style="width:100%;margin-top:10px" ${dis ? 'disabled' : ''}>▶ Démarrer la séance</button>` : ''}<button class="glink" id="hmPlan">Voir le programme ›</button>`; }
-    else body = `<div class="stats">Rien de prévu sur le tapis. Une séance libre (Entraînement › Séances) rapporte aussi une bourse.</div><button class="glink" id="hmPlan">Voir le programme ›</button>`;
-    trainH = `<div class="gcard"><div class="glabel">🏃 Entraînement du jour</div>${body}</div>`;
+    const today = todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS ? PLAN.session(todayWK.w, todayWK.k) : null;
+    const nt = nextTapisSession();
+    let body = '';
+    if (today && done[today.id]) {
+      body = '<div class="gtitle homeTrainTitle">Séance terminée ✓</div><div class="stats">Place à la récupération.</div>';
+    } else if (today && !today.segs) {
+      const mus = today.tag === 'muscu' || today.type === 'muscu' || /muscu|pilates|renfo/i.test(today.title);
+      body = '<div class="gtitle homeTrainTitle">' + esc(today.title) + '</div><div class="stats">' + esc(today.detail || '') + '</div>' +
+        (mus ? '<button class="primary homeTrainAction" id="hmMus">Ouvrir la muscu</button>' : '');
+    } else if (nt) {
+      const s = nt.s;
+      body = '<div class="gtitle homeTrainTitle">' + esc(s.title) + '</div><div class="stats">' +
+        (nt.off ? (nt.off === 1 ? 'Demain · ' : 'Dans ' + nt.off + ' jours · ') : '') + fmtDur(s.sec) + '</div>' +
+        (nt.off === 0 ? '<button class="primary homeTrainAction" id="hmTrain" ' + (dis ? 'disabled' : '') + '>Démarrer la séance</button>' : '');
+    } else body = '<div class="stats">Aucune séance prévue.</div>';
+    trainH = '<div class="gcard gwide homeTraining"><div class="glabel">Entraînement du jour</div>' + body +
+      '<button class="glink" id="hmPlan">Voir le programme ›</button></div>';
   } catch (e) {}
-  // classement (extrait)
-  const ti = R.rank - 1, rows = R.t.map((x, k) => ({ x, k })).filter(({ k }) => k < 3 || Math.abs(k - ti) <= 1);
-  const tabH = `<div class="gcard"><div class="glabel">📊 Classement · ${D.ic} ${D.nm}</div><table class="stand">${rows.map(({ x, k }, j) => `${j && rows[j - 1].k !== k - 1 ? '<tr><td colspan="3" class="stats">…</td></tr>' : ''}<tr class="${x.me ? 'me' : ''}"><td>${k + 1}</td><td>${x.me ? '<b>' + esc(nm === 'Ton athlète' ? 'Toi' : nm) + '</b>' : esc(x.nm)}</td><td style="text-align:right">${x.pts} pts</td></tr>`).join('')}</table>
-      <button class="glink" data-hmt="tab">Classement complet ›</button></div>`;
-  // rivaux
-  const nem = safe2(() => crNem(C)), f = crField(C).slice().sort((p, q) => Math.abs(p.v - getRating()) - Math.abs(q.v - getRating())), close = f[0];
-  const rivC = (c, lbl) => { const h = C.h2h[c.id] || { w: 0, l: 0 }; return `<div class="grival"><i style="background:${c.col}"></i><div><b>${esc(c.nm)}</b> <span class="stats">${lbl}</span><div class="stats">${esc(Race.ARCH[c.arch].label)} · bilan ${h.w}–${h.l}</div></div></div>`; };
-  const rivH = `<div class="gcard"><div class="glabel">⚔ Rivaux</div>${nem ? rivC(nem, '😈 ta némésis') : ''}${close && (!nem || close.id !== nem.id) ? rivC(close, 'de ton niveau') : ''}<button class="glink" data-hmt="riv">Tous les rivaux ›</button></div>`;
-  // journal
-  const newsH = `<div class="gcard"><div class="glabel">📰 Le Journal du trail</div>${C.news.slice(0, 3).map(n => `<div class="gnews"><span class="stats">Saison ${n.s}</span><div>${esc(n.txt)}</div></div>`).join('') || '<div class="stats">Rien encore : ta première course fera les manchettes.</div>'}<button class="glink" data-hmt="news">Tout le Journal ›</button></div>`;
-  // commanditaire
-  const sp = C.cur.sp, spH = `<div class="gcard"><div class="glabel">🤝 Commanditaire</div>${sp ? `<b>${crSpNm(sp.id)}</b><div class="stats">${esc(CGOALS[sp.goal][0])} · prime ${cMoney(sp.$)}</div><div style="margin-top:6px">${C.cur.spDone ? '<b style="color:#3ddc84">✓ Objectif réussi</b>' : '⏳ En cours'}</div>` : `<div class="stats">${C.cur.offers.length} offres t'attendent : un seul objectif, une prime si tu le réussis.</div><button class="glink" data-hmt="cal">Choisir une offre ›</button>`}</div>`;
   // héros
   const hero = `<div class="ghero gwide">
     <div class="gav">${athAvatarSVG(a, 76)}<span class="glv">${lv.n}</span></div>
@@ -6389,9 +6272,14 @@ function renderHome() {
       <div class="stats" style="margin-top:2px">${esc(F[2])}</div></div>
     <button class="gedit" id="hmAth" title="Modifier ton athlète">✎</button></div>`;
   const top = $('gTop'); if (top) { top.innerHTML = `<div class="ghome">${hero}${resume}${nextH}</div>`; top.classList.toggle('hide', box.classList.contains('hide')); bindCareer(top); }
-  box.innerHTML = `<div class="ghome">${trainH}${safe2(() => crChalHTML(C)) || ''}${safe2(() => crGoalsCard(C)) || ''}${tabH}${rivH}${newsH}${spH}</div>${careerHTML(true).replace('<h2>Carrière</h2>', `<h2 class="gh2">🗓 Saison ${C.season} · ${D.ic} ${D.nm}</h2>`)}`;
+  box.innerHTML = '<div class="ghome">' + trainH + '</div>' +
+    '<details class="homeCareerDetails" id="homeCareerDetails"' + (homeCareerOpen ? ' open' : '') + '>' +
+    '<summary>Voir les détails de carrière</summary><div class="homeCareerBody">' +
+    (safe2(() => crChalHTML(C)) || '') + careerHTML(true).replace('<h2>Carrière</h2>', '') +
+    '</div></details>';
+  const details = $('homeCareerDetails');
+  if (details) details.ontoggle = () => { if (details.isConnected) homeCareerOpen = details.open; };
   bindCareer(box);
-  box.querySelectorAll('[data-hmt]').forEach(b => b.onclick = () => { crTab = b.dataset.hmt; renderHome(); setTimeout(() => { const h = $('crHub'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0); });
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
   on('hmPlan', () => { goTab('prog'); $('tabs').scrollIntoView({ behavior: 'smooth' }); });
   on('hmMus', () => { goTab('mus'); $('tabs').scrollIntoView({ behavior: 'smooth' }); });
@@ -6605,20 +6493,12 @@ function offlineLine() { const el = document.getElementById('offlineSt'); if (el
   });
   nav.appendChild(more);
 
-  nav.addEventListener('click',function(event){
-    const tab=event.target.closest('button[data-t]');
-    if(tab && ['gear','hist','set'].includes(tab.dataset.t)){
-      nav.classList.remove('pr-more-open');
-      more.setAttribute('aria-expanded','false');
-      more.textContent='Plus';
-    }
-  });
 })();
 
 </script>
 <style>
 /* Lecteur audio de séance */
-body.pr-training #musPanel{display:none!important}
+
 #prAudioBar[hidden]{display:none!important}
 #prAudioBar{
   position:fixed;bottom:0;left:0;right:0;width:100%;z-index:25;
@@ -6644,11 +6524,10 @@ body.pr-audio-visible:not(:has(#arena:not(.hide))) main{padding-bottom:calc(var(
 </style>
 <script>
 (function(){
-  const originalPanel=musicPanel, originalPlay=musicPlay;
+
   const audio=new Audio();
   audio.preload='metadata';
   let files=[], index=-1, bar=null, visible=false, wasTraining=false;
-  const training=()=>!!(run.w || race.active && race.state!=='done' || w3.on || ctl.mode===2 || ctl.mode===3);
   const name=f=>f.name.replace(/\.[^.]+$/,'');
   async function readTitle(file,item){
     try{
@@ -6713,10 +6592,11 @@ body.pr-audio-visible:not(:has(#arena:not(.hide))) main{padding-bottom:calc(var(
     $('prPlay').textContent=audio.paused?'▶':'⏸';
     $('prPrev').disabled=files.length<2; $('prNext').disabled=files.length<2;
     $('prAudioHint').textContent=index>=0?(index+1)+' / '+files.length:'Choisis des fichiers audio sur cet appareil.';
+    document.querySelectorAll('.musBtn').forEach(b=>b.classList.toggle('on',!audio.paused));
     size();
   }
   function play(){
-    if(MUS.ready) {try{MUS.player.pauseVideo();}catch(e){}}
+
     const promise=audio.play();
     if(promise) promise.catch(()=>{if(bar) $('prAudioHint').textContent='Appuie sur Lecture pour démarrer.';});
   }
@@ -6725,45 +6605,13 @@ body.pr-audio-visible:not(:has(#arena:not(.hide))) main{padding-bottom:calc(var(
     index=(i+files.length)%files.length; audio.src=files[index].url;
     if(start) play(); paint();
   }
-  function sync(){
-    const active=training();
-    document.body.classList.toggle('pr-training',active);
-    if(active && !wasTraining){
-      const hadPanel=MUS.open, hadVideo=musicPlaying();
-      if(MUS.ready){try{MUS.player.pauseVideo();}catch(e){}}
-      if(hadPanel || hadVideo){
-        const p=$('musPanel'); if(p) p.classList.add('hide');
-        MUS.open=false; show(true);
-      }
-    }
-    wasTraining=active;
-  }
-  musicPanel=function(open){
-    if(training() || visible){
-      if(open==null) open=!visible;
-      const p=$('musPanel'); if(p) p.classList.add('hide');
-      MUS.open=false; show(open); return;
-    }
-    originalPanel(open);
-    const panel=$('musPanel');
-    if(panel && !$('prLocalBtn')){
-      const b=document.createElement('button'); b.id='prLocalBtn'; b.textContent='Écouter des fichiers audio locaux';
-      b.style.width='100%'; b.style.marginTop='8px'; panel.querySelector('.mpBody').appendChild(b);
-      b.onclick=()=>{originalPanel(false);show(true);$('prFiles').click();};
-    }
-  };
-  musicPlay=function(src){
-    if(training()){show(true);return;}
-    audio.pause(); return originalPlay(src);
-  };
+  openLocalMusic=function(open){show(open==null ? !visible : !!open);};
   musicAutoStart=function(){
     if(!settings.musAuto) return;
-    const p=$('musPanel'); if(p) p.classList.add('hide');
-    MUS.open=false; show(true);
+    show(true);
     if(index>=0 && audio.paused) play();
   };
-  setInterval(sync,400);
-  sync();
+
 })();
 </script>
 
