@@ -5056,7 +5056,7 @@ async function connectHR() {
     if (dev) { try { await hrAttach(dev); } catch (e) { log('cardio : dernière ceinture injoignable, choix dans la liste'); dev = null; } }
     if (!dev) dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
     gstore.set('hrLast', { id: dev.id || '', name: dev.name || '' });
-    HR.dev = dev; HR.first = false; HR.want = true;
+    HR.dev = dev; HR.first = false; HR.want = true; HR.everDev = true; HR.sim = null;
     dev.addEventListener('gattserverdisconnected', hrLost);
     if (!dev.gatt.connected) await hrAttach(dev);
     toast('Ceinture cardio connectée : ' + (dev.name || '')); log('ceinture cardio connectée : ' + (dev.name || '?'));
@@ -5106,13 +5106,24 @@ const HRG = { ema: 0, hiT: 0, loT: 0, cool: 0, adj: 0, said: 0 };
 function hrCfg() { return Object.assign({ cap: null, race: true, run: true }, settings.hr || {}); }
 function hrNow() { return HR.bpm && Date.now() - (HR.t || 0) < 10000 ? HR.bpm : 0; }
 function hrReset() { Object.assign(HRG, { ema: 0, hiT: 0, loT: 0, cool: 0, adj: 0 }); }
-function hrSimTick(dt) { // en démo seulement, sans ceinture : pouls simulé pour essayer le régulateur
-  if (!isDemo() || HR.dev) return;
+function hrSimTick(dt) { // en démo seulement, et seulement si aucune ceinture n'a jamais été connectée : pouls simulé pour essayer le régulateur
+  if (!isDemo() || HR.dev || HR.everDev || gstore.get('hrLast', null)) return;
   const target = 62 + (ctl.speed || 0) * 8.5 + Math.max(0, ctl.incline) * 4;
   HR.sim = (HR.sim || 70) + (target - (HR.sim || 70)) * Math.min(1, dt / 25); HR.bpm = Math.round(HR.sim); HR.t = Date.now(); paintHR();
 }
 function hrGovern(dt, kind) {
-  const c = hrCfg(); if (!c.cap || !c[kind]) { HRG.adj = 0; return 0; }
+  const c = hrCfg();
+  if (isDemo()) { // sans tapis (démo) : l'app ne peut pas te ralentir, elle t'avertit avec ta vraie ceinture
+    const cap = c.cap || 180, bpm = HR.dev ? hrNow() : 0; if (!bpm) { HRG.hiT = 0; return 0; }
+    HRG.ema = HRG.ema ? HRG.ema + (bpm - HRG.ema) * Math.min(1, dt / 6) : bpm;
+    HRG.hiT = HRG.ema > cap ? HRG.hiT + dt : 0;
+    if (HRG.hiT >= 6 && Date.now() - (HRG.warn || 0) > 30000) {
+      HRG.warn = Date.now(); log('cardio : ' + Math.round(HRG.ema) + ' bpm au-dessus du seuil ' + cap);
+      toast('❤ Pouls trop haut : ' + bpm + ' bpm (seuil ' + cap + '). Ralentis' + (ctl.bike ? ' ou baisse la résistance.' : '.') + (c.cap ? '' : ' Règle ton seuil dans Réglages.'), 7000);
+      safe(() => { beep(); Voice.say('Pouls trop haut : ralentis.', true); });
+    }
+    return 0;
+  } if (!c.cap || !c[kind]) { HRG.adj = 0; return 0; }
   const bpm = hrNow(); if (!bpm) return HRG.adj; // signal perdu : on garde la correction actuelle
   HRG.ema = HRG.ema ? HRG.ema + (bpm - HRG.ema) * Math.min(1, dt / 6) : bpm;
   HRG.cool -= dt;
@@ -5124,7 +5135,7 @@ function hrGovern(dt, kind) {
   return HRG.adj;
 }
 const hrApply = (base, adj) => adj < 0 ? Math.round(Math.max(Math.min(base, 4.5), base + adj) * 10) / 10 : base;
-function hrLine() { const c = hrCfg(), b = hrNow(); if (!b) return HR.dev ? '<div style="font-size:13px;margin-top:2px;color:#ff6b6b">❤ -- · pas de signal (mouille les électrodes)</div>' : ''; return `<div style="font-size:13px;margin-top:2px;color:${HRG.adj < 0 ? '#ffb27a' : '#ff6b6b'}">❤ ${b}${c.cap ? ' / ' + c.cap : ''}${HRG.adj < 0 ? ' · ralenti de ' + fmt1(toDisp(-HRG.adj)) : ''}${isDemo() && !HR.dev ? ' (simulé)' : ''}</div>`; }
+function hrLine() { const c = hrCfg(), b = hrNow(); if (!b) return HR.dev ? '<div style="font-size:13px;margin-top:2px;color:#ff6b6b">❤ -- · pas de signal (mouille les électrodes)</div>' : ''; return `<div style="font-size:13px;margin-top:2px;color:${HRG.adj < 0 ? '#ffb27a' : '#ff6b6b'}">❤ ${b}${c.cap ? ' / ' + c.cap : ''}${HRG.adj < 0 ? ' · ralenti de ' + fmt1(toDisp(-HRG.adj)) : ''}${isDemo() && !HR.dev && !HR.everDev ? ' (simulé)' : ''}${isDemo() && HR.dev && b > (c.cap || 180) ? ' · <b>trop haut : ralentis</b>' : ''}</div>`; }
 
 /* ---------- Carte « jeu » en haut de l'onglet Courses ---------- */
 function renderGameCard() {
