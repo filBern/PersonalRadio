@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#101214">
+<meta name="theme-color" content="#f3f6f8">
 <title>PeakRun</title>
 <meta name="apple-mobile-web-app-title" content="PeakRun">
 <link rel="apple-touch-icon" href="icon.png">
@@ -23,7 +23,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
 .pill.ok .dot{background:var(--acc)}.pill.err .dot{background:var(--red)}.pill.busy .dot{background:var(--inc)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-button{font:inherit;color:inherit;border:0;border-radius:12px;padding:12px 14px;background:#2a2f36;cursor:pointer}
+button{font:inherit;color:inherit;border:0;border-radius:12px;padding:12px 14px;background:#e7eff2;cursor:pointer}
 button:disabled{opacity:.35;cursor:default}
 .primary{background:var(--acc);color:#06210f;font-weight:700}
 .danger{background:var(--red);color:#fff;font-weight:800}
@@ -280,14 +280,6 @@ body.focus #vDplus{display:block;margin:2px 0 0;font-size:15px}body.focus .segnm
   #t-race.lay2,#t-mus.lay2,#t-hist.lay2{column-count:3}
   #days{grid-template-columns:repeat(3,1fr)}
 }
-#musPanel{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:60;width:248px;background:rgba(18,21,24,.96);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);overflow:hidden}
-#musPanel .mpHead{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:14px}#musPanel .mpHead span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut);font-size:12px}#musPanel .mpHead button{padding:4px 10px}
-#musPanel .mpBody{padding:0 10px 10px}#musPanel .mpVid{display:flex;justify-content:center}#musPanel .mpVid iframe,#musPanel #musYT{width:200px;height:200px;border-radius:10px}
-#musPanel .mpCtl{display:flex;gap:6px;margin:8px 0}#musPanel .mpCtl button{flex:1;padding:10px 0;font-size:18px}
-#musPanel .mpVol{display:flex;align-items:center;gap:6px;font-size:14px}#musPanel .mpVol input{flex:1}
-#musPanel select{width:100%;margin-top:8px;font-size:14px}#musPanel .mpOpt{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:var(--mut);margin-top:8px}#musPanel .mpOpt input{width:auto}
-#musPanel.mini .mpVol,#musPanel.mini select,#musPanel.mini .mpOpt{display:none}
-body:has(#arena:not(.hide)) #musPanel{bottom:calc(env(safe-area-inset-bottom) + 190px)}
 .musBtn.on{box-shadow:0 0 0 2px var(--acc) inset}
 /* ===================== PeakRun, le jeu ===================== */
 #trainNav{margin:-4px 0 12px}
@@ -336,44 +328,31 @@ table.stand tr.me td{color:var(--acc)}
 @font-face{font-family:"PR Cond";src:url(fonts/bc-800.woff2) format("woff2");font-weight:800 900;font-display:swap}
 @font-face{font-family:"PR Sans";src:url(fonts/dm-400.woff2) format("woff2");font-weight:400 500;font-display:swap}
 @font-face{font-family:"PR Sans";src:url(fonts/dm-700.woff2) format("woff2");font-weight:600 900;font-display:swap}
-:root{--bg:#0f1d17;--card:#16291f;--line:#284235;--tx:#f1efe4;--mut:#9db3a5;--acc:#d6f36b;--hi:#e0673a;--deep:#13251c}
-html,body{font-family:"PR Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-button{background:#22392d}
-.primary{background:var(--acc);color:#13251c}
-.m{background:#122219}
+
 .m .v,.gtitle,.gname,h1,.cnum{font-family:"PR Cond","PR Sans",sans-serif;letter-spacing:.2px}
 .m .v{font-weight:800}
 h2{font-family:"PR Cond","PR Sans",sans-serif;font-size:15px;letter-spacing:1.6px;color:var(--mut);font-weight:700}
 h2::before{content:"";display:inline-block;width:7px;height:7px;background:var(--acc);transform:rotate(45deg);margin:0 9px 2px 1px;vertical-align:middle}
 .brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;letter-spacing:1px;line-height:1}
-.brand .logo{width:34px;height:34px;flex:none}
+
 .brand span{display:flex;flex-direction:column}
 .brand small{font-family:"PR Sans",sans-serif;font-size:9.5px!important;letter-spacing:2.2px;text-transform:uppercase;color:var(--mut);margin:4px 0 0 1px!important;font-weight:600}
-body.focus .brand small{display:none}body.focus .brand .logo{width:24px;height:24px}
-.card,.gcard{border-radius:14px}
-.glabel{color:var(--acc);letter-spacing:1.4px}
+
 .gtitle{font-size:28px;font-weight:800;text-transform:uppercase;line-height:1.02;margin:6px 0 8px}
 .gname{font-size:28px;text-transform:uppercase;letter-spacing:.6px}
-.gbar i{background:linear-gradient(90deg,var(--acc),var(--hi))}
-.glv{background:var(--acc);border-color:var(--deep)}
+
 /* carte athlète : dégradé forêt et courbes de niveau */
-.ghero{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' fill='none' stroke='%23d6f36b' stroke-opacity='.13' stroke-width='1.4'%3E%3Cpath d='M-20 60C80 20 160 110 260 70S440 10 620 60'/%3E%3Cpath d='M-20 100C90 60 170 150 270 110S450 50 620 100'/%3E%3Cpath d='M-20 140C100 100 180 190 280 150S460 90 620 140'/%3E%3Cpath d='M-20 180C110 140 190 230 290 190S470 130 620 180'/%3E%3Cpath d='M-20 220C120 180 200 270 300 230S480 170 620 220'/%3E%3Cpath d='M-20 260C130 220 210 310 310 270S490 210 620 260'/%3E%3C/svg%3E") center/cover no-repeat,linear-gradient(135deg,#1d3a2c,#13251c 70%);border:1px solid #d6f36b26}
+
 /* prochaine épreuve : la grande carte « focus » de la maquette, avec la montagne */
-.gnext{position:relative;overflow:hidden;padding:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170'%3E%3Cpath d='M0 170 110 30l40 52 28-36 82 124Z' fill='%23234a37'/%3E%3Cpath d='M110 30 92 54l14-6 10 12 8-10Z' fill='%23d6f36b'/%3E%3Cpath d='M150 82 178 46l82 124H120Z' fill='%231a3a2b'/%3E%3Cpath d='M178 46l-10 13 12-4 8 6Z' fill='%23f1efe4' fill-opacity='.8'/%3E%3C/svg%3E") right -10px bottom -6px/auto 78% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' fill='none' stroke='%23d6f36b' stroke-opacity='.13' stroke-width='1.4'%3E%3Cpath d='M-20 60C80 20 160 110 260 70S440 10 620 60'/%3E%3Cpath d='M-20 100C90 60 170 150 270 110S450 50 620 100'/%3E%3Cpath d='M-20 140C100 100 180 190 280 150S460 90 620 140'/%3E%3Cpath d='M-20 180C110 140 190 230 290 190S470 130 620 180'/%3E%3Cpath d='M-20 220C120 180 200 270 300 230S480 170 620 220'/%3E%3Cpath d='M-20 260C130 220 210 310 310 270S490 210 620 260'/%3E%3C/svg%3E") center/cover no-repeat,linear-gradient(140deg,#24483a,#1a3529 55%,#14281f);border:1px solid #d6f36b33}
+
 .gnext .glabel{display:inline-block;border:1px solid #d6f36b66;padding:5px 9px;border-radius:4px;font-size:11px}
-.gnext .glabel::before{content:"◆ ";}
-.gnext .gtitle{font-size:clamp(30px,6vw,46px);max-width:80%;text-shadow:0 2px 14px #0006}
-.gnext .stats,.gnext .gobj{max-width:72%}
-.gnext .gobj{background:#0f1d17aa;border-color:#d6f36b40}
-@media (max-width:600px){.gnext{background-size:auto 46%,cover,auto;background-position:right -20px bottom -4px,center,0 0}.gnext .stats,.gnext .gobj{max-width:none}.gnext .gtitle{max-width:none}.brand small{display:none}.brand{font-size:24px}}
+
 .gnext .gbig{width:auto;padding:13px 26px;border-radius:6px}
 .gnext .gtitle::after,.hero-dot{content:".";color:var(--hi)}
-.gresume{border-color:var(--acc);background:#d6f36b12}
+
 /* onglets */
-.tabs button.on{background:var(--acc);color:#13251c;font-weight:700}
-@media (min-width:700px){body:not(.focus) .tabs{background:rgba(15,29,23,.94)}body:not(.focus) .tabs button.on{background:none;color:var(--tx);border-bottom-color:var(--acc)}}
+
 @media (min-width:1000px) and (orientation:landscape){
-  body:not(.focus)::before{content:"";position:fixed;left:0;top:0;bottom:0;width:calc(max(0px,(100vw - 1500px)/2) + 280px);background:#13251c;border-right:1px solid #284235;z-index:0}
   body:not(.focus) main>header,body:not(.focus) .tabs{z-index:2}
   body:not(.focus) .tabs{background:none!important}
   body:not(.focus) .tabs button{border-left:0;border-radius:8px;margin:2px 0;padding:12px 16px}
@@ -391,14 +370,187 @@ body.focus .brand small{display:none}body.focus .brand .logo{width:24px;height:2
 #aLoad .ldBar i{display:block;height:100%;width:40%;background:var(--acc);border-radius:3px;animation:ldGo 1.1s ease-in-out infinite}
 @keyframes ldGo{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 #aLoad .ldTip{font-size:13px;color:var(--tx);opacity:.85}
+
+body.focus .brand small{display:none}body.focus .brand .logo{width:24px;height:24px}
+/* PeakRun — tableau de bord clair */
+:root{
+  color-scheme:light;
+  --bg:#f3f6f8!important;--card:#ffffff!important;--line:#d7e1e7!important;
+  --tx:#172d3b!important;--mut:#506775!important;--acc:#126c76!important;
+  --hi:#b75a16!important;--deep:#e8f1f4!important;--inc:#a44b17!important;
+  --red:#bd353c!important;--blue:#175da6!important;
+  --long:#326b9d;--dplus:#26734f;--int:#b44236;--easy:#356b66;
+}
+html,body{background:var(--bg)!important;color:var(--tx)!important;font-family:"PR Sans",system-ui,-apple-system,"Segoe UI",sans-serif!important}
+body:not(.focus) main{display:block!important;width:min(100% - 32px,1120px)!important;max-width:1120px!important;margin:0 auto!important;padding:18px 0 48px!important;min-height:100vh}
+body:not(.focus) main>*{min-width:0}
+body:not(.focus)::before{content:none!important;display:none!important}
+body:not(.focus) main>header{
+  position:relative!important;top:auto!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:space-between!important;gap:12px!important;
+  margin:0 0 18px!important;padding:8px 0 16px!important;background:transparent!important;
+  border-bottom:1px solid var(--line)!important;backdrop-filter:none!important;
+}
+body:not(.focus) main>header>div{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap;justify-content:flex-end;width:auto!important;gap:8px}
+body:not(.focus) main>header .pill{width:auto!important}
+.brand{font-family:"PR Cond",system-ui,sans-serif;font-size:28px!important;font-weight:800;letter-spacing:.02em!important;color:var(--tx)}
+.brand .logo{width:42px;height:42px;flex:none}
+
+.brand small{color:var(--mut)!important;letter-spacing:.13em!important}
+.card,.gcard{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 2px 5px #213e4c08!important}
+.ghero{background:linear-gradient(110deg,#fff,#eaf4f5)!important;border:1px solid var(--line)!important;border-radius:16px!important}
+.gnext{position:relative;overflow:hidden;border:1px solid #b6d3df!important;border-left:4px solid var(--acc)!important;border-radius:16px!important;
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20360%20180%22%20fill%3D%22none%22%3E%0A%3Cpath%20d%3D%22M0%20161%2078%2085l36%2029%2067-96%2071%2083%2034-36%2074%2083v32H0Z%22%20fill%3D%22%23b6d8e5%22%2F%3E%0A%3Cpath%20d%3D%22m73%20180%20108-162%2096%20162Z%22%20fill%3D%22%23538da7%22%2F%3E%0A%3Cpath%20d%3D%22m181%2018%2096%20162H171l31-73Z%22%20fill%3D%22%2339728f%22%2F%3E%0A%3Cpath%20d%3D%22m181%2018-40%2061%2031-14%2012%2012%2012-17%2024%2011Z%22%20fill%3D%22%23f6fbff%22%2F%3E%0A%3Cpath%20d%3D%22m0%20180%2078-95%2063%2095Z%22%20fill%3D%22%2378aabd%22%2F%3E%0A%3Cpath%20d%3D%22m235%20180%2051-115%2074%2092v23Z%22%20fill%3D%22%23729fb1%22%2F%3E%0A%3Cpath%20d%3D%22m286%2065-17%2039%2018-10%2013%208%208-5Z%22%20fill%3D%22%23eef8fc%22%2F%3E%0A%3Cpath%20d%3D%22M0%20170c50-21%2082-8%20126-17s91-3%20127%208%2069-5%20107-15v34H0Z%22%20fill%3D%22%23247e83%22%2F%3E%0A%3Cpath%20d%3D%22M0%20179c76-21%20115-3%20177-10s117%205%20183-10v21H0Z%22%20fill%3D%22%2317636d%22%2F%3E%0A%3Ccircle%20cx%3D%22308%22%20cy%3D%2231%22%20r%3D%2213%22%20fill%3D%22%23f0ae56%22%2F%3E%0A%3C%2Fsvg%3E"),linear-gradient(110deg,#eef8fa,#dbeef5)!important;
+  background-repeat:no-repeat!important;background-position:right bottom,center!important;
+  background-size:min(34%,340px) auto,cover!important;padding:20px!important;
+}
+.gnext .glabel{background:#fff9;color:#145d65!important;border:1px solid #afd0d7;padding:5px 9px;border-radius:6px;letter-spacing:.07em!important}
+.gnext .gtitle{max-width:74%;font-size:clamp(26px,3.5vw,40px)!important;text-shadow:none!important}
+.gnext .gtitle::after{color:var(--hi)}
+.gnext .stats,.gnext .gobj{max-width:68%}
+.gnext .gobj{background:#ffffffc9!important;border-color:#b5d1d8!important}
+.gtitle,.gname,h1,.m .v{font-family:"PR Cond",system-ui,sans-serif}
+.gtitle,.gname{color:var(--tx)!important;letter-spacing:-.015em!important}
+.gtitle{font-size:clamp(21px,2.5vw,29px)!important;line-height:1.12!important}
+.gname{font-size:25px!important}
+.glabel,h2{color:var(--acc)!important;letter-spacing:.08em!important}
+h2{font-size:14px!important}h2::before{display:none!important}
+.stats,.hint,.next,.pill,.m .l{color:var(--mut)}
+.pill{background:#fff!important;border-color:var(--line)!important}
+.m,.prof,.seglist,.nb,.bdg,.gobj{background:#eaf2f5;border-color:var(--line)}
+button{background:#e7eff2;color:var(--tx);font-weight:650;border-radius:10px!important;min-height:40px}
+button.primary,.primary{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+button.danger,.danger{background:#bd353c!important;color:white!important}
+button:disabled{opacity:.52;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #2576b8;outline-offset:2px}
+input,select,textarea{background:white!important;color:var(--tx)!important;border-color:var(--line)!important}
+.notice{background:#fff5e7!important;border:1px solid #e5c797!important;color:#65441e!important;border-radius:12px!important}
+.notice b,.note{color:#854612!important}
+.tabs,body:not(.focus) .tabs{
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+  position:sticky!important;top:0!important;z-index:15!important;gap:5px!important;margin:0 0 16px!important;
+  padding:6px!important;background:#ffffffed!important;border:1px solid var(--line)!important;
+  border-radius:13px!important;overflow-x:auto!important;white-space:nowrap;backdrop-filter:blur(12px)!important;
+}
+.tabs button,body:not(.focus) .tabs button{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+  padding:8px 13px!important;border:1px solid transparent!important;border-radius:8px!important;background:transparent!important;color:var(--mut)!important;font-size:14px!important}
+.tabs button.on,body:not(.focus) .tabs button.on{background:#dceef0!important;color:#145c65!important;border-color:#b6d7db!important}
+.tabs button[data-t="gear"],.tabs button[data-t="hist"],.tabs button[data-t="set"]{display:none!important}
+.tabs.pr-more-open button[data-t="gear"],.tabs.pr-more-open button[data-t="hist"],.tabs.pr-more-open button[data-t="set"]{display:inline-flex!important}
+.tabs button[data-pr-more]{border-color:var(--line)!important;background:#f3f6f8!important;color:var(--tx)!important}
+.tabs.pr-more-open{flex-wrap:wrap;white-space:normal}
+#trainNav .chip{background:#fff!important;color:var(--mut)!important;border:1px solid var(--line)!important}
+#trainNav .chip.on{background:#dceef0!important;color:#145c65!important;border-color:#b6d7db!important}
+#connectCard{padding:16px!important;gap:10px}
+#connectCard .row button{min-width:0}
+th,td,hr{border-color:var(--line)!important}
+@media(min-width:1000px){body:not(.focus) main>header{padding:10px 0 18px!important}}
+@media(max-width:700px){
+  body:not(.focus) main{width:100%!important;padding:8px 12px 100px!important}
+  .brand{font-size:23px!important}.brand small{display:none!important}.brand .logo{width:30px;height:30px}
+  body:not(.focus) main>header{gap:6px!important;padding:6px 0 12px!important}
+  body:not(.focus) main>header>div{gap:4px}
+  .pill{font-size:11px!important;padding:4px 7px!important}
+  .tabs,body:not(.focus) .tabs{position:fixed!important;top:auto!important;left:8px!important;right:8px!important;bottom:calc(env(safe-area-inset-bottom) + 8px)!important;margin:0!important;justify-content:space-around!important;box-shadow:0 4px 18px #213e4c24!important}
+  .tabs button,body:not(.focus) .tabs button{padding:8px 9px!important;font-size:12px!important;min-height:42px}
+  .tabs .ti{display:none!important}
+  .gnext{background-size:130px auto,cover!important;padding:15px!important}
+  .gnext .gtitle,.gnext .stats,.gnext .gobj{max-width:100%}
+  .gnext .gtitle,.gnext .stats{background:#eef8fad9;border-radius:4px}
+  #connectCard .row button{flex-basis:100%!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+body:not(.focus) .tabs button[data-t="gear"],
+body:not(.focus) .tabs button[data-t="hist"],
+body:not(.focus) .tabs button[data-t="set"]{display:none!important}
+body:not(.focus) .tabs.pr-more-open button[data-t="gear"],
+body:not(.focus) .tabs.pr-more-open button[data-t="hist"],
+body:not(.focus) .tabs.pr-more-open button[data-t="set"]{display:inline-flex!important}
+body:not(.focus) #trainNav{margin:0 0 14px!important}
+.gbar,.bar{background:#dce7ec!important}
+.glv{background:#126c76!important;color:white!important;border-color:white!important}
+.gbar i{background:linear-gradient(90deg,#126c76,#42a49b)!important}
+.glink{background:transparent;color:var(--blue)!important}
+
+.tag{background:#e5edf1;color:var(--mut)}
+#log{background:#e5edf1;color:#263d49}
+#gamePop{background:#fff!important;color:var(--tx)!important;border-color:var(--line)!important;box-shadow:0 12px 32px #213e4c30!important}
+body:not(.focus) .tabs .ti{font-size:15px!important;margin:0!important}
+@media(max-width:700px){body:not(.focus) .tabs .ti{display:none!important}}
+
+/* Surfaces secondaires et bilans */
+.days7 label,.movebox,.kpi,.tbox,.endNote,.nb,.bdg,.seglist,.prof,.m,
+body.focus #upNext:not(:empty),body.focus #upNext2:not(:empty){
+  background:#eaf2f5!important;color:var(--tx)!important;border-color:var(--line)!important;
+}
+.rbox,.rAct{background:#fff!important;color:var(--tx)!important;border-color:var(--line)!important}
+.rbox p,.splits summary,.rbox small,.stand small{color:var(--mut)!important}
+.rbox tr.me td,.stand tr.me td{color:#914611;font-weight:700}
+.toast{background:#fff!important;color:var(--tx)!important;border-color:var(--line)!important;box-shadow:0 4px 16px #213e4c24}
+.notice{color:#65441e!important}
+.route{color:#315d85!important}
+.planHead .jx,.chip.on{background:var(--acc);color:#fff!important}
+#edRows input.nm{color:var(--tx)!important}
+.pbars .v{background:#dce7ec}
+.pbars .now i{box-shadow:0 0 0 2px #527482}
+.gresume{background:#fff5e7!important;border-color:#e5c797!important}
+/* Couleurs de texte sur les surfaces claires. Le HUD de course conserve ses couleurs sur la 3D. */
+body:not(:has(#arena:not(.hide))) [style*="color:#3ddc84" i]{color:#147349!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#ffd84a" i]{color:#795600!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#ff6b6b" i]{color:#a92e39!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#ff8080" i]{color:#a92e39!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#ff9b9b" i]{color:#a92e39!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#7fd4ff" i]{color:#155e84!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#7fc4ff" i]{color:#175da6!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#8fc1ff" i]{color:#175da6!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#cfd5db" i]{color:#506775!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#9aa3ad" i]{color:#506775!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#9aa3ac" i]{color:#506775!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#e8c547" i]{color:#795600!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#ffb27a" i]{color:#914611!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#ff8a3d" i]{color:#914611!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#d9b3ea" i]{color:#71468b!important}
+body:not(:has(#arena:not(.hide))) [style*="color:#4cc38a" i]{color:#147349!important}
+body:not(:has(#arena:not(.hide))) [style*="background:#b07cc633" i]{background:#f1e7f7!important}
+.prof{display:block!important;height:auto!important;overflow:visible!important;padding:0!important;background:transparent!important}
+.prProfile{width:100%;padding:12px;margin:8px 0;background:#f5f9fa;border:1px solid #d4e2e8;border-radius:12px;color:#172d3b;font-family:"PR Sans",system-ui,sans-serif}
+.prProfileHead,.prPlotHeading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.prProfileHead{font-size:14px;margin-bottom:8px}
+.prProfileHead span,.prPlotHeading span,.prAxisCaption,.prTimeAxis,.prPlotScale{color:#506775;font-size:11px;font-variant-numeric:tabular-nums}
+.prPlotRow+.prPlotRow{margin-top:9px}
+.prPlotHeading{font-size:12px;margin-bottom:3px}
+.prPlotGrid{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px}
+.prPlotScale{display:flex;flex-direction:column;justify-content:space-between;text-align:right;line-height:1}
+.prPlotGrid svg{display:block;width:100%;height:52px;overflow:visible}
+.prTimeAxis{display:flex;justify-content:space-between;margin:3px 0 0 34px}
+.prAxisCaption{text-align:center;margin-left:34px}
+.prPlotDetails{margin:7px 0 0;border-top:1px solid #d4e2e8;padding-top:5px}
+.prPlotDetails summary{color:#126c76;font-size:12px;font-weight:700}
+.prSegmentList>div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid #d4e2e8;font-size:12px}
+.prSegmentList span{color:#506775}
+
+.homeTraining{padding:16px!important}
+.homeTrainTitle{font-size:22px!important;margin:4px 0!important}
+.homeTrainAction{width:auto;margin:10px 0 0}
+.homeTraining .glink{display:block}
+.homeCareerDetails{margin:12px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.homeCareerDetails>summary{color:var(--acc);font-weight:700;font-size:14px}
+.homeCareerBody{padding-top:10px}
+.homeCareerBody .gcard{margin-bottom:10px}
 </style>
 </head>
 <body>
 <main>
 <header>
-  <h1 class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5 61 58H3Z" fill="#d6f36b"/><path d="M12 58 28 30l6 9 7-12 15 31Z" fill="#13251c"/><path d="M28 30l-4 7 4-2 3 3Z" fill="#f1efe4"/></svg><span>PEAKRUN<small>S'entraîner pour grimper</small></span></h1>
+  <h1 class="brand"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#126c76"/><path d="M7 46 28 14l13 20 8-12 10 17-7 1-4-7-8 13-12-20-13 20Z" fill="#fff"/><path d="M15 54c13-1 21-5 29-10 5-3 10-4 15-4v6c-7 0-11 2-16 5-8 5-17 8-28 9Z" fill="#f0ae56"/></svg><span>PEAKRUN<small>S'entraîner pour grimper</small></span></h1>
   <div style="display:flex;gap:8px;align-items:center"><span class="pill hrChip hide" style="color:#ff6b6b"></span><button class="pill" id="btnProf"></button><div id="status" class="pill"><span class="dot"></span><span id="statusTx">Déconnecté</span></div></div>
 </header>
+<nav class="tabs" id="tabs">
+  <button data-t="car" class="on"><span class="ti">🏆</span><span class="tl">Carrière</span></button><button data-t="prog"><span class="ti">🏃</span><span class="tl">Entraînement</span></button><button data-t="race"><span class="ti">🏁</span><span class="tl">Courses</span></button><button data-t="gear"><span class="ti">🎽</span><span class="tl">Vestiaire</span></button><button data-t="hist"><span class="ti">📓</span><span class="tl">Journal</span></button><button data-t="set"><span class="ti">⚙️</span><span class="tl">Réglages</span></button>
+</nav>
+<div class="chips hide" id="trainNav"><button class="chip on" data-sub="prog">📅 Programme</button><button class="chip" data-sub="lib">⏱ Séances</button><button class="chip" data-sub="mus">💪 Muscu</button></div>
+
 <div id="gTop"></div>
 
 <div class="notice" id="notice">
@@ -464,10 +616,6 @@ body.focus .brand small{display:none}body.focus .brand .logo{width:24px;height:2
 </section>
 
 <div id="newsBan" class="card hide" style="display:flex;gap:8px;align-items:center;font-size:14px;padding:10px 12px;margin:10px 0"></div>
-<nav class="tabs" id="tabs">
-  <button data-t="car" class="on"><span class="ti">🏆</span><span class="tl">Carrière</span></button><button data-t="prog"><span class="ti">🏃</span><span class="tl">Entraînement</span></button><button data-t="race"><span class="ti">🏁</span><span class="tl">Courses</span></button><button data-t="gear"><span class="ti">🎽</span><span class="tl">Vestiaire</span></button><button data-t="hist"><span class="ti">📓</span><span class="tl">Journal</span></button><button data-t="set"><span class="ti">⚙️</span><span class="tl">Réglages</span></button>
-</nav>
-<div class="chips hide" id="trainNav"><button class="chip on" data-sub="prog">📅 Programme</button><button class="chip" data-sub="lib">⏱ Séances</button><button class="chip" data-sub="mus">💪 Muscu</button></div>
 
 <p class="hint" id="connHint" style="margin:-4px 4px 12px">Les boutons Démarrer s'activent une fois le tapis connecté (ou en mode démo), tout en haut.</p>
 <section id="t-car"></section>
@@ -1407,7 +1555,6 @@ const Coach = (() => {
   return { GOALS, LEVELS, DAYS, paces, makePlan, mondayISO };
 })();
 
-
 /* ---------------- Utilitaires ---------------- */
 const $ = id => document.getElementById(id);
 const hex = a => Array.from(a).map(x => x.toString(16).padStart(2, '0')).join(' ');
@@ -1505,13 +1652,50 @@ document.querySelectorAll('#trainNav button').forEach(b => b.onclick = () => goT
 
 /* ---------------- Profil (inclinaison dans le temps, couleur = vitesse) ---------------- */
 function profileHTML(segs, activeIdx = -1, h = 44) {
-  const tot = segs.reduce((a, s) => a + s.d, 0) || 1;
-  const smin = Math.min(...segs.map(s => s.s)), smax = Math.max(...segs.map(s => s.s), smin + 0.1);
-  return segs.map((s, k) => {
-    const t = (s.s - smin) / (smax - smin), hue = 200 - 190 * t;
-    return `<i class="${k === activeIdx ? 'on' : ''}" style="flex:${s.d / tot};height:${Math.max(6, s.i * 10)}%;background:hsl(${hue},70%,55%)"></i>`;
-  }).join('');
+  if (!Array.isArray(segs) || !segs.length) return '';
+  const total = segs.reduce((a, s) => a + Math.max(0, +s.d || 0), 0);
+  if (!total) return '';
+  const num = n => Number(n).toLocaleString('fr-CA', { maximumFractionDigits: 1 });
+  const tick = s => s >= 60 && s % 60 === 0 ? num(s / 60) + ' min' : fmtTime(s);
+  let elapsed = 0;
+  const parts = segs.map((s, i) => {
+    const start = elapsed; elapsed += Math.max(0, +s.d || 0);
+    return { start, end: elapsed, incline: +s.i || 0, speed: toDisp(+s.s || 0), i, name: s.n || '' };
+  });
+  function plot(key, label, unit, color, fill) {
+    const vals = parts.map(p => p[key]);
+    const lo = Math.min(0, Math.floor(Math.min(...vals)));
+    const hi = Math.max(lo + 1, Math.ceil(Math.max(...vals)));
+    const y = v => +(56 - (v - lo) / (hi - lo) * 52).toFixed(2);
+    const x = t => +(t / total * 600).toFixed(2);
+    let line = '', marks = '', highlight = '';
+    parts.forEach((p, i) => {
+      const a = x(p.start), b = x(p.end), yy = y(p[key]);
+      line += (i ? ' L' : 'M') + a + ' ' + yy + ' L' + b + ' ' + yy;
+      if (i) marks += '<path d="M' + a + ' 4 V56" stroke="#a7bdc7" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>';
+      if (i === activeIdx) highlight = '<rect x="' + a + '" y="2" width="' + (b - a) + '" height="56" fill="#126c76" opacity=".13"/>';
+    });
+    const area = line + ' L600 56 L0 56 Z';
+    const range = Math.min(...vals) === Math.max(...vals) ? num(vals[0]) : num(Math.min(...vals)) + '–' + num(Math.max(...vals));
+    return '<div class="prPlotRow"><div class="prPlotHeading"><b>' + label + '</b><span>' + range + ' ' + unit + '</span></div>' +
+      '<div class="prPlotGrid"><div class="prPlotScale"><span>' + num(hi) + '</span><span>' + num(lo) + '</span></div>' +
+      '<svg viewBox="0 0 600 60" preserveAspectRatio="none" role="img" aria-label="' + label + ' : ' + range + ' ' + unit + '">' +
+      '<path d="M0 4 H600 M0 30 H600 M0 56 H600" stroke="#c4d4dc" vector-effect="non-scaling-stroke"/>' +
+      '<path d="' + area + '" fill="' + fill + '"/>' + highlight + marks +
+      '<path d="' + line + '" fill="none" stroke="' + color + '" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' +
+      '</svg></div></div>';
+  }
+  const detail = activeIdx < 0 ? '<details class="prPlotDetails"><summary>Détail des segments</summary><div class="prSegmentList">' +
+    parts.map(p => '<div><b>' + (p.i + 1) + '. ' + esc(p.name || 'Segment') + '</b><span>' + fmtTime(p.start) + '–' + fmtTime(p.end) +
+      ' · ' + num(p.speed) + ' ' + uS() + ' · ' + num(p.incline) + ' %</span></div>').join('') + '</div></details>' : '';
+  return '<div class="prProfile"><div class="prProfileHead"><b>Profil de séance</b><span>' +
+    (activeIdx >= 0 ? 'Segment ' + (activeIdx + 1) + ' sur ' + parts.length : parts.length + ' segments') + '</span></div>' +
+    plot('incline', 'Inclinaison', '%', '#9a571c', '#f6dfc3') +
+    plot('speed', 'Vitesse', uS(), '#126c76', '#cce7e8') +
+    '<div class="prTimeAxis"><span>' + tick(0) + '</span><span>' + tick(total / 2) + '</span><span>' + tick(total) + '</span></div>' +
+    '<div class="prAxisCaption">Temps écoulé</div>' + detail + '</div>';
 }
+
 const segKm = segs => segs.reduce((a, s) => a + s.s * s.d / 3600, 0);
 const segDplus = segs => segs.reduce((a, s) => a + s.s * s.d / 3600 * 10 * s.i, 0);
 
@@ -1856,15 +2040,15 @@ function showSessionDetail(date) {
   const X = t => (t / T * W).toFixed(1), Ys = v => (H - 4 - v / vmax * (H - 14)).toFixed(1), Ya = a => (H - 2 - (a - lo) / (hi - lo) * (H * 0.55)).toFixed(1);
   const area = `0,${H} ` + pts.map(p => X(p[0]) + ',' + Ya(p[2])).join(' ') + ` ${W},${H}`, line = sm.map(p => X(p[0]) + ',' + Ys(p[1])).join(' ');
   const hrs = pts.filter(p => p[3] > 0), hmax = hrs.length ? Math.max(...hrs.map(p => p[3])) : 0, hmin = hrs.length ? Math.min(...hrs.map(p => p[3])) : 0;
-  const hrLineS = hrs.length > 2 ? `<polyline points="${hrs.map(p => X(p[0]) + ',' + (H - 4 - (p[3] - hmin + 5) / (hmax - hmin + 10) * (H - 14)).toFixed(1)).join(' ')}" fill="none" stroke="#ff6b6b" stroke-width="1.5" stroke-opacity=".8" vector-effect="non-scaling-stroke"/>` : '';
+  const hrLineS = hrs.length > 2 ? `<polyline points="${hrs.map(p => X(p[0]) + ',' + (H - 4 - (p[3] - hmin + 5) / (hmax - hmin + 10) * (H - 14)).toFixed(1)).join(' ')}" fill="none" stroke="#a92e39" stroke-width="1.5" stroke-opacity=".8" vector-effect="non-scaling-stroke"/>` : '';
   $('endBox').innerHTML = `<h3>${esc(x.name)}</h3><div class="endSub">${new Date(x.date).toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
     <div class="kpis" style="margin-top:12px"><div class="kpi"><b>${fmt1(toDisp(x.km))}</b><span>${uD()}</span></div><div class="kpi"><b>${fmtTime(x.sec)}</b><span>Durée</span></div><div class="kpi"><b>${x.dplus || 0}</b><span>D+ (m)</span></div></div>
-    ${hasT ? '' : '<div class="stats" style="margin-top:10px">Pas de tracé détaillé pour cette séance (enregistré seulement pour les plus récentes).</div><div class="hide">'}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:150px;margin-top:12px;background:#14171a;border-radius:12px"><polygon points="${area}" fill="#5ea88340"/><polyline points="${line}" fill="none" stroke="#3ddc84" stroke-width="2" vector-effect="non-scaling-stroke"/>${hrLineS}</svg>
+    ${hasT ? '' : '<div class="stats" style="margin-top:10px">Pas de tracé détaillé pour cette séance (enregistré seulement pour les plus récentes).</div><div class="hide">'}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:150px;margin-top:12px;background:#eaf2f5;border-radius:12px"><polygon points="${area}" fill="#5ea88340"/><polyline points="${line}" fill="none" stroke="#147349" stroke-width="2" vector-effect="non-scaling-stroke"/>${hrLineS}</svg>
     <div class="stats" style="font-size:11px;display:flex;justify-content:space-between;margin-top:2px"><span>0:00</span><span>${fmtTime(T / 2)}</span><span>${fmtTime(T)}</span></div>
     <div class="stats" style="font-size:12px;margin-top:2px"><span style="color:#3ddc84">━</span> vitesse (max ${fmt1(toDisp(Math.max(...sm.map(p => p[1]))))} ${uS()}) · <span style="color:#5ea883">▇</span> relief${hrs.length > 2 ? ` · <span style="color:#ff6b6b">━</span> pouls (${hmin}–${hmax})` : ''}</div>${hasT ? '' : '</div>'}
     ${(() => { const cap = (typeof hrCfg === 'function' && hrCfg().cap) || 0; if (!cap || hrs.length < 3) return ''; let above = 0, tot = 0; for (let k = 1; k < pts.length; k++) if (pts[k][3] > 0) { const dt = pts[k][0] - pts[k - 1][0]; tot += dt; if (pts[k][3] > cap) above += dt; } return tot ? `<div class="endNote">❤ Pouls moyen ${Math.round(hrs.reduce((a, p) => a + p[3], 0) / hrs.length)} · ${above >= 30 ? fmtDur(above) + ' au-dessus de ton plafond (' + cap + ')' : 'toujours sous ton plafond (' + cap + ') 👍'}</div>` : ''; })()}
     ${hasT ? wkSplitsHTML(pts, x.sec, x.km * 1000) : ''}
-    <div class="endNote"><label for="detNote" style="color:var(--mut);font-size:13px">Note (souliers, sensations, météo…)</label><textarea id="detNote" rows="2" maxlength="300" style="width:100%;margin-top:4px;background:#0f1114;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit">${esc(x.note || '')}</textarea></div>
+    <div class="endNote"><label for="detNote" style="color:var(--mut);font-size:13px">Note (souliers, sensations, météo…)</label><textarea id="detNote" rows="2" maxlength="300" style="width:100%;margin-top:4px;background:#fff;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit">${esc(x.note || '')}</textarea></div>
     <div class="row" style="margin-top:14px"><button id="detTcx">⇪ Exporter (TCX)</button><button class="primary" id="endClose">Fermer</button></div>`;
   $('endSheet').classList.remove('hide');
   $('endClose').onclick = () => $('endSheet').classList.add('hide');
@@ -1989,7 +2173,6 @@ $('fImport').onchange = async e => {
   for (const [k, v] of Object.entries(d.data)) if (typeof v === 'string' && !k.startsWith('g.') && !k.startsWith('p.')) localStorage.setItem(pfx + k, v);
   toast('Sauvegarde importée. Rechargement…'); setTimeout(() => location.reload(), 900);
 };
-
 
 /* ---------------- Séance du jour (carte de départ rapide) ---------------- */
 function nextTapisSession() {
@@ -2136,7 +2319,6 @@ class DemoTransport {
   }
   close() { clearInterval(this.timer); }
 }
-
 
 /* ---------------- Câble audio (vieux tapis iFit à « chirps ») ----------------
    Les anciens tapis iFit (avant le Bluetooth) changent vitesse et inclinaison quand on joue dans leur prise audio
@@ -2357,7 +2539,6 @@ async function stopBelt(pause) {
     ctl.armed = false;
   }
 }
-
 
 /* ================= Autres tapis Bluetooth =================
    Chaque protocole est un « traducteur » : il présente à l'app la même console FitPro simulée que le mode démo
@@ -2699,7 +2880,6 @@ function showTmCompat() {
   $('tmSheetX').onclick = () => sh.classList.add('hide');
 }
 
-
 function onConnected(demo) {
   $('connectCard').classList.add('hide'); $('live').classList.remove('hide');
   safe(renderSetup);
@@ -2746,7 +2926,6 @@ function endWorkout(ok) {
   }
   render(); renderAll();
 }
-
 
 /* ---------- Intervalles guidés par le pouls ----------
    Une répétition = segment rapide de 45 s à 7 min. On note le pouls maximal de la répétition
@@ -4755,7 +4934,6 @@ function raceAdvice() {
 }
 function applyAdvice(f) { for (const k of ['facile', 'race', 'tempo', 'inter', 'sprint']) settings.p[k] = +(settings.p[k] * f).toFixed(2); saveSettings(); store.set('adaptAt', Date.now()); rebuildProgram(); applyUnits(); toast('Allures ajustées : le programme est recalculé.'); }
 
-
 /* ---------- Calibrage cardio après la séance ----------
    À la fin d'une séance faite avec la ceinture, on regarde le pouls sur les portions stables
    (allure facile, allure course, tempo), corrigé pour la pente, et on le compare à la zone visée
@@ -4911,7 +5089,6 @@ function hrGovern(dt, kind) {
 }
 const hrApply = (base, adj) => adj < 0 ? Math.round(Math.max(Math.min(base, 4.5), base + adj) * 10) / 10 : base;
 function hrLine() { const c = hrCfg(), b = hrNow(); if (!b) return HR.dev ? '<div style="font-size:13px;margin-top:2px;color:#ff6b6b">❤ -- · pas de signal (mouille les électrodes)</div>' : ''; return `<div style="font-size:13px;margin-top:2px;color:${HRG.adj < 0 ? '#ffb27a' : '#ff6b6b'}">❤ ${b}${c.cap ? ' / ' + c.cap : ''}${HRG.adj < 0 ? ' · ralenti de ' + fmt1(toDisp(-HRG.adj)) : ''}${isDemo() && !HR.dev ? ' (simulé)' : ''}</div>`; }
-
 
 /* ---------- Carte « jeu » en haut de l'onglet Courses ---------- */
 function renderGameCard() {
@@ -5724,137 +5901,18 @@ setTimeout(() => { safe(stravaCallback); setTimeout(() => safe(() => stravaSync(
 window.addEventListener('online', () => safe(() => stravaSync()));
 safe(renderStravaCard);
 
-/* ================= Musique : lecteur YouTube relié à la radio perso (data.json du même site) =================
-   Les albums, playlists et mix viennent de ../data.json (le site de musique, garni chaque jour).
-   Le lecteur reste visible (exigence de YouTube) dans un petit panneau, aussi par-dessus la course 3D.
-   La voix de l'app baisse la musique le temps d'une annonce. */
-const MUS = { data: null, player: null, ready: false, q: null, vol: 70, duck: false, open: false, idx: 0, title: '', api: false };
-async function musicLoad() {
-  if (MUS.data) return MUS.data;
-  try { const r = await fetch('../data.json?v=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; MUS.data = await r.json(); }
-  catch (e) { MUS.data = { err: true }; }
-  return MUS.data;
-}
-// sources jouables : { id, nm, sub, kind:'album'|'list', yt, ytListe, ids:[...] , items:[...] }
-function musicSources(d) {
-  const out = [], tr = p => ({ yt: p.yt, nm: (p.artiste ? p.artiste + ' — ' : '') + (p.titre || '') });
-  const all = [];
-  for (const m of d.mesMix || []) { const ps = (m.pistes || []).filter(p => p.yt); if (ps.length) { const nl = ps.filter(p => !p.hypothese).length, nh = ps.length - nl; out.push({ id: 'mix:' + m.nom, grp: 'Mes mix', nm: m.nom, sub: nl + ' aimée' + (nl > 1 ? 's' : '') + (nh ? ' + ' + nh + ' à découvrir' : '') + ' · puis radio', ids: ps.map(p => p.yt), seeds: ps.filter(p => !p.hypothese).map(p => p.yt), items: ps.map(tr), shuffle: true, radio: true }); all.push(...ps); } }
-  for (const p of d.playlists || []) { const ps = (p.pistes || []).filter(x => x.yt); if (ps.length) { out.push({ id: 'pl:' + p.nom, grp: 'Playlists de la semaine', nm: p.nom, sub: p.humeur || '', ids: ps.map(x => x.yt), items: ps.map(tr) }); all.push(...ps); } }
-  if (all.length) { const seen = new Set(), u = all.filter(p => !seen.has(p.yt) && seen.add(p.yt)); out.unshift({ id: 'run', grp: 'Pour courir', nm: '🏃 Tout mélangé', sub: u.length + ' pistes de tes mix et playlists · puis radio', ids: u.map(p => p.yt), seeds: u.filter(p => !p.hypothese).map(p => p.yt), items: u.map(tr), shuffle: true, radio: true }); }
-  const albs = ['nouveautes', 'suggestions', 'reserve'].flatMap(k => d[k] || []).filter(a => a.ytListe || a.yt);
-  if (albs.length) out.splice(all.length ? 1 : 0, 0, { id: 'radio', grp: 'Pour courir', nm: '📻 Radio : tous les albums à la suite', sub: albs.length + ' albums, ordre aléatoire', albums: albs.map(a => ({ yt: a.yt, ytListe: a.ytListe, nm: a.artiste + ' — ' + a.titre })) });
-  for (const [grp, key] of [['Nouveautés', 'nouveautes'], ['Suggestions', 'suggestions'], ['Réserve', 'reserve']])
-    for (const a of d[key] || []) if (a.yt || a.ytListe) out.push({ id: key + ':' + a.artiste + a.titre, grp, nm: a.artiste + ' — ' + a.titre, sub: 'album', yt: a.yt, ytListe: a.ytListe, items: [{ yt: a.yt, nm: a.artiste + ' — ' + a.titre }] });
-  return out;
-}
-function musicApi() {
-  if (MUS.api) return; MUS.api = true; safe(musicHookVoice);
-  window.onYouTubeIframeAPIReady = () => {
-    MUS.player = new YT.Player('musYT', { width: 200, height: 200, playerVars: { playsinline: 1, rel: 0, controls: 1, origin: location.origin },
-      events: { onReady: () => { MUS.ready = true; MUS.player.setVolume(MUS.vol); if (MUS.q) musicPlay(MUS.q); }, onStateChange: e => { if (e && e.data === 0) { if (MUS.albQ) { MUS.albI++; musicAlbum(); } else musicRadio(); } musicPaint(); }, onError: e => { log('musique : piste illisible (' + e.data + '), suivante'); try { MUS.player.nextVideo(); } catch (x) {} } } });
-  };
-  const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => toast('YouTube ne répond pas : vérifie la connexion internet.'); document.body.appendChild(s);
-}
-function musicPlay(src) {
-  MUS.q = src; store.set('musLast', src.id); MUS.title = src.nm;
-  if (!MUS.ready) { musicApi(); musicPaint(); return; }
-  const P = MUS.player;
-  if (src.albums) { MUS.albQ = src.albums.slice().sort(() => Math.random() - 0.5); MUS.albI = 0; return musicAlbum(); }
-  MUS.albQ = null;
-  if (src.ytListe) P.loadPlaylist({ listType: 'playlist', list: src.ytListe, index: 0 });
-  else if (src.ids) { const ids = src.shuffle ? src.ids.slice().sort(() => Math.random() - 0.5) : src.ids; P.loadPlaylist(ids.slice(0, 150), 0); }
-  else P.loadVideoById(src.yt);
-  P.setVolume(MUS.duck ? Math.round(MUS.vol * 0.3) : MUS.vol);
-  musicPaint();
-}
-// quand un mix se termine : « Mix » YouTube automatique lancé à partir d'une chanson que tu aimes (suite sans fin de chansons voisines)
-function musicRadio() {
-  const q = MUS.q; if (!q || !q.radio || !MUS.ready) return;
-  const seeds = (q.seeds && q.seeds.length ? q.seeds : q.ids) || []; if (!seeds.length) return;
-  const s = seeds[Math.floor(Math.random() * seeds.length)];
-  try { MUS.player.loadPlaylist({ listType: 'playlist', list: 'RD' + s, index: 0 }); MUS.title = q.nm + ' · radio'; log('musique : radio YouTube à partir de ' + s); } catch (e) {}
-}
-function musicAlbum() {
-  const a = MUS.albQ && MUS.albQ[MUS.albI % MUS.albQ.length]; if (!a) return; MUS.title = a.nm;
-  try { if (a.ytListe) MUS.player.loadPlaylist({ listType: 'playlist', list: a.ytListe, index: 0 }); else MUS.player.loadVideoById(a.yt); MUS.player.setVolume(MUS.duck ? Math.round(MUS.vol * 0.3) : MUS.vol); } catch (e) {}
-  log('musique : album ' + a.nm); musicPaint();
-}
-function musicCmd(c) {
-  const P = MUS.player; if (!MUS.ready || !P) return;
-  try {
-    if (c === 'toggle') (P.getPlayerState() === 1 ? P.pauseVideo() : P.playVideo());
-    if (c === 'next') { const pl = P.getPlaylist && P.getPlaylist(), i = P.getPlaylistIndex && P.getPlaylistIndex(); if (MUS.albQ && (!pl || i >= pl.length - 1)) { MUS.albI++; musicAlbum(); } else if (!MUS.albQ && MUS.q && MUS.q.radio && pl && i >= pl.length - 1) musicRadio(); else P.nextVideo(); }
-    if (c === 'prev') P.previousVideo();
-  } catch (e) {}
-  setTimeout(musicPaint, 300);
-}
-function musicVol(v) { MUS.vol = Math.max(0, Math.min(100, v)); store.set('musVol', MUS.vol); try { if (MUS.ready && !MUS.duck) MUS.player.setVolume(MUS.vol); } catch (e) {} musicPaint(); }
-// la voix de l'app baisse la musique pendant l'annonce
-function musicDuck(on) { MUS.duck = on; try { if (MUS.ready) MUS.player.setVolume(on ? Math.round(MUS.vol * 0.3) : MUS.vol); } catch (e) {} }
-function musicHookVoice() {
-  if (typeof Voice === 'undefined' || Voice._musHook) return; Voice._musHook = true;
-  const orig = Voice.say.bind(Voice);
-  Voice.say = (txt, urgent) => {
-    if (!txt || !Voice.ok() || !MUS.ready) return orig(txt, urgent);
-    musicDuck(true); orig(txt, urgent);
-    const t0 = Date.now(), iv = setInterval(() => { let sp = false; try { sp = speechSynthesis.speaking; } catch (e) {} if ((!sp && Date.now() - t0 > 600) || Date.now() - t0 > 15000) { clearInterval(iv); musicDuck(false); } }, 250);
-  };
-}
-function musicNow() { try { const d = MUS.ready && MUS.player.getVideoData(); return d && d.title ? d.title : ''; } catch (e) { return ''; } }
-function musicPlaying() { try { return MUS.ready && MUS.player.getPlayerState() === 1; } catch (e) { return false; } }
-/* ---------- Panneau flottant ---------- */
-function musicPanel(show) {
-  let el = $('musPanel');
-  if (!el) {
-    el = document.createElement('div'); el.id = 'musPanel'; el.className = 'hide';
-    el.innerHTML = `<div class="mpHead"><b>🎵 Musique</b><span id="mpNow"></span><button id="mpMin" aria-label="Réduire">▾</button></div>
-      <div class="mpBody"><div class="mpVid"><div id="musYT"></div></div>
-        <div class="mpCtl"><button id="mpPrev" aria-label="Précédente">⏮</button><button id="mpPlay" class="primary" aria-label="Lecture ou pause">▶</button><button id="mpNext" aria-label="Suivante">⏭</button></div>
-        <div class="mpVol"><span>🔈</span><input type="range" id="mpVol" min="0" max="100" step="5"><span>🔊</span></div>
-        <select id="mpSrc"><option value="">Choisir un mix, une playlist ou un album…</option></select>
-        <label class="mpOpt"><input type="checkbox" id="mpAuto"> Lancer la musique au début d'une séance ou d'une course</label></div>`;
-    document.body.appendChild(el);
-    $('mpMin').onclick = () => { el.classList.toggle('mini'); $('mpMin').textContent = el.classList.contains('mini') ? '▴' : '▾'; };
-    $('mpPrev').onclick = () => musicCmd('prev'); $('mpNext').onclick = () => musicCmd('next');
-    $('mpPlay').onclick = () => { if (!MUS.q) { const s = $('mpSrc'); if (s.options.length > 1) { s.selectedIndex = 1; s.onchange(); } return; } musicCmd('toggle'); };
-    $('mpVol').value = MUS.vol; $('mpVol').oninput = e => musicVol(+e.target.value);
-    $('mpAuto').checked = !!settings.musAuto; $('mpAuto').onchange = e => { settings.musAuto = e.target.checked; store.set('settings', settings); };
-    musicLoad().then(d => {
-      const s = $('mpSrc');
-      if (d.err) { s.innerHTML = '<option>Radio introuvable (data.json)</option>'; return; }
-      const src = musicSources(d); MUS.srcs = src; let grp = '', html = '<option value="">Choisir un mix, une playlist ou un album…</option>';
-      for (const x of src) { if (x.grp !== grp) { if (grp) html += '</optgroup>'; html += `<optgroup label="${esc(x.grp)}">`; grp = x.grp; } html += `<option value="${esc(x.id)}">${esc(x.nm)}${x.sub && x.sub !== 'album' ? ' · ' + esc(x.sub.slice(0, 40)) : ''}</option>`; }
-      s.innerHTML = html + '</optgroup>'; const last = store.get('musLast', ''); if (last && src.some(x => x.id === last)) s.value = last;
-      s.onchange = () => { const x = src.find(y => y.id === s.value); if (x) musicPlay(x); };
-    });
-    musicApi();
-  }
-  if (show != null) { MUS.open = show; el.classList.toggle('hide', !show); }
-  musicPaint();
-}
-function musicPaint() {
-  const el = $('musPanel'); if (!el) return;
-  const pl = musicPlaying(), t = musicNow();
-  $('mpPlay').textContent = pl ? '⏸' : '▶'; $('mpNow').textContent = t ? ' · ' + t : (MUS.title ? ' · ' + MUS.title : '');
-  document.querySelectorAll('.musBtn').forEach(b => b.classList.toggle('on', pl));
-}
-// lancement automatique au début d'une séance ou d'une course
-function musicAutoStart() {
-  if (!settings.musAuto) return;
-  musicPanel(true); if (!$('musPanel').classList.contains('mini')) $('mpMin').click();
-  if (musicPlaying()) return;
-  musicLoad().then(d => { if (d.err) return; const src = MUS.srcs || musicSources(d), last = store.get('musLast', ''), x = src.find(y => y.id === last) || src[0]; if (x) { if (MUS.q && MUS.ready) musicCmd('toggle'); else musicPlay(x); } });
-}
+/* Musique locale : les commandes sont gérées par la barre inférieure. */
+const MUS = { open: false };
+let openLocalMusic = () => {};
+function musicPanel(show) { openLocalMusic(show); }
+function musicAutoStart() {}
 // boutons d'ouverture : barre du haut et vue 3D
 function musicButtons() {
   const sb = $('setupBar');
-  if (sb && !$('sbMus')) { const r = document.createElement('div'); r.className = 'sbRow'; r.innerHTML = '<span class="sbIco">🎵</span><div class="sbTx"><b>Musique</b><span>Tes mix et albums de la radio, par YouTube</span></div><button id="sbMus" class="musBtn">Ouvrir</button>'; sb.appendChild(r); $('sbMus').onclick = () => musicPanel(!(MUS.open)); }
+  if (sb && !$('sbMus')) { const r = document.createElement('div'); r.className = 'sbRow'; r.innerHTML = '<span class="sbIco">🎵</span><div class="sbTx"><b>Musique</b><span>Fichiers audio de cet appareil</span></div><button id="sbMus" class="musBtn">Ouvrir</button>'; sb.appendChild(r); $('sbMus').onclick = () => musicPanel(!(MUS.open)); }
   const top = $('aCam'); if (top && !$('aMus')) { const b = document.createElement('button'); b.className = 'glass musBtn'; b.id = 'aMus'; b.title = 'Musique'; b.style.cssText = 'color:#fff;font-size:18px;padding:8px 11px'; b.textContent = '🎵'; top.after(b); b.onclick = () => musicPanel(!(MUS.open)); }
 }
 setTimeout(() => safe(musicButtons), 0);
-setInterval(() => { if (MUS.open) musicPaint(); }, 2000);
-MUS.vol = store.get('musVol', 70);
 
 /* ================= Profils et questionnaire ================= */
 function renderProfChip() { $('btnProf').textContent = '👤 ' + PROFILE.name + ' ▾'; }
@@ -5949,6 +6007,14 @@ let trainSub = 'prog';
 function goTab(t) {
   if (!TAB_SECS.includes(t)) t = 'car';
   const main = TRAIN_SUB.includes(t) ? 'prog' : t;
+  if (['gear', 'hist', 'set'].includes(main)) {
+    const nav = $('tabs'), more = nav && nav.querySelector('[data-pr-more]');
+    if (nav && more) {
+      nav.classList.add('pr-more-open');
+      more.setAttribute('aria-expanded', 'true');
+      more.textContent = 'Fermer';
+    }
+  }
   if (main === 'prog') trainSub = t;
   document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === main));
   TAB_SECS.forEach(s => { const el = $('t-' + s); if (el) el.classList.toggle('hide', s !== t); });
@@ -6121,13 +6187,9 @@ function crGoalsHTML(C) {
   return `<div style="font-weight:800;font-size:15px;margin-bottom:4px">🎯 Objectifs de carrière</div><div class="stats">Chacun rapporte une prime une seule fois. La prime grandit avec ta division.</div>
     ${open.map(g => crGoalRow(C, g)).join('')}${done.length ? `<b style="display:block;margin-top:10px">Réussis</b>${done.map(g => crGoalRow(C, g)).join('')}` : ''}${L.filter(g => g.miss && !(C.ltg && C.ltg[g.id])).map(g => crGoalRow(C, g)).join('')}`;
 }
-function crGoalsCard(C) {
-  const open = crLTG(C).filter(g => !(C.ltg && C.ltg[g.id]) && !g.miss).sort((a, b) => (b.id === 'jday') - (a.id === 'jday') || b.v / b.of - a.v / a.of).slice(0, 3);
-  if (!open.length) return '';
-  return `<div class="gcard"><div class="glabel">🎯 Objectifs de carrière</div>${open.map(g => crGoalRow(C, g)).join('')}<button class="glink" data-hmt="goals">Tous les objectifs ›</button></div>`;
-}
 
 /* ---------- Accueil Carrière ---------- */
+let homeCareerOpen = false;
 function renderHome() {
   const box = $('t-car'); if (!box) return;
   safe(crTrainSync);
@@ -6153,34 +6215,27 @@ function renderHome() {
       <div class="row" style="margin-top:10px"><button class="primary gbig" data-crrun="${nx}" ${dis ? 'disabled' : ''}>▶ Courir</button></div>
       ${!ctl.ready ? '<div class="stats" style="margin-top:6px">Connecte le tapis (ou essaie le mode démo) juste en dessous pour courir.</div>' : ''}</div>`;
   }
-  // entraînement du jour
+  // Une seule carte d'entraînement sur l'accueil.
   let trainH = '';
   try {
-    const inPlan = todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS, today = inPlan ? PLAN.session(todayWK.w, todayWK.k) : null, nt = nextTapisSession(), fit = crPlanFit(C, nx);
-    const pay = s => Math.round((25 + 6 * (s.km || 0) + (s.dplus || 0) / 20) * (1 + 0.5 * C.cur.div) * 1.5);
-    let body;
-    if (today && done[today.id]) body = `<div class="gtitle" style="font-size:17px">✅ ${esc(today.title)} : faite</div><div class="stats">Bravo, la bourse d'entraînement est versée. Récupère bien.</div>`;
-    else if (today && !today.segs) body = `<div class="gtitle" style="font-size:17px">${today.tag === 'muscu' || /muscu|pilates|renfo/i.test(today.title) ? '💪' : '🌿'} ${esc(today.title)}</div><div class="stats">${esc(today.detail || '')}</div>
-      <button style="width:100%;margin-top:10px" id="hmMus">💪 Ouvrir la muscu</button><button class="glink" id="hmPlan">Voir le programme ›</button>`;
-    else if (nt) { const s = nt.s; body = `<div class="gtitle" style="font-size:17px">${esc(s.title)}${nt.off ? ` <span class="stats">· ${nt.off === 1 ? 'demain' : 'dans ' + nt.off + ' jours'}</span>` : ''}</div>
-      <div class="stats">${fmtDur(s.sec)} · ≈ ${fmt1(toDisp(s.km))} ${uD()} · D+ ≈ ${Math.round(s.dplus / 10) * 10} m · récompense ≈ ${cMoney(pay(s))}</div>
-      ${fit && fit.ev ? `<div class="stats" style="color:#3ddc84;margin-top:4px">✅ L'épreuve ${fit.ev.i + 1} a presque la même distance : elle peut la remplacer si c'est une sortie continue.</div>` : ''}
-      ${nt.off === 0 ? `<button class="primary" id="hmTrain" style="width:100%;margin-top:10px" ${dis ? 'disabled' : ''}>▶ Démarrer la séance</button>` : ''}<button class="glink" id="hmPlan">Voir le programme ›</button>`; }
-    else body = `<div class="stats">Rien de prévu sur le tapis. Une séance libre (Entraînement › Séances) rapporte aussi une bourse.</div><button class="glink" id="hmPlan">Voir le programme ›</button>`;
-    trainH = `<div class="gcard"><div class="glabel">🏃 Entraînement du jour</div>${body}</div>`;
+    const today = todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS ? PLAN.session(todayWK.w, todayWK.k) : null;
+    const nt = nextTapisSession();
+    let body = '';
+    if (today && done[today.id]) {
+      body = '<div class="gtitle homeTrainTitle">Séance terminée ✓</div><div class="stats">Place à la récupération.</div>';
+    } else if (today && !today.segs) {
+      const mus = today.tag === 'muscu' || today.type === 'muscu' || /muscu|pilates|renfo/i.test(today.title);
+      body = '<div class="gtitle homeTrainTitle">' + esc(today.title) + '</div><div class="stats">' + esc(today.detail || '') + '</div>' +
+        (mus ? '<button class="primary homeTrainAction" id="hmMus">Ouvrir la muscu</button>' : '');
+    } else if (nt) {
+      const s = nt.s;
+      body = '<div class="gtitle homeTrainTitle">' + esc(s.title) + '</div><div class="stats">' +
+        (nt.off ? (nt.off === 1 ? 'Demain · ' : 'Dans ' + nt.off + ' jours · ') : '') + fmtDur(s.sec) + '</div>' +
+        (nt.off === 0 ? '<button class="primary homeTrainAction" id="hmTrain" ' + (dis ? 'disabled' : '') + '>Démarrer la séance</button>' : '');
+    } else body = '<div class="stats">Aucune séance prévue.</div>';
+    trainH = '<div class="gcard gwide homeTraining"><div class="glabel">Entraînement du jour</div>' + body +
+      '<button class="glink" id="hmPlan">Voir le programme ›</button></div>';
   } catch (e) {}
-  // classement (extrait)
-  const ti = R.rank - 1, rows = R.t.map((x, k) => ({ x, k })).filter(({ k }) => k < 3 || Math.abs(k - ti) <= 1);
-  const tabH = `<div class="gcard"><div class="glabel">📊 Classement · ${D.ic} ${D.nm}</div><table class="stand">${rows.map(({ x, k }, j) => `${j && rows[j - 1].k !== k - 1 ? '<tr><td colspan="3" class="stats">…</td></tr>' : ''}<tr class="${x.me ? 'me' : ''}"><td>${k + 1}</td><td>${x.me ? '<b>' + esc(nm === 'Ton athlète' ? 'Toi' : nm) + '</b>' : esc(x.nm)}</td><td style="text-align:right">${x.pts} pts</td></tr>`).join('')}</table>
-      <button class="glink" data-hmt="tab">Classement complet ›</button></div>`;
-  // rivaux
-  const nem = safe2(() => crNem(C)), f = crField(C).slice().sort((p, q) => Math.abs(p.v - getRating()) - Math.abs(q.v - getRating())), close = f[0];
-  const rivC = (c, lbl) => { const h = C.h2h[c.id] || { w: 0, l: 0 }; return `<div class="grival"><i style="background:${c.col}"></i><div><b>${esc(c.nm)}</b> <span class="stats">${lbl}</span><div class="stats">${esc(Race.ARCH[c.arch].label)} · bilan ${h.w}–${h.l}</div></div></div>`; };
-  const rivH = `<div class="gcard"><div class="glabel">⚔ Rivaux</div>${nem ? rivC(nem, '😈 ta némésis') : ''}${close && (!nem || close.id !== nem.id) ? rivC(close, 'de ton niveau') : ''}<button class="glink" data-hmt="riv">Tous les rivaux ›</button></div>`;
-  // journal
-  const newsH = `<div class="gcard"><div class="glabel">📰 Le Journal du trail</div>${C.news.slice(0, 3).map(n => `<div class="gnews"><span class="stats">Saison ${n.s}</span><div>${esc(n.txt)}</div></div>`).join('') || '<div class="stats">Rien encore : ta première course fera les manchettes.</div>'}<button class="glink" data-hmt="news">Tout le Journal ›</button></div>`;
-  // commanditaire
-  const sp = C.cur.sp, spH = `<div class="gcard"><div class="glabel">🤝 Commanditaire</div>${sp ? `<b>${crSpNm(sp.id)}</b><div class="stats">${esc(CGOALS[sp.goal][0])} · prime ${cMoney(sp.$)}</div><div style="margin-top:6px">${C.cur.spDone ? '<b style="color:#3ddc84">✓ Objectif réussi</b>' : '⏳ En cours'}</div>` : `<div class="stats">${C.cur.offers.length} offres t'attendent : un seul objectif, une prime si tu le réussis.</div><button class="glink" data-hmt="cal">Choisir une offre ›</button>`}</div>`;
   // héros
   const hero = `<div class="ghero gwide">
     <div class="gav">${athAvatarSVG(a, 76)}<span class="glv">${lv.n}</span></div>
@@ -6191,9 +6246,14 @@ function renderHome() {
       <div class="stats" style="margin-top:2px">${esc(F[2])}</div></div>
     <button class="gedit" id="hmAth" title="Modifier ton athlète">✎</button></div>`;
   const top = $('gTop'); if (top) { top.innerHTML = `<div class="ghome">${hero}${resume}${nextH}</div>`; top.classList.toggle('hide', box.classList.contains('hide')); bindCareer(top); }
-  box.innerHTML = `<div class="ghome">${trainH}${safe2(() => crChalHTML(C)) || ''}${safe2(() => crGoalsCard(C)) || ''}${tabH}${rivH}${newsH}${spH}</div>${careerHTML(true).replace('<h2>Carrière</h2>', `<h2 class="gh2">🗓 Saison ${C.season} · ${D.ic} ${D.nm}</h2>`)}`;
+  box.innerHTML = '<div class="ghome">' + trainH + '</div>' +
+    '<details class="homeCareerDetails" id="homeCareerDetails"' + (homeCareerOpen ? ' open' : '') + '>' +
+    '<summary>Voir les détails de carrière</summary><div class="homeCareerBody">' +
+    (safe2(() => crChalHTML(C)) || '') + careerHTML(true).replace('<h2>Carrière</h2>', '') +
+    '</div></details>';
+  const details = $('homeCareerDetails');
+  if (details) details.ontoggle = () => { if (details.isConnected) homeCareerOpen = details.open; };
   bindCareer(box);
-  box.querySelectorAll('[data-hmt]').forEach(b => b.onclick = () => { crTab = b.dataset.hmt; renderHome(); setTimeout(() => { const h = $('crHub'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0); });
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
   on('hmPlan', () => { goTab('prog'); $('tabs').scrollIntoView({ behavior: 'smooth' }); });
   on('hmMus', () => { goTab('mus'); $('tabs').scrollIntoView({ behavior: 'smooth' }); });
@@ -6388,5 +6448,214 @@ function offlineLine() { const el = document.getElementById('offlineSt'); if (el
   (mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply)); apply();
 })();
 </script>
+<script>
+
+/* PeakRun — menu secondaire : aucune section n'est supprimée. */
+(function(){
+  const nav=document.getElementById('tabs');
+  if(!nav || nav.querySelector('[data-pr-more]')) return;
+
+  const more=document.createElement('button');
+  more.type='button';
+  more.setAttribute('data-pr-more','');
+  more.setAttribute('aria-expanded','false');
+  more.textContent='Plus';
+  more.addEventListener('click',function(){
+    const open=nav.classList.toggle('pr-more-open');
+    more.setAttribute('aria-expanded',String(open));
+    more.textContent=open?'Fermer':'Plus';
+  });
+  nav.appendChild(more);
+
+})();
+
+</script>
+<style>
+/* Lecteur audio de séance */
+
+#prAudioBar[hidden]{display:none!important}
+#prAudioBar{
+  position:fixed;bottom:0;left:0;right:0;width:100%;z-index:25;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:#fff;color:#172d3b;border-top:1px solid #b6d3df;
+  box-shadow:0 -4px 20px #213e4c20;
+}
+#prAudioBar .prAudioInfo{flex:1 1 250px;min-width:0}
+#prAudioBar .prAudioLabel{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#126c76;font-weight:700}
+#prAudioTitle{font-size:17px;font-weight:700;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+#prAudioHint{font-size:12px;color:#506775}
+#prAudioBar .prAudioControls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#prAudioBar button{min-height:40px;padding:8px 12px}
+body.pr-audio-visible .aBottom{bottom:var(--pr-audio-height,90px)}
+body.pr-audio-visible:not(:has(#arena:not(.hide))) main{padding-bottom:calc(var(--pr-audio-height,90px) + 20px)!important}
+@media(max-width:600px){
+  #prAudioBar{gap:7px;padding-top:8px}
+  #prAudioBar .prAudioInfo{flex-basis:100%}
+  #prAudioBar .prAudioControls{width:100%}
+  body.pr-audio-visible:not(:has(#arena:not(.hide))) .tabs{bottom:var(--pr-audio-height,90px)!important}
+}
+</style>
+<script>
+(function(){
+
+  const audio=new Audio();
+  audio.preload='metadata';
+  let files=[], index=-1, bar=null, visible=false, wasTraining=false;
+  const name=f=>f.name.replace(/\.[^.]+$/,'');
+  async function readTitle(file,item){
+    try{
+      const b=new Uint8Array(await file.slice(0,262144).arrayBuffer());
+      if(b[0]!==73 || b[1]!==68 || b[2]!==51 || ![3,4].includes(b[3]) || b[5]&0x40) return;
+      const syncsafe=(i)=>((b[i]&127)<<21)|((b[i+1]&127)<<14)|((b[i+2]&127)<<7)|(b[i+3]&127);
+      const limit=Math.min(b.length,10+syncsafe(6)); let title='',artist='';
+      for(let i=10;i+10<=limit;){
+        const tag=String.fromCharCode(...b.slice(i,i+4));
+        const n=b[3]===4?syncsafe(i+4):((b[i+4]<<24)|(b[i+5]<<16)|(b[i+6]<<8)|b[i+7]);
+        if(!n || n<1 || i+10+n>limit) break;
+        if(tag==='TIT2' || tag==='TPE1'){
+          const enc=b[i+10], bytes=b.slice(i+11,i+10+n);
+          const codec=enc===0?'iso-8859-1':enc===1?'utf-16':enc===2?'utf-16be':'utf-8';
+          const value=new TextDecoder(codec).decode(bytes).replace(/\0/g,'').trim();
+          if(tag==='TIT2') title=value; else artist=value;
+        }
+        i+=10+n;
+      }
+      if(title){item.title=(artist?artist+' — ':'')+title; paint();}
+    }catch(e){}
+  }
+  function ensure(){
+    if(bar) return;
+    bar=document.createElement('section'); bar.id='prAudioBar'; bar.hidden=true;
+    bar.setAttribute('aria-label','Lecteur audio');
+    bar.innerHTML='<div class="prAudioInfo"><div class="prAudioLabel">Musique · audio local</div><div id="prAudioTitle" aria-live="polite">Aucun titre sélectionné</div><div id="prAudioHint">Choisis des fichiers audio sur cet appareil.</div></div>'+
+      '<div class="prAudioControls"><button id="prPrev" aria-label="Titre précédent">⏮</button><button id="prPlay" class="primary" aria-label="Lecture ou pause">▶</button><button id="prNext" aria-label="Titre suivant">⏭</button><button id="prChoose">Choisir des fichiers</button><button id="prClose" aria-label="Fermer le lecteur">✕</button></div>'+
+      '<input id="prFiles" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" multiple hidden>';
+    document.body.appendChild(bar);
+    const el=id=>document.getElementById(id);
+    el('prChoose').onclick=()=>el('prFiles').click();
+    el('prFiles').onchange=e=>{
+      const chosen=[...e.target.files]; if(!chosen.length) return;
+      audio.pause(); files.forEach(x=>URL.revokeObjectURL(x.url));
+      files=chosen.map(f=>({url:URL.createObjectURL(f),title:name(f)}));
+      chosen.forEach((f,i)=>readTitle(f,files[i])); index=-1;
+      e.target.value=''; select(0,true);
+    };
+    el('prPrev').onclick=()=>select(index-1,true);
+    el('prNext').onclick=()=>select(index+1,true);
+    el('prPlay').onclick=()=>{if(index<0){el('prFiles').click();return;} if(audio.paused) play(); else audio.pause();};
+    el('prClose').onclick=()=>{audio.pause();show(false);};
+    audio.onplay=paint; audio.onpause=paint; audio.onended=()=>{if(index+1<files.length) select(index+1,true); else paint();};
+    audio.onerror=()=>{el('prAudioHint').textContent='Ce format audio ne peut pas être lu par ce navigateur.';};
+    if(typeof ResizeObserver!=='undefined') new ResizeObserver(size).observe(bar);
+    document.addEventListener('fullscreenchange',()=>{
+      const parent=document.fullscreenElement || document.body;
+      if(bar.parentElement!==parent) parent.appendChild(bar);
+      size();
+    });
+  }
+  function size(){if(bar && visible) document.body.style.setProperty('--pr-audio-height',bar.getBoundingClientRect().height+'px');}
+  function show(on){
+    ensure(); visible=on; MUS.open=on; bar.hidden=!on;
+    document.body.classList.toggle('pr-audio-visible',on);
+    if(on){paint();size();}
+  }
+  function paint(){
+    if(!bar) return;
+    $('prAudioTitle').textContent=index>=0?files[index].title:'Aucun titre sélectionné';
+    $('prPlay').textContent=audio.paused?'▶':'⏸';
+    $('prPrev').disabled=files.length<2; $('prNext').disabled=files.length<2;
+    $('prAudioHint').textContent=index>=0?(index+1)+' / '+files.length:'Choisis des fichiers audio sur cet appareil.';
+    document.querySelectorAll('.musBtn').forEach(b=>b.classList.toggle('on',!audio.paused));
+    size();
+  }
+  function play(){
+
+    const promise=audio.play();
+    if(promise) promise.catch(()=>{if(bar) $('prAudioHint').textContent='Appuie sur Lecture pour démarrer.';});
+  }
+  function select(i,start){
+    if(!files.length) return;
+    index=(i+files.length)%files.length; audio.src=files[index].url;
+    if(start) play(); paint();
+  }
+  openLocalMusic=function(open){show(open==null ? !visible : !!open);};
+  musicAutoStart=function(){
+    if(!settings.musAuto) return;
+    show(true);
+    if(index>=0 && audio.paused) play();
+  };
+
+})();
+</script>
+
+<style>
+/* Icônes de navigation et commandes */
+.prFlatIcon{width:18px;height:18px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tabs .ti{align-items:center;justify-content:center}
+.sbIco{display:none!important}
+.gnext .glabel::before,.gh2::before,.glabel::before{content:none!important}
+.gedit .prFlatIcon{width:17px;height:17px}
+</style>
+<script>
+(function(){
+  const icons={
+    career:'<path d="m3 19 7-12 4 7 2-3 5 8H3Z"/><path d="m8 11 2-4 3 5"/>',
+    training:'<path d="M3 13h4l3-8 4 14 3-7h4"/>',
+    flag:'<path d="M5 21V4m0 1c5-4 9 4 15 0v10c-6 4-10-4-15 0"/>',
+    gear:'<path d="m8 4-5 4 3 5 3-2v9h6v-9l3 2 3-5-5-4c-1 3-7 3-8 0Z"/>',
+    book:'<path d="M5 4h13a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V6a2 2 0 0 1 1-2Zm-1 13h16M8 8h8"/>',
+    settings:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="white"/><circle cx="15" cy="17" r="2.5" fill="white"/>',
+    music:'<path d="M9 18V6l11-2v12M9 9l11-2"/><ellipse cx="6.5" cy="18.5" rx="2.5" ry="1.8"/><ellipse cx="17.5" cy="16.5" rx="2.5" ry="1.8"/>',
+    camera:'<rect x="3" y="7" width="12" height="11" rx="2"/><path d="m15 11 6-3v9l-6-3Z"/>',
+    full:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
+    edit:'<path d="m4 20 4-1 12-12-3-3L5 16l-1 4Zm11-14 3 3"/>',
+    heart:'<path d="M12 20 4 12C-1 6 8 2 12 8c4-6 13-2 8 4Z"/>'
+  };
+  const navIcons={car:'career',prog:'training',race:'flag',gear:'gear',hist:'book',set:'settings'};
+  const actionIcons={'🎵':['music','Musique'],'🎥':['camera','Caméra'],'⛶':['full','Plein écran'],'✎':['edit','Modifier'],'❤':['heart','Cardio'],'❤️':['heart','Cardio']};
+  function svg(name){
+    return '<svg class="prFlatIcon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+icons[name]+'</svg>';
+  }
+  document.querySelectorAll('#tabs button[data-t]').forEach(b=>{
+    const slot=b.querySelector('.ti'), name=navIcons[b.dataset.t];
+    if(slot && name){slot.innerHTML=svg(name);slot.setAttribute('aria-hidden','true');}
+  });
+  const pictographs=/\p{Extended_Pictographic}[\uFE0E\uFE0F]?(?:\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}[\uFE0E\uFE0F]?(?:\p{Emoji_Modifier})?)*/gu;
+  const leading=/^(\s*)(?:\p{Extended_Pictographic}[\uFE0E\uFE0F]?(?:\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}[\uFE0E\uFE0F]?(?:\p{Emoji_Modifier})?)*\s*)+/u;
+  const targets='button,.glabel,.gtitle,.gh2,h2,h3,h4,.lb,.tag,.glink,.chip,.stats,.gsub,.gnews,.hint,label';
+  function clean(el){
+    if(!el || el.namespaceURI==='http://www.w3.org/2000/svg' || el.closest('svg,canvas,script,style,textarea,input,#prAudioTitle,.gav')) return;
+    if(el.matches('button') && !el.querySelector('svg')){
+      const a=actionIcons[el.textContent.trim()];
+      if(a){
+        el.innerHTML=svg(a[0]);
+        if(!el.getAttribute('aria-label'))el.setAttribute('aria-label',el.title || a[1]);
+        return;
+      }
+    }
+    if(!el.matches(targets)) return;
+    // Les commandes composées uniquement d’un symbole restent utilisables.
+    if(el.matches('button') && !/[\p{L}\p{N}]/u.test(el.textContent)) return;
+    for(const n of el.childNodes){
+      if(n.nodeType===3){
+        const value=n.nodeValue.replace(leading,'$1').replace(pictographs,'');
+        if(value!==n.nodeValue) n.nodeValue=value;
+      }
+    }
+  }
+  document.querySelectorAll(targets).forEach(clean);
+  const observer=new MutationObserver(records=>{
+    for(const r of records) for(const n of r.addedNodes){
+      if(n.nodeType===1){
+        clean(n);
+        if(!n.closest('svg,canvas,script,style,textarea,input')) n.querySelectorAll(targets).forEach(clean);
+      } else if(n.nodeType===3 && n.parentElement && n.parentElement.matches(targets)) clean(n.parentElement);
+    }
+  });
+  observer.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>

@@ -328,42 +328,30 @@ table.stand tr.me td{color:var(--acc)}
 @font-face{font-family:"PR Cond";src:url(fonts/bc-800.woff2) format("woff2");font-weight:800 900;font-display:swap}
 @font-face{font-family:"PR Sans";src:url(fonts/dm-400.woff2) format("woff2");font-weight:400 500;font-display:swap}
 @font-face{font-family:"PR Sans";src:url(fonts/dm-700.woff2) format("woff2");font-weight:600 900;font-display:swap}
-:root{--bg:#0f1d17;--card:#16291f;--line:#284235;--tx:#f1efe4;--mut:#9db3a5;--acc:#d6f36b;--hi:#e0673a;--deep:#13251c}
-html,body{font-family:"PR Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-button{background:#22392d}
-.primary{background:var(--acc);color:#13251c}
-.m{background:#122219}
+
 .m .v,.gtitle,.gname,h1,.cnum{font-family:"PR Cond","PR Sans",sans-serif;letter-spacing:.2px}
 .m .v{font-weight:800}
 h2{font-family:"PR Cond","PR Sans",sans-serif;font-size:15px;letter-spacing:1.6px;color:var(--mut);font-weight:700}
 h2::before{content:"";display:inline-block;width:7px;height:7px;background:var(--acc);transform:rotate(45deg);margin:0 9px 2px 1px;vertical-align:middle}
 .brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;letter-spacing:1px;line-height:1}
-.brand .logo{width:34px;height:34px;flex:none}
+
 .brand span{display:flex;flex-direction:column}
 .brand small{font-family:"PR Sans",sans-serif;font-size:9.5px!important;letter-spacing:2.2px;text-transform:uppercase;color:var(--mut);margin:4px 0 0 1px!important;font-weight:600}
-body.focus .brand small{display:none}body.focus .brand .logo{width:24px;height:24px}
-.card,.gcard{border-radius:14px}
-.glabel{color:var(--acc);letter-spacing:1.4px}
+
 .gtitle{font-size:28px;font-weight:800;text-transform:uppercase;line-height:1.02;margin:6px 0 8px}
 .gname{font-size:28px;text-transform:uppercase;letter-spacing:.6px}
-.gbar i{background:linear-gradient(90deg,var(--acc),var(--hi))}
-.glv{background:var(--acc);border-color:var(--deep)}
+
 /* carte athlète : dégradé forêt et courbes de niveau */
-.ghero{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' fill='none' stroke='%23d6f36b' stroke-opacity='.13' stroke-width='1.4'%3E%3Cpath d='M-20 60C80 20 160 110 260 70S440 10 620 60'/%3E%3Cpath d='M-20 100C90 60 170 150 270 110S450 50 620 100'/%3E%3Cpath d='M-20 140C100 100 180 190 280 150S460 90 620 140'/%3E%3Cpath d='M-20 180C110 140 190 230 290 190S470 130 620 180'/%3E%3Cpath d='M-20 220C120 180 200 270 300 230S480 170 620 220'/%3E%3Cpath d='M-20 260C130 220 210 310 310 270S490 210 620 260'/%3E%3C/svg%3E") center/cover no-repeat,linear-gradient(135deg,#1d3a2c,#13251c 70%);border:1px solid #d6f36b26}
+
 /* prochaine épreuve : la grande carte « focus » de la maquette, avec la montagne */
-.gnext{position:relative;overflow:hidden;padding:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='170' viewBox='0 0 260 170'%3E%3Cpath d='M0 170 110 30l40 52 28-36 82 124Z' fill='%23234a37'/%3E%3Cpath d='M110 30 92 54l14-6 10 12 8-10Z' fill='%23d6f36b'/%3E%3Cpath d='M150 82 178 46l82 124H120Z' fill='%231a3a2b'/%3E%3Cpath d='M178 46l-10 13 12-4 8 6Z' fill='%23f1efe4' fill-opacity='.8'/%3E%3C/svg%3E") right -10px bottom -6px/auto 78% no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300' viewBox='0 0 600 300' fill='none' stroke='%23d6f36b' stroke-opacity='.13' stroke-width='1.4'%3E%3Cpath d='M-20 60C80 20 160 110 260 70S440 10 620 60'/%3E%3Cpath d='M-20 100C90 60 170 150 270 110S450 50 620 100'/%3E%3Cpath d='M-20 140C100 100 180 190 280 150S460 90 620 140'/%3E%3Cpath d='M-20 180C110 140 190 230 290 190S470 130 620 180'/%3E%3Cpath d='M-20 220C120 180 200 270 300 230S480 170 620 220'/%3E%3Cpath d='M-20 260C130 220 210 310 310 270S490 210 620 260'/%3E%3C/svg%3E") center/cover no-repeat,linear-gradient(140deg,#24483a,#1a3529 55%,#14281f);border:1px solid #d6f36b33}
+
 .gnext .glabel{display:inline-block;border:1px solid #d6f36b66;padding:5px 9px;border-radius:4px;font-size:11px}
-.gnext .glabel::before{content:"◆ ";}
-.gnext .gtitle{font-size:clamp(30px,6vw,46px);max-width:80%;text-shadow:0 2px 14px #0006}
-.gnext .stats,.gnext .gobj{max-width:72%}
-.gnext .gobj{background:#0f1d17aa;border-color:#d6f36b40}
-@media (max-width:600px){.gnext{background-size:auto 46%,cover,auto;background-position:right -20px bottom -4px,center,0 0}.gnext .stats,.gnext .gobj{max-width:none}.gnext .gtitle{max-width:none}.brand small{display:none}.brand{font-size:24px}}
+
 .gnext .gbig{width:auto;padding:13px 26px;border-radius:6px}
 .gnext .gtitle::after,.hero-dot{content:".";color:var(--hi)}
-.gresume{border-color:var(--acc);background:#d6f36b12}
+
 /* onglets */
-.tabs button.on{background:var(--acc);color:#13251c;font-weight:700}
-@media (min-width:700px){body:not(.focus) .tabs{background:rgba(15,29,23,.94)}body:not(.focus) .tabs button.on{background:none;color:var(--tx);border-bottom-color:var(--acc)}}
+
 @media (min-width:1000px) and (orientation:landscape){
   body:not(.focus) main>header,body:not(.focus) .tabs{z-index:2}
   body:not(.focus) .tabs{background:none!important}
@@ -383,6 +371,7 @@ body.focus .brand small{display:none}body.focus .brand .logo{width:24px;height:2
 @keyframes ldGo{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 #aLoad .ldTip{font-size:13px;color:var(--tx);opacity:.85}
 
+body.focus .brand small{display:none}body.focus .brand .logo{width:24px;height:24px}
 /* PeakRun — tableau de bord clair */
 :root{
   color-scheme:light;
@@ -483,7 +472,7 @@ body:not(.focus) #trainNav{margin:0 0 14px!important}
 .glv{background:#126c76!important;color:white!important;border-color:white!important}
 .gbar i{background:linear-gradient(90deg,#126c76,#42a49b)!important}
 .glink{background:transparent;color:var(--blue)!important}
-.route{color:var(--blue)!important}
+
 .tag{background:#e5edf1;color:var(--mut)}
 #log{background:#e5edf1;color:#263d49}
 #gamePop{background:#fff!important;color:var(--tx)!important;border-color:var(--line)!important;box-shadow:0 12px 32px #213e4c30!important}
@@ -540,7 +529,6 @@ body:not(:has(#arena:not(.hide))) [style*="background:#b07cc633" i]{background:#
 .prPlotDetails summary{color:#126c76;font-size:12px;font-weight:700}
 .prSegmentList>div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid #d4e2e8;font-size:12px}
 .prSegmentList span{color:#506775}
-
 
 .homeTraining{padding:16px!important}
 .homeTrainTitle{font-size:22px!important;margin:4px 0!important}
@@ -628,7 +616,6 @@ body:not(:has(#arena:not(.hide))) [style*="background:#b07cc633" i]{background:#
 </section>
 
 <div id="newsBan" class="card hide" style="display:flex;gap:8px;align-items:center;font-size:14px;padding:10px 12px;margin:10px 0"></div>
-
 
 <p class="hint" id="connHint" style="margin:-4px 4px 12px">Les boutons Démarrer s'activent une fois le tapis connecté (ou en mode démo), tout en haut.</p>
 <section id="t-car"></section>
@@ -1568,7 +1555,6 @@ const Coach = (() => {
   return { GOALS, LEVELS, DAYS, paces, makePlan, mondayISO };
 })();
 
-
 /* ---------------- Utilitaires ---------------- */
 const $ = id => document.getElementById(id);
 const hex = a => Array.from(a).map(x => x.toString(16).padStart(2, '0')).join(' ');
@@ -2188,7 +2174,6 @@ $('fImport').onchange = async e => {
   toast('Sauvegarde importée. Rechargement…'); setTimeout(() => location.reload(), 900);
 };
 
-
 /* ---------------- Séance du jour (carte de départ rapide) ---------------- */
 function nextTapisSession() {
   if (!PLAN) return null;
@@ -2334,7 +2319,6 @@ class DemoTransport {
   }
   close() { clearInterval(this.timer); }
 }
-
 
 /* ---------------- Câble audio (vieux tapis iFit à « chirps ») ----------------
    Les anciens tapis iFit (avant le Bluetooth) changent vitesse et inclinaison quand on joue dans leur prise audio
@@ -2555,7 +2539,6 @@ async function stopBelt(pause) {
     ctl.armed = false;
   }
 }
-
 
 /* ================= Autres tapis Bluetooth =================
    Chaque protocole est un « traducteur » : il présente à l'app la même console FitPro simulée que le mode démo
@@ -2897,7 +2880,6 @@ function showTmCompat() {
   $('tmSheetX').onclick = () => sh.classList.add('hide');
 }
 
-
 function onConnected(demo) {
   $('connectCard').classList.add('hide'); $('live').classList.remove('hide');
   safe(renderSetup);
@@ -2944,7 +2926,6 @@ function endWorkout(ok) {
   }
   render(); renderAll();
 }
-
 
 /* ---------- Intervalles guidés par le pouls ----------
    Une répétition = segment rapide de 45 s à 7 min. On note le pouls maximal de la répétition
@@ -4953,7 +4934,6 @@ function raceAdvice() {
 }
 function applyAdvice(f) { for (const k of ['facile', 'race', 'tempo', 'inter', 'sprint']) settings.p[k] = +(settings.p[k] * f).toFixed(2); saveSettings(); store.set('adaptAt', Date.now()); rebuildProgram(); applyUnits(); toast('Allures ajustées : le programme est recalculé.'); }
 
-
 /* ---------- Calibrage cardio après la séance ----------
    À la fin d'une séance faite avec la ceinture, on regarde le pouls sur les portions stables
    (allure facile, allure course, tempo), corrigé pour la pente, et on le compare à la zone visée
@@ -5109,7 +5089,6 @@ function hrGovern(dt, kind) {
 }
 const hrApply = (base, adj) => adj < 0 ? Math.round(Math.max(Math.min(base, 4.5), base + adj) * 10) / 10 : base;
 function hrLine() { const c = hrCfg(), b = hrNow(); if (!b) return HR.dev ? '<div style="font-size:13px;margin-top:2px;color:#ff6b6b">❤ -- · pas de signal (mouille les électrodes)</div>' : ''; return `<div style="font-size:13px;margin-top:2px;color:${HRG.adj < 0 ? '#ffb27a' : '#ff6b6b'}">❤ ${b}${c.cap ? ' / ' + c.cap : ''}${HRG.adj < 0 ? ' · ralenti de ' + fmt1(toDisp(-HRG.adj)) : ''}${isDemo() && !HR.dev ? ' (simulé)' : ''}</div>`; }
-
 
 /* ---------- Carte « jeu » en haut de l'onglet Courses ---------- */
 function renderGameCard() {
@@ -6207,11 +6186,6 @@ function crGoalsHTML(C) {
   const L = crLTG(C), open = L.filter(g => !(C.ltg && C.ltg[g.id]) && !g.miss), done = L.filter(g => C.ltg && C.ltg[g.id]);
   return `<div style="font-weight:800;font-size:15px;margin-bottom:4px">🎯 Objectifs de carrière</div><div class="stats">Chacun rapporte une prime une seule fois. La prime grandit avec ta division.</div>
     ${open.map(g => crGoalRow(C, g)).join('')}${done.length ? `<b style="display:block;margin-top:10px">Réussis</b>${done.map(g => crGoalRow(C, g)).join('')}` : ''}${L.filter(g => g.miss && !(C.ltg && C.ltg[g.id])).map(g => crGoalRow(C, g)).join('')}`;
-}
-function crGoalsCard(C) {
-  const open = crLTG(C).filter(g => !(C.ltg && C.ltg[g.id]) && !g.miss).sort((a, b) => (b.id === 'jday') - (a.id === 'jday') || b.v / b.of - a.v / a.of).slice(0, 3);
-  if (!open.length) return '';
-  return `<div class="gcard"><div class="glabel">🎯 Objectifs de carrière</div>${open.map(g => crGoalRow(C, g)).join('')}<button class="glink" data-hmt="goals">Tous les objectifs ›</button></div>`;
 }
 
 /* ---------- Accueil Carrière ---------- */
