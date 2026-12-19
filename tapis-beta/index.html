@@ -2902,6 +2902,29 @@ async function startWorkout(w) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   queue.push(async () => { toast('Démarrage du tapis… tiens-toi prêt.'); await startBelt(); const s = curSeg(); await setTarget(segSpeed(s), segInc(s)); lastT = performance.now(); run.wasRunning = true; safe(() => Voice.ok() && Voice.say(segSpeech(s, true))); });
 }
+/* ---------- Séance faite sans tapis connecté (dehors, autre tapis…) ----------
+   À la fin, on demande si elle doit compter. Si oui : historique, séance cochée au programme, XP et bourse de carrière.
+   La distance et le D+ viennent du plan (aucune mesure) : ils ne servent ni aux allures, ni au pilote auto, ni aux records, ni à Strava. */
+function askSaveUntethered(w, res) {
+  let sh = $('untSheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'untSheet'; sh.className = 'sheet'; sh.innerHTML = '<div class="sheetBox" id="untBox"></div>'; document.body.appendChild(sh); }
+  const inPlan = w.id && /^(tq|gp)-/.test(w.id);
+  $('untBox').innerHTML = `<h3 style="margin:0 0 6px">Enregistrer cette séance ?</h3>
+    <p class="hint" style="margin:0 0 10px">Aucun tapis n'était connecté. Si tu l'as vraiment faite (dehors ou sur un autre tapis), elle peut compter${inPlan ? ', et la séance sera cochée au programme' : ''}.</p>
+    <div class="stats" style="margin-bottom:10px"><b>${esc(w.name)}</b><br>${fmtDur(res.sec)}, environ ${fmt1(toDisp(res.km))} ${uD()} et ${res.dplus} m de D+ selon le plan</div>
+    <label style="display:block;font-size:14px;margin-bottom:12px">Distance réelle, si tu la connais (${uD()})<input id="untKm" type="number" inputmode="decimal" step="0.01" min="0" placeholder="${fmt1(toDisp(res.km))}" style="width:100%;margin-top:4px"></label>
+    <div class="row" style="gap:8px"><button class="primary" id="untYes">Enregistrer</button><button id="untNo">Ne pas enregistrer</button></div>`;
+  sh.classList.remove('hide');
+  $('untNo').onclick = () => sh.classList.add('hide');
+  $('untYes').onclick = () => {
+    const v = parseFloat(String($('untKm').value).replace(',', '.')), km = v > 0 ? +(isMph() ? v * 1.609344 : v).toFixed(2) : res.km;
+    const date = new Date().toISOString(), hist = store.get('history', []);
+    if (inPlan) { done[w.id] = date; store.set('done', done); }
+    hist.unshift({ date, id: w.id || null, name: w.name, sec: res.sec, km, dplus: res.dplus, est: true }); store.set('history', hist.slice(0, 300));
+    sh.classList.add('hide'); toast('✓ « ' + w.name + ' » enregistrée.', 5000);
+    UNT_SAVE = true; try { safe(() => crTrainSync()); } finally { UNT_SAVE = false; } // bourse d'entraînement versée tout de suite
+    safe(() => afterActivity(true)); renderAll();
+  };
+}
 function endWorkout(ok) {
   const was3D = w3.on, w = run.w; clearResume(); run.w = null; run.paused = false; wake(false);
   queue.push(() => stopBelt(false));
@@ -2912,6 +2935,7 @@ function endWorkout(ok) {
     const res = { sec: Math.round(run.total), km: +run.dist.toFixed(2), dplus: Math.round(run.dplus), demo, recs: [], pts: REC.pts.slice() };
     const prev = h.find(x => (w.id && x.id === w.id) || x.name === w.name);
     if (h.length >= 3) try { const r = recordsOf(h); if (res.km > r.km.km) res.recs.push('plus longue distance'); if (res.dplus > r.dplus.dplus && res.dplus >= 50) res.recs.push('plus gros D+'); if (res.sec > r.sec.sec) res.recs.push('plus long effort'); } catch (e) {}
+    if (demo && run.total >= 120) askSaveUntethered(w, res); // sans tapis : on demande à la fin si la séance doit compter
     if (!demo) {
       if (w.id && /^(tq|gp)-/.test(w.id)) { done[w.id] = new Date().toISOString(); store.set('done', done); }
       res.date = new Date().toISOString();
@@ -4393,7 +4417,8 @@ function crGet() {
   if (!v || v.v !== 2) v = crNew(); // pas encore commencée (ou conversion de l'ancienne carrière) : enregistrée au premier geste
   CR_CACHE = { pid, v }; return v;
 }
-function crSave(C) { if (isDemo()) return false; store.set('career2', C); CR_CACHE = { pid: typeof PID !== 'undefined' ? PID : '', v: C }; return true; }
+let UNT_SAVE = false; // vrai pendant l'enregistrement d'une séance faite sans tapis
+function crSave(C) { if (isDemo() && !UNT_SAVE) return false; store.set('career2', C); CR_CACHE = { pid: typeof PID !== 'undefined' ? PID : '', v: C }; return true; }
 function crCast(id) { return crGet().cast.find(c => c.id === id); }
 
 /* ---------- Création et conversion ---------- */
@@ -4847,9 +4872,9 @@ function weekChallenge() {
 }
 
 /* ---------- Annonce des gains après une activité ---------- */
-function afterActivity() {
-  if (isDemo()) return;
-  setTimeout(() => safe(() => stravaSync()), 1500);
+function afterActivity(untethered) {
+  if (isDemo() && !untethered) return;
+  if (!untethered) setTimeout(() => safe(() => stravaSync()), 1500);
   setTimeout(() => {
     const lv = levelOf(totalXP()), prev = store.get('lastLevel', null), seen = new Set(store.get('badgesSeen', [])), nb = badgeList().filter(b => b.ok && !seen.has(b.nm));
     if (prev != null && lv.n > prev) { const un = []; for (let n = prev + 1; n <= lv.n; n++) un.push(...unlocksAt(n)); toast('⬆️ Niveau ' + lv.n + ' !' + (un.length ? ' Débloqué : ' + un.join(', ') + '.' : ''), 8000); safe(() => gamePop('⬆️', 'Niveau ' + lv.n + ' !', un.length ? 'Débloqué : ' + un.join(', ') : 'Continue comme ça.', 5000)); safe(() => Voice.say('Niveau ' + lv.n + ' atteint !')); }
@@ -5802,7 +5827,7 @@ function stravaMark(k, v) { const m = stravaSent(); m[k] = { ...(m[k] || {}), ..
 function stravaQueue() {
   const c = STRAVA.cfg(); if (!STRAVA.connected(c) || !c.auto) return [];
   const sent = stravaSent(), since = c.since || 0, out = [];
-  for (const x of store.get('history', [])) { const k = 'h:' + x.date; if (Date.parse(x.date) >= since && !(sent[k] && sent[k].s === 'ok') && (x.km > 0.05 || x.sec > 120)) out.push({ k, kind: 'run', x }); }
+  for (const x of store.get('history', [])) { const k = 'h:' + x.date; if (!x.est && Date.parse(x.date) >= since && !(sent[k] && sent[k].s === 'ok') && (x.km > 0.05 || x.sec > 120)) out.push({ k, kind: 'run', x }); }
   if (c.muscu) for (const x of store.get('muscu', [])) { const k = 'm:' + x.date; if (Date.parse(x.date) >= since && !(sent[k] && sent[k].s === 'ok') && x.sec > 60) out.push({ k, kind: 'mus', x }); }
   return out.filter(q => !(sent[q.k] && sent[q.k].s === 'err' && sent[q.k].n >= 3 && Date.now() - sent[q.k].t < 6 * 3600 * 1000));
 }
@@ -6055,7 +6080,7 @@ function gamePop(ic, title, txt, ms = 4200) {
 
 /* ---------- L'entraînement nourrit la carrière (bourses d'entraînement, séances manquées) ---------- */
 function crTrainSync() {
-  if (isDemo()) return null;
+  if (isDemo() && !UNT_SAVE) return null;
   const C = crGet(), mult = 1 + 0.5 * C.cur.div, now = Date.now();
   if (!C.paid) { C.paid = []; C.trainT0 = new Date(now - 7 * 864e5).toISOString(); } // la première fois : la dernière semaine compte
   const t0 = Date.parse(C.trainT0), seen = new Set(C.paid), got = [];
