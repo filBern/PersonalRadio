@@ -18,7 +18,7 @@ function textSprite(text, { size = 46, color = '#fff', bg = 'rgba(15,18,20,.72)'
   return sp;
 }
 
-function makeRunner(color, { ghost = false, gear = null } = {}) {
+function makeRunner(color, { ghost = false, gear = null, bike = false } = {}) {
   const g = new THREE.Group();
   const mat = c => ghost ? new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.33, depthWrite: false }) : new THREE.MeshLambertMaterial({ color: c });
   const shirt = mat(color), skin = mat(0xe0b89a), shorts = mat(gear && gear.shorts || 0x24282e), shoe = mat(gear && gear.shoes || 0xf2f2f2);
@@ -47,11 +47,23 @@ function makeRunner(color, { ghost = false, gear = null } = {}) {
     const arm = box(0.1, 0.5, 0.11, skin); arm.position.y = -0.24; sh.add(arm); g.add(sh); arms.push(sh);
   }
   g.userData = { legs, arms, phase: Math.random() * 6.28 };
+  if (bike) { // cycliste : vélo sous le coureur, buste penché, mains au guidon
+    const fr = mat(color), dark = mat(0x1d232b), wheels = [];
+    for (const z of [-0.52, 0.52]) { const wh = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.035, 6, 20), dark); wh.rotation.y = Math.PI / 2; wh.position.set(0, 0.36, z); g.add(wh); wheels.push(wh); }
+    const bar = (x1, y1, z1, x2, y2, z2) => { const L = Math.hypot(x2 - x1, y2 - y1, z2 - z1), b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, L), fr); b.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); b.lookAt(x2, y2, z2); g.add(b); };
+    bar(0, 0.36, -0.52, 0, 0.42, 0); bar(0, 0.42, 0, 0, 0.82, -0.08); bar(0, 0.82, -0.08, 0, 0.88, 0.42); bar(0, 0.88, 0.42, 0, 0.36, 0.52); bar(0, 0.42, 0, 0, 0.88, 0.42);
+    const hb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.04), dark); hb.position.set(0, 0.98, 0.44); g.add(hb);
+    torso.rotation.x = 0.95; torso.position.set(0, 1.16, 0.12); head.position.set(0, 1.42, 0.42); hips.position.set(0, 0.9, -0.06);
+    for (const l of legs) l.hip.position.y = 0.88;
+    arms.forEach(a => { a.position.set(a.position.x * 0.8, 1.3, 0.3); a.rotation.x = -1.15; });
+    g.userData.bike = { wheels };
+  }
   return g;
 }
 
 export class World3D {
   constructor(container, opts = {}) {
+    this.opts = opts;
     this.el = container;
     const now = opts.date || new Date(), month = now.getMonth(), hour = now.getHours();
     // météo et heure : wx = { sky: clear|cloudy|rain|fog|snow, tod: dawn|day|sunset|night } ; sans wx, l'heure réelle décide (comme avant)
@@ -564,7 +576,7 @@ export class World3D {
     for (const [, r] of this.runners) this.scene.remove(r.obj);
     this.runners.clear();
     list.forEach((def, k) => {
-      const obj = makeRunner(def.color || '#ccc', { ghost: def.ghost, gear: def.gear });
+      const obj = makeRunner(def.color || '#ccc', { ghost: def.ghost, gear: def.gear, bike: !!this.opts.bike });
       if (this.night && !def.ghost && !(def.gear && def.gear.lamp)) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.05), new THREE.MeshBasicMaterial({ color: 0xfff7c2 })); l.position.set(0, 1.72, 0.15); obj.add(l); } // frontale
       const LANES = [-0.7, 0.7, -1.15, 1.15, -0.4, 0.4]; const lane = def.lane != null ? def.lane : (def.player ? 0 : LANES[(k - 1 + LANES.length) % LANES.length]);
       let label = null;
@@ -599,6 +611,14 @@ export class World3D {
       r.obj.position.set(p.x + Math.cos(p.h) * lat, p.y + (this.P.loop ? 0.28 : 0), p.z - Math.sin(p.h) * lat);
       r.obj.rotation.y = p.h;
       const u = r.obj.userData, v = r.v;
+      if (u.bike) { // pédalage : jambes en rond, roues qui tournent
+        u.phase += dt * (v > 1 ? 1.45 : 0) * Math.PI * 2; const s2 = Math.sin(u.phase), c2 = Math.cos(u.phase);
+        u.legs[0].hip.rotation.x = -1.05 + s2 * 0.45; u.legs[1].hip.rotation.x = -1.05 - s2 * 0.45;
+        u.legs[0].knee.rotation.x = 1.25 + c2 * 0.45; u.legs[1].knee.rotation.x = 1.25 - c2 * 0.45;
+        for (const wh of u.bike.wheels) wh.rotation.x -= v / 3.6 / 0.33 * dt;
+        if (id === this.focus) focus = r;
+        continue;
+      }
       const cad = v > 0.5 ? (v < 6.3 ? 1.7 : 2.55 + (v - 8) * 0.05) : 0, amp = v > 0.5 ? (v < 6.3 ? 0.45 : Math.min(0.95, 0.55 + v * 0.03)) : 0;
       u.phase += dt * cad * Math.PI * 2;
       const s = Math.sin(u.phase);
