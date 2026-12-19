@@ -799,7 +799,7 @@ const FitPro = (() => {
     for (let i = 0; i < 4; i++) r[32 + i] = (secret >> (8 * i)) & 0xff;
     return r;
   }
-  const SIZES = { 2: 2, 5: 1, 12: 1, 36: 1, 95: 1, 96: 1, 100: 1, 108: 1, 0: 2, 1: 2, 3: 2, 15: 2, 16: 2, 17: 2, 27: 2, 28: 2, 30: 2, 31: 2,
+  const SIZES = { 2: 2, 5: 2, 12: 1, 36: 1, 95: 1, 96: 1, 100: 1, 108: 1, 0: 2, 1: 2, 3: 2, 15: 2, 16: 2, 17: 2, 27: 2, 28: 2, 30: 2, 31: 2,
     34: 2, 35: 2, 46: 2, 52: 2, 54: 2, 71: 2, 4: 4, 10: 4, 20: 4, 21: 4, 69: 4, 70: 4, 75: 4, 76: 4 };
   const fieldSize = id => SIZES[id] || 0;
   const TELEMETRY = [0, 1, 3, 4, 10, 12, 15, 16, 20, 21, 46, 52, 54, 71, 75, 76, 96];
@@ -2478,6 +2478,7 @@ async function tryReconnect() {
   if (ctl.lost) { setStatus('Déconnecté', 'err'); toast('Impossible de rejoindre le tapis. Utilise le bouton STOP du tapis si la courroie roule, puis reconnecte-le.', 10000); }
 }
 async function resumeLink() {
+  if (ctl.bike) return bikeResume();
   setStatus('Reconnexion…', 'busy');
   Object.assign(ctl, { failed: false, pending: null }); ctl.asm.reset();
   await ctl.t.reopen();
@@ -6763,16 +6764,7 @@ async function connectBike(demo) {
     else {
       if (!navigator.bluetooth) { toast("Ce navigateur ne gère pas le Bluetooth. Sur iPhone/iPad, ouvre cette page dans l'app Bluefy.", 8000); setStatus('Déconnecté', 'err'); return; }
       ctl.t = new BleTransport(); await ctl.t.open(onChunk, () => fail('Bluetooth déconnecté'));
-      const d = await tx(2, 0x81, [], false, 'infos appareil');
-      FP_BIKE_DEV = d[0] === 8 ? 8 : 7;
-      try { await tx(FP_BIKE_DEV, 0x80, [], false, 'appareils'); } catch (e) { log('vélo : ' + e.message); ctl.failed = false; }
-      const s = await tx(2, 0x82, [0, 0, 0], false, 'infos système'), v = await tx(2, 0x84, [0, 0], false, 'version');
-      log('<< ' + hex(d)); log('<< ' + hex(s)); log('<< ' + hex(v));
-      const un = FitPro.computeUnlock(d, s, v);
-      if (un.length) { try { await tx(FP_BIKE_DEV, 0x90, un, false, 'déverrouillage'); } catch (e) { log('vélo : déverrouillage refusé (' + e.message + ')'); ctl.failed = false; } }
-      // l'inclinaison n'existe pas sur tous les vélos : on essaie une fois
-      try { const f = await tx(FP_BIKE_DEV, 2, FitPro.readFields([1, 2, 3, 5, 12])); BK.hasInc = !!FitPro.decodeFields(f, [1, 2, 3, 5, 12]); } catch (e) { BK.hasInc = false; ctl.failed = false; }
-      log('vélo : inclinaison ' + (BK.hasInc ? 'disponible' : 'absente'));
+      await bikeHandshake();
     }
     await pollBike();
     ctl.ready = true;
@@ -6788,6 +6780,27 @@ async function connectBike(demo) {
     try { ctl.t && ctl.t.close(); } catch (x) {}
   }
 }
+async function bikeHandshake() {
+      const d = await tx(2, 0x81, [], false, 'infos appareil');
+      FP_BIKE_DEV = d[0] === 8 ? 8 : 7;
+      try { await tx(FP_BIKE_DEV, 0x80, [], false, 'appareils'); } catch (e) { log('vélo : ' + e.message); ctl.failed = false; }
+      const s = await tx(2, 0x82, [0, 0, 0], false, 'infos système'), v = await tx(2, 0x84, [0, 0], false, 'version');
+      log('<< ' + hex(d)); log('<< ' + hex(s)); log('<< ' + hex(v));
+      const un = FitPro.computeUnlock(d, s, v);
+      if (un.length) { try { await tx(FP_BIKE_DEV, 0x90, un, false, 'déverrouillage'); } catch (e) { log('vélo : déverrouillage refusé (' + e.message + ')'); ctl.failed = false; } }
+      // l'inclinaison n'existe pas sur tous les vélos : on essaie une fois
+      try { const f = await tx(FP_BIKE_DEV, 2, FitPro.readFields([1, 2, 3, 5, 12])); BK.hasInc = !!FitPro.decodeFields(f, [1, 2, 3, 5, 12]); } catch (e) { BK.hasInc = false; ctl.failed = false; }
+      log('vélo : inclinaison ' + (BK.hasInc ? 'disponible' : 'absente'));
+}
+async function bikeResume() { // reconnexion automatique du vélo (retour d'une autre app, coupure Bluetooth)
+  setStatus('Reconnexion…', 'busy');
+  Object.assign(ctl, { failed: false, pending: null }); ctl.asm.reset();
+  await ctl.t.reopen();
+  await bikeHandshake(); await pollBike();
+  ctl.ready = true; setStatus('Vélo connecté', 'ok'); log('vélo reconnecté');
+  if (run.w) run.paused = false; if (race.active) race.paused = false;
+  toast('Vélo reconnecté.', 3000); loop();
+}
 
 /* ---------- Lecture et commandes ---------- */
 function bikeGrade() { return race.active && race.state === 'run' && race.course ? Race.gradeAt(race.course, Math.min(race.d, race.course.D - 1)) : (BK.hasInc ? ctl.incline : 0); }
@@ -6800,6 +6813,7 @@ async function pollBike() {
   } else {
     const ids = BK.hasInc ? [1, 2, 3, 5, 12] : [2, 3, 5, 12];
     const fr = await tx(FP_BIKE_DEV, 2, FitPro.readFields(ids)), v = FitPro.decodeFields(fr, ids);
+    if (fr[0] === 7 || fr[0] === 8) FP_BIKE_DEV = fr[0];
     if (!v) throw new Error('données du vélo illisibles : ' + hex(fr));
     BK.res = v[2] / 100; ctl.watts = v[3] > 3000 ? 0 : v[3]; ctl.cad = v[5];
     if (BK.hasInc) ctl.incline = FitPro.signedHundredths(v[1]);
