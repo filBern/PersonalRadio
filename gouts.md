@@ -53,6 +53,8 @@ L'auditeur a une roue d'albums pour ses sorties de course (trail). Les albums qu
 - The Lumineers | Ho Hey | yt:zvCBSSwgtg4
 - Hozier | Cherry Wine | yt:SdSCCwtNEjA
 - Ben Howard | Old Pine | yt:x8ccDb6n5Wg
+- The Alan Parsons Project | Tales of Mystery and Imagination (50th Anniversary Edition) | liste:OLAK5uy_nM8ODkGY6GDagw-FTEjKakmuviGTi2k5Q
+- Electric Light Orchestra | A New World Record | yt:H48j3KGBomU | liste:OLAK5uy_m1_5HiaD-Qx-oEzF67vQTzYX4OTl96rTU
 
 ## Contexte
 - La scène québécoise est bienvenue quand elle colle aux goûts

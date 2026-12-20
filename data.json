@@ -1,58 +1,42 @@
 {
-  "maj": "2026-12-17",
-  "motDuDj": "New today: Ben Howard's Every Kingdom, ELO's A New World Record and a Martinique chanté Nwel Christmas album, plus the Alan Parsons Project's 50th-anniversary reissue. Your Classic Rock mix grows to 60 songs, and your latest folk thumbs-ups are saved in My mix.",
+  "maj": "2026-12-20",
+  "motDuDj": "New today: Genesis's A Trick of the Tail and Wind & Wuthering, both back for their 50th anniversary, plus Supertramp's Crime of the Century and Gregory Alan Isakov's This Empty Northern Hemisphere in your suggestions. Your ELO and Alan Parsons Project thumbs-ups are now in your Classic Rock mix.",
   "nouveautes": [
     {
-      "artiste": "Noah Kahan",
-      "titre": "Live From The Great Divide",
-      "sortie": "2026-12-11",
-      "pourquoi": "Your favourite Vermont songwriter's new live album, recorded on The Great Divide tour. Since you gave Northern Attitude a thumbs-up, this is the big-crowd, singalong version of the songs you already know.",
-      "yt": "hd6xSd6hpEI",
-      "categorie": "Folk & Fireside"
-    },
-    {
-      "artiste": "Billy Bragg & Wilco",
-      "titre": "Mermaid Avenue: The Complete Sessions",
-      "sortie": "2026-12-11",
-      "pourquoi": "The expanded box set of their Woody Guthrie album, with previously unheard recordings. Warm, front-porch folk-rock with the 70s ease you love in Jim Croce.",
-      "yt": "C0oVCSYLpk0",
-      "ytListe": "OLAK5uy_l_HjGsVuGJCvmMu0KzxH4tK1rsc0QEkKQ",
-      "categorie": "Folk & Fireside"
-    },
-    {
-      "artiste": "Billy Joel",
-      "titre": "Turnstiles (50th Anniversary)",
-      "sortie": "2026-12-11",
-      "pourquoi": "A 50th-anniversary reissue of his 1976 piano-pop classic, home of \"New York State of Mind\". A natural neighbour to Nilsson Schmilsson and Steely Dan, which you both liked. (The player runs the original album.)",
-      "yt": "F5LkGKJDc3Q",
-      "ytListe": "OLAK5uy_l91ZsrgK4Gvn-mXCity7SjLGWtHChZtB4",
+      "artiste": "Genesis",
+      "titre": "A Trick of the Tail (50th Anniversary)",
+      "sortie": "2026-12-18",
+      "pourquoi": "Since you gave ELO's A New World Record and the Alan Parsons Project's Tales a thumbs-up, here is another 1976 classic back for its 50th: Phil Collins's first album as Genesis's singer, melodic and warm, from 'Ripples' to 'Los Endos'.",
+      "yt": "8xQM94V0WyQ",
+      "ytListe": "OLAK5uy_k_-B9fxCNpLosWMDFz1DkV8TxCzdxTbjk",
       "categorie": "Classic Rock"
     },
     {
-      "artiste": "The Alan Parsons Project",
-      "titre": "Tales of Mystery and Imagination (50th Anniversary Edition)",
-      "sortie": "2026-12-11",
-      "pourquoi": "A 50th-anniversary reissue of the 1976 Edgar Allan Poe concept album: lush, cinematic soft-prog from the engineer behind Dark Side of the Moon. A good fit next to the Supertramp and ELO in your Classic Rock mix.",
-      "ytListe": "OLAK5uy_nM8ODkGY6GDagw-FTEjKakmuviGTi2k5Q",
+      "artiste": "Genesis",
+      "titre": "Wind & Wuthering (50th Anniversary)",
+      "sortie": "2026-12-18",
+      "pourquoi": "Its winter companion, also reissued this Friday for its 50th: lush keyboards and wintry moods ('Afterglow', 'Your Own Special Way'), a good record for a snowy Sunday.",
+      "yt": "Ixg7c3l44JM",
+      "ytListe": "OLAK5uy_nGVI9zSOs02QMc8x_fv7ZdBtkDBlRIWAw",
       "categorie": "Classic Rock"
     }
   ],
   "suggestions": [
     {
-      "artiste": "The Doobie Brothers",
-      "titre": "Minute by Minute",
-      "pourquoi": "Since you gave Boz Scaggs' Silk Degrees a thumbs-up, here is its 1978 soul-rock cousin: Michael McDonald's voice, 'What a Fool Believes' and smooth West Coast grooves from start to finish.",
-      "yt": "V_Eriq_jNZY",
-      "albumComplet": true,
+      "artiste": "Supertramp",
+      "titre": "Crime of the Century",
+      "pourquoi": "Since you liked ELO's A New World Record and the Alan Parsons Project, try Supertramp's 1974 breakthrough: 'School', 'Bloody Well Right', 'Dreamer' and the title track, the same polished, piano-driven classic rock.",
+      "yt": "pUdhaDCvPWY",
+      "ytListe": "OLAK5uy_mSqR4IfDnC9I33ZZ0jW9OFDdL7zjSKxj4",
       "categorie": "Classic Rock"
     },
     {
-      "artiste": "Lee Fields & The Expressions",
-      "titre": "Special Night",
-      "pourquoi": "Deep, heartfelt modern soul in the same Daptone-era spirit as Charles Bradley's Changes, which you liked. Big horns, slow-burning ballads and a voice that carries every word.",
-      "yt": "nNa6F_fEtMw",
-      "albumComplet": true,
-      "categorie": "Jazz & Soul"
+      "artiste": "Gregory Alan Isakov",
+      "titre": "This Empty Northern Hemisphere",
+      "pourquoi": "You gave Evening Machines a thumbs-up; this 2009 album is where Isakov's quiet, starry folk took shape, with 'Dandelion Wine' and 'Big Black Car'. Ideal for a cold December evening.",
+      "yt": "SjzJpYbhg7c",
+      "ytListe": "OLAK5uy_khnkiR1MPJTEOD0P59QBOBmz_n98jxv4Q",
+      "categorie": "Folk & Fireside"
     },
     {
       "artiste": "L'Impératrice",
@@ -355,6 +339,17 @@
     }
   ],
   "historique": [
+    {
+      "semaine": "2026-12-20",
+      "titres": [
+        "Supertramp — Crime of the Century",
+        "Gregory Alan Isakov — This Empty Northern Hemisphere",
+        "L'Impératrice — Tako Tsubo",
+        "Ben Howard — Every Kingdom",
+        "Electric Light Orchestra — A New World Record",
+        "Various Artists — Chanté Nwel (Passez Noël aux Antilles)"
+      ]
+    },
     {
       "semaine": "2026-12-17",
       "titres": [
@@ -1117,6 +1112,27 @@
           "yt": "yhESPMwKBRU",
           "categorie": "Groove & Disco",
           "hypothese": true
+        },
+        {
+          "artiste": "Parcels",
+          "titre": "Free",
+          "yt": "V_Gbr6gXRKg",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Breakbot",
+          "titre": "Fantasy (feat. Ruckazoid)",
+          "yt": "ShiKVmNnp9w",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kool & The Gang",
+          "titre": "Get Down On It",
+          "yt": "qchPLaiKocI",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         }
       ]
     },
@@ -1592,6 +1608,20 @@
           "yt": "ub36ffWAqgQ",
           "categorie": "Indie & Dreamy",
           "hypothese": true
+        },
+        {
+          "artiste": "Alvvays",
+          "titre": "Belinda Says",
+          "yt": "YVJ0ZKYu-GI",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Real Estate",
+          "titre": "Talking Backwards",
+          "yt": "MgsdblVq8wo",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
         }
       ]
     },
@@ -2047,6 +2077,27 @@
           "yt": "9uQUFqdTZag",
           "categorie": "Folk & Fireside",
           "hypothese": true
+        },
+        {
+          "artiste": "Fleet Foxes",
+          "titre": "Helplessness Blues",
+          "yt": "bW9UgPBjyNM",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bon Iver",
+          "titre": "Skinny Love",
+          "yt": "ssdgFoHLwnk",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Gregory Alan Isakov",
+          "titre": "Big Black Car",
+          "yt": "o5cO693Idc4",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
         }
       ]
     },
@@ -2500,6 +2551,27 @@
           "yt": "SSq873g-xC4",
           "categorie": "Made in Québec",
           "hypothese": true
+        },
+        {
+          "artiste": "Patrick Watson",
+          "titre": "Big Bird in a Small Cage",
+          "yt": "BpuZ-khasgA",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Half Moon Run",
+          "titre": "She Wants to Know",
+          "yt": "M7hYKJOx1bo",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Charlotte Cardin",
+          "titre": "Dirty Dirty",
+          "yt": "RZDG3BoNKWY",
+          "categorie": "Made in Québec",
+          "hypothese": true
         }
       ]
     },
@@ -2938,6 +3010,27 @@
           "artiste": "Marginal",
           "titre": "Modie",
           "yt": "9Z9y5vBeC_U",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Oh Madiana",
+          "yt": "GXw47XLeea4",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Malavoi",
+          "titre": "Exil (Live)",
+          "yt": "3xfT3nae7XI",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jocelyne Labylle, Cheela, Jacob Desvarieux & Passi",
+          "titre": "Laisse parler les gens",
+          "yt": "JGOim37gTp0",
           "categorie": "Caribbean & Martinique",
           "hypothese": true
         }
@@ -3402,6 +3495,20 @@
           "artiste": "Leon Bridges",
           "titre": "Bad Bad News",
           "yt": "FJOGT1axUV4",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bill Withers",
+          "titre": "Grandma's Hands",
+          "yt": "TdrChyGb574",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Al Green",
+          "titre": "Love and Happiness",
+          "yt": "IQl54ozhwZg",
           "categorie": "Jazz & Soul",
           "hypothese": true
         }
@@ -3880,6 +3987,20 @@
           "yt": "e6C1HBwVDZU",
           "categorie": "Holidays & Cartoons",
           "hypothese": true
+        },
+        {
+          "artiste": "Peggy Lee",
+          "titre": "Happy Holiday",
+          "yt": "VHiFDmyC-kw",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Ronettes",
+          "titre": "Frosty the Snowman",
+          "yt": "PQ-ULzAAb20",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
         }
       ]
     },
@@ -3907,6 +4028,21 @@
           "titre": "Turnstiles (50th Anniversary)",
           "yt": "F5LkGKJDc3Q",
           "ytListe": "OLAK5uy_l91ZsrgK4Gvn-mXCity7SjLGWtHChZtB4",
+          "categorie": "Classic Rock",
+          "aime": true
+        },
+        {
+          "artiste": "The Alan Parsons Project",
+          "titre": "Tales of Mystery and Imagination (50th Anniversary Edition)",
+          "ytListe": "OLAK5uy_nM8ODkGY6GDagw-FTEjKakmuviGTi2k5Q",
+          "categorie": "Classic Rock",
+          "aime": true
+        },
+        {
+          "artiste": "Electric Light Orchestra",
+          "titre": "A New World Record",
+          "yt": "H48j3KGBomU",
+          "ytListe": "OLAK5uy_m1_5HiaD-Qx-oEzF67vQTzYX4OTl96rTU",
           "categorie": "Classic Rock",
           "aime": true
         },
@@ -4306,6 +4442,27 @@
           "artiste": "Fleetwood Mac",
           "titre": "Landslide",
           "yt": "RAkOm7XLoQQ",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Alan Parsons Project",
+          "titre": "Eye in the Sky",
+          "yt": "56hqrlQxMMI",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Electric Light Orchestra",
+          "titre": "Evil Woman",
+          "yt": "UVd4XhtpRBc",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Supertramp",
+          "titre": "Dreamer",
+          "yt": "fW-lYTNW-P0",
           "categorie": "Classic Rock",
           "hypothese": true
         }
