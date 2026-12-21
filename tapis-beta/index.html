@@ -3261,7 +3261,7 @@ async function openArena(course, runners, focus, mode, wx) {
   try { await whenWorld(); } catch (e) { toast(e.message, 6000); return false; }
   $('arena').classList.remove('hide'); document.body.classList.add('noscroll');
   if (arena.world) arena.world.dispose();
-  arena.world = new World3D($('arenaView'), { ...(wx ? { wx } : {}), loop: !!course.loop, bike: !!course.bike });
+  arena.world = new World3D($('arenaView'), { ...(wx ? { wx } : {}), loop: !!course.loop, bike: !!course.bike, hq: settings.gfx !== 'simple' });
   arena.world.camMode = settings.cam || 0;
   $('aCam').onclick = () => { settings.cam = ((settings.cam || 0) + 1) % 3; saveSettings(); if (arena.world) arena.world.camMode = settings.cam; toast(['Caméra : derrière toi', 'Caméra : vue large', 'Caméra : par-dessus l\'épaule'][settings.cam], 1500); };
   const ld = course.loop ? arenaLoader(course) : null;
@@ -7783,7 +7783,7 @@ function ambSelectHTML(id) { return `<select id="${id}">${Object.entries(AMB).ma
 function ambBind(id) { const s = $(id); if (s) s.onchange = e => { settings.amb = e.target.value; saveSettings(); document.querySelectorAll('.ambSel').forEach(x => { if (x !== e.target) x.value = settings.amb; }); toast('Ambiance des courses et séances 3D : ' + AMB[settings.amb][1] + '.'); }; }
 (function () {
   const lp = $('sLoop'); const card = lp && lp.closest('.card');
-  if (card && !$('sAmb')) { card.insertAdjacentHTML('afterend', `<div class="card" style="font-size:14px"><b>🌤 Ambiance 3D</b><div class="stats" style="margin:4px 0 8px">Pour les courses et les séances en 3D. « Au hasard » garde la météo propre à chaque course.</div>${ambSelectHTML('sAmb')}</div>`); $('sAmb').classList.add('ambSel'); ambBind('sAmb'); }
+  if (card && !$('sAmb')) { card.insertAdjacentHTML('afterend', `<div class="card" style="font-size:14px"><b>🌤 Ambiance 3D</b><div class="stats" style="margin:4px 0 8px">Pour les courses et les séances en 3D. « Au hasard » garde la météo propre à chaque course.</div>${ambSelectHTML('sAmb')}<label style="display:flex;gap:10px;align-items:center;margin-top:10px;color:inherit"><input type="checkbox" id="sGfx" style="width:auto" ${settings.gfx === 'simple' ? 'checked' : ''} onchange="settings.gfx=this.checked?'simple':'hq';saveSettings()"> <span>Décors simples<br><span class="stats">Sans ombres ni petits décors, pour un appareil qui peine. L'app le fait aussi toute seule si l'image saccade.</span></span></label></div>`); $('sAmb').classList.add('ambSel'); ambBind('sAmb'); }
   const r0 = renderRaces;
   renderRaces = function () {
     const r = r0.apply(this, arguments);
