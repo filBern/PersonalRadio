@@ -7138,11 +7138,8 @@ safe(() => { rebuildProgram(); renderAll(); });
 /* ================= Plan sur mesure par Claude =================
    L'app envoie à Claude un résumé du profil actif (objectif, allures, limites du tapis, 8 dernières semaines, demande libre),
    sans prénom. Claude répond par un plan en JSON ; l'app le vérifie (vitesses, inclinaisons, durées bornées) avant de l'enregistrer.
-   Deux chemins : clé API Anthropic gardée sur cet appareil seulement (jamais dans un profil exporté ni sur GitHub),
-   ou copier la demande dans l'app Claude puis coller sa réponse. Le pilotage du tapis reste celui de l'app (clampS / clampI). */
-const AI_MODEL = 'claude-sonnet-5-5', AI_KEY = 'peakrun.claudeKey';
-const aiKey = () => { try { return localStorage.getItem(AI_KEY) || ''; } catch (e) { return ''; } };
-const aiSetKey = k => { try { k ? localStorage.setItem(AI_KEY, k) : localStorage.removeItem(AI_KEY); } catch (e) {} };
+   Va-et-vient avec l'app Claude : l'app copie la demande, la personne la colle dans Claude, puis rapporte sa réponse. Le pilotage du tapis reste celui de l'app (clampS / clampI). */
+try { localStorage.removeItem('peakrun.claudeKey'); } catch (e) {} // ancienne clé API, plus utilisée
 const AI_TYPES = ['facile', 'longue', 'interval', 'dplus', 'course', 'velo', 'muscu', 'autre', 'repos'];
 TAGS.autre = 'Autre'; TAGS.course = TAGS.course || 'Course';
 const aiMaxS = () => Math.min(settings.maxKmh, ctl.lim ? ctl.lim.maxS : 22, 22);
@@ -7299,25 +7296,6 @@ function aiCurrentPlan(P, from) {
   return out;
 }
 
-/* ---------- Appel direct à l'API (clé de l'appareil), en flux pour suivre la progression ---------- */
-let aiAbort = null;
-async function aiCall(system, user, onProg) {
-  aiAbort = new AbortController();
-  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: aiAbort.signal,
-    headers: { 'content-type': 'application/json', 'x-api-key': aiKey(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-    body: JSON.stringify({ model: AI_MODEL, max_tokens: 32000, stream: true, system, messages: [{ role: 'user', content: user }] }) });
-  if (!r.ok) { let m = ''; try { m = (await r.json()).error.message; } catch (e) {}
-    throw new Error(r.status === 401 ? 'clé API refusée' : r.status === 429 ? 'trop de demandes, réessaie dans une minute' : r.status === 529 || r.status === 503 ? 'Claude est surchargé, réessaie bientôt' : 'erreur ' + r.status + (m ? ' : ' + m : '')); }
-  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', out = '', cut = false;
-  for (;;) { const { done: fin, value } = await rd.read(); if (fin) break; buf += dec.decode(value, { stream: true }); let i;
-    while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line.startsWith('data:')) continue; let j; try { j = JSON.parse(line.slice(5)); } catch (e) { continue; }
-      if (j.type === 'content_block_delta' && j.delta && j.delta.type === 'text_delta') { out += j.delta.text; onProg && onProg(out.length); }
-      else if (j.type === 'message_delta' && j.delta && j.delta.stop_reason === 'max_tokens') cut = true;
-      else if (j.type === 'error') throw new Error(j.error && j.error.message || 'erreur de Claude'); } }
-  if (cut) throw new Error('réponse trop longue, essaie un plan plus court');
-  return out;
-}
-
 function aiBuild(adjust, P, cw, o) {
   const n = adjust ? P.weeks.length - cw + 1 : o.n, start = adjust ? P.start : o.start;
   const ctx = aiContext({ start, n, from: cw, req: o.req, bike: o.bike, cur: adjust ? aiCurrentPlan(P, cw) : undefined });
@@ -7331,18 +7309,6 @@ function aiApply(text, adjust, P, cw, start) {
   else store.set('aiPlan', { id: Date.now().toString(36), start, title: plan.title, summary: plan.summary, weeks: plan.weeks, created: now });
   rebuildProgram(); viewW = null; renderAll(); safe(render); return plan;
 }
-// bilan et ajustement automatiques : une fois par semaine, au premier lancement de la nouvelle semaine (clé API requise)
-async function aiAuto() {
-  const P = store.get('aiPlan', null), R = store.get('aiReq', {}) || {};
-  if (!P || !aiKey() || R.auto === false || isDemo() || run.w || race.active || !navigator.onLine) return;
-  const cw = aiMakePlan(P).weekOfDate(new Date()).w, tag = P.id + ':' + cw;
-  if (cw <= 1 || cw > P.weeks.length || (P.adjW || 1) >= cw || store.get('aiAutoTry', '') === tag) return;
-  store.set('aiAutoTry', tag); rebuildProgram();
-  toast('🤖 Claude prépare ton bilan de la semaine…', 4000);
-  try { const B = aiBuild(true, P, cw, { req: '', bike: R.bike }), txt = await aiCall(B.sys, B.user); aiApply(txt, true, P, cw); toast('📋 Ton bilan de la semaine est prêt et la suite du plan est ajustée (onglet Programme).', 7000); }
-  catch (e) { toast('Bilan automatique impossible : ' + e.message + '. Tu peux le relancer avec « Ajuster avec Claude ».', 7000); }
-}
-
 /* ---------- Fenêtre « Plan par Claude » ---------- */
 function aiSheet() { let sh = $('aiSheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'aiSheet'; sh.className = 'sheet hide'; sh.innerHTML = '<div class="sheetBox" id="aiBox" style="max-height:92vh;overflow:auto"></div>'; document.body.appendChild(sh); } return sh; }
 function aiOpen(mode) {
@@ -7355,29 +7321,26 @@ function aiOpen(mode) {
   if (adjust && cw > P.weeks.length) return aiOpen('new');
   const opt = (v, l, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${esc(l)}</option>`;
   aiSheet();
-  $('aiBox').innerHTML = `<h3 style="margin:0 0 6px">${adjust ? 'Ajuster le plan avec Claude' : 'Plan sur mesure par Claude'}</h3>
+  $('aiBox').innerHTML = `<h3 style="margin:0 0 6px">${adjust ? 'Bilan et ajustement avec Claude' : 'Plan sur mesure par Claude'}</h3>
     <p class="hint" style="margin:0 0 10px">${adjust ? `Claude reçoit le plan en cours, ce que tu as fait et manqué, et tes dernières séances, puis réécrit les semaines ${cw} à ${P.weeks.length}. Les semaines passées ne changent pas.` : `Claude reçoit un résumé de ce profil : objectif, allures, limites du tapis et tes 8 dernières semaines. Ton prénom n'est pas envoyé. L'app vérifie chaque vitesse et inclinaison avant d'enregistrer le plan.`}</p>
     <label class="ql">${adjust ? 'Quelque chose a changé ? (facultatif)' : 'Ton objectif et tes contraintes, en tes mots'}</label>
     <textarea id="aiReq" rows="4" style="width:100%" placeholder="${adjust ? 'Ex. : genou sensible cette semaine, je pars en voyage du 3 au 10, je veux plus de côtes…' : 'Ex. : trail de 18 km le 23 mai et prendre du muscle ; pilates le mardi, muscu 3 fois, sortie longue le samedi ; haltères et banc ; genou sensible en descente…'}">${esc(adjust ? '' : R.req || (q.goalText || ''))}</textarea>
     ${adjust ? '' : `<label class="ql">Date de l'objectif (facultatif : course, test, date cible)</label><input type="date" id="aiDate" value="${gd || ''}">
     <div id="aiDurBox"><label class="ql">Sinon, durée du plan</label><select id="aiWeeks">${[4, 6, 8, 10, 12, 16, 20, 24].map(n => opt(n, n + ' semaines', (R.n || 8) === n)).join('')}</select></div><div id="aiDurTxt" class="stats" style="margin:6px 0"></div>`}
     <label class="ql" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aiBike" style="width:auto" ${bike0 ? 'checked' : ''}> J'ai aussi le vélo (FTP ${BK.ftp()} W)</label>
-    <label class="ql" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aiAutoOn" style="width:auto" ${R.auto !== false ? 'checked' : ''}> Bilan et ajustement automatiques chaque nouvelle semaine (avec la clé API)</label>
-    <h4 style="margin:14px 0 4px">Avec ta clé API</h4>
-    <div class="hint" style="margin:0 0 6px">Tout se fait ici. La clé reste sur cet appareil : elle n'est ni dans un profil exporté, ni sur GitHub. L'usage est facturé sur ton compte Anthropic (console.anthropic.com).</div>
-    <input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-…" value="${aiKey() ? '••••••••' : ''}" style="width:100%">
-    <div class="row" style="margin-top:8px"><button class="primary" id="aiGo">${adjust ? 'Ajuster avec Claude' : 'Générer avec Claude'}</button>${aiKey() ? '<button id="aiKeyDel">Oublier la clé</button>' : ''}</div>
-    <div id="aiProg" class="stats" style="margin-top:6px"></div>
-    <h4 style="margin:14px 0 4px">Sans clé, avec l'app Claude</h4>
-    <div class="hint" style="margin:0 0 6px">Copie la demande, colle-la dans une conversation avec Claude, puis copie sa réponse et colle-la ici.</div>
-    <div class="row"><button id="aiCopy">Copier la demande</button></div>
-    <textarea id="aiPaste" rows="3" style="width:100%;margin-top:8px" placeholder="Colle ici la réponse de Claude"></textarea>
-    <div class="row" style="margin-top:8px"><button id="aiImport">Importer le plan</button></div>
+    <h4 style="margin:14px 0 4px">1. Envoie la demande à Claude</h4>
+    <div class="hint" style="margin:0 0 6px">Copie la demande, puis colle-la dans une nouvelle conversation de l'app Claude (ton abonnement suffit).</div>
+    <div class="row"><button class="primary" id="aiCopy">Copier la demande</button><a class="btn" id="aiOpenApp" href="https://claude.ai/new" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Ouvrir Claude</a></div>
+    <h4 style="margin:14px 0 4px">2. Rapporte la réponse</h4>
+    <div class="hint" style="margin:0 0 6px">Dans Claude, copie toute sa réponse (bouton Copier sous le message), reviens ici et appuie sur Coller.</div>
+    <div class="row"><button class="primary" id="aiPasteBtn">Coller la réponse de Claude</button></div>
+    <textarea id="aiPaste" rows="3" style="width:100%;margin-top:8px" placeholder="Ou colle la réponse ici à la main, puis Importer"></textarea>
+    <div class="row" style="margin-top:8px"><button id="aiImport">Importer</button></div>
     <div class="row" style="margin-top:16px"><button id="aiClose">Fermer</button></div>
     <div class="hint" style="margin-top:10px">Ce plan est un guide général, pas un avis médical. En cas de douleur ou de problème de santé, parles-en à un professionnel.</div>`;
   const build = () => {
-    const req = $('aiReq').value.trim().slice(0, 1500), bike = $('aiBike').checked, auto = $('aiAutoOn').checked, wd = adjust ? 0 : weeksTo($('aiDate').value), n = adjust ? P.weeks.length - cw + 1 : wd || +$('aiWeeks').value;
-    if (!adjust) store.set('aiReq', { ...R, req, bike, auto, n: wd ? R.n : n, date: wd ? $('aiDate').value : '' }); else store.set('aiReq', { ...R, bike, auto });
+    const req = $('aiReq').value.trim().slice(0, 1500), bike = $('aiBike').checked, wd = adjust ? 0 : weeksTo($('aiDate').value), n = adjust ? P.weeks.length - cw + 1 : wd || +$('aiWeeks').value;
+    if (!adjust) store.set('aiReq', { ...R, req, bike, n: wd ? R.n : n, date: wd ? $('aiDate').value : '' }); else store.set('aiReq', { ...R, bike });
     return aiBuild(adjust, P, cw, { req, bike, n, start, date: wd ? $('aiDate').value : '' });
   };
   const accept = (text, B) => {
@@ -7386,26 +7349,19 @@ function aiOpen(mode) {
     toast(adjust ? (plan.review ? '📋 Bilan prêt et plan ajusté par Claude.' : 'Plan ajusté par Claude.') : 'Plan de Claude enregistré : ' + plan.weeks.length + ' semaines.', 5000); return true;
   };
   if ($('aiDate')) { const sync = () => { const n = weeksTo($('aiDate').value); $('aiDurBox').style.display = n ? 'none' : ''; $('aiDurTxt').textContent = n ? 'Durée : ' + n + ' semaines, jusqu\'à l\'objectif.' : $('aiDate').value ? 'Date trop proche ou trop loin : choisis-en une entre 2 et 40 semaines, ou une durée.' : ''; }; $('aiDate').onchange = sync; sync(); }
-  $('aiKey').onfocus = e => { if (e.target.value.startsWith('•')) e.target.value = ''; };
-  $('aiKey').onchange = e => { const v = e.target.value.trim(); if (v && !v.startsWith('•')) { if (!/^sk-ant-/.test(v)) return toast('Une clé Anthropic commence par « sk-ant- ».'); aiSetKey(v); toast('Clé gardée sur cet appareil.'); } };
-  if ($('aiKeyDel')) $('aiKeyDel').onclick = () => { aiSetKey(''); toast('Clé oubliée.'); aiOpen(mode); };
-  $('aiClose').onclick = () => { if (aiAbort) aiAbort.abort(); $('aiSheet').classList.add('hide'); };
-  $('aiGo').onclick = async () => {
-    $('aiKey').onchange({ target: $('aiKey') }); if (adjust) store.set('aiAutoTry', P.id + ':' + cw);
-    if (!aiKey()) return toast('Entre ta clé API, ou utilise « Copier la demande ».', 5000);
-    const B = build(), t0 = Date.now(), btn = $('aiGo'); btn.disabled = true;
-    const tick = setInterval(() => { if ($('aiProg') && !$('aiProg').dataset.n) $('aiProg').textContent = 'Claude réfléchit… ' + Math.round((Date.now() - t0) / 1000) + ' s'; }, 1000);
-    try { const txt = await aiCall(B.sys, B.user, n => { const el = $('aiProg'); if (el) { el.dataset.n = 1; el.textContent = 'Claude écrit le plan… ' + Math.min(99, Math.round(n / (B.n * 900) * 100)) + ' %'; } }); accept(txt, B); }
-    catch (e) { if (e.name !== 'AbortError') toast('Claude n\'a pas pu faire le plan : ' + e.message, 7000); }
-    finally { clearInterval(tick); btn.disabled = false; const el = $('aiProg'); if (el) { el.textContent = ''; delete el.dataset.n; } aiAbort = null; }
-  };
+  $('aiClose').onclick = () => $('aiSheet').classList.add('hide');
   $('aiCopy').onclick = async () => {
     const B = build(), txt = B.sys + '\n\n' + B.user;
     try { await navigator.clipboard.writeText(txt); toast('Demande copiée. Colle-la dans l\'app Claude.', 5000); }
     catch (e) { const ta = $('aiPaste'); ta.value = txt; ta.select(); toast('Copie automatique impossible : le texte est sélectionné dans la case, copie-le puis vide la case.', 7000); }
-    $('aiCopy').dataset.b = JSON.stringify({ start: B.start });
   };
   $('aiImport').onclick = () => { const v = $('aiPaste').value.trim(); if (!v) return toast('Colle d\'abord la réponse de Claude.'); accept(v, { start }); };
+  $('aiPasteBtn').onclick = async () => {
+    let v = ''; try { v = (await navigator.clipboard.readText() || '').trim(); } catch (e) {}
+    if (!v) { $('aiPaste').focus(); return toast('Je n\'ai pas pu lire le presse-papiers : colle la réponse dans la case, puis Importer.', 6000); }
+    if (!/[{]/.test(v)) return toast('Le presse-papiers ne contient pas de plan. Copie toute la réponse de Claude et réessaie.', 6000);
+    accept(v, { start });
+  };
   $('aiSheet').classList.remove('hide');
 }
 
@@ -7419,8 +7375,8 @@ function renderAICard() {
   el.innerHTML = `<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:24px">🤖</span><div style="flex:1"><b>Plan de Claude</b><div class="stats" style="font-size:13px">Créé le ${fd(P.created)}${P.adjusted ? ' · ajusté le ' + fd(P.adjusted) : ''}${ended ? ' · terminé' : ''}</div></div></div>
     ${P.summary ? `<details style="margin-top:6px"><summary class="stats" style="font-size:13px">Pourquoi ce plan</summary><div class="stats" style="font-size:13px;margin-top:4px">${esc(P.summary)}</div></details>` : ''}
     ${safe2(() => { const rv = (P.reviews || []).slice(-1)[0]; return rv ? `<details ${Date.now() - Date.parse(rv.date) < 7 * 864e5 ? 'open' : ''} style="margin-top:6px"><summary class="stats" style="font-size:13px">📋 Bilan de la semaine ${rv.w} · ${fd(rv.date)}</summary><div class="stats" style="font-size:13px;margin-top:4px;white-space:pre-line">${esc(rv.text)}</div></details>` : ''; }) || ''}
-    ${due ? `<div class="stats" style="font-size:13px;margin-top:6px;color:var(--acc)">Nouvelle semaine : ${aiKey() && (store.get('aiReq', {}) || {}).auto !== false ? 'le bilan automatique n\'a pas pu se faire, relance-le ici.' : 'demande ton bilan et l\'ajustement de la suite à Claude.'}</div>` : ''}
-    <div class="sbtn" style="margin-top:8px"><button class="${due || ended ? 'primary' : ''}" id="aiAdj">${ended ? 'Nouveau plan avec Claude' : 'Ajuster avec Claude'}</button><button id="aiOff">Retirer ce plan</button></div></div>`;
+    ${due ? `<div class="stats" style="font-size:13px;margin-top:6px;color:var(--acc)">Nouvelle semaine : demande ton bilan à Claude, il ajustera la suite selon ce que tu as fait.</div>` : ''}
+    <div class="sbtn" style="margin-top:8px"><button class="${due || ended ? 'primary' : ''}" id="aiAdj">${ended ? 'Nouveau plan avec Claude' : due ? 'Bilan de la semaine' : 'Ajuster avec Claude'}</button><button id="aiOff">Retirer ce plan</button></div></div>`;
   $('aiAdj').onclick = () => aiOpen(ended ? 'new' : 'adjust');
   $('aiOff').onclick = () => { if (!confirm('Retirer le plan de Claude ? Tes séances faites restent dans l\'historique.')) return; store.set('aiPlan', null); rebuildProgram(); viewW = null; renderAll(); render(); toast('Plan de Claude retiré.'); };
 }
@@ -7462,7 +7418,6 @@ document.addEventListener('click', e => {
   };
 })();
 safe(() => { if (store.get('aiPlan', null)) { rebuildProgram(); renderAll(); } else renderAICard(); });
-setTimeout(() => safe(aiAuto), 6000);
 if (store.get('aiAsk', 0)) { store.set('aiAsk', 0); setTimeout(() => safe(() => { goTab('prog'); aiOpen('new'); }), 1500); } // objectif modifié dans le questionnaire
 </script>
 </body>
