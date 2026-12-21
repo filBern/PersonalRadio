@@ -1606,13 +1606,18 @@ const num = v => parseFloat(String(v).replace(',', '.'));
 function saveSettings() { store.set('settings', settings); }
 function machineMaxI() { return ctl.lim ? Math.min(ctl.lim.maxI, 15) : 10; }
 let PLAN = null, todayWK = { w: 1, k: 0 };
-const TQ_PLAN = { kind: 'tq', title: 'Programme TrailQuest Duchesnay', get WEEKS() { return Program.WEEKS; }, session: (w, k) => Program.session(w, k), weekInfo: w => Program.WEEK[w] || null,
-  phaseOf: w => Program.phaseOf(w), dateOf: (w, k) => Program.dateOf(w, k), weekOfDate: d => Program.weekOfDate(d) };
+const NO_PLAN = (() => { // aucun plan : que du repos, le temps de créer un plan (Claude ou questionnaire)
+  const t = new Date(), u = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()), start = u - ((new Date(u).getUTCDay() + 6) % 7) * 86400000;
+  const dateOf = (w, k) => new Date(start + ((w - 1) * 7 + k) * 86400000);
+  return { kind: 'none', title: 'Aucun plan', WEEKS: 52, dateOf, phaseOf: () => ({ name: 'Sans plan' }), weekInfo: () => ({ vol: 0 }),
+    session: (w, k) => ({ w, k, date: dateOf(w, k), id: 'np-' + w + '-' + k, type: 'repos', title: 'Libre', detail: '', segs: null }),
+    weekOfDate: d => { const n = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - start) / 86400000); return { w: Math.floor(n / 7) + 1, k: ((n % 7) + 7) % 7 }; } };
+})();
 function rebuildProgram() {
   Program.setup(settings.p, machineMaxI(), Math.min(settings.maxKmh, ctl.lim ? ctl.lim.maxS : 16));
   const q = store.get('quest', null);
   const ai = store.get('aiPlan', null);
-  PLAN = ai && typeof aiMakePlan === 'function' ? aiMakePlan(ai) : q && !q.keepTQ ? Coach.makePlan(q, Program) : TQ_PLAN;
+  PLAN = ai && typeof aiMakePlan === 'function' ? aiMakePlan(ai) : q && q.goal && !q.keepTQ ? Coach.makePlan(q, Program) : NO_PLAN;
   todayWK = PLAN.weekOfDate(new Date());
   safe(applyMoves);
 }
@@ -5969,7 +5974,7 @@ function switchProfile(id) { gstore.set('active', id); location.reload(); }
 function renderProfList() {
   $('profList').innerHTML = profiles.map(p => {
     const q = makeStore(pfxOf(p.id)).get('quest', null);
-    const sub = q && !q.keepTQ ? Coach.GOALS[q.goal].label + ' · ' + q.weeks + ' sem.' : 'Programme TrailQuest Duchesnay';
+    const st2 = makeStore(pfxOf(p.id)), ap = st2.get('aiPlan', null), sub = ap ? 'Plan de Claude · ' + ap.weeks.length + ' sem.' : q && q.goal && !q.keepTQ ? Coach.GOALS[q.goal].label + ' · ' + q.weeks + ' sem.' : 'Aucun plan';
     return `<div class="prow"><div class="t"><b>${esc(p.name)}</b>${p.id === PID ? ' <span style="display:inline;color:var(--acc)">· actif</span>' : ''}<span>${esc(sub)}</span></div>
       ${p.id === PID ? '' : `<button data-sw="${p.id}">Choisir</button>`}<button data-ed="${p.id}">Modifier</button>${p.id === 'main' ? '' : `<button data-del="${p.id}">✕</button>`}</div>`;
   }).join('');
@@ -5990,13 +5995,11 @@ $('btnNewProf').onclick = () => { $('profSheet').classList.add('hide'); openQues
 function openQuest(id) {
   const isNew = !id, p = isNew ? { id: 'p' + Date.now().toString(36), name: '' } : profiles.find(x => x.id === id);
   const st = makeStore(pfxOf(p.id)), q0 = st.get('quest', null) || {};
-  const isTQ = p.id === 'main' && (!q0.goal || q0.keepTQ);
   const days = q0.days || [1, 3, 5];
   const opt = (v, l, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${esc(l)}</option>`;
   $('questBox').innerHTML = `<h3>${isNew ? 'Nouveau profil' : 'Profil de ' + esc(p.name)}</h3>
     <div class="qh">Quelques questions pour bâtir un plan sur mesure. Tout reste sur cet appareil.</div>
     <label class="ql">Prénom</label><input id="qName" value="${esc(p.name)}" placeholder="Ex. : Alex">
-    ${p.id === 'main' ? `<label class="ql" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="qTQ" style="width:auto" ${isTQ ? 'checked' : ''}> Garder le programme TrailQuest Duchesnay</label>` : ''}
     <div id="qBody">
     <h4>Objectif</h4>
     <label class="ql">Ce que tu veux accomplir</label><select id="qGoal">${Object.entries(Coach.GOALS).map(([k, g]) => opt(k, g.label, (q0.goal || '10k') === k)).join('')}</select>
@@ -6013,12 +6016,9 @@ function openQuest(id) {
     </div>
     <div class="row" style="margin-top:16px"><button id="qCancel">Annuler</button><button class="primary" id="qSave">${isNew ? 'Créer le profil' : 'Enregistrer'}</button></div>
     <div class="qh" style="margin-top:10px">Ce plan est un guide général, pas un avis médical. En cas de douleur, de problème de santé ou de grossesse, parles-en d'abord à un professionnel.</div>`;
-  const syncTQ = () => { const on = $('qTQ') && $('qTQ').checked; $('qBody').style.display = on ? 'none' : ''; };
-  if ($('qTQ')) { $('qTQ').onchange = syncTQ; syncTQ(); }
   $('qCancel').onclick = () => $('questSheet').classList.add('hide');
   $('qSave').onclick = () => {
     const name = $('qName').value.trim(); if (!name) return toast('Entre un prénom.');
-    if ($('qTQ') && $('qTQ').checked) { st.set('quest', { ...q0, keepTQ: true }); return saveProf(p, name, isNew); }
     const dsel = [...document.querySelectorAll('[data-day]')].filter(x => x.checked).map(x => +x.dataset.day);
     if (dsel.length < 2 || dsel.length > 5) return toast('Choisis de 2 à 5 jours.');
     const t5 = $('qT5').value.trim() ? parseDur($('qT5').value) : null;
@@ -6439,8 +6439,6 @@ const NEWS = [
   ['👻', 'Contre le record d\'un autre profil', 'En course libre, si un autre profil de l\'iPad a un record sur ce parcours, tu peux courir contre son fantôme (« Fantôme d\'un autre profil »).'],
   ['🏆', 'Coupe des raidillons', 'Un 3e circuit de ligue avec les nouveaux parcours, après les courses officielles. Le profil de la prochaine épreuve est visible avant de partir.'],
   ['🏆', 'Fin de saison et exploits', 'Remise des prix et palmarès à la fin d\'une saison. Nouvel équipement gagné par exploit : couronne, maillot du grimpeur, souliers dorés, veste du tombeur.'],
-  ['🏁', 'Objectif Duchesnay', 'Compte à rebours J-x dans le Programme et temps estimé au Coureur des Bois selon ton niveau (onglet Courses).'],
-  ['📅', 'Programme plus clair', 'Vue d\'ensemble des 37 semaines (touche une barre pour ouvrir la semaine), série de semaines complètes, séances manquées à rattraper ou laisser tomber, heure de fin prévue de la séance du jour, et bilan de la semaine dans le Journal.'],
   ['⇪', 'Export Strava', 'Journal : ⇪ crée un fichier TCX (durée, distance, relief, pouls) à téléverser dans Strava ou Garmin Connect. Export CSV de tout le journal.'],
   ['📱', 'iPad', 'HUD de course plus gros, prochain segment bien visible en séance 3D, panneau « À venir » pendant les séances à l\'horizontale, 3D plus légère si l\'iPad peine, et bandeau bien visible si la connexion au tapis saute.']
 ];
@@ -7229,7 +7227,13 @@ document.addEventListener('click', e => {
   const m0 = musDayHTML;
   musDayHTML = function (s, w, date) { const h = m0(s, w, date) || ''; if (!s || !String(s.id).startsWith('ai-')) return h; return (s.bk ? aiBikeHTML(s) : (s.type === 'autre' || s.type === 'muscu') ? aiOtherHTML(s) : '') + h; };
   const r0 = renderProgram;
-  renderProgram = function () { const r = r0.apply(this, arguments); safe(renderAICard); return r; };
+  renderProgram = function () {
+    const r = r0.apply(this, arguments), none = PLAN && PLAN.kind === 'none';
+    ['planBars', 'days'].forEach(id => { const e = $(id); if (e) e.style.display = none ? 'none' : ''; });
+    document.querySelectorAll('#t-prog > .wk, #t-prog > p.hint').forEach(e => e.style.display = none ? 'none' : '');
+    if (none) { $('planHead').innerHTML = '<div><b>Aucun plan pour l\'instant</b><span>Crée un plan avec Claude (ci-dessus), ou réponds au questionnaire du profil pour un plan automatique.</span></div><button id="btnEditQ">Questionnaire</button>'; $('btnEditQ').onclick = () => openQuest(PID); }
+    safe(renderAICard); return r;
+  };
 })();
 safe(() => { if (store.get('aiPlan', null)) { rebuildProgram(); renderAll(); } else renderAICard(); });
 </script>
