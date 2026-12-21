@@ -135,6 +135,14 @@ body.playing #tlListe li.now button:before{animation:eq .9s ease-in-out infinite
 
 /* ── Note du jour ── */
 .dj-area{position:relative;display:flex;flex-direction:column;justify-content:center}
+/* Platine visible dès l'ouverture : le titre vit à côté, plus au-dessus */
+.scene{padding-top:20px}
+.intro-side{margin-bottom:18px}
+.intro-side h1{font-size:clamp(32px,3.6vw,48px);margin:8px 0 10px}
+.intro-side p{color:#e3cfab;margin:0 0 12px;font-size:15px}
+.intro-side .update{display:inline-block}
+.platter{width:min(100% - 86px,400px,max(220px,48vh))!important}
+@media(max-width:760px){.intro-side{display:none}.scene{padding-top:10px}}
 .note-card{border:1px solid #ffffff2e;border-radius:12px;padding:26px 24px;background:#ffffff0f;backdrop-filter:blur(2px)}
 .note-kicker{font:500 10px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--mustard);margin-bottom:12px}
 .speech{margin:0;color:var(--cream);font:700 19px/1.45 var(--serif)}
@@ -271,10 +279,6 @@ body.playing .mini-art{animation-play-state:running}
    <div class="brand"><span class="brand-mark"></span><span>Personal Radio</span></div>
    <div class="topnav"><a href="#nouveautes">Crates</a><a href="#suggestions">Picks</a><a href="#mesmix">My mix</a></div>
   </nav>
-  <div class="intro">
-   <div><div class="eyebrow">Personal Radio · Curated daily · 33⅓ rpm</div><h1>Music grows<br>better on wax.</h1><p>A personal record room, restocked every morning.</p></div>
-   <span class="update" id="maj">Loading…</span>
-  </div>
   <div class="scene">
    <section class="deck player-shell" aria-label="Turntable">
     <div class="deck-top"><span class="plate">Personal Radio · Model 33</span><span class="live"><i></i> ON AIR</span></div>
@@ -307,6 +311,7 @@ body.playing .mini-art{animation-play-state:running}
     <div class="yt-cache" aria-hidden="true"><div id="yt"></div></div>
    </section>
    <aside class="dj-area">
+    <div class="intro-side"><div class="eyebrow">Curated daily · 33⅓ rpm</div><h1>Music grows<br>better on wax.</h1><p>A personal record room, restocked every morning.</p><span class="update" id="maj">Loading…</span></div>
     <div class="note-card"><div class="note-kicker">Today’s note</div><p class="speech" id="bulle">Pick a record from the crates below to get started.</p><div class="note-meta">Curated daily · Playback via YouTube</div></div>
    </aside>
   </div>
