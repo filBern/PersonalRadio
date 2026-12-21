@@ -684,10 +684,12 @@ body:not(:has(#arena:not(.hide))) [style*="background:#b07cc633" i]{background:#
   <div class="card" id="stravaCard"></div>
   <h2>Pilote automatique</h2>
   <div class="card" id="apCard"></div>
-  <h2>Sauvegarde du profil</h2>
+  <h2>Sauvegarde</h2>
   <div class="card">
-    <p class="hint" style="margin:0 0 10px">Pour changer d'appareil : exporte un fichier avec tes séances, ton historique, ton niveau et tes réglages, puis importe-le sur l'autre appareil (dans le même profil).</p>
-    <div class="row"><button id="btnExport">Exporter (fichier)</button><button id="btnImport">Importer…</button></div>
+    <p class="hint" style="margin:0 0 10px">Un fichier avec tes séances, ton historique, tes plans et tes réglages. Garde-le dans Fichiers ou envoie-le par AirDrop, puis importe-le sur l'autre appareil. La clé API de Claude n'y est jamais incluse.</p>
+    <div class="stats" id="bkLast" style="margin:0 0 8px"></div>
+    <div class="row"><button class="primary" id="btnExportAll">Tout sauvegarder (tous les profils)</button></div>
+    <div class="row" style="margin-top:8px"><button id="btnExport">Ce profil seulement</button><button id="btnImport">Importer…</button></div>
     <input type="file" id="fImport" accept=".json,application/json" class="hide">
   </div>
   <div class="row" style="margin-top:14px"><button id="btnShowNews">✨ Quoi de neuf ?</button><button id="btnTipAgain">Revoir l'aide de la 3D</button></div>
@@ -2167,21 +2169,49 @@ function profileKeys() {
   }
   return out;
 }
-$('btnExport').onclick = async () => {
-  const data = { app: 'tapis', v: 1, profile: PROFILE.name, date: new Date().toISOString(), data: profileKeys() };
-  const txt = JSON.stringify(data), name = 'tapis-' + PROFILE.name.replace(/[^\w-]+/g, '_') + '-' + dayKey(new Date()) + '.json';
+async function saveJSON(txt, name) {
+  gstore.set('lastBackup', new Date().toISOString()); safe(bkLastShow);
   try {
     const file = new File([txt], name, { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Sauvegarde PeakRun' }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast('Fichier de sauvegarde créé.');
+}
+$('btnExport').onclick = () => saveJSON(JSON.stringify({ app: 'tapis', v: 1, profile: PROFILE.name, date: new Date().toISOString(), data: profileKeys() }), 'peakrun-profil-' + dayKey(new Date()) + '.json');
+// sauvegarde complète : tous les profils et les réglages communs (rien hors de l'app, jamais la clé API)
+$('btnExportAll').onclick = () => {
+  const all = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('tapis.')) all[k] = localStorage.getItem(k); }
+  saveJSON(JSON.stringify({ app: 'tapis', v: 2, all: true, profiles: profiles.length, date: new Date().toISOString(), data: all }), 'peakrun-sauvegarde-' + dayKey(new Date()) + '.json');
 };
+function bkLastShow() {
+  const el = $('bkLast'); if (!el) return; const t = gstore.get('lastBackup', null);
+  el.textContent = t ? 'Dernière sauvegarde : ' + new Date(t).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : 'Aucune sauvegarde faite sur cet appareil.';
+}
+safe(bkLastShow);
+// rappel : une fois par semaine au plus, si la dernière sauvegarde date de plus de 30 jours et qu'il y a des séances
+setTimeout(() => safe(() => {
+  const t = gstore.get('lastBackup', null), nag = gstore.get('backupNag', null), d = t ? Math.floor((Date.now() - Date.parse(t)) / 864e5) : null;
+  if ((d === null || d >= 30) && store.get('history', []).length >= 3 && (!nag || Date.now() - Date.parse(nag) > 7 * 864e5)) {
+    gstore.set('backupNag', new Date().toISOString());
+    toast('💾 ' + (d === null ? 'Tu n\'as encore jamais sauvegardé tes données' : 'Ta dernière sauvegarde date de ' + d + ' jours') + ' : Réglages › Sauvegarde › Tout sauvegarder.', 8000);
+  }
+}), 9000);
 $('btnImport').onclick = () => { if (run.w || race.active) return toast('Termine la séance avant d\'importer.'); $('fImport').click(); };
 $('fImport').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   let d; try { d = JSON.parse(await f.text()); } catch (err) { return toast('Ce fichier n\'est pas une sauvegarde valide.'); }
   if (!d || d.app !== 'tapis' || !d.data || typeof d.data !== 'object') return toast('Ce fichier n\'est pas une sauvegarde de PeakRun.');
+  if (d.all) {
+    const keys = Object.keys(d.data).filter(k => k.startsWith('tapis.') && typeof d.data[k] === 'string');
+    if (!keys.length) return toast('Cette sauvegarde est vide.');
+    if (!confirm(`Remplacer TOUTES les données de PeakRun sur cet appareil par la sauvegarde du ${d.date ? new Date(d.date).toLocaleDateString('fr-CA') : '?'} (${d.profiles || '?'} profil(s)) ?\nTous les profils actuels seront écrasés.`)) return;
+    const old = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('tapis.')) old.push(k); }
+    old.forEach(k => localStorage.removeItem(k)); keys.forEach(k => localStorage.setItem(k, d.data[k]));
+    gstore.set('lastBackup', d.date || new Date().toISOString());
+    toast('Sauvegarde complète importée. Rechargement…'); setTimeout(() => location.reload(), 900); return;
+  }
   const n = Object.keys(d.data).length;
   if (!confirm(`Remplacer les données du profil « ${PROFILE.name} » par la sauvegarde de « ${d.profile || '?'} » (${n} éléments, ${d.date ? new Date(d.date).toLocaleDateString('fr-CA') : 'date inconnue'}) ?\nLes données actuelles de ce profil seront écrasées.`)) return;
   const pfx = pfxOf(PID);
@@ -5367,6 +5397,7 @@ function musPhase(d = new Date()) {
 }
 // prescription d'un élément selon la phase : { sets, reps (ou s), rest, note }
 function musPresc(item, ph) {
+  if (item[1] === 'ai') { const t = MX[item[0]].t === 'time'; return { id: item[0], k: 'ai', sets: item[2], reps: item[3], rest: item[4], note: item[5] || '', timed: t, secs: t ? +item[3] : 0 }; } // séance bâtie par Claude
   const [id, k, n] = item, ex = MX[id];
   const T = {
     force: { base: [3, '8–12', 90], force: [4, '5–6', 150], puiss: [3, '4–6', 150, 'montée explosive, descente en 3 s'], taper: [2, '5', 120, 'charge de la phase force, rien de plus'], apres: [3, '8–10', 90] },
@@ -5434,7 +5465,7 @@ function renderMus() {
   ${safe2(musVolumeHTML)}
   <h2>Mon matériel</h2><div class="card"><label class="stats" for="mDB">Charges de tes haltères (kg, séparées par des espaces)</label><input id="mDB" value="${esc(store.get('musDB', '') || '')}" placeholder="ex. 2 4 6 8 10 12.5 15 17.5 20" style="width:100%;margin-top:4px"><div class="stats" style="font-size:12px;margin-top:4px">Les boutons − et + et la charge proposée suivent tes vrais haltères. Laisse vide pour des haltères réglables.</div></div>
   <h2>Toutes les séances</h2>
-  <div class="card">${MSESS.map(s => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)">
+  <div class="card">${MSESS.filter(s => !s.ai).map(s => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)">
       <div style="font-size:26px;width:34px;text-align:center">${s.ico}</div>
       <div style="flex:1"><b>${esc(s.nm)}</b><div class="stats">≈ ${musEst(musPlanOf(s.id, ph, false, musSSOn(s.id)))} min · ${s.items.length} exercices${musSSOn(s.id) ? ' · supersets' : ''}</div></div>
       <button data-mview="${s.id}">Voir</button><button class="primary" data-mstart="${s.id}">Go</button></div>`).join('')}
@@ -5479,7 +5510,7 @@ function musWeekWarnings(W) {
   return out;
 }
 function musWeekHTML() {
-  const W = store.get('musWeek', {}) || {}, on = !!musWeek(), opts = [['', '—'], ...MSESS.map(x => [x.id, x.ico + ' ' + x.nm]), ['pilates', '🧘 Pilates (ton cours)']];
+  const W = store.get('musWeek', {}) || {}, on = !!musWeek(), opts = [['', '—'], ...MSESS.filter(x => !x.ai).map(x => [x.id, x.ico + ' ' + x.nm]), ['pilates', '🧘 Pilates (ton cours)']];
   const warn = on ? safe2(() => musWeekWarnings(W)) || [] : [];
   return `<h2>Ma semaine de muscu</h2><div class="card">
     <p class="stats" style="margin:0 0 8px">${on ? 'Tes séances apparaissent ces jours-là dans le calendrier du Programme (à la place des séances de muscu prévues).' : 'Choisis tes jours de renforcement. Tant que rien n\'est choisi, l\'app suit les séances de muscu du programme.'}</p>
@@ -6007,7 +6038,10 @@ function openQuest(id) {
     <label class="ql">Prénom</label><input id="qName" value="${esc(p.name)}" placeholder="Ex. : Alex">
     <div id="qBody">
     <h4>Objectif</h4>
-    <label class="ql">Ce que tu veux accomplir</label><select id="qGoal">${Object.entries(Coach.GOALS).map(([k, g]) => opt(k, g.label, (q0.goal || '10k') === k)).join('')}</select>
+    <label class="ql">Ton objectif, en tes mots</label>
+    <textarea id="qGoalTxt" rows="4" style="width:100%" maxlength="1500" placeholder="Ex. : courir un trail de 18 km en mai, prendre du muscle, perdre du poids, revenir d'une blessure, préparer un 10 km en moins d'une heure… Ajoute tes contraintes : jours, autres sports, matériel, douleurs.">${esc(q0.goalText || (st.get('aiReq', {}) || {}).req || '')}</textarea>
+    <div class="qh">Claude s'en sert pour bâtir un plan sur mesure (course, vélo et muscu) dans l'onglet Programme.</div>
+    <label class="ql">Plan automatique, sans Claude</label><select id="qGoal">${Object.entries(Coach.GOALS).map(([k, g]) => opt(k, g.label, (q0.goal || '10k') === k)).join('')}</select>
     <label class="ql">Date de l'objectif (facultatif)</label><input type="date" id="qDate" value="${q0.goalDate || ''}">
     <label class="ql">Sinon, durée du plan</label><select id="qWeeks">${[6, 8, 10, 12, 16, 20, 24].map(n => opt(n, n + ' semaines', (q0.weeks || 12) === n)).join('')}</select>
     <h4>Ton point de départ</h4>
@@ -6031,7 +6065,8 @@ function openQuest(id) {
     const start = Coach.mondayISO(new Date()), goalDate = $('qDate').value || null;
     let weeks = +$('qWeeks').value;
     if (goalDate) { weeks = Math.ceil((Date.parse(goalDate) - Date.parse(start) + 86400000) / (7 * 86400000)); if (weeks < 4) return toast('La date de l\'objectif doit être dans au moins 4 semaines.'); weeks = Math.min(40, weeks); }
-    const q = { id: p.id, goal: $('qGoal').value, level: +$('qLevel').value, t5, days: dsel, maxMin: +$('qMax').value, weeks, start, goalDate };
+    const q = { id: p.id, goal: $('qGoal').value, level: +$('qLevel').value, t5, days: dsel, maxMin: +$('qMax').value, weeks, start, goalDate, goalText: $('qGoalTxt').value.trim().slice(0, 1500) };
+    if (q.goalText) { const AR = st.get('aiReq', {}) || {}; st.set('aiReq', { ...AR, req: q.goalText, date: goalDate || AR.date || '' }); if (q.goalText !== (q0.goalText || '')) st.set('aiAsk', 1); }
     if (q.goal === 'debut' && q.level >= 2) q.level = 1;
     st.set('quest', q);
     // allures calculées (uniquement si le profil est nouveau ou si la personne le confirme)
@@ -7117,6 +7152,11 @@ const aiDayISO = d => new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate
 
 function aiMakePlan(P) {
   const start = Date.parse(P.start), N = P.weeks.length, cache = {};
+  let hasMus = false;
+  if (typeof MSESS !== 'undefined') { // séances de muscu de Claude : inscrites comme séances de l'onglet Muscu (minuteur, charges, historique)
+    for (let j = MSESS.length - 1; j >= 0; j--) if (MSESS[j].ai) MSESS.splice(j, 1);
+    P.weeks.forEach((W, wi) => W.days.forEach((d, k) => { if (d.mus) { hasMus = true; MSESS.push({ id: 'ai-' + P.id + '-' + (wi + 1) + '-' + k, nm: d.title, ico: '🏋️', min: 45, why: d.why || d.detail || '', items: d.mus.map(x => [x.id, 'ai', x.sets, x.reps, x.rest, x.note]), ai: true }); } }));
+  }
   const dateOf = (w, k) => new Date(start + ((w - 1) * 7 + k) * 86400000);
   function session(w, k) {
     const key = w + '-' + k; if (cache[key]) return cache[key];
@@ -7125,12 +7165,13 @@ function aiMakePlan(P) {
     let s;
     if (!d || d.type === 'repos') s = { ...base, type: 'repos', title: d && d.title || 'Repos', detail: d && d.detail || '', segs: null };
     else if (d.segs) { const segs = d.segs.map(x => Program.B.seg(x.d, x.s, x.i, x.n)); s = { ...base, type: d.type, title: d.title, detail: d.detail, segs, ...Program.stats(segs), note: d.why ? '💡 ' + d.why : '', name: 'S' + w + ' · ' + d.title }; }
+    else if (d.mus) s = { ...base, type: 'muscu', title: d.title, detail: d.detail || d.mus.length + ' exercices', segs: null, why: d.why, mus: base.id };
     else if (d.bk) s = { ...base, type: 'velo', title: d.title, detail: d.detail, segs: null, bk: d.bk, why: d.why, sec: d.bk.reduce((a, x) => a + x.d, 0) };
     else s = { ...base, type: d.type, title: d.title, detail: d.detail, segs: null, why: d.why };
     return (cache[key] = s);
   }
   return {
-    kind: 'ai', title: P.title, WEEKS: N, session,
+    kind: 'ai', title: P.title, WEEKS: N, session, hasMus,
     weekInfo: w => { let km = 0; for (let k = 0; k < 7; k++) { const s = session(w, k); if (s.segs) km += s.km; } const W = P.weeks[w - 1]; return { vol: Math.round(km), deload: !!(W && /all[eé]g|r[eé]cup|d[eé]charge/i.test(W.phase + ' ' + W.focus)) }; },
     phaseOf: w => ({ name: (P.weeks[w - 1] && P.weeks[w - 1].phase) || 'Plan' }),
     dateOf, weekOfDate: d => { const n = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - start) / 86400000); return { w: Math.floor(n / 7) + 1, k: ((n % 7) + 7) % 7 }; }
@@ -7167,12 +7208,18 @@ function aiNormalize(raw) {
           segs.push({ d: sec, s: Math.round(cl(s, 1, MS) * 10) / 10, i: Math.round(cl(+x[2] || 0, 0, MI) * 2) / 2, n: str(x[3] || 'Segment', 40) }); }
         return segs.length ? { ...o, segs: segs.slice(0, 150) } : { ...o, type: 'autre' };
       }
+      if (type === 'muscu' && Array.isArray(d.ex) && typeof MX !== 'undefined') {
+        const items = [];
+        for (const x of d.ex.slice(0, 14)) { if (!Array.isArray(x) || !MX[x[0]]) continue; const t = MX[x[0]].t === 'time';
+          items.push({ id: x[0], sets: Math.round(cl(+x[1] || 3, 1, 6)), reps: t ? String(Math.round(cl(parseInt(x[2]) || 30, 10, 600))) : str(x[2] || '8–12', 10).replace(/(\d)\s*-\s*(\d)/, '$1–$2'), rest: Math.round(cl(+x[3] || 60, 0, 300)), note: str(x[4], 80) }); }
+        if (items.length) o.mus = items;
+      }
       return o;
     });
     while (days.length < 7) days.push({ type: 'repos', title: 'Repos', detail: '' });
     return { phase: str(W && W.phase || 'Plan', 30), focus: str(W && W.focus, 200), days };
   });
-  return { title: str(raw.title || 'Plan de Claude', 50), summary: str(raw.summary, 900), weeks };
+  return { title: str(raw.title || 'Plan de Claude', 50), summary: str(raw.summary, 900), review: str(raw.review, 1500), weeks };
 }
 
 /* ---------- Ce que Claude reçoit (aucun prénom, aucune clé) ---------- */
@@ -7196,6 +7243,7 @@ function aiContext(o) {
     tapis: { vitesseMaxKmh: +aiMaxS().toFixed(1), inclinaisonMax: aiMaxI(), inclinaisonMin: 0 },
     velo: o.bike ? { disponible: true, ftpWatts: BK.ftp() } : { disponible: false },
     pouls: hr.cap || hrMax ? { seuilAlerte: hr.cap || undefined, maxObserve: hrMax } : undefined,
+    muscu: safe2(() => { const L = musLoads(), D = musDB(), top = Object.entries(L).sort((a, b) => String(b[1].date).localeCompare(String(a[1].date))).slice(0, 15).map(([id, x]) => (MX[id] ? MX[id].nm : id) + ' : ' + x.kg + ' kg × ' + (x.reps || []).join('/')); return { halteresDisponiblesKg: D.length ? D : undefined, dernieresCharges: top.length ? top : undefined }; }),
     historique8Semaines: weeks, dernieresSeances: last, assiduite: adher, demande: o.req || undefined, planActuel: o.cur || undefined
   };
 }
@@ -7233,9 +7281,15 @@ Variété et personnalisation :
 - Pioche surtout dans le catalogue, et écris tes propres segs quand rien ne convient.
 - Ne répète pas la même séance de qualité avant 3 semaines ; alterne les familles selon la phase : puissance et marche rapide au début, côtes longues et VO2 max ensuite, seuil en montée, relances et vallons près de l'objectif, rappels courts pendant l'affûtage.
 - Fais progresser n d'une semaine à l'autre au lieu de changer sans logique.
-- Chaque why relie la séance à la demande, à l'historique ou à l'objectif de cette personne.`;
+- Chaque why relie la séance à la demande, à l'historique ou à l'objectif de cette personne.
+
+Muscu (quand la demande ou l'objectif s'y prête : prise de masse, force, prévention, perte de poids…) :
+{"type": "muscu", "title": "...", "detail": "résumé court", "why": "...", "ex": [["id_exercice", séries, "répétitions (ex. 8–12)" ou secondes pour un exercice chronométré, repos en secondes, "note courte"]]}
+Commence par echauf. 5 à 9 exercices, adaptés au matériel disponible. Fais progresser séries, répétitions ou difficulté d'une semaine à l'autre ; l'app propose les charges d'après les résultats notés. Répartis les groupes musculaires sur la semaine et évite de grosses jambes la veille d'une séance de côtes ou de la sortie longue.
+Exercices disponibles (id : nom [matériel]) :
+${typeof MX !== 'undefined' ? Object.entries(MX).map(([id, x]) => id + ' : ' + x.nm + ' [' + x.eq + (x.t === 'time' ? ', chronométré' : '') + ']').join('\n') : ''}`;
 }
-const AI_ADJ = `\n\nMode ajustement : planActuel décrit le plan en cours (semaines passées avec ce qui a été fait, semaines à venir). Réécris seulement les semaines à partir de semaineDepart jusqu'à la fin (semainesDemandees semaines), en gardant l'objectif et la date. Dans summary, dis en une ou deux phrases ce que tu as changé et pourquoi.`;
+const AI_ADJ = `\n\nMode ajustement : planActuel décrit le plan en cours (semaines passées avec ce qui a été fait, semaines à venir). Réécris seulement les semaines à partir de semaineDepart jusqu'à la fin (semainesDemandees semaines), en gardant l'objectif et la date. Dans summary, dis en une ou deux phrases ce que tu as changé et pourquoi. Ajoute aussi "review" : le bilan de la semaine qui vient de finir, en 3 à 5 phrases, en tutoyant (séances faites ou manquées, volume, pouls et ressenti par rapport aux semaines d'avant, ce qui va bien, ce que tu ajustes).`;
 function aiCurrentPlan(P, from) {
   const pl = aiMakePlan(P), out = [], dn = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
   for (let w = Math.max(1, from - 2); w <= P.weeks.length; w++) {
@@ -7264,6 +7318,31 @@ async function aiCall(system, user, onProg) {
   return out;
 }
 
+function aiBuild(adjust, P, cw, o) {
+  const n = adjust ? P.weeks.length - cw + 1 : o.n, start = adjust ? P.start : o.start;
+  const ctx = aiContext({ start, n, from: cw, req: o.req, bike: o.bike, cur: adjust ? aiCurrentPlan(P, cw) : undefined });
+  if (!adjust) ctx.dateObjectif = o.date || undefined;
+  return { sys: aiSysText() + (adjust ? AI_ADJ : ''), user: 'Profil :\n' + JSON.stringify(ctx), n, start };
+}
+function aiApply(text, adjust, P, cw, start) {
+  const plan = aiNormalize(aiParse(text)), now = new Date().toISOString();
+  if (adjust) { const rv = (P.reviews || []).slice(-7); if (plan.review) rv.push({ w: cw - 1, date: now, text: plan.review });
+    store.set('aiPlan', { ...P, weeks: P.weeks.slice(0, cw - 1).concat(plan.weeks), summary: plan.summary || P.summary, adjusted: now, adjW: cw, reviews: rv }); }
+  else store.set('aiPlan', { id: Date.now().toString(36), start, title: plan.title, summary: plan.summary, weeks: plan.weeks, created: now });
+  rebuildProgram(); viewW = null; renderAll(); safe(render); return plan;
+}
+// bilan et ajustement automatiques : une fois par semaine, au premier lancement de la nouvelle semaine (clé API requise)
+async function aiAuto() {
+  const P = store.get('aiPlan', null), R = store.get('aiReq', {}) || {};
+  if (!P || !aiKey() || R.auto === false || isDemo() || run.w || race.active || !navigator.onLine) return;
+  const cw = aiMakePlan(P).weekOfDate(new Date()).w, tag = P.id + ':' + cw;
+  if (cw <= 1 || cw > P.weeks.length || (P.adjW || 1) >= cw || store.get('aiAutoTry', '') === tag) return;
+  store.set('aiAutoTry', tag); rebuildProgram();
+  toast('🤖 Claude prépare ton bilan de la semaine…', 4000);
+  try { const B = aiBuild(true, P, cw, { req: '', bike: R.bike }), txt = await aiCall(B.sys, B.user); aiApply(txt, true, P, cw); toast('📋 Ton bilan de la semaine est prêt et la suite du plan est ajustée (onglet Programme).', 7000); }
+  catch (e) { toast('Bilan automatique impossible : ' + e.message + '. Tu peux le relancer avec « Ajuster avec Claude ».', 7000); }
+}
+
 /* ---------- Fenêtre « Plan par Claude » ---------- */
 function aiSheet() { let sh = $('aiSheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'aiSheet'; sh.className = 'sheet hide'; sh.innerHTML = '<div class="sheetBox" id="aiBox" style="max-height:92vh;overflow:auto"></div>'; document.body.appendChild(sh); } return sh; }
 function aiOpen(mode) {
@@ -7278,11 +7357,12 @@ function aiOpen(mode) {
   aiSheet();
   $('aiBox').innerHTML = `<h3 style="margin:0 0 6px">${adjust ? 'Ajuster le plan avec Claude' : 'Plan sur mesure par Claude'}</h3>
     <p class="hint" style="margin:0 0 10px">${adjust ? `Claude reçoit le plan en cours, ce que tu as fait et manqué, et tes dernières séances, puis réécrit les semaines ${cw} à ${P.weeks.length}. Les semaines passées ne changent pas.` : `Claude reçoit un résumé de ce profil : objectif, allures, limites du tapis et tes 8 dernières semaines. Ton prénom n'est pas envoyé. L'app vérifie chaque vitesse et inclinaison avant d'enregistrer le plan.`}</p>
-    <label class="ql">${adjust ? 'Quelque chose a changé ? (facultatif)' : 'Ce que tu veux, tes contraintes'}</label>
-    <textarea id="aiReq" rows="4" style="width:100%" placeholder="${adjust ? 'Ex. : genou sensible cette semaine, je pars en voyage du 3 au 10, je veux plus de côtes…' : 'Ex. : trail de 18 km le 23 mai, pilates le mardi, muscu lundi et jeudi, sortie longue le samedi, genou sensible en descente…'}">${esc(adjust ? '' : R.req || '')}</textarea>
+    <label class="ql">${adjust ? 'Quelque chose a changé ? (facultatif)' : 'Ton objectif et tes contraintes, en tes mots'}</label>
+    <textarea id="aiReq" rows="4" style="width:100%" placeholder="${adjust ? 'Ex. : genou sensible cette semaine, je pars en voyage du 3 au 10, je veux plus de côtes…' : 'Ex. : trail de 18 km le 23 mai et prendre du muscle ; pilates le mardi, muscu 3 fois, sortie longue le samedi ; haltères et banc ; genou sensible en descente…'}">${esc(adjust ? '' : R.req || (q.goalText || ''))}</textarea>
     ${adjust ? '' : `<label class="ql">Date de l'objectif (facultatif : course, test, date cible)</label><input type="date" id="aiDate" value="${gd || ''}">
     <div id="aiDurBox"><label class="ql">Sinon, durée du plan</label><select id="aiWeeks">${[4, 6, 8, 10, 12, 16, 20, 24].map(n => opt(n, n + ' semaines', (R.n || 8) === n)).join('')}</select></div><div id="aiDurTxt" class="stats" style="margin:6px 0"></div>`}
     <label class="ql" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aiBike" style="width:auto" ${bike0 ? 'checked' : ''}> J'ai aussi le vélo (FTP ${BK.ftp()} W)</label>
+    <label class="ql" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aiAutoOn" style="width:auto" ${R.auto !== false ? 'checked' : ''}> Bilan et ajustement automatiques chaque nouvelle semaine (avec la clé API)</label>
     <h4 style="margin:14px 0 4px">Avec ta clé API</h4>
     <div class="hint" style="margin:0 0 6px">Tout se fait ici. La clé reste sur cet appareil : elle n'est ni dans un profil exporté, ni sur GitHub. L'usage est facturé sur ton compte Anthropic (console.anthropic.com).</div>
     <input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-…" value="${aiKey() ? '••••••••' : ''}" style="width:100%">
@@ -7296,18 +7376,14 @@ function aiOpen(mode) {
     <div class="row" style="margin-top:16px"><button id="aiClose">Fermer</button></div>
     <div class="hint" style="margin-top:10px">Ce plan est un guide général, pas un avis médical. En cas de douleur ou de problème de santé, parles-en à un professionnel.</div>`;
   const build = () => {
-    const req = $('aiReq').value.trim().slice(0, 1500), bike = $('aiBike').checked, wd = adjust ? 0 : weeksTo($('aiDate').value), n = adjust ? P.weeks.length - cw + 1 : wd || +$('aiWeeks').value;
-    if (!adjust) store.set('aiReq', { req, bike, n: wd ? R.n : n, date: wd ? $('aiDate').value : '' }); else store.set('aiReq', { ...R, bike });
-    const ctx = aiContext({ start, n, from: cw, req, bike, cur: adjust ? aiCurrentPlan(P, cw) : undefined });
-    if (!adjust) ctx.dateObjectif = wd ? $('aiDate').value : undefined;
-    return { sys: aiSysText() + (adjust ? AI_ADJ : ''), date: wd ? $('aiDate').value : undefined, user: 'Profil :\n' + JSON.stringify(ctx), n, start };
+    const req = $('aiReq').value.trim().slice(0, 1500), bike = $('aiBike').checked, auto = $('aiAutoOn').checked, wd = adjust ? 0 : weeksTo($('aiDate').value), n = adjust ? P.weeks.length - cw + 1 : wd || +$('aiWeeks').value;
+    if (!adjust) store.set('aiReq', { ...R, req, bike, auto, n: wd ? R.n : n, date: wd ? $('aiDate').value : '' }); else store.set('aiReq', { ...R, bike, auto });
+    return aiBuild(adjust, P, cw, { req, bike, n, start, date: wd ? $('aiDate').value : '' });
   };
   const accept = (text, B) => {
-    let plan; try { plan = aiNormalize(aiParse(text)); } catch (e) { toast('Plan illisible : ' + e.message + '. Réessaie ou redemande à Claude un JSON seulement.', 7000); return false; }
-    if (adjust) { const nP = { ...P, weeks: P.weeks.slice(0, cw - 1).concat(plan.weeks), summary: plan.summary || P.summary, adjusted: new Date().toISOString(), adjW: cw }; store.set('aiPlan', nP); }
-    else store.set('aiPlan', { id: Date.now().toString(36), start: B.start, title: plan.title, summary: plan.summary, weeks: plan.weeks, created: new Date().toISOString() });
-    $('aiSheet').classList.add('hide'); rebuildProgram(); viewW = null; renderAll(); render(); goTab('prog');
-    toast(adjust ? 'Plan ajusté par Claude.' : 'Plan de Claude enregistré : ' + plan.weeks.length + ' semaines.', 5000); return true;
+    let plan; try { plan = aiApply(text, adjust, P, cw, B.start); } catch (e) { toast('Plan illisible : ' + e.message + '. Réessaie ou redemande à Claude un JSON seulement.', 7000); return false; }
+    $('aiSheet').classList.add('hide'); goTab('prog');
+    toast(adjust ? (plan.review ? '📋 Bilan prêt et plan ajusté par Claude.' : 'Plan ajusté par Claude.') : 'Plan de Claude enregistré : ' + plan.weeks.length + ' semaines.', 5000); return true;
   };
   if ($('aiDate')) { const sync = () => { const n = weeksTo($('aiDate').value); $('aiDurBox').style.display = n ? 'none' : ''; $('aiDurTxt').textContent = n ? 'Durée : ' + n + ' semaines, jusqu\'à l\'objectif.' : $('aiDate').value ? 'Date trop proche ou trop loin : choisis-en une entre 2 et 40 semaines, ou une durée.' : ''; }; $('aiDate').onchange = sync; sync(); }
   $('aiKey').onfocus = e => { if (e.target.value.startsWith('•')) e.target.value = ''; };
@@ -7315,7 +7391,7 @@ function aiOpen(mode) {
   if ($('aiKeyDel')) $('aiKeyDel').onclick = () => { aiSetKey(''); toast('Clé oubliée.'); aiOpen(mode); };
   $('aiClose').onclick = () => { if (aiAbort) aiAbort.abort(); $('aiSheet').classList.add('hide'); };
   $('aiGo').onclick = async () => {
-    $('aiKey').onchange({ target: $('aiKey') });
+    $('aiKey').onchange({ target: $('aiKey') }); if (adjust) store.set('aiAutoTry', P.id + ':' + cw);
     if (!aiKey()) return toast('Entre ta clé API, ou utilise « Copier la demande ».', 5000);
     const B = build(), t0 = Date.now(), btn = $('aiGo'); btn.disabled = true;
     const tick = setInterval(() => { if ($('aiProg') && !$('aiProg').dataset.n) $('aiProg').textContent = 'Claude réfléchit… ' + Math.round((Date.now() - t0) / 1000) + ' s'; }, 1000);
@@ -7342,7 +7418,8 @@ function renderAICard() {
   const due = !ended && cw > (P.adjW || 1) && cw > 1;
   el.innerHTML = `<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:24px">🤖</span><div style="flex:1"><b>Plan de Claude</b><div class="stats" style="font-size:13px">Créé le ${fd(P.created)}${P.adjusted ? ' · ajusté le ' + fd(P.adjusted) : ''}${ended ? ' · terminé' : ''}</div></div></div>
     ${P.summary ? `<details style="margin-top:6px"><summary class="stats" style="font-size:13px">Pourquoi ce plan</summary><div class="stats" style="font-size:13px;margin-top:4px">${esc(P.summary)}</div></details>` : ''}
-    ${due ? `<div class="stats" style="font-size:13px;margin-top:6px;color:var(--acc)">Nouvelle semaine : Claude peut adapter la suite à ce que tu as fait.</div>` : ''}
+    ${safe2(() => { const rv = (P.reviews || []).slice(-1)[0]; return rv ? `<details ${Date.now() - Date.parse(rv.date) < 7 * 864e5 ? 'open' : ''} style="margin-top:6px"><summary class="stats" style="font-size:13px">📋 Bilan de la semaine ${rv.w} · ${fd(rv.date)}</summary><div class="stats" style="font-size:13px;margin-top:4px;white-space:pre-line">${esc(rv.text)}</div></details>` : ''; }) || ''}
+    ${due ? `<div class="stats" style="font-size:13px;margin-top:6px;color:var(--acc)">Nouvelle semaine : ${aiKey() && (store.get('aiReq', {}) || {}).auto !== false ? 'le bilan automatique n\'a pas pu se faire, relance-le ici.' : 'demande ton bilan et l\'ajustement de la suite à Claude.'}</div>` : ''}
     <div class="sbtn" style="margin-top:8px"><button class="${due || ended ? 'primary' : ''}" id="aiAdj">${ended ? 'Nouveau plan avec Claude' : 'Ajuster avec Claude'}</button><button id="aiOff">Retirer ce plan</button></div></div>`;
   $('aiAdj').onclick = () => aiOpen(ended ? 'new' : 'adjust');
   $('aiOff').onclick = () => { if (!confirm('Retirer le plan de Claude ? Tes séances faites restent dans l\'historique.')) return; store.set('aiPlan', null); rebuildProgram(); viewW = null; renderAll(); render(); toast('Plan de Claude retiré.'); };
@@ -7369,7 +7446,12 @@ document.addEventListener('click', e => {
 });
 (function () {
   const m0 = musDayHTML;
-  musDayHTML = function (s, w, date) { const h = m0(s, w, date) || ''; if (!s || !String(s.id).startsWith('ai-')) return h; return (s.bk ? aiBikeHTML(s) : (s.type === 'autre' || s.type === 'muscu') ? aiOtherHTML(s) : '') + h; };
+  musDayHTML = function (s, w, date) { const h = m0(s, w, date) || ''; if (!s || !String(s.id).startsWith('ai-')) return h; return (s.bk ? aiBikeHTML(s) : s.mus ? (s.why ? `<div class="stats" style="font-size:12px;margin-top:6px">💡 ${esc(s.why)}</div>` : '') : (s.type === 'autre' || s.type === 'muscu') ? aiOtherHTML(s) : '') + h; };
+  const f0 = musForDay; // jours de muscu : ceux du plan de Claude quand il en contient
+  musForDay = function (s, w, date) { const key = date.toISOString().slice(0, 10);
+    if (s && s.mus) return { list: [[s.mus, 'main']], light: false, key };
+    if (PLAN && PLAN.kind === 'ai' && PLAN.hasMus) return { list: [], light: false, key };
+    return f0(s, w, date); };
   const r0 = renderProgram;
   renderProgram = function () {
     const r = r0.apply(this, arguments), none = PLAN && PLAN.kind === 'none';
@@ -7380,6 +7462,8 @@ document.addEventListener('click', e => {
   };
 })();
 safe(() => { if (store.get('aiPlan', null)) { rebuildProgram(); renderAll(); } else renderAICard(); });
+setTimeout(() => safe(aiAuto), 6000);
+if (store.get('aiAsk', 0)) { store.set('aiAsk', 0); setTimeout(() => safe(() => { goTab('prog'); aiOpen('new'); }), 1500); } // objectif modifié dans le questionnaire
 </script>
 </body>
 </html>
