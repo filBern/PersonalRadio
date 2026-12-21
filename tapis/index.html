@@ -538,6 +538,7 @@ body:not(:has(#arena:not(.hide))) [style*="background:#b07cc633" i]{background:#
 .homeCareerDetails>summary{color:var(--acc);font-weight:700;font-size:14px}
 .homeCareerBody{padding-top:10px}
 .homeCareerBody .gcard{margin-bottom:10px}
+.bkbars{display:flex;align-items:flex-end;gap:1px;height:34px;margin-top:10px;border-bottom:1px solid var(--line)}.bkbars i{display:block;min-width:1px;border-radius:2px 2px 0 0}
 </style>
 </head>
 <body>
@@ -549,7 +550,7 @@ body:not(:has(#arena:not(.hide))) [style*="background:#b07cc633" i]{background:#
 <nav class="tabs" id="tabs">
   <button data-t="car" class="on"><span class="ti">🏆</span><span class="tl">Carrière</span></button><button data-t="prog"><span class="ti">🏃</span><span class="tl">Entraînement</span></button><button data-t="race"><span class="ti">🏁</span><span class="tl">Courses</span></button><button data-t="gear"><span class="ti">🎽</span><span class="tl">Vestiaire</span></button><button data-t="hist"><span class="ti">📓</span><span class="tl">Journal</span></button><button data-t="set"><span class="ti">⚙️</span><span class="tl">Réglages</span></button>
 </nav>
-<div class="chips hide" id="trainNav"><button class="chip on" data-sub="prog">📅 Programme</button><button class="chip" data-sub="lib">⏱ Séances</button><button class="chip" data-sub="mus">💪 Muscu</button></div>
+<div class="chips hide" id="trainNav"><button class="chip on" data-sub="prog">📅 Programme</button><button class="chip" data-sub="lib">⏱ Séances</button><button class="chip" data-sub="mus">💪 Muscu</button><button class="chip" data-sub="bike">🚴 Vélo</button></div>
 
 <div id="gTop"></div>
 
@@ -566,6 +567,8 @@ body:not(:has(#arena:not(.hide))) [style*="background:#b07cc633" i]{background:#
   </div>
   <div class="row" style="margin-top:10px"><button id="btnDemo">Essayer en mode démo</button></div>
   <div class="row" style="margin-top:10px"><button id="btnAudioOpen">Vieux tapis iFit : brancher par câble audio</button></div>
+  <div class="row" style="margin-top:10px"><button id="btnBike">🚴 Vélo ProForm / NordicTrack iFit (Bluetooth)</button></div>
+  <div class="row" style="margin-top:10px"><button id="btnBikeDemo">🚴 Essayer le vélo en démo</button></div>
   <div id="audioBox" class="hide" style="margin-top:10px">
     <p class="hint" style="margin:0 0 8px">Pour les anciens tapis iFit avec une prise audio (sans Bluetooth). Branche un câble audio 3,5 mm de la sortie casque de l'iPad (adaptateur USB-C ou Lightning au besoin) à la prise iFit de la console. Mets le volume de l'iPad <b>au maximum</b> et désactive le mode silencieux. Sur la console, appuie sur le bouton <b>iFit</b>, puis sur <b>START</b> pour lancer la courroie.<br><b>Important :</b> le tapis ne renvoie rien à l'app, et l'app ne peut pas l'arrêter. Pour arrêter, utilise toujours <b>STOP</b> sur la console (ou la clé de sécurité).</p>
     <div class="row" style="gap:8px;flex-wrap:wrap">
@@ -631,6 +634,7 @@ body:not(:has(#arena:not(.hide))) [style*="background:#b07cc633" i]{background:#
 <section id="t-race" class="hide"></section>
 
 <section id="t-mus" class="hide"></section>
+<section id="t-bike" class="hide"></section>
 <section id="t-lib" class="hide">
   <div class="card wlist" id="wlist"></div>
   <div class="row" style="margin-top:10px"><button id="btnNew">+ Nouvel entraînement</button></div>
@@ -774,7 +778,7 @@ const FitPro = (() => {
   }
   const le32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
   const sbyte = b => (b < 128 ? b : b - 256);
-  const successfulReply = (f, op, min) => f.length >= min && validFrame(f) && f[0] === 4 && f[2] === op && f[3] === 2;
+  const successfulReply = (f, op, min) => f.length >= min && validFrame(f) && (f[0] === 4 || (typeof FP_DEVS !== 'undefined' && FP_DEVS.includes(f[0]))) && f[2] === op && f[3] === 2;
   function computeUnlock(d, s, v) {
     if (!successfulReply(d, 0x81, 11) || !successfulReply(s, 0x82, 16) || !successfulReply(v, 0x84, 6)) return [];
     let mask = 0;
@@ -795,7 +799,7 @@ const FitPro = (() => {
     for (let i = 0; i < 4; i++) r[32 + i] = (secret >> (8 * i)) & 0xff;
     return r;
   }
-  const SIZES = { 12: 1, 36: 1, 95: 1, 96: 1, 100: 1, 108: 1, 0: 2, 1: 2, 3: 2, 15: 2, 16: 2, 17: 2, 27: 2, 28: 2, 30: 2, 31: 2,
+  const SIZES = { 2: 2, 5: 2, 12: 1, 36: 1, 95: 1, 96: 1, 100: 1, 108: 1, 0: 2, 1: 2, 3: 2, 15: 2, 16: 2, 17: 2, 27: 2, 28: 2, 30: 2, 31: 2,
     34: 2, 35: 2, 46: 2, 52: 2, 54: 2, 71: 2, 4: 4, 10: 4, 20: 4, 21: 4, 69: 4, 70: 4, 75: 4, 76: 4 };
   const fieldSize = id => SIZES[id] || 0;
   const TELEMETRY = [0, 1, 3, 4, 10, 12, 15, 16, 20, 21, 46, 52, 54, 71, 75, 76, 96];
@@ -1311,6 +1315,7 @@ const Race = (() => {
   }
   function cpuSpeed(c, course, maxI, t) {
     const a = c.a, D = course.D, frac = Math.min(1, c.d / D), g = gradeAt(course, c.d);
+    if (course.bike && typeof bikeCpuSpeed === 'function') return bikeCpuSpeed(c, course, g, t, frac);
     const ge = Math.min(g, maxI);
     const h = ge > 0 ? 1 / (1 + a.k * ge) : 1 + Math.min(0.15, a.db * Math.min(8, -g));
     const lenF = Math.min(2, Math.max(0.5, D / 10000));
@@ -1528,10 +1533,14 @@ const Coach = (() => {
       } else if (G.runwalk || q.level === 0 && (w - 1) / N < 0.6) {
         if (t === 'quality' && ph >= 1 && !G.runwalk) { r = { segs: B.interval(w, 'Fartlek libre, léger').segs, detail: 'Fartlek libre, léger' }; title = 'Fartlek'; type = 'interval'; }
         else { const f = (w - 1) / Math.max(1, N - 1); r = runWalk(w, Math.min(q.maxMin, t === 'long' ? r5(25 + 15 * f) : r5(25 + 8 * f))); title = t === 'long' ? 'Sortie la plus longue' : 'Course-marche'; type = t === 'long' ? 'longue' : 'facile'; }
+      } else if (G.trail && typeof trailAlt === 'function' && !dl && ph < 3 && ((t === 'long' && ph >= 1 && w % 3 === 0) || (t === 'easy' && w % 2 === 0 && easyM >= 35)) && (r = trailAlt(t, w, L))) {
+        title = r.title; type = r.type;
       } else if (t === 'long') {
         if (G.trail) { const gf = G.soft ? 0.45 : [0.55, 0.8, 1, 0.5][ph] * (dl ? 0.75 : 1); r = B.longue(1000 + w, `${L} min, facile${ph === 2 && !dl && !G.soft ? ' + 15 min soutenu' : ''}`, dl, { gf }); r.detail = `${L} min en sentier`; }
         else { const ext = ph === 2 && !dl && q.goal !== '5k' ? ` (dont ${r5(L * 0.25)} min à allure objectif)` : ''; r = B.facile(w, `${L} min`); if (ext) { const P = B.P(), segs = r.segs.slice(); const last = segs.pop(); const a = r5(L * 0.25) * 60; segs.push({ ...last, d: Math.max(60, last.d - a) }, B.seg(a, P.race, 1, 'Allure objectif')); r.segs = segs; } r.detail = `${L} min, facile${ext}`; }
         title = 'Sortie longue'; type = 'longue';
+      } else if ((t === 'quality' || t === 'hills') && G.trail && typeof trailPick === 'function' && (r = trailPick(t, ph, dl, w, q.maxMin))) {
+        title = r.title; type = r.type;
       } else if (t === 'quality') {
         const lib = QUAL[G.trail ? 'trail' : 'road'];
         const d = ph === 3 ? '6 x 1 min vif, récup complète' : dl ? 'Fartlek libre, léger' : lib[ph][w % lib[ph].length];
@@ -1601,12 +1610,18 @@ const num = v => parseFloat(String(v).replace(',', '.'));
 function saveSettings() { store.set('settings', settings); }
 function machineMaxI() { return ctl.lim ? Math.min(ctl.lim.maxI, 15) : 10; }
 let PLAN = null, todayWK = { w: 1, k: 0 };
-const TQ_PLAN = { kind: 'tq', title: 'Programme TrailQuest Duchesnay', get WEEKS() { return Program.WEEKS; }, session: (w, k) => Program.session(w, k), weekInfo: w => Program.WEEK[w] || null,
-  phaseOf: w => Program.phaseOf(w), dateOf: (w, k) => Program.dateOf(w, k), weekOfDate: d => Program.weekOfDate(d) };
+const NO_PLAN = (() => { // aucun plan : que du repos, le temps de créer un plan (Claude ou questionnaire)
+  const t = new Date(), u = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()), start = u - ((new Date(u).getUTCDay() + 6) % 7) * 86400000;
+  const dateOf = (w, k) => new Date(start + ((w - 1) * 7 + k) * 86400000);
+  return { kind: 'none', title: 'Aucun plan', WEEKS: 52, dateOf, phaseOf: () => ({ name: 'Sans plan' }), weekInfo: () => ({ vol: 0 }),
+    session: (w, k) => ({ w, k, date: dateOf(w, k), id: 'np-' + w + '-' + k, type: 'repos', title: 'Libre', detail: '', segs: null }),
+    weekOfDate: d => { const n = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - start) / 86400000); return { w: Math.floor(n / 7) + 1, k: ((n % 7) + 7) % 7 }; } };
+})();
 function rebuildProgram() {
   Program.setup(settings.p, machineMaxI(), Math.min(settings.maxKmh, ctl.lim ? ctl.lim.maxS : 16));
   const q = store.get('quest', null);
-  PLAN = q && !q.keepTQ ? Coach.makePlan(q, Program) : TQ_PLAN;
+  const ai = store.get('aiPlan', null);
+  PLAN = ai && typeof aiMakePlan === 'function' ? aiMakePlan(ai) : q && q.goal && !q.keepTQ ? Coach.makePlan(q, Program) : NO_PLAN;
   todayWK = PLAN.weekOfDate(new Date());
   safe(applyMoves);
 }
@@ -1793,13 +1808,14 @@ function pacePresets() {
     { id: 'p-fart', name: 'Fartlek trail 35 min', segs: [wu, ...rep(4, [{ d: 90, s: r1(P.race), i: 4, n: 'Relance en côte' }, { d: 60, s: r1(P.tempo), i: 0, n: 'Plat rapide' }, { d: 150, s: r1(P.facile * 0.9), i: 1, n: 'Récup' }]), { ...cd, d: 420 }] }
   ];
 }
-const allWorkouts = () => [...custom, ...PRESETS, ...pacePresets()];
+const allWorkouts = () => [...custom, ...PRESETS, ...pacePresets(), ...(typeof trailPresets === 'function' ? safe2(trailPresets) || [] : [])];
 function renderList() {
-  const el = $('wlist'); el.innerHTML = '';
+  const el = $('wlist'); el.innerHTML = ''; let grp = null;
   for (const w of allWorkouts()) {
+    if ((w.grp || null) !== grp) { grp = w.grp || null; if (grp) { const h = document.createElement('div'); h.className = 'stats'; h.style.cssText = 'font-weight:700;margin:14px 2px 4px'; h.textContent = grp; el.append(h); } }
     const d = document.createElement('div'); d.className = 'w';
     d.innerHTML = `<div class="t"><b></b><span>${fmtDur(w.segs.reduce((a, s) => a + s.d, 0))} · ${fmt1(toDisp(segKm(w.segs)))} ${uD()} · D+ ≈ ${Math.round(segDplus(w.segs))} m</span><div class="prof" style="height:24px">${profileHTML(w.segs)}</div></div>`;
-    d.querySelector('b').textContent = w.name;
+    d.querySelector('b').textContent = w.name; if (w.why) { const y = document.createElement('div'); y.className = 'stats'; y.style.fontSize = '12px'; y.textContent = '💡 ' + w.why; d.querySelector('.t').append(y); }
     const edit = document.createElement('button'); edit.textContent = w.id.startsWith('p-') ? 'Copier' : 'Modifier'; edit.onclick = () => openEditor(w);
     const go = document.createElement('button'); go.className = 'primary'; go.textContent = 'Démarrer'; go.disabled = !ctl.ready || !!run.w; go.onclick = () => startWorkout(w);
     d.append(edit, go); el.append(d);
@@ -1996,7 +2012,7 @@ function tcxOf(x) {
   const avgHr = x.hr || (hrs.length ? hrs.reduce((a, b) => a + b, 0) / hrs.length : 0);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">
-<Activities><Activity Sport="Running"><Id>${iso(start)}</Id><Lap StartTime="${iso(start)}"><TotalTimeSeconds>${sec}</TotalTimeSeconds><DistanceMeters>${D.toFixed(1)}</DistanceMeters><Calories>0</Calories>${avgHr ? '<AverageHeartRateBpm><Value>' + Math.round(avgHr) + '</Value></AverageHeartRateBpm>' + (hrs.length ? '<MaximumHeartRateBpm><Value>' + Math.max(...hrs) + '</Value></MaximumHeartRateBpm>' : '') : ''}<Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>
+<Activities><Activity Sport="${x.bike ? 'Biking' : 'Running'}"><Id>${iso(start)}</Id><Lap StartTime="${iso(start)}"><TotalTimeSeconds>${sec}</TotalTimeSeconds><DistanceMeters>${D.toFixed(1)}</DistanceMeters><Calories>0</Calories>${avgHr ? '<AverageHeartRateBpm><Value>' + Math.round(avgHr) + '</Value></AverageHeartRateBpm>' + (hrs.length ? '<MaximumHeartRateBpm><Value>' + Math.max(...hrs) + '</Value></MaximumHeartRateBpm>' : '') : ''}<Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>
 ${pts.map(p => `<Trackpoint><Time>${iso(start + p[0] * 1000)}</Time><AltitudeMeters>${(+p[2]).toFixed(1)}</AltitudeMeters><DistanceMeters>${(+p[1]).toFixed(1)}</DistanceMeters>${p[3] > 0 ? hrEl(p[3]) : ''}</Trackpoint>`).join('\n')}
 </Track></Lap><Notes>${esc(x.name)} (tapis)${x.note ? ' · ' + esc(x.note) : ''}</Notes></Activity></Activities></TrainingCenterDatabase>`;
 }
@@ -2379,7 +2395,7 @@ function onChunk(c) {
   const fr = ctl.asm.append(c);
   if (!fr.length || !ctl.pending) return;
   const p = ctl.pending;
-  if (fr[0] !== 4 || fr[2] !== p.op) return;
+  if ((fr[0] !== 4 && !(ctl.bike && FP_DEVS.includes(fr[0]))) || fr[2] !== p.op) return;
   if (p.isWrite && fr.length !== 5) return; // une ancienne réponse de lecture ne compte pas comme accusé d'écriture
   ctl.pending = null; clearTimeout(p.to); p.res(fr);
 }
@@ -2396,6 +2412,7 @@ async function tx(device, op, content = [], isWrite = false, label = '') {
 }
 const writeF = (fields, label) => tx(4, 2, FitPro.writeFields(fields), true, label);
 async function poll() {
+  if (ctl.bike) return pollBike();
   const fr = await tx(4, 2, FitPro.readFields(FitPro.TELEMETRY));
   const v = FitPro.decodeFields(fr, FitPro.TELEMETRY);
   if (!v) throw new Error('télémétrie illisible : ' + hex(fr));
@@ -2472,6 +2489,7 @@ async function tryReconnect() {
   if (ctl.lost) { setStatus('Déconnecté', 'err'); toast('Impossible de rejoindre le tapis. Utilise le bouton STOP du tapis si la courroie roule, puis reconnecte-le.', 10000); }
 }
 async function resumeLink() {
+  if (ctl.bike) return bikeResume();
   setStatus('Reconnexion…', 'busy');
   Object.assign(ctl, { failed: false, pending: null }); ctl.asm.reset();
   await ctl.t.reopen();
@@ -2509,6 +2527,7 @@ async function loop() {
 const clampS = kmh => Math.min(settings.maxKmh, ctl.lim.maxS, Math.max(ctl.lim.minS, kmh));
 const clampI = i => Math.min(ctl.lim.maxI, 15, Math.max(ctl.lim.minI, 0, i));
 async function startBelt() {
+  if (ctl.bike) { ctl.armed = ctl.owned = true; return; } // vélo : rien à démarrer
   if (!ctl.armed) {
     await tx(4, 0x90, ctl.unlock, false, 'déverrouillage');
     await writeF({ 108: 1 }, 'armer'); await writeF({ 95: 0 }, 'armer 2'); ctl.armed = true;
@@ -2523,6 +2542,7 @@ async function startBelt() {
   throw new Error('le tapis n\'a pas confirmé le démarrage');
 }
 async function setTarget(kmh, inc) {
+  if (ctl.bike) return bikeTarget(kmh, inc);
   if (!ctl.owned || ctl.mode !== 2) return;
   const f = {};
   if (kmh != null) f[0] = FitPro.wireHundredths(clampS(kmh));
@@ -2530,6 +2550,7 @@ async function setTarget(kmh, inc) {
   await writeF(f, 'vitesse/inclinaison');
 }
 async function stopBelt(pause) {
+  if (ctl.bike) return bikeStop();
   if (!ctl.owned && ctl.mode !== 2) return;
   await writeF({ 12: pause ? 3 : 4 }, pause ? 'pause' : 'arrêt');
   if (!pause) {
@@ -2858,6 +2879,7 @@ const TM_LIST = [
   ['expérimental', 'FitShow (FFF0 / FFE0)', 'Tapis génériques gérés par l\'app FitShow (souvent nommés FS-…) : Muscle Squad, Fitfiu, Capital Sports, Enerfit, Bodytone, ArtGo et d\'autres marques chinoises. Vitesse supposée en km/h.', 'Autre tapis Bluetooth'],
   ['expérimental', 'Domyos (ancien protocole)', 'Domyos T540, T900, Intense Run, Incline Run d\'avant FTMS (nom Domyos-TC…). Inclinaison supposée de 0 à 10 %.', 'Autre tapis Bluetooth'],
   ['expérimental', 'Echelon Stride (protocole Echelon)', 'Echelon Stride, Stride 6s et versions européennes (noms ECH-STRIDE, ECH-UK, ECH-FR, STRIDE…). Le Stride 4 demande une authentification : pas pris en charge.', 'Autre tapis Bluetooth'],
+  ['expérimental', 'Vélo ProForm / NordicTrack iFit (Bluetooth)', 'Vélos iFit à console Bluetooth (ex. ProForm Le Tour de France, Studio Bike) : puissance, cadence, résistance et inclinaison lues et commandées. Séances en watts et courses libres en vélo.', 'Vélo ProForm / NordicTrack iFit'],
   ['expérimental', 'Zipro (RZ_TREADMIL)', 'Tapis Zipro dont le Bluetooth s\'appelle RZ_TREADMIL… (ex. Notus, Peacemaker selon la version).', 'Autre tapis Bluetooth'],
   ['lecture seule', 'Capteur de foulée (RSC)', 'Stryd, Zwift RunPod, Garmin Running Dynamics Pod, Polar Stride et autres capteurs Bluetooth : n\'importe quel tapis, l\'app suit ta vitesse mais tu règles vitesse et inclinaison à la main.', 'Bouton capteur de foulée'],
   ['lecture seule', 'FTMS sans point de contrôle', 'Tapis FTMS qui envoient leurs données sans accepter de commandes (ex. Bowflex T6/BXT216, Life Fitness T5, Nautilus T618, Octane ZR7/ZR8)', 'Autre tapis Bluetooth'],
@@ -2902,6 +2924,29 @@ async function startWorkout(w) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   queue.push(async () => { toast('Démarrage du tapis… tiens-toi prêt.'); await startBelt(); const s = curSeg(); await setTarget(segSpeed(s), segInc(s)); lastT = performance.now(); run.wasRunning = true; safe(() => Voice.ok() && Voice.say(segSpeech(s, true))); });
 }
+/* ---------- Séance faite sans tapis connecté (dehors, autre tapis…) ----------
+   À la fin, on demande si elle doit compter. Si oui : historique, séance cochée au programme, XP et bourse de carrière.
+   La distance et le D+ viennent du plan (aucune mesure) : ils ne servent ni aux allures, ni au pilote auto, ni aux records, ni à Strava. */
+function askSaveUntethered(w, res) {
+  let sh = $('untSheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'untSheet'; sh.className = 'sheet'; sh.innerHTML = '<div class="sheetBox" id="untBox"></div>'; document.body.appendChild(sh); }
+  const inPlan = w.id && /^(tq|gp|ai)-/.test(w.id);
+  $('untBox').innerHTML = `<h3 style="margin:0 0 6px">Enregistrer cette séance ?</h3>
+    <p class="hint" style="margin:0 0 10px">Aucun tapis n'était connecté. Si tu l'as vraiment faite (dehors ou sur un autre tapis), elle peut compter${inPlan ? ', et la séance sera cochée au programme' : ''}.</p>
+    <div class="stats" style="margin-bottom:10px"><b>${esc(w.name)}</b><br>${fmtDur(res.sec)}, environ ${fmt1(toDisp(res.km))} ${uD()} et ${res.dplus} m de D+ selon le plan</div>
+    <label style="display:block;font-size:14px;margin-bottom:12px">Distance réelle, si tu la connais (${uD()})<input id="untKm" type="number" inputmode="decimal" step="0.01" min="0" placeholder="${fmt1(toDisp(res.km))}" style="width:100%;margin-top:4px"></label>
+    <div class="row" style="gap:8px"><button class="primary" id="untYes">Enregistrer</button><button id="untNo">Ne pas enregistrer</button></div>`;
+  sh.classList.remove('hide');
+  $('untNo').onclick = () => sh.classList.add('hide');
+  $('untYes').onclick = () => {
+    const v = parseFloat(String($('untKm').value).replace(',', '.')), km = v > 0 ? +(isMph() ? v * 1.609344 : v).toFixed(2) : res.km;
+    const date = new Date().toISOString(), hist = store.get('history', []);
+    if (inPlan) { done[w.id] = date; store.set('done', done); }
+    hist.unshift({ date, id: w.id || null, name: w.name, sec: res.sec, km, dplus: res.dplus, est: true }); store.set('history', hist.slice(0, 300));
+    sh.classList.add('hide'); toast('✓ « ' + w.name + ' » enregistrée.', 5000);
+    UNT_SAVE = true; try { safe(() => crTrainSync()); } finally { UNT_SAVE = false; } // bourse d'entraînement versée tout de suite
+    safe(() => afterActivity(true)); renderAll();
+  };
+}
 function endWorkout(ok) {
   const was3D = w3.on, w = run.w; clearResume(); run.w = null; run.paused = false; wake(false);
   queue.push(() => stopBelt(false));
@@ -2911,13 +2956,14 @@ function endWorkout(ok) {
     const demo = isDemo(), h = store.get('history', []);
     const res = { sec: Math.round(run.total), km: +run.dist.toFixed(2), dplus: Math.round(run.dplus), demo, recs: [], pts: REC.pts.slice() };
     const prev = h.find(x => (w.id && x.id === w.id) || x.name === w.name);
-    if (h.length >= 3) try { const r = recordsOf(h); if (res.km > r.km.km) res.recs.push('plus longue distance'); if (res.dplus > r.dplus.dplus && res.dplus >= 50) res.recs.push('plus gros D+'); if (res.sec > r.sec.sec) res.recs.push('plus long effort'); } catch (e) {}
+    if (h.length >= 3 && !w.bike) try { const r = recordsOf(h); if (res.km > r.km.km) res.recs.push('plus longue distance'); if (res.dplus > r.dplus.dplus && res.dplus >= 50) res.recs.push('plus gros D+'); if (res.sec > r.sec.sec) res.recs.push('plus long effort'); } catch (e) {}
+    if (demo && run.total >= 120) askSaveUntethered(w, res); // sans tapis : on demande à la fin si la séance doit compter
     if (!demo) {
-      if (w.id && /^(tq|gp)-/.test(w.id)) { done[w.id] = new Date().toISOString(); store.set('done', done); }
+      if (w.id && /^(tq|gp|ai)-/.test(w.id)) { done[w.id] = new Date().toISOString(); store.set('done', done); }
       res.date = new Date().toISOString();
-      h.unshift({ date: res.date, id: w.id || null, name: w.name, sec: res.sec, km: res.km, dplus: res.dplus, hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('history', h.slice(0, 300));
+      h.unshift({ date: res.date, id: w.id || null, name: w.name, sec: res.sec, km: res.km, dplus: res.dplus, hr: HR.n ? Math.round(HR.sum / HR.n) : undefined, bike: w.bike ? 1 : undefined, w: w.bike ? bikeAvgW() : undefined }); store.set('history', h.slice(0, 300));
       safe(() => recSave(res.date, run.total, run.dist * 1000, run.dplus));
-      safe(() => { res.calib = hrCalibrate(w, res.pts); if (res.calib && res.calib.items) { hrCalibApply(res.calib); const ch = res.calib.items.filter(x => Math.abs(x.f - 1) >= 0.005); if (ch.length && was3D) toast('❤ Allures ajustées selon ton pouls : ' + ch.map(x => HRZ[x.k].nm + ' ' + fmt1(toDisp(x.from)) + ' → ' + fmt1(toDisp(x.to))).join(', '), 8000); } });
+      if (!w.bike) safe(() => { res.calib = hrCalibrate(w, res.pts); if (res.calib && res.calib.items) { hrCalibApply(res.calib); const ch = res.calib.items.filter(x => Math.abs(x.f - 1) >= 0.005); if (ch.length && was3D) toast('❤ Allures ajustées selon ton pouls : ' + ch.map(x => HRZ[x.k].nm + ' ' + fmt1(toDisp(x.from)) + ' → ' + fmt1(toDisp(x.to))).join(', '), 8000); } });
       safe(afterActivity);
     }
     toast('Bravo ! « ' + w.name + ' » terminé : ' + fmt1(toDisp(run.dist)) + ' ' + uD() + ', D+ ' + Math.round(run.dplus) + ' m.', 7000);
@@ -2933,6 +2979,7 @@ function endWorkout(ok) {
    suivantes accélèrent de 0,3 km/h (au plus +1 km/h) ; s'il le dépasse nettement, elles ralentissent. */
 function isRep(s) { if (!s || s.d < 45 || s.d > 420) return false; const p = settings.p; return s.s >= Math.min(p.tempo, p.inter) * 0.95; }
 function ivTick() {
+  if (ctl.bike) return;
   const cap = hrCfg().cap, b = hrNow(); if (!cap || !b || hrCfg().auto === false) return;
   const s = curSeg();
   if (isRep(s)) { if (run.ivSeg !== run.idx) { run.ivSeg = run.idx; run.ivPk = 0; } run.ivPk = Math.max(run.ivPk, b); return; }
@@ -3183,7 +3230,7 @@ async function openArena(course, runners, focus, mode, wx) {
   try { await whenWorld(); } catch (e) { toast(e.message, 6000); return false; }
   $('arena').classList.remove('hide'); document.body.classList.add('noscroll');
   if (arena.world) arena.world.dispose();
-  arena.world = new World3D($('arenaView'), { ...(wx ? { wx } : {}), loop: !!course.loop });
+  arena.world = new World3D($('arenaView'), { ...(wx ? { wx } : {}), loop: !!course.loop, bike: !!course.bike });
   arena.world.camMode = settings.cam || 0;
   $('aCam').onclick = () => { settings.cam = ((settings.cam || 0) + 1) % 3; saveSettings(); if (arena.world) arena.world.camMode = settings.cam; toast(['Caméra : derrière toi', 'Caméra : vue large', 'Caméra : par-dessus l\'épaule'][settings.cam], 1500); };
   const ld = course.loop ? arenaLoader(course) : null;
@@ -3804,7 +3851,7 @@ function raceQuit() {
     race.active = false; wake(false); queue.length = 0; queue.push(() => stopBelt(false));
     safe(() => { if (isDemo()) return; const rows = finishRows(null), me = rows.find(r => r.id === 'me'), dt = new Date().toISOString();
       raceHist.unshift({ date: dt, title: race.o.title, kind: race.o.kind, km: +(race.d / 1000).toFixed(1), time: Math.round(race.t), rank: me.rank, of: rows.length, dplus: Math.round(race.dplus), beat: rows.filter(r => r.id !== 'me' && (!r.rank || r.rank > me.rank)).map(r => r.id), lost: rows.filter(r => r.id !== 'me' && r.rank && r.rank < me.rank).map(r => r.id), elim: true, hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('raceHistory', raceHist.slice(0, 100));
-      if (race.d >= 300) { const h = store.get('history', []); h.unshift({ date: dt, name: race.o.title + ' (éliminé)', sec: Math.round(race.t), km: +(race.d / 1000).toFixed(2), dplus: Math.round(race.dplus), hr: HR.n ? Math.round(HR.sum / HR.n) : undefined, rank: me.rank, of: rows.length }); store.set('history', h.slice(0, 300)); recSave(dt, race.t, race.d, Race.elevAt(race.course, race.d)); }
+      if (race.d >= 300) { const h = store.get('history', []); h.unshift({ date: dt, bike: race.o.bike ? 1 : undefined, name: race.o.title + ' (éliminé)', sec: Math.round(race.t), km: +(race.d / 1000).toFixed(2), dplus: Math.round(race.dplus), hr: HR.n ? Math.round(HR.sum / HR.n) : undefined, rank: me.rank, of: rows.length }); store.set('history', h.slice(0, 300)); recSave(dt, race.t, race.d, Race.elevAt(race.course, race.d)); }
       setTimeout(() => safe(afterActivity), 50); });
     toast('Course terminée : ' + ord(o.rank) + ' à l\'élimination.', 5000);
     return closeArena();
@@ -3852,7 +3899,7 @@ function finishRace() {
   if (race.o.kind === 'league') { league.results.push({ eventId: race.o.event.id, date: new Date().toISOString(), rows }); store.set('league', league); }
   if (race.o.kind === 'session' && race.o.sessionId) { done[race.o.sessionId] = new Date().toISOString(); store.set('done', done); }
   raceHist.unshift({ date: new Date().toISOString(), title: race.o.title, kind: race.o.kind, km: +(race.course.D / 1000).toFixed(1), time: Math.round(myTime), rank: race.o.kind === 'pacer' ? null : me.rank, of: rows.length, dplus: Math.round(race.dplus), beat: rows.filter(r => r.id !== 'me' && (!r.rank || (me.rank && r.rank > me.rank))).map(r => r.id), lost: rows.filter(r => r.id !== 'me' && r.rank && (!me.rank || r.rank < me.rank)).map(r => r.id), elim: race.elim ? true : undefined, duel: race.o.duel ? { id: race.o.duel, won: safe2(() => { const d = rows.find(r => r.id === race.o.duel); return !!(me.rank && (!d.rank || d.rank > me.rank)); }) === true } : undefined, komRank: safe2(() => { const m = race.kom && race.komT.me; return m && m.e != null ? komBoard().findIndex(x => x.id === 'me') + 1 : 0; }) || undefined, hr: HR.n ? Math.round(HR.sum / HR.n) : undefined }); store.set('raceHistory', raceHist.slice(0, 100));
-  const h = store.get('history', []); hd = new Date().toISOString(); h.unshift({ date: hd, name: race.o.title, sec: Math.round(myTime), km: +(race.course.D / 1000).toFixed(2), dplus: Math.round(race.dplus), hr: HR.n ? Math.round(HR.sum / HR.n) : undefined, rank: race.o.kind === 'pacer' ? undefined : me.rank || undefined, of: race.o.kind === 'pacer' ? undefined : rows.length }); store.set('history', h.slice(0, 300));
+  const h = store.get('history', []); hd = new Date().toISOString(); h.unshift({ date: hd, bike: race.o.bike ? 1 : undefined, name: race.o.title, sec: Math.round(myTime), km: +(race.course.D / 1000).toFixed(2), dplus: Math.round(race.dplus), hr: HR.n ? Math.round(HR.sum / HR.n) : undefined, rank: race.o.kind === 'pacer' ? undefined : me.rank || undefined, of: race.o.kind === 'pacer' ? undefined : rows.length }); store.set('history', h.slice(0, 300));
   safe(() => recSave(hd, myTime, race.course.D, Race.elevAt(race.course, race.course.D)));
   }
   // écran de résultats
@@ -4393,7 +4440,8 @@ function crGet() {
   if (!v || v.v !== 2) v = crNew(); // pas encore commencée (ou conversion de l'ancienne carrière) : enregistrée au premier geste
   CR_CACHE = { pid, v }; return v;
 }
-function crSave(C) { if (isDemo()) return false; store.set('career2', C); CR_CACHE = { pid: typeof PID !== 'undefined' ? PID : '', v: C }; return true; }
+let UNT_SAVE = false; // vrai pendant l'enregistrement d'une séance faite sans tapis
+function crSave(C) { if (isDemo() && !UNT_SAVE) return false; store.set('career2', C); CR_CACHE = { pid: typeof PID !== 'undefined' ? PID : '', v: C }; return true; }
 function crCast(id) { return crGet().cast.find(c => c.id === id); }
 
 /* ---------- Création et conversion ---------- */
@@ -4847,9 +4895,9 @@ function weekChallenge() {
 }
 
 /* ---------- Annonce des gains après une activité ---------- */
-function afterActivity() {
-  if (isDemo()) return;
-  setTimeout(() => safe(() => stravaSync()), 1500);
+function afterActivity(untethered) {
+  if (isDemo() && !untethered) return;
+  if (!untethered) setTimeout(() => safe(() => stravaSync()), 1500);
   setTimeout(() => {
     const lv = levelOf(totalXP()), prev = store.get('lastLevel', null), seen = new Set(store.get('badgesSeen', [])), nb = badgeList().filter(b => b.ok && !seen.has(b.nm));
     if (prev != null && lv.n > prev) { const un = []; for (let n = prev + 1; n <= lv.n; n++) un.push(...unlocksAt(n)); toast('⬆️ Niveau ' + lv.n + ' !' + (un.length ? ' Débloqué : ' + un.join(', ') + '.' : ''), 8000); safe(() => gamePop('⬆️', 'Niveau ' + lv.n + ' !', un.length ? 'Débloqué : ' + un.join(', ') : 'Continue comme ça.', 5000)); safe(() => Voice.say('Niveau ' + lv.n + ' atteint !')); }
@@ -5020,7 +5068,7 @@ async function connectHR() {
     if (dev) { try { await hrAttach(dev); } catch (e) { log('cardio : dernière ceinture injoignable, choix dans la liste'); dev = null; } }
     if (!dev) dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
     gstore.set('hrLast', { id: dev.id || '', name: dev.name || '' });
-    HR.dev = dev; HR.first = false; HR.want = true;
+    HR.dev = dev; HR.first = false; HR.want = true; HR.everDev = true; HR.sim = null;
     dev.addEventListener('gattserverdisconnected', hrLost);
     if (!dev.gatt.connected) await hrAttach(dev);
     toast('Ceinture cardio connectée : ' + (dev.name || '')); log('ceinture cardio connectée : ' + (dev.name || '?'));
@@ -5070,13 +5118,24 @@ const HRG = { ema: 0, hiT: 0, loT: 0, cool: 0, adj: 0, said: 0 };
 function hrCfg() { return Object.assign({ cap: null, race: true, run: true }, settings.hr || {}); }
 function hrNow() { return HR.bpm && Date.now() - (HR.t || 0) < 10000 ? HR.bpm : 0; }
 function hrReset() { Object.assign(HRG, { ema: 0, hiT: 0, loT: 0, cool: 0, adj: 0 }); }
-function hrSimTick(dt) { // en démo seulement, sans ceinture : pouls simulé pour essayer le régulateur
-  if (!isDemo() || HR.dev) return;
+function hrSimTick(dt) { // en démo seulement, et seulement si aucune ceinture n'a jamais été connectée : pouls simulé pour essayer le régulateur
+  if (!isDemo() || HR.dev || HR.everDev || gstore.get('hrLast', null)) return;
   const target = 62 + (ctl.speed || 0) * 8.5 + Math.max(0, ctl.incline) * 4;
   HR.sim = (HR.sim || 70) + (target - (HR.sim || 70)) * Math.min(1, dt / 25); HR.bpm = Math.round(HR.sim); HR.t = Date.now(); paintHR();
 }
 function hrGovern(dt, kind) {
-  const c = hrCfg(); if (!c.cap || !c[kind]) { HRG.adj = 0; return 0; }
+  const c = hrCfg();
+  if (isDemo()) { // sans tapis (démo) : l'app ne peut pas te ralentir, elle t'avertit avec ta vraie ceinture
+    const cap = c.cap || 180, bpm = HR.dev ? hrNow() : 0; if (!bpm) { HRG.hiT = 0; return 0; }
+    HRG.ema = HRG.ema ? HRG.ema + (bpm - HRG.ema) * Math.min(1, dt / 6) : bpm;
+    HRG.hiT = HRG.ema > cap ? HRG.hiT + dt : 0;
+    if (HRG.hiT >= 6 && Date.now() - (HRG.warn || 0) > 30000) {
+      HRG.warn = Date.now(); log('cardio : ' + Math.round(HRG.ema) + ' bpm au-dessus du seuil ' + cap);
+      toast('❤ Pouls trop haut : ' + bpm + ' bpm (seuil ' + cap + '). Ralentis' + (ctl.bike ? ' ou baisse la résistance.' : '.') + (c.cap ? '' : ' Règle ton seuil dans Réglages.'), 7000);
+      safe(() => { beep(); Voice.say('Pouls trop haut : ralentis.', true); });
+    }
+    return 0;
+  } if (!c.cap || !c[kind]) { HRG.adj = 0; return 0; }
   const bpm = hrNow(); if (!bpm) return HRG.adj; // signal perdu : on garde la correction actuelle
   HRG.ema = HRG.ema ? HRG.ema + (bpm - HRG.ema) * Math.min(1, dt / 6) : bpm;
   HRG.cool -= dt;
@@ -5088,7 +5147,7 @@ function hrGovern(dt, kind) {
   return HRG.adj;
 }
 const hrApply = (base, adj) => adj < 0 ? Math.round(Math.max(Math.min(base, 4.5), base + adj) * 10) / 10 : base;
-function hrLine() { const c = hrCfg(), b = hrNow(); if (!b) return HR.dev ? '<div style="font-size:13px;margin-top:2px;color:#ff6b6b">❤ -- · pas de signal (mouille les électrodes)</div>' : ''; return `<div style="font-size:13px;margin-top:2px;color:${HRG.adj < 0 ? '#ffb27a' : '#ff6b6b'}">❤ ${b}${c.cap ? ' / ' + c.cap : ''}${HRG.adj < 0 ? ' · ralenti de ' + fmt1(toDisp(-HRG.adj)) : ''}${isDemo() && !HR.dev ? ' (simulé)' : ''}</div>`; }
+function hrLine() { const c = hrCfg(), b = hrNow(); if (!b) return HR.dev ? '<div style="font-size:13px;margin-top:2px;color:#ff6b6b">❤ -- · pas de signal (mouille les électrodes)</div>' : ''; return `<div style="font-size:13px;margin-top:2px;color:${HRG.adj < 0 ? '#ffb27a' : '#ff6b6b'}">❤ ${b}${c.cap ? ' / ' + c.cap : ''}${HRG.adj < 0 ? ' · ralenti de ' + fmt1(toDisp(-HRG.adj)) : ''}${isDemo() && !HR.dev && !HR.everDev ? ' (simulé)' : ''}${isDemo() && HR.dev && b > (c.cap || 180) ? ' · <b>trop haut : ralentis</b>' : ''}</div>`; }
 
 /* ---------- Carte « jeu » en haut de l'onglet Courses ---------- */
 function renderGameCard() {
@@ -5802,7 +5861,7 @@ function stravaMark(k, v) { const m = stravaSent(); m[k] = { ...(m[k] || {}), ..
 function stravaQueue() {
   const c = STRAVA.cfg(); if (!STRAVA.connected(c) || !c.auto) return [];
   const sent = stravaSent(), since = c.since || 0, out = [];
-  for (const x of store.get('history', [])) { const k = 'h:' + x.date; if (Date.parse(x.date) >= since && !(sent[k] && sent[k].s === 'ok') && (x.km > 0.05 || x.sec > 120)) out.push({ k, kind: 'run', x }); }
+  for (const x of store.get('history', [])) { const k = 'h:' + x.date; if (!x.est && Date.parse(x.date) >= since && !(sent[k] && sent[k].s === 'ok') && (x.km > 0.05 || x.sec > 120)) out.push({ k, kind: 'run', x }); }
   if (c.muscu) for (const x of store.get('muscu', [])) { const k = 'm:' + x.date; if (Date.parse(x.date) >= since && !(sent[k] && sent[k].s === 'ok') && x.sec > 60) out.push({ k, kind: 'mus', x }); }
   return out.filter(q => !(sent[q.k] && sent[q.k].s === 'err' && sent[q.k].n >= 3 && Date.now() - sent[q.k].t < 6 * 3600 * 1000));
 }
@@ -5920,7 +5979,7 @@ function switchProfile(id) { gstore.set('active', id); location.reload(); }
 function renderProfList() {
   $('profList').innerHTML = profiles.map(p => {
     const q = makeStore(pfxOf(p.id)).get('quest', null);
-    const sub = q && !q.keepTQ ? Coach.GOALS[q.goal].label + ' · ' + q.weeks + ' sem.' : 'Programme TrailQuest Duchesnay';
+    const st2 = makeStore(pfxOf(p.id)), ap = st2.get('aiPlan', null), sub = ap ? 'Plan de Claude · ' + ap.weeks.length + ' sem.' : q && q.goal && !q.keepTQ ? Coach.GOALS[q.goal].label + ' · ' + q.weeks + ' sem.' : 'Aucun plan';
     return `<div class="prow"><div class="t"><b>${esc(p.name)}</b>${p.id === PID ? ' <span style="display:inline;color:var(--acc)">· actif</span>' : ''}<span>${esc(sub)}</span></div>
       ${p.id === PID ? '' : `<button data-sw="${p.id}">Choisir</button>`}<button data-ed="${p.id}">Modifier</button>${p.id === 'main' ? '' : `<button data-del="${p.id}">✕</button>`}</div>`;
   }).join('');
@@ -5941,13 +6000,11 @@ $('btnNewProf').onclick = () => { $('profSheet').classList.add('hide'); openQues
 function openQuest(id) {
   const isNew = !id, p = isNew ? { id: 'p' + Date.now().toString(36), name: '' } : profiles.find(x => x.id === id);
   const st = makeStore(pfxOf(p.id)), q0 = st.get('quest', null) || {};
-  const isTQ = p.id === 'main' && (!q0.goal || q0.keepTQ);
   const days = q0.days || [1, 3, 5];
   const opt = (v, l, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${esc(l)}</option>`;
   $('questBox').innerHTML = `<h3>${isNew ? 'Nouveau profil' : 'Profil de ' + esc(p.name)}</h3>
     <div class="qh">Quelques questions pour bâtir un plan sur mesure. Tout reste sur cet appareil.</div>
     <label class="ql">Prénom</label><input id="qName" value="${esc(p.name)}" placeholder="Ex. : Alex">
-    ${p.id === 'main' ? `<label class="ql" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="qTQ" style="width:auto" ${isTQ ? 'checked' : ''}> Garder le programme TrailQuest Duchesnay</label>` : ''}
     <div id="qBody">
     <h4>Objectif</h4>
     <label class="ql">Ce que tu veux accomplir</label><select id="qGoal">${Object.entries(Coach.GOALS).map(([k, g]) => opt(k, g.label, (q0.goal || '10k') === k)).join('')}</select>
@@ -5964,12 +6021,9 @@ function openQuest(id) {
     </div>
     <div class="row" style="margin-top:16px"><button id="qCancel">Annuler</button><button class="primary" id="qSave">${isNew ? 'Créer le profil' : 'Enregistrer'}</button></div>
     <div class="qh" style="margin-top:10px">Ce plan est un guide général, pas un avis médical. En cas de douleur, de problème de santé ou de grossesse, parles-en d'abord à un professionnel.</div>`;
-  const syncTQ = () => { const on = $('qTQ') && $('qTQ').checked; $('qBody').style.display = on ? 'none' : ''; };
-  if ($('qTQ')) { $('qTQ').onchange = syncTQ; syncTQ(); }
   $('qCancel').onclick = () => $('questSheet').classList.add('hide');
   $('qSave').onclick = () => {
     const name = $('qName').value.trim(); if (!name) return toast('Entre un prénom.');
-    if ($('qTQ') && $('qTQ').checked) { st.set('quest', { ...q0, keepTQ: true }); return saveProf(p, name, isNew); }
     const dsel = [...document.querySelectorAll('[data-day]')].filter(x => x.checked).map(x => +x.dataset.day);
     if (dsel.length < 2 || dsel.length > 5) return toast('Choisis de 2 à 5 jours.');
     const t5 = $('qT5').value.trim() ? parseDur($('qT5').value) : null;
@@ -6002,7 +6056,7 @@ renderProfChip();
    Le mode démo n'enregistre rien (crSave refuse déjà). */
 
 /* ---------- Navigation : Carrière, Entraînement (Programme / Séances / Muscu), Courses, Vestiaire, Journal, Réglages ---------- */
-const TAB_SECS = ['car', 'prog', 'lib', 'mus', 'race', 'gear', 'hist', 'set'], TRAIN_SUB = ['prog', 'lib', 'mus'];
+const TAB_SECS = ['car', 'prog', 'lib', 'mus', 'bike', 'race', 'gear', 'hist', 'set'], TRAIN_SUB = ['prog', 'lib', 'mus', 'bike'];
 let trainSub = 'prog';
 function goTab(t) {
   if (!TAB_SECS.includes(t)) t = 'car';
@@ -6022,6 +6076,7 @@ function goTab(t) {
   const tn = $('trainNav'); if (tn) { tn.classList.toggle('hide', main !== 'prog'); tn.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.sub === t)); }
   if (t === 'hist') safe(renderHist);
   if (t === 'mus') safe(renderMus);
+  if (t === 'bike') safe(renderBike);
   if (t === 'car') safe(renderHome);
   if (t === 'gear') safe(renderGear);
 }
@@ -6055,14 +6110,14 @@ function gamePop(ic, title, txt, ms = 4200) {
 
 /* ---------- L'entraînement nourrit la carrière (bourses d'entraînement, séances manquées) ---------- */
 function crTrainSync() {
-  if (isDemo()) return null;
+  if (isDemo() && !UNT_SAVE) return null;
   const C = crGet(), mult = 1 + 0.5 * C.cur.div, now = Date.now();
   if (!C.paid) { C.paid = []; C.trainT0 = new Date(now - 7 * 864e5).toISOString(); } // la première fois : la dernière semaine compte
   const t0 = Date.parse(C.trainT0), seen = new Set(C.paid), got = [];
   for (const x of store.get('history', [])) {
     if (Date.parse(x.date) < t0 || seen.has(x.date) || x.rank) continue; // les courses rapportent déjà leur bourse
     const plan = x.id && done[x.id];
-    got.push([x.date, Math.round((25 + 6 * (x.km || 0) + (x.dplus || 0) / 20) * mult * (plan ? 1.5 : 1)), plan ? 'plan' : 'run']);
+    got.push([x.date, Math.round((x.bike ? 25 + (x.sec || 0) / 60 * 1.2 : 25 + 6 * (x.km || 0) + (x.dplus || 0) / 20) * mult * (plan ? 1.5 : 1)), plan ? 'plan' : 'run']);
   }
   for (const x of safe2(() => musLog()) || []) { if (Date.parse(x.date) < t0 || seen.has(x.date)) continue; got.push([x.date, Math.round((x.id === 'pilates' ? 40 : 50) * mult), 'mus']); }
   let changed = false, pop = null;
@@ -6389,8 +6444,6 @@ const NEWS = [
   ['👻', 'Contre le record d\'un autre profil', 'En course libre, si un autre profil de l\'iPad a un record sur ce parcours, tu peux courir contre son fantôme (« Fantôme d\'un autre profil »).'],
   ['🏆', 'Coupe des raidillons', 'Un 3e circuit de ligue avec les nouveaux parcours, après les courses officielles. Le profil de la prochaine épreuve est visible avant de partir.'],
   ['🏆', 'Fin de saison et exploits', 'Remise des prix et palmarès à la fin d\'une saison. Nouvel équipement gagné par exploit : couronne, maillot du grimpeur, souliers dorés, veste du tombeur.'],
-  ['🏁', 'Objectif Duchesnay', 'Compte à rebours J-x dans le Programme et temps estimé au Coureur des Bois selon ton niveau (onglet Courses).'],
-  ['📅', 'Programme plus clair', 'Vue d\'ensemble des 37 semaines (touche une barre pour ouvrir la semaine), série de semaines complètes, séances manquées à rattraper ou laisser tomber, heure de fin prévue de la séance du jour, et bilan de la semaine dans le Journal.'],
   ['⇪', 'Export Strava', 'Journal : ⇪ crée un fichier TCX (durée, distance, relief, pouls) à téléverser dans Strava ou Garmin Connect. Export CSV de tout le journal.'],
   ['📱', 'iPad', 'HUD de course plus gros, prochain segment bien visible en séance 3D, panneau « À venir » pendant les séances à l\'horizontale, 3D plus légère si l\'iPad peine, et bandeau bien visible si la connexion au tapis saute.']
 ];
@@ -6657,5 +6710,676 @@ body.pr-audio-visible:not(:has(#arena:not(.hide))) main{padding-bottom:calc(var(
 })();
 </script>
 
+<script>
+/* ===================== Vélo ProForm / NordicTrack iFit (Bluetooth) =====================
+   Même protocole FitPro que le tapis, mais l'appareil vélo répond sous le numéro 7 (8 sur les plus récents).
+   Champs lus : 2 résistance (0 à 10 000), 3 watts, 5 cadence, 12 mode ; champ 1 : inclinaison du vélo (× 100).
+   Sources : pilote ProForm vélo de QZ (qdomyos-zwift), trames de résistance et d'inclinaison « Tour de France ».
+   La vitesse affichée et utilisée en course est virtuelle : calculée à partir de tes watts et de la pente. */
+const FP_DEVS = [2, 7, 8];
+const BK = { ftp: () => +(settings.bikeFtp || 0) || 180, kg: () => +(settings.bikeKg || 0) || 75, ergT: 0, ergW: 0, res: 30, resSet: null, base: 30, incSet: 0, incT: 0, resT: 0, wSum: 0, wN: 0, hasInc: false, lastW: 0 };
+let FP_BIKE_DEV = 7;
+// vitesse sur route (km/h) pour une puissance et une pente données : P = v·(m·g·(Crr·cos + sin) + ½·ρ·CdA·v²)
+function bikeV(P, g, kg) {
+  const m = (kg || BK.kg()) + 9, th = Math.atan((g || 0) / 100), F0 = m * 9.81 * (0.005 * Math.cos(th) + Math.sin(th)), k = 0.5 * 1.2 * 0.32;
+  P = Math.max(0, P || 0);
+  let lo = 0, hi = 25; // m/s
+  for (let i = 0; i < 50; i++) { const v = (lo + hi) / 2, need = v * (F0 + k * v * v); if (need > P) hi = v; else lo = v; }
+  return Math.min(70, Math.max(0, lo * 3.6));
+}
+// CPU en course vélo : leur niveau de course à pied devient une puissance, autour de la tienne
+function bikeCpuSpeed(c, course, g, t, frac) {
+  const a = c.a, rel = c.v0 / Math.max(6, getRating());
+  let P = BK.ftp() * 0.8 * Math.pow(rel, 1.15);
+  if (g > 2 && c.arch === 'grimpeur') P *= 1.07;
+  if (g < -2 && c.arch === 'descendeur') P *= 1.2;
+  const lenF = Math.min(2, Math.max(0.5, course.D / 25000));
+  P *= 1 - a.fat * lenF * frac * frac;
+  if (a.start && frac < 0.2) P *= 1 + a.start * (1 - frac / 0.2);
+  if (a.kick && frac > 0.85) P *= 1 + a.kick * 1.5 * (frac - 0.85) / 0.15;
+  P *= 1 + a.noise * (Math.sin(t / 37 + c.p1) + 0.6 * Math.sin(t / 11 + c.p2)) / 1.6;
+  return bikeV(P, g);
+}
+// un parcours de course à pied devient un parcours vélo : même profil, 2,5 fois plus long
+function bikeCourse(c) {
+  if (!c || c.bike) return c;
+  const secs = c.sections.map(s => ({ len: s.len * 2.5, g: s.g, n: s.n }));
+  const meta = { ...c }; delete meta.sections; delete meta.D; delete meta.dplus; delete meta.ravitos; delete meta.key; delete meta.name;
+  return Race.makeCourse((c.key || c.name) + ':velo', '🚴 ' + c.name, secs, { ...meta, bike: true });
+}
+const bikeAvgW = () => BK.wN ? Math.round(BK.wSum / BK.wN) : undefined;
+const resPct = () => Math.round(BK.res);
+const bkAdj = () => (run.adjS || 0) / (settings.stepKmh || 0.5) * 20; // chaque appui sur +/- = 20 W
+
+/* ---------- Connexion ---------- */
+class BikeSim extends DemoTransport { // vélo simulé : pédale tout seul à 85 tr/min
+  async open() { this.bikeSim = true; log('Mode démo : vélo simulé'); }
+  async write() {}
+  close() {}
+}
+async function connectBike(demo) {
+  ctl.t = null;
+  Object.assign(ctl, { asm: new FitPro.Assembler(), pending: null, ready: false, failed: false, armed: true, owned: true, mode: 3, bike: true, watts: 0, cad: 0, speed: 0, actual: 0, target: 0, incline: 0 });
+  ctl.lim = { minS: 0, maxS: 99, minI: -10, maxI: 20 };
+  Object.assign(BK, { res: 30, resSet: null, base: 30, incSet: 0, ergW: 0, wSum: 0, wN: 0, hasInc: false });
+  setStatus('Connexion…', 'busy');
+  try {
+    if (demo) { ctl.t = new BikeSim(); await ctl.t.open(); }
+    else {
+      if (!navigator.bluetooth) { toast("Ce navigateur ne gère pas le Bluetooth. Sur iPhone/iPad, ouvre cette page dans l'app Bluefy.", 8000); setStatus('Déconnecté', 'err'); return; }
+      ctl.t = new BleTransport(); await ctl.t.open(onChunk, () => fail('Bluetooth déconnecté'));
+      await bikeHandshake();
+    }
+    await pollBike();
+    ctl.ready = true;
+    setStatus(demo ? 'Vélo démo' : 'Vélo connecté', 'ok');
+    safe(() => gstore.set('tmLast', demo ? gstore.get('tmLast', 'ifit') : 'bike'));
+    onConnected(!!demo);
+    toast(demo ? 'Vélo simulé : séances et courses vélo en démo (rien n\'est enregistré).' : 'Vélo connecté. Va dans Entraînement › Vélo, ou lance une course libre en vélo.', 6000);
+    loop();
+  } catch (e) {
+    log('Échec de connexion du vélo : ' + (e && e.message || e));
+    setStatus('Déconnecté', 'err'); ctl.bike = false;
+    toast(e && e.name === 'NotFoundError' ? 'Aucun appareil choisi.' : 'Connexion au vélo impossible : ' + (e && e.message || e), 8000);
+    try { ctl.t && ctl.t.close(); } catch (x) {}
+  }
+}
+async function bikeHandshake() {
+      const d = await tx(2, 0x81, [], false, 'infos appareil');
+      FP_BIKE_DEV = d[0] === 8 ? 8 : 7;
+      try { await tx(FP_BIKE_DEV, 0x80, [], false, 'appareils'); } catch (e) { log('vélo : ' + e.message); ctl.failed = false; }
+      const s = await tx(2, 0x82, [0, 0, 0], false, 'infos système'), v = await tx(2, 0x84, [0, 0], false, 'version');
+      log('<< ' + hex(d)); log('<< ' + hex(s)); log('<< ' + hex(v));
+      const un = FitPro.computeUnlock(d, s, v);
+      if (un.length) { try { await tx(FP_BIKE_DEV, 0x90, un, false, 'déverrouillage'); } catch (e) { log('vélo : déverrouillage refusé (' + e.message + ')'); ctl.failed = false; } }
+      // l'inclinaison n'existe pas sur tous les vélos : on essaie une fois
+      try { const f = await tx(FP_BIKE_DEV, 2, FitPro.readFields([1, 2, 3, 5, 12])); BK.hasInc = !!FitPro.decodeFields(f, [1, 2, 3, 5, 12]); } catch (e) { BK.hasInc = false; ctl.failed = false; }
+      log('vélo : inclinaison ' + (BK.hasInc ? 'disponible' : 'absente'));
+}
+async function bikeResume() { // reconnexion automatique du vélo (retour d'une autre app, coupure Bluetooth)
+  setStatus('Reconnexion…', 'busy');
+  Object.assign(ctl, { failed: false, pending: null }); ctl.asm.reset();
+  await ctl.t.reopen();
+  await bikeHandshake(); await pollBike();
+  ctl.ready = true; setStatus('Vélo connecté', 'ok'); log('vélo reconnecté');
+  if (run.w) run.paused = false; if (race.active) race.paused = false;
+  toast('Vélo reconnecté.', 3000); loop();
+}
+
+/* ---------- Lecture et commandes ---------- */
+function bikeGrade() { return race.active && race.state === 'run' && race.course ? Race.gradeAt(race.course, Math.min(race.d, race.course.D - 1)) : (BK.hasInc ? ctl.incline : 0); }
+async function pollBike() {
+  if (ctl.t && ctl.t.bikeSim) {
+    const t = performance.now() / 1000, cad = 85 + 4 * Math.sin(t / 9);
+    if (BK.resSet != null) BK.res += Math.sign(BK.resSet - BK.res) * Math.min(Math.abs(BK.resSet - BK.res), 4);
+    ctl.cad = Math.round(cad); ctl.watts = Math.round((25 + BK.res * 3.1) * Math.pow(cad / 85, 1.5) * (1 + Math.max(0, ctl.incline) * 0.02));
+    if (BK.hasIncSim !== false) ctl.incline = BK.incSet;
+  } else {
+    const ids = BK.hasInc ? [1, 2, 3, 5, 12] : [2, 3, 5, 12];
+    const fr = await tx(FP_BIKE_DEV, 2, FitPro.readFields(ids)), v = FitPro.decodeFields(fr, ids);
+    if (fr[0] === 7 || fr[0] === 8) FP_BIKE_DEV = fr[0];
+    if (!v) throw new Error('données du vélo illisibles : ' + hex(fr));
+    BK.res = v[2] / 100; ctl.watts = v[3] > 3000 ? 0 : v[3]; ctl.cad = v[5];
+    if (BK.hasInc) ctl.incline = FitPro.signedHundredths(v[1]);
+  }
+  ctl.mode = ctl.cad > 0 ? 2 : 3; ctl.owned = true; ctl.armed = true;
+  const g = bikeGrade();
+  ctl.speed = ctl.cad > 0 ? bikeV(ctl.watts, g) : 0; ctl.actual = ctl.speed;
+  if (race.active && race.state === 'run') ctl.incline = g; // le D+ de la course suit le parcours
+  if (ctl.mode === 2 && (run.w || race.active)) { BK.wSum += ctl.watts; BK.wN++; }
+  safe(bikeAuto);
+}
+const bikeRes = pct => { pct = Math.max(1, Math.min(100, pct)); BK.resSet = pct; if (ctl.t && ctl.t.bikeSim) return; queue.push(() => tx(FP_BIKE_DEV, 2, FitPro.writeFields({ 2: Math.round(pct * 100) }), true, 'résistance ' + Math.round(pct) + ' %')); };
+const bikeInc = g => { g = Math.max(-10, Math.min(20, Math.round(g * 2) / 2)); BK.incSet = g; BK.incT = performance.now(); if (ctl.t && ctl.t.bikeSim) return; if (!BK.hasInc) return; queue.push(() => tx(FP_BIKE_DEV, 2, FitPro.writeFields({ 1: FitPro.wireHundredths(g) }), true, 'inclinaison ' + g + ' %')); };
+// séance : la cible arrive en watts (premier argument) ; en course, la vitesse demandée par le jeu ne sert pas
+async function bikeTarget(w, inc) {
+  if (run.w && !race.active) { BK.ergW = Math.max(40, (w || 0) - (run.adjS || 0) + bkAdj()); BK.ergT = 0; if (inc != null && BK.hasInc !== false) bikeInc(inc); }
+}
+async function bikeStop() { BK.ergW = 0; }
+// toutes les quelques secondes : séance = la résistance suit tes watts cibles ; course = la pente fait varier la résistance et l'inclinaison
+function bikeAuto() {
+  const now = performance.now();
+  if (BK.resSet != null && Math.abs(BK.res - BK.resSet) > 4 && now - BK.resT > 6000 && !(ctl.t && ctl.t.bikeSim)) { BK.base += BK.res - BK.resSet; BK.resSet = BK.res; } // tu as changé de vitesse au guidon : on garde ton choix
+  if (run.w && !race.active && BK.ergW && ctl.cad >= 50 && now - BK.ergT > 3000) {
+    BK.ergT = now; const err = (BK.ergW - ctl.watts) / BK.ergW;
+    if (Math.abs(err) > 0.05) { BK.resT = now; bikeRes((BK.resSet != null ? BK.resSet : BK.res) + Math.max(-12, Math.min(12, err * 40))); }
+  }
+  if (race.active && race.state === 'run' && race.course && now - BK.resT > 3000) {
+    const ahead = Race.gradeAt(race.course, Math.min(race.d + 15, race.course.D - 1));
+    const want = Math.max(3, Math.min(95, BK.base + 4 * ahead));
+    if (BK.resSet == null || Math.abs(want - BK.resSet) >= 3) { BK.resT = now; bikeRes(want); }
+    if (Math.abs(ahead - BK.incSet) >= 0.5 && now - BK.incT > 3000) bikeInc(ahead);
+  }
+}
+
+/* ---------- Séances vélo (puissance en % de ton FTP) ----------
+   Pensées pour un coureur de trail : endurance sans impact, force en côte à basse cadence, seuil, VO2 max, vélocité. */
+const BKW = (() => {
+  const S = (min, p, n, c, i) => ({ d: Math.round(min * 60), p, n, c, i: i || 0 });
+  const wu = [S(5, 0.5, 'Échauffement', 85), S(3, 0.65, 'Échauffement', 90)], cd = [S(5, 0.45, 'Retour au calme', 85)];
+  const rep = (k, a, b) => Array.from({ length: k }, (_, j) => [...a, ...(j < k - 1 ? b : [])]).flat();
+  return [
+    { id: 'bk-endu45', grp: 'Endurance', name: 'Endurance 45 min', why: 'Volume aérobie sans impact pour les jambes. Zone 2 : tu peux parler.', segs: [...wu, S(32, 0.65, 'Endurance', 90), ...cd] },
+    { id: 'bk-endu75', grp: 'Endurance', name: 'Sortie longue 70 min', why: 'Remplace une sortie longue de course quand tes jambes ont besoin de repos.', segs: [...wu, S(25, 0.65, 'Endurance', 90), S(10, 0.75, 'Tempo doux', 88), S(22, 0.65, 'Endurance', 90), ...cd] },
+    { id: 'bk-recup', grp: 'Endurance', name: 'Récupération 30 min', why: 'Le lendemain d\'une grosse course : on fait circuler sans fatiguer.', segs: [S(30, 0.5, 'Récupération', 90)] },
+    { id: 'bk-tempo', grp: 'Seuil', name: 'Tempo 3 × 10 min', why: 'Endurance musculaire au rythme d\'une course de 10 à 20 km.', segs: [...wu, ...rep(3, [S(10, 0.85, 'Tempo', 90)], [S(4, 0.55, 'Récupération', 90)]), ...cd] },
+    { id: 'bk-sweet', grp: 'Seuil', name: 'Sweet spot 2 × 15 min', why: 'Juste sous le seuil : le meilleur rapport fatigue / progrès.', segs: [...wu, S(15, 0.9, 'Sweet spot', 90), S(5, 0.55, 'Récupération', 90), S(15, 0.9, 'Sweet spot', 90), ...cd] },
+    { id: 'bk-seuil', grp: 'Seuil', name: 'Seuil 4 × 8 min', why: 'Repousser ton seuil : le rythme d\'une heure de course.', segs: [...wu, ...rep(4, [S(8, 1.0, 'Seuil', 92)], [S(4, 0.55, 'Récupération', 90)]), ...cd] },
+    { id: 'bk-vo2', grp: 'VO2 max', name: 'VO2 max 5 × 3 min', why: 'Augmente ton moteur. Dur, mais court.', segs: [...wu, ...rep(5, [S(3, 1.15, 'VO2 max', 95)], [S(3, 0.5, 'Récupération', 85)]), ...cd] },
+    { id: 'bk-3030', grp: 'VO2 max', name: '30/30 × 12', why: 'Intervalles courts : beaucoup de temps près de ta VO2 max, sans finir à plat.', segs: [...wu, ...rep(12, [S(0.5, 1.25, 'Effort', 100)], [S(0.5, 0.5, 'Souffle', 85)]), ...cd] },
+    { id: 'bk-sprint', grp: 'VO2 max', name: 'Sprints 8 × 20 s', why: 'Puissance et coordination, bon rappel avant une course.', segs: [...wu, S(5, 0.65, 'Endurance', 90), ...rep(8, [S(1 / 3, 1.6, 'Sprint', 105)], [S(2 + 2 / 3, 0.5, 'Récupération', 85)]), ...cd] },
+    { id: 'bk-force', grp: 'Force en côte', name: 'Force 5 × 5 min à 60 tr/min', why: 'Comme une longue montée de trail : grosse force, cadence basse. Reste assis, dos gainé.', segs: [...wu, ...rep(5, [S(5, 0.85, 'Force, 60 tr/min', 60, 4)], [S(3, 0.55, 'Récupération', 90)]), ...cd] },
+    { id: 'bk-cote', grp: 'Force en côte', name: 'Côtes enchaînées 40 min', why: 'Simule les montées de Duchesnay : la pente du vélo monte, la puissance suit.', segs: [...wu, ...rep(4, [S(4, 0.8, 'Montée 4 %', 75, 4), S(3, 0.9, 'Montée 7 %', 68, 7)], [S(3, 0.5, 'Descente', 90, -2)]), ...cd] },
+    { id: 'bk-velo', grp: 'Vélocité', name: 'Vélocité 6 × 2 min à 105 tr/min', why: 'Jambes rapides et souples : se transfère à la cadence de course.', segs: [...wu, ...rep(6, [S(2, 0.7, 'Cadence 105', 105)], [S(2, 0.55, 'Facile', 85)]), ...cd] },
+    { id: 'bk-pyra', grp: 'Vélocité', name: 'Pyramide 45 min', why: '1-2-3-4-3-2-1 min de plus en plus fort, puis on redescend.', segs: [...wu, ...[1, 2, 3, 4, 3, 2, 1].flatMap((m, j, a) => [S(m, 0.8 + 0.08 * Math.min(j, a.length - 1 - j), 'Palier ' + m + ' min', 92), ...(j < a.length - 1 ? [S(2, 0.55, 'Récupération', 88)] : [])]), ...cd] },
+    { id: 'bk-ftp', grp: 'Test', name: 'Test FTP 20 min', why: 'Le plus fort possible pendant 20 min, régulier. Ton FTP = 95 % de ta moyenne : l\'app le propose à la fin.', segs: [...wu, S(5, 1.05, 'Réveil', 95), S(5, 0.5, 'Récupération', 88), S(20, 1.05, 'Test : à fond, régulier', 90), ...cd], ftpTest: true }
+  ];
+})();
+function bikeSegs(w) { const F = BK.ftp(); return w.segs.map(s => ({ d: s.d, s: Math.round(s.p * F), i: s.i, n: s.n, c: s.c, p: s.p })); }
+function bikeStart(id) {
+  const w = BKW.find(x => x.id === id); if (!w) return;
+  if (!ctl.ready || !ctl.bike) { toast('Connecte d\'abord le vélo (ou essaie le vélo en démo) dans la zone de connexion.', 6000); const c = $('connectCard'); if (c) { c.classList.remove('hide'); c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+  if (run.w || race.active) return toast('Termine d\'abord ce qui roule.');
+  BK.wSum = 0; BK.wN = 0;
+  startWorkout({ id: w.id, name: '🚴 ' + w.name, segs: bikeSegs(w), bike: true, ftpTest: !!w.ftpTest });
+}
+function renderBike() {
+  const el = $('t-bike'); if (!el) return;
+  const F = BK.ftp(), hist = store.get('history', []).filter(x => x.bike), wk = hist.filter(x => Date.now() - Date.parse(x.date) < 7 * 864e5);
+  const mins = s => s.reduce((a, x) => a + x.d, 0) / 60, grp = [...new Set(BKW.map(w => w.grp))];
+  el.innerHTML = `<div class="card"><h2 style="margin-top:0">Vélo</h2>
+    <p class="hint" style="margin:0 0 10px">Séances guidées en watts : la résistance du vélo s'ajuste toute seule pour tenir la puissance cible. Respecte surtout la cadence indiquée.</p>
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:end">
+      <label style="flex:1;min-width:130px">FTP (watts)<input id="bkFtp" type="number" min="60" max="500" step="5" value="${F}"></label>
+      <label style="flex:1;min-width:130px">Ton poids (kg)<input id="bkKg" type="number" min="35" max="160" step="1" value="${BK.kg()}"></label>
+    </div>
+    <p class="stats" style="margin:8px 0 0">Ton FTP, c'est la puissance que tu peux tenir environ une heure. Inconnu ? Fais le « Test FTP 20 min ». Le poids sert à la vitesse virtuelle en course.</p>
+    ${hist.length ? `<p class="stats" style="margin:6px 0 0">Cette semaine : ${wk.length} sortie${wk.length > 1 ? 's' : ''}, ${Math.round(wk.reduce((a, x) => a + (x.sec || 0), 0) / 60)} min.</p>` : ''}
+    ${ctl.bike ? '' : '<div class="row" style="margin-top:10px;gap:8px"><button class="primary" id="bkConn">Connecter le vélo</button><button id="bkDemo">Essayer en démo</button></div>'}</div>
+    ${grp.map(g => `<h2>${esc(g)}</h2>${BKW.filter(w => w.grp === g).map(w => { const m = Math.round(mins(w.segs)), pk = Math.max(...w.segs.map(s => s.p)); return `<div class="card" style="padding:14px 16px">
+      <div style="display:flex;gap:10px;align-items:center;justify-content:space-between"><div style="min-width:0"><b>${esc(w.name)}</b><div class="stats">${m} min, jusqu'à ${Math.round(pk * F)} W</div></div>
+      <button class="${ctl.bike ? 'primary' : ''}" data-bk="${w.id}" style="flex:none">▶ Démarrer</button></div>
+      <div class="hint" style="margin:6px 0 0">${esc(w.why)}</div>
+      <div class="bkbars" aria-hidden="true">${w.segs.map(s => `<i style="flex:${s.d};height:${Math.max(10, Math.min(100, s.p * 70))}%;background:${s.p >= 1.05 ? '#c0392b' : s.p >= 0.88 ? '#d9822b' : s.p >= 0.7 ? '#2f8f83' : '#8fb3ad'}"></i>`).join('')}</div></div>`; }).join('')}`).join('')}`;
+  const sv = () => { settings.bikeFtp = Math.max(60, Math.min(500, +$('bkFtp').value || 180)); settings.bikeKg = Math.max(35, Math.min(160, +$('bkKg').value || 75)); store.set('settings', settings); };
+  $('bkFtp').onchange = () => { sv(); renderBike(); }; $('bkKg').onchange = sv;
+  el.querySelectorAll('[data-bk]').forEach(b => b.onclick = () => bikeStart(b.dataset.bk));
+  if ($('bkConn')) $('bkConn').onclick = () => connectBike(false);
+  if ($('bkDemo')) $('bkDemo').onclick = () => connectBike(true);
+}
+
+/* ---------- Affichage : watts et cadence à la place de la vitesse et de l'inclinaison ---------- */
+(function () {
+  const r0 = render;
+  render = function () {
+    r0();
+    if (!ctl.bike) return;
+    const lab = (sel, txt) => { const e = document.querySelector(sel); if (e && e.firstChild && e.firstChild.nodeType === 3) e.firstChild.textContent = txt; };
+    lab('.m.sp .l', 'Puissance '); lab('.m.in .l', 'Cadence');
+    $('vSpeed').textContent = Math.round(ctl.watts || 0); $('vInc').textContent = Math.round(ctl.cad || 0);
+    const us = document.querySelector('.m.sp .unitS'), ui = document.querySelector('.m.in .v small'); if (us) us.textContent = 'W'; if (ui) ui.textContent = 'tr/min';
+    $('vPace').textContent = (ctl.speed || 0) >= 1 ? '· ' + fmt1(toDisp(ctl.speed)) + ' ' + uS() : '';
+    const sb = document.querySelector('#setupBar .sbRow b'); if (sb) sb.textContent = 'Vélo';
+    if ($('spUp')) { $('spUp').textContent = '+ 20 W'; $('spDown').textContent = '− 20 W'; }
+    if ($('inUp') && !BK.hasInc && !(ctl.t && ctl.t.bikeSim)) { $('inUp').classList.add('hide'); $('inDown').classList.add('hide'); }
+    const s = curSeg();
+    if (run.w && s) {
+      const tw = Math.round(BK.ergW || s.s);
+      $('segTarget').innerHTML = `<b>${tw} W</b>${s.c ? '<br>' + s.c + ' tr/min' : ''}${s.i ? '<br>pente ' + fmt1(s.i) + ' %' : ''}` + (typeof hrLine === 'function' ? hrLine() : '');
+      const n = run.w.segs[run.idx + 1];
+      $('segNext').textContent = n ? 'Ensuite : ' + (n.n ? n.n + ', ' : '') + fmtTime(n.d) + ' à ' + Math.round(n.s + bkAdj()) + ' W' + (n.c ? ', ' + n.c + ' tr/min' : '') : 'Dernier segment';
+      const pr = $('prof'); if (pr && !pr.dataset.bk) { pr.innerHTML = pr.innerHTML.replace(/Vitesse/g, 'Puissance').split(' ' + uS() + '<').join(' W<'); }
+      for (const id of ['upNext', 'upNext2']) { const up = $(id); if (!up) continue; let k = run.idx + 1;
+        up.querySelectorAll(':scope > div').forEach(row => { const sp = row.querySelectorAll('span'), x = run.w.segs[k]; if (sp.length < 2 || !x || !row.querySelector('b')) return; sp[sp.length - 1].textContent = fmtTime(x.d) + ' · ' + Math.round(x.s + bkAdj()) + ' W' + (x.c ? ' · ' + x.c + ' tr/min' : ''); k++; }); }
+    }
+  };
+})();
+(function () { // course : watts et cadence dans le panneau, +/- = résistance
+  const h0 = raceHUD;
+  raceHUD = function () {
+    h0();
+    if (!ctl.bike || !race.active) return;
+    const el = $('aInfo'); if (!el || !el.firstElementChild) return;
+    el.firstElementChild.innerHTML = `<b>${fmt1(toDisp(race.v || 0))}</b> ${uS()} · <b>${Math.round(ctl.watts || 0)}</b> W · ${Math.round(ctl.cad || 0)} tr/min`;
+    const l2 = el.children[1]; if (l2) l2.innerHTML = l2.innerHTML.replace('tapis', 'résistance ' + resPct() + ' % · vélo');
+    const sp = $('aSpeed'); if (sp) { sp.textContent = resPct(); const u = sp.parentElement && sp.parentElement.querySelector('span'); if (u) u.textContent = 'résistance %'; }
+    const au = $('aAuto'); if (au) au.classList.add('hide');
+  };
+  const m0 = $('aMinus').onclick, p0 = $('aPlus').onclick;
+  $('aMinus').onclick = () => { if (!ctl.bike) return m0(); BK.base = Math.max(3, BK.base - 5); BK.resT = 0; toast('Plus facile : résistance de base ' + Math.round(BK.base) + ' %', 1500); };
+  $('aPlus').onclick = () => { if (!ctl.bike) return p0(); BK.base = Math.min(90, BK.base + 5); BK.resT = 0; toast('Plus dur : résistance de base ' + Math.round(BK.base) + ' %', 1500); };
+})();
+(function () { // course libre en vélo : parcours vélo, pas d'échauffement à pied, carrière réservée à la course à pied
+  const s0 = startRace;
+  startRace = async function (o) {
+    if (ctl.bike) { if (o.career) return toast('La carrière se court à pied. Avec le vélo, lance une course libre.', 6000); o.course = bikeCourse(o.course); o.bike = true; BK.wSum = 0; BK.wN = 0; BK.base = 30; BK.resSet = null; }
+    const r = await s0(o);
+    if (ctl.bike && race.active && race.state === 'warm') safe(endWarm);
+    return r;
+  };
+  const e0 = endWorkout;
+  endWorkout = function (ok) { // test FTP : on propose le nouveau FTP
+    const w = run.w, avg = bikeAvgW(), r = e0(ok);
+    if (ok && w && w.ftpTest && avg && !isDemo()) { const f = Math.round(avg * 0.95 / 5) * 5; setTimeout(() => { if (confirm('Test FTP : moyenne ' + avg + ' W. Nouveau FTP estimé : ' + f + ' W. L\'enregistrer ?')) { settings.bikeFtp = f; store.set('settings', settings); safe(renderBike); } }, 1500); }
+    return r;
+  };
+})();
+$('btnBike').onclick = () => connectBike(false);
+$('btnBikeDemo').onclick = () => connectBike(true);
+
+(function () { // annonces vocales des séances vélo : watts et cadence
+  const v0 = segSpeech;
+  segSpeech = function (s, first) {
+    if (!ctl.bike) return v0(s, first);
+    return (first ? 'C\'est parti. ' : '') + (s.n ? s.n + '. ' : '') + sayDur(s.d) + ' à ' + Math.round(s.s + bkAdj()) + ' watts' + (s.c ? ', cadence ' + s.c : '');
+  };
+})();
+</script>
+<script>
+/* ================= Catalogue de séances de trail =================
+   Séances tirées de pratiques d'entraîneurs de trail (côtes courtes, longues, seuil en montée, marche rapide, run-hike,
+   vallons, VO2 max), traduites pour le tapis : vitesses calculées sur les allures du profil, pentes plafonnées
+   à l'inclinaison max du tapis. Servent à la bibliothèque, au plan automatique (rotation selon la phase) et aux plans de Claude. */
+function trailCtx() {
+  const P = settings.p, MI = Math.max(0, typeof machineMaxI === 'function' ? machineMaxI() : 10), r1 = v => Math.round(v * 10) / 10;
+  const g = x => Math.min(MI, x);
+  const up = (v, gr) => r1(Math.max(3.2, v / (1 + 0.045 * g(gr)))); // même effort, pente plus forte = plus lent
+  const hk = gr => r1(Math.max(3.5, Math.min(P.hike * (g(gr) > 10 ? 1 - 0.02 * (g(gr) - 10) : 1), 7)));
+  const S = (min, s, i, n) => ({ d: Math.round(min * 60), s: r1(s), i: g(i), n });
+  const wu = (m = 10) => [S(m - 3, P.facile * 0.85, 1, 'Échauffement'), S(3, P.facile, 2, 'Échauffement, on monte un peu')];
+  const cd = (m = 6) => [S(m, P.hike * 0.9, 0, 'Retour au calme')];
+  const R = (n, a, b) => Array.from({ length: n }, (_, j) => [...a, ...(j < n - 1 ? b : [])]).flat();
+  return { P, MI, g, up, hk, S, wu, cd, R, r1 };
+}
+const TRAIL = [
+  // ---- Puissance : côtes courtes ----
+  { id: 't-sprint', fam: 'Puissance', type: 'dplus', n: [8, 4, 12], name: n => `Sprints en côte ${n} × 15 s`,
+    why: 'Recrute un maximum de fibres : c\'est le squat du coureur. Très court, presque à fond, récup complète en marchant.',
+    build: (n, C) => [...C.wu(12), C.S(8, C.P.facile, 1, 'Course facile'), ...C.R(n, [C.S(0.25, C.up(C.P.sprint, 10), 10, 'Sprint en côte')], [C.S(1.75, C.hk(3) * 0.8, 1, 'Marche, récup complète')]), ...C.cd()] },
+  { id: 't-jerk', fam: 'Puissance', type: 'dplus', n: [9, 6, 12], name: n => `Le Jerk : ${n} côtes de 40 s`,
+    why: 'Séance d\'Éric Lacroix : côtes fortes, récup de plus en plus courte. Le dernier tiers est dur, garde la forme.',
+    build: (n, C) => [...C.wu(12), ...Array.from({ length: n }, (_, j) => [C.S(40 / 60, C.up(C.P.inter * 1.05, 8), 8, 'Côte ' + (j + 1) + '/' + n), ...(j < n - 1 ? [C.S(j < n / 3 ? 1 : j < 2 * n / 3 ? 0.75 : 0.6, C.P.facile * 0.75, 0, 'Récup qui raccourcit')] : [])]).flat(), ...C.cd()] },
+  { id: 't-acc', fam: 'Puissance', type: 'dplus', n: [8, 6, 10], name: n => `Accélérations en côte ${n} × 1 min`,
+    why: 'Chaque minute part doucement et finit forte : grande foulée, buste droit, bras actifs.',
+    build: (n, C) => [...C.wu(10), ...C.R(n, [C.S(0.5, C.up(C.P.tempo, 7), 7, 'Accélère'), C.S(0.5, C.up(C.P.inter, 7), 7, 'Finis fort')], [C.S(1.5, C.P.facile * 0.75, 1, 'Récup')]), ...C.cd()] },
+  { id: 't-3030', fam: 'Puissance', type: 'interval', n: [2, 1, 3], name: n => `30/30 en côte, ${n} × 8`,
+    why: 'Travaille la VMA ascensionnelle et les relances : 30 s fort en montée, 30 s pour souffler.',
+    build: (n, C) => [...C.wu(12), ...C.R(n, C.R(8, [C.S(0.5, C.up(C.P.sprint, 6), 6, 'Fort en côte')], [C.S(0.5, C.P.facile * 0.75, 2, 'Souffle')]), [C.S(4, C.hk(1) * 0.85, 0, 'Pause entre les séries')]), ...C.cd()] },
+  // ---- VO2 max et côtes longues ----
+  { id: 't-3min', fam: 'Côtes longues', type: 'dplus', n: [6, 4, 10], name: n => `Côtes de 3 min × ${n}`,
+    why: 'Classique du coach David Roche : 3 min en montée à l\'effort d\'un 10 km, récup 2 min. Construis jusqu\'à 8 à 10 répétitions.',
+    build: (n, C) => [...C.wu(12), ...C.R(n, [C.S(3, C.up(C.P.inter, 8), 8, 'Côte, effort 10 km')], [C.S(2, C.P.facile * 0.75, 1, 'Récup facile')]), ...C.cd()] },
+  { id: 't-4min', fam: 'Côtes longues', type: 'dplus', n: [5, 3, 6], name: n => `Montées de 4 min × ${n}`,
+    why: 'Sur tapis, 4 à 5 min à 8 % : gros travail du cœur avec peu d\'impact pour les jambes.',
+    build: (n, C) => [...C.wu(12), ...C.R(n, [C.S(4, C.up(C.P.inter * 0.97, 8), 8, 'Montée forte')], [C.S(2, C.P.facile * 0.75, 1, 'Récup')]), ...C.cd()] },
+  { id: 't-31', fam: 'Côtes longues', type: 'dplus', n: [10, 6, 14], name: n => `${n} × (3 min / 1 min) à 6 %`,
+    why: 'Beaucoup de temps près de ton seuil sans finir à plat : les récupérations sont courtes mais faciles.',
+    build: (n, C) => [...C.wu(10), ...C.R(n, [C.S(3, C.up(C.P.tempo * 1.03, 6), 6, 'Effort soutenu')], [C.S(1, C.P.facile * 0.8, 3, 'Facile')]), ...C.cd()] },
+  { id: 't-pyra', fam: 'Côtes longues', type: 'dplus', n: [1, 1, 2], name: n => n > 1 ? 'Pyramide en côte × 2' : 'Pyramide en côte 1-2-3-4-3-2-1',
+    why: 'Varie les durées pour habituer le corps aux montées courtes et longues d\'un trail.',
+    build: (n, C) => [...C.wu(10), ...C.R(n, [1, 2, 3, 4, 3, 2, 1].flatMap((m, j, a) => [C.S(m, C.up(C.P.inter * (1.04 - m * 0.02), 7), 7, 'Palier ' + m + ' min'), ...(j < a.length - 1 ? [C.S(1.5, C.P.facile * 0.75, 1, 'Récup')] : [])]), [C.S(4, C.P.facile * 0.75, 1, 'Pause')]), ...C.cd()] },
+  { id: 't-norv', fam: 'Côtes longues', type: 'interval', n: [4, 3, 5], name: n => `Norvégien ${n} × 4 min`,
+    why: 'Le 4 × 4 : 4 min fort, 3 min de récup active. Un des meilleurs exercices pour faire monter la VO2 max.',
+    build: (n, C) => [...C.wu(12), ...C.R(n, [C.S(4, C.up(C.P.inter, 3), 3, '4 min fort')], [C.S(3, C.P.facile * 0.8, 1, 'Récup active')]), ...C.cd()] },
+  // ---- Seuil en montée ----
+  { id: 't-uptempo', fam: 'Seuil en montée', type: 'dplus', n: [20, 15, 30], name: n => `Tempo en montée ${n} min`,
+    why: 'Un effort régulier « confortablement dur » sur une longue côte : le cœur d\'un trail de 15 à 25 km.',
+    build: (n, C) => [...C.wu(12), C.S(n, C.up(C.P.tempo, 6), 6, 'Tempo en montée'), ...C.cd(8)] },
+  { id: 't-beast', fam: 'Seuil en montée', type: 'dplus', n: [1, 1, 1], name: () => 'Hill Beast 10-8-6-4-2',
+    why: 'Séance de David Roche avant une course : des côtes de plus en plus courtes, de plus en plus vite. Dure, à faire de temps en temps.',
+    build: (n, C) => [...C.wu(12), ...[10, 8, 6, 4, 2].flatMap((m, j, a) => [C.S(m, C.up(C.P.tempo * (0.98 + j * 0.03), 7), 7, 'Côte de ' + m + ' min'), ...(j < a.length - 1 ? [C.S(3, C.P.facile * 0.75, 0, 'Redescente tranquille')] : [])]), ...C.cd(8)] },
+  { id: 't-escal', fam: 'Seuil en montée', type: 'dplus', n: [3, 2, 3], name: n => `Seuil en escalier ${n} × 10 min`,
+    why: 'Chaque bloc commence à 4 % et finit à 8 % : tu gardes le même effort pendant que la pente monte.',
+    build: (n, C) => [...C.wu(12), ...C.R(n, [C.S(3, C.up(C.P.tempo, 4), 4, 'Seuil à 4 %'), C.S(4, C.up(C.P.tempo, 6), 6, 'Seuil à 6 %'), C.S(3, C.up(C.P.tempo, 8), 8, 'Seuil à 8 %')], [C.S(3, C.P.facile * 0.75, 1, 'Récup')]), ...C.cd()] },
+  // ---- Marche rapide et course-marche ----
+  { id: 't-hikejog', fam: 'Marche rapide', type: 'dplus', n: [6, 4, 10], name: n => `Marche / jogging en côte × ${n}`,
+    why: '2 min de marche rapide, 2 min de petit jogging, sans redescendre : apprends à passer de l\'un à l\'autre sans perdre de temps.',
+    build: (n, C) => [...C.wu(8), ...C.R(n, [C.S(2, C.hk(12), 12, 'Marche rapide, mains sur les cuisses'), C.S(2, C.up(C.P.facile, 8), 8, 'Petit jogging en côte')], []), C.S(4, C.P.facile * 0.75, 1, 'Récup'), ...C.cd()] },
+  { id: 't-rh', fam: 'Marche rapide', type: 'dplus', n: [5, 3, 7], name: n => `Course-marche trail × ${n}`,
+    why: 'Comme en course : 6 min de course sur le plat, 4 min de marche rapide dans le raide. Excellent pour une longue sortie sans trop d\'impact.',
+    build: (n, C) => [...C.wu(8), ...C.R(n, [C.S(6, C.P.facile, 1, 'Course facile'), C.S(4, C.hk(15), 15, 'Marche rapide dans le raide')], []), ...C.cd()] },
+  { id: 't-grimpe', fam: 'Marche rapide', type: 'dplus', n: [30, 20, 50], name: n => `Grande grimpée ${n} min`,
+    why: 'Une longue montée continue en marche rapide : endurance des mollets et des cuisses, et tête habituée à grimper longtemps.',
+    build: (n, C) => [...C.wu(8), C.S(n / 2, C.hk(12), 12, 'Grimpée, rythme régulier'), C.S(n / 2, C.hk(15), 15, 'Grimpée, dernière partie')
+      , ...C.cd(8)] },
+  { id: 't-rhr', fam: 'Marche rapide', type: 'dplus', n: [3, 2, 4], name: n => `Course-marche-course en montée × ${n}`,
+    why: 'Séance de type montagne : 2 min de course en côte, 2 min de marche rapide, 2 min de course, puis 5 min faciles.',
+    build: (n, C) => [...C.wu(15), ...C.R(n, [C.S(2, C.up(C.P.tempo * 0.95, 8), 8, 'Course en côte'), C.S(2, C.hk(10), 10, 'Marche rapide'), C.S(2, C.up(C.P.tempo * 0.95, 8), 8, 'On relance en courant')], [C.S(5, C.P.facile * 0.85, 0, 'Facile, à plat')]), ...C.cd(8)] },
+  // ---- Relances et vallons ----
+  { id: 't-relance', fam: 'Vallons', type: 'interval', n: [5, 3, 7], name: n => `Montée-relance × ${n}`,
+    why: 'Après une côte, en trail, il faut relancer : 3 min en montée puis 2 min rapides à plat, les jambes lourdes.',
+    build: (n, C) => [...C.wu(12), ...C.R(n, [C.S(3, C.up(C.P.tempo, 8), 8, 'Montée'), C.S(2, C.P.race * 1.05, 0, 'Relance à plat')], [C.S(2, C.P.facile * 0.75, 1, 'Récup')]), ...C.cd()] },
+  { id: 't-vallons', fam: 'Vallons', type: 'dplus', n: [40, 30, 60], name: n => `Vallons ${n} min`,
+    why: 'Fartlek de trail : tu pousses à chaque bosse et récupères sur le plat. La pente change sans arrêt, comme en sentier.',
+    build: (n, C) => { const L = [[3, 2], [2, 6], [3, 1], [1.5, 9], [2.5, 0], [3, 4], [2, 7], [3, 1]], out = [...C.wu(8)]; let t = 0, k = 0;
+      while (t < n - 1) { const [m, gr] = L[k++ % L.length], mm = Math.min(m, n - t); out.push(C.S(mm, gr >= 4 ? C.up(C.P.tempo, gr) : C.P.facile, gr, gr >= 4 ? 'Bosse à ' + C.g(gr) + ' %, on pousse' : 'Plat, on récupère')); t += mm; }
+      return [...out, ...C.cd()]; } },
+  { id: 't-strides', fam: 'Vallons', type: 'facile', n: [6, 4, 8], name: n => `Footing + ${n} lignes droites`,
+    why: 'Une course facile suivie de courtes accélérations relâchées : de la vitesse sans fatigue.',
+    build: (n, C) => [...C.wu(8), C.S(20, C.P.facile, 1, 'Course facile'), ...C.R(n, [C.S(1 / 3, C.P.sprint, 1, 'Ligne droite, relâché')], [C.S(1, C.P.facile * 0.75, 1, 'Récup')]), ...C.cd(5)] },
+  // ---- Endurance spécifique ----
+  { id: 't-prog', fam: 'Endurance', type: 'longue', n: [60, 45, 100], name: n => `Sortie progressive ${n} min`,
+    why: 'Le premier tiers tout doux, le deuxième en endurance, le dernier un cran plus vite : apprend à finir fort.',
+    build: (n, C) => [...C.wu(8), C.S((n - 14) / 3, C.P.facile * 0.95, 2, 'Tout doux'), C.S((n - 14) / 3, C.P.facile, 3, 'Endurance'), C.S((n - 14) / 3, C.up(C.P.race, 3), 3, 'Un cran plus vite'), ...C.cd()] },
+  { id: 't-fastfin', fam: 'Endurance', type: 'longue', n: [75, 50, 120], name: n => `Longue à finish rapide ${n} min`,
+    why: 'Sortie longue vallonnée, puis les 15 dernières minutes à l\'allure de course en montée douce : simule la fin d\'un trail.',
+    build: (n, C) => { const body = n - 30, out = [...C.wu(8)]; for (let t = 0, k = 0; t < body - 0.5; k++) { const m = Math.min(6, body - t), gr = [2, 5, 1, 7, 3][k % 5]; out.push(C.S(m, gr >= 5 ? C.hk(gr) + 0.8 : C.P.facile, gr, gr >= 5 ? 'Montée' : 'Endurance')); t += m; }
+      return [...out, C.S(15, C.up(C.P.race, 4), 4, 'Finish à l\'allure de course'), ...C.cd()]; } },
+  { id: 't-rhlong', fam: 'Endurance', type: 'longue', n: [90, 60, 150], name: n => `Longue course-marche ${n} min`,
+    why: 'Longue sortie comme en vrai trail : course sur le plat, marche rapide dans chaque montée. Gros volume, impact modéré.',
+    build: (n, C) => { const out = [...C.wu(8)]; for (let t = 0, k = 0; t < n - 14.5; k++) { const run = k % 2 === 0, m = Math.min(run ? 8 : 4, n - 14 - t); out.push(run ? C.S(m, C.P.facile, 1 + (k % 4), 'Course') : C.S(m, C.hk(10 + (k % 3) * 2), 10 + (k % 3) * 2, 'Marche rapide en montée')); t += m; }
+      return [...out, ...C.cd()]; } }
+];
+function trailBuild(id, n) {
+  const T = TRAIL.find(x => x.id === id); if (!T) return null;
+  const C = trailCtx(), k = Math.max(T.n[1], Math.min(T.n[2], Math.round(n || T.n[0])));
+  return { id: T.id, name: T.name(k), why: T.why, fam: T.fam, type: T.type, segs: T.build(k, C).filter(s => s.d > 0), n: k };
+}
+function trailPresets() { return TRAIL.map(T => { const w = trailBuild(T.id); return { id: 'p-' + T.id, name: '⛰ ' + w.name, segs: w.segs, grp: 'Trail · ' + T.fam, why: T.why }; }); }
+// plan automatique : rotation des séances selon la phase, durée ramenée sous le maximum du profil
+const TRAIL_ROT = {
+  quality: [['t-acc', 't-3030', 't-vallons', 't-pyra'], ['t-3min', 't-norv', 't-pyra', 't-31', 't-jerk'], ['t-uptempo', 't-escal', 't-relance', 't-beast', 't-31'], ['t-strides', 't-acc']],
+  hills: [['t-grimpe', 't-hikejog', 't-sprint', 't-rh'], ['t-4min', 't-rhr', 't-hikejog', 't-sprint'], ['t-grimpe', 't-rhr', 't-relance', 't-vallons'], ['t-sprint', 't-hikejog']]
+};
+function trailPick(t, ph, deload, w, maxMin) {
+  const L = TRAIL_ROT[t] && TRAIL_ROT[t][ph]; if (!L) return null;
+  const at = (kind, L2) => L2[(w - 1 - Math.floor(w / 4) + (kind === 'hills' ? 1 : 0)) % L2.length]; // rotation sans compter les semaines allégées
+  let id = deload ? (t === 'quality' ? 't-strides' : 't-grimpe') : at(t, L);
+  if (!deload && t === 'hills' && id === at('quality', TRAIL_ROT.quality[ph])) id = L[(L.indexOf(id) + 1) % L.length]; // pas deux fois la même dans la semaine
+  const T = TRAIL.find(x => x.id === id), lim = (maxMin || 60) * 60;
+  let n = deload ? T.n[1] : Math.round(T.n[1] + (T.n[0] - T.n[1]) * Math.min(1, 0.5 + ph * 0.35)), b = trailBuild(id, n);
+  while (b.segs.reduce((a, s) => a + s.d, 0) > lim && n > T.n[1]) b = trailBuild(id, --n);
+  if (b.segs.reduce((a, s) => a + s.d, 0) > lim) return null;
+  return { segs: b.segs, detail: b.name, title: b.name, type: b.type, note: '💡 ' + b.why };
+}
+function trailAlt(kind, w, m) { // variantes pour la sortie longue et la course facile
+  const id = kind === 'long' ? (Math.floor(w / 3) % 2 ? 't-rhlong' : 't-fastfin') : 't-strides';
+  const b = trailBuild(id, kind === 'long' ? m : 5); if (!b) return null;
+  return { segs: b.segs, detail: b.name, title: b.name, type: kind === 'long' ? 'longue' : 'facile', note: '💡 ' + b.why };
+}
+safe(() => { rebuildProgram(); renderAll(); });
+</script>
+<script>
+/* ================= Plan sur mesure par Claude =================
+   L'app envoie à Claude un résumé du profil actif (objectif, allures, limites du tapis, 8 dernières semaines, demande libre),
+   sans prénom. Claude répond par un plan en JSON ; l'app le vérifie (vitesses, inclinaisons, durées bornées) avant de l'enregistrer.
+   Deux chemins : clé API Anthropic gardée sur cet appareil seulement (jamais dans un profil exporté ni sur GitHub),
+   ou copier la demande dans l'app Claude puis coller sa réponse. Le pilotage du tapis reste celui de l'app (clampS / clampI). */
+const AI_MODEL = 'claude-sonnet-5-5', AI_KEY = 'peakrun.claudeKey';
+const aiKey = () => { try { return localStorage.getItem(AI_KEY) || ''; } catch (e) { return ''; } };
+const aiSetKey = k => { try { k ? localStorage.setItem(AI_KEY, k) : localStorage.removeItem(AI_KEY); } catch (e) {} };
+const AI_TYPES = ['facile', 'longue', 'interval', 'dplus', 'course', 'velo', 'muscu', 'autre', 'repos'];
+TAGS.autre = 'Autre'; TAGS.course = TAGS.course || 'Course';
+const aiMaxS = () => Math.min(settings.maxKmh, ctl.lim ? ctl.lim.maxS : 22, 22);
+const aiMaxI = () => Math.max(0, machineMaxI());
+const aiGoalDate = () => { const R = store.get('aiReq', {}) || {}; if (R.date !== undefined) return R.date || null; const q = store.get('quest', null) || {}; return q.goal && !q.keepTQ && q.goalDate || null; }; // TrailQuest n'entre pas dans les plans de Claude
+const aiDayISO = d => new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10);
+
+function aiMakePlan(P) {
+  const start = Date.parse(P.start), N = P.weeks.length, cache = {};
+  const dateOf = (w, k) => new Date(start + ((w - 1) * 7 + k) * 86400000);
+  function session(w, k) {
+    const key = w + '-' + k; if (cache[key]) return cache[key];
+    const base = { w, k, date: dateOf(w, k), id: 'ai-' + P.id + '-' + w + '-' + k };
+    const W = P.weeks[w - 1], d = W && W.days[k];
+    let s;
+    if (!d || d.type === 'repos') s = { ...base, type: 'repos', title: d && d.title || 'Repos', detail: d && d.detail || '', segs: null };
+    else if (d.segs) { const segs = d.segs.map(x => Program.B.seg(x.d, x.s, x.i, x.n)); s = { ...base, type: d.type, title: d.title, detail: d.detail, segs, ...Program.stats(segs), note: d.why ? '💡 ' + d.why : '', name: 'S' + w + ' · ' + d.title }; }
+    else if (d.bk) s = { ...base, type: 'velo', title: d.title, detail: d.detail, segs: null, bk: d.bk, why: d.why, sec: d.bk.reduce((a, x) => a + x.d, 0) };
+    else s = { ...base, type: d.type, title: d.title, detail: d.detail, segs: null, why: d.why };
+    return (cache[key] = s);
+  }
+  return {
+    kind: 'ai', title: P.title, WEEKS: N, session,
+    weekInfo: w => { let km = 0; for (let k = 0; k < 7; k++) { const s = session(w, k); if (s.segs) km += s.km; } const W = P.weeks[w - 1]; return { vol: Math.round(km), deload: !!(W && /all[eé]g|r[eé]cup|d[eé]charge/i.test(W.phase + ' ' + W.focus)) }; },
+    phaseOf: w => ({ name: (P.weeks[w - 1] && P.weeks[w - 1].phase) || 'Plan' }),
+    dateOf, weekOfDate: d => { const n = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - start) / 86400000); return { w: Math.floor(n / 7) + 1, k: ((n % 7) + 7) % 7 }; }
+  };
+}
+
+/* ---------- Vérification de la réponse de Claude : tout est borné, rien n'est exécuté tel quel ---------- */
+function aiParse(text) {
+  let t = String(text || '').replace(/```(?:json)?/gi, '');
+  const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b <= a) throw new Error('aucun plan trouvé dans la réponse');
+  return JSON.parse(t.slice(a, b + 1));
+}
+function aiNormalize(raw) {
+  if (!raw || !Array.isArray(raw.weeks) || !raw.weeks.length) throw new Error('la réponse ne contient pas de semaines');
+  const MS = aiMaxS(), MI = aiMaxI(), cl = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), str = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const expand = (list, depth = 0) => { const out = []; for (const x of Array.isArray(list) ? list : []) {
+    if (x && !Array.isArray(x) && typeof x === 'object' && depth < 2) { const n = cl(Math.round(+x.rep || 1), 1, 30); for (let j = 0; j < n; j++) out.push(...expand(x.segs, depth + 1)); }
+    else if (Array.isArray(x)) out.push(x); } return out; };
+  const weeks = raw.weeks.slice(0, 40).map(W => {
+    const days = (Array.isArray(W && W.days) ? W.days : []).slice(0, 7).map(d => {
+      d = d || {}; let type = AI_TYPES.includes(d.type) ? d.type : 'autre';
+      const o = { type, title: str(d.title || TAGS[type] || 'Séance', 60), detail: str(d.detail, 220), why: str(d.why, 220) };
+      if (d.lib && typeof trailBuild === 'function') { const b = trailBuild(String(d.lib), +d.n); if (b) { if (!['facile', 'longue', 'interval', 'dplus', 'course'].includes(type)) type = b.type; o.type = type; o.title = str(d.title || b.name, 60); o.why = o.why || b.why; if (!o.detail) o.detail = b.name; d = { ...d, segs: b.segs.map(x => [x.d / 60, x.s, x.i, x.n]) }; } }
+      if (type === 'repos') return { type, title: str(d.title || 'Repos', 60), detail: o.detail };
+      if (type === 'velo') {
+        let tot = 0; const bk = [];
+        for (const x of expand(d.segs)) { let p = +x[1]; if (p > 3) p /= 100; const sec = Math.round(cl(+x[0] || 0, 1 / 6, 90) * 60); if (!(p > 0) || tot + sec > 4 * 3600) continue; tot += sec;
+          bk.push({ d: sec, p: +cl(p, 0.3, 1.8).toFixed(2), c: Math.round(cl(+x[2] || 90, 50, 120)), i: Math.round(cl(+x[3] || 0, -5, 10)), n: str(x[4] || x[3] && typeof x[3] === 'string' && x[3] || 'Segment', 40) }); }
+        return bk.length ? { ...o, bk } : { ...o, type: 'autre' };
+      }
+      if (['facile', 'longue', 'interval', 'dplus', 'course'].includes(type)) {
+        let tot = 0; const segs = [];
+        for (const x of expand(d.segs)) { const sec = cl(+x[0] || 0, 1 / 6, 120) * 60, s = +x[1]; if (!(s > 0) || tot + sec > 4 * 3600) continue; tot += sec;
+          segs.push({ d: sec, s: Math.round(cl(s, 1, MS) * 10) / 10, i: Math.round(cl(+x[2] || 0, 0, MI) * 2) / 2, n: str(x[3] || 'Segment', 40) }); }
+        return segs.length ? { ...o, segs: segs.slice(0, 150) } : { ...o, type: 'autre' };
+      }
+      return o;
+    });
+    while (days.length < 7) days.push({ type: 'repos', title: 'Repos', detail: '' });
+    return { phase: str(W && W.phase || 'Plan', 30), focus: str(W && W.focus, 200), days };
+  });
+  return { title: str(raw.title || 'Plan de Claude', 50), summary: str(raw.summary, 900), weeks };
+}
+
+/* ---------- Ce que Claude reçoit (aucun prénom, aucune clé) ---------- */
+function aiContext(o) {
+  const q = store.get('quest', null) || {}, G = q.goal && Coach.GOALS[q.goal], h = store.get('history', []), ml = safe2(() => musLog()) || [];
+  const now = new Date(), mon0 = Date.parse(Coach.mondayISO(new Date(now.getTime() - 4 * 86400000)));
+  const weeks = [];
+  for (let j = 8; j >= 1; j--) { const a = mon0 - j * 7 * 86400000, b = a + 7 * 86400000, hs = h.filter(x => { const t = Date.parse(x.date); return t >= a && t < b; });
+    weeks.push({ semaineDu: new Date(a).toISOString().slice(0, 10), seances: hs.filter(x => !x.bike).length, km: +hs.filter(x => !x.bike).reduce((s, x) => s + (x.km || 0), 0).toFixed(1), minutes: Math.round(hs.reduce((s, x) => s + (x.sec || 0), 0) / 60), dplus: Math.round(hs.reduce((s, x) => s + (x.dplus || 0), 0)), velo: hs.filter(x => x.bike).length || undefined,
+      muscu: ml.filter(x => { const t = Date.parse(x.date); return t >= a && t < b; }).length || undefined }); }
+  const last = h.slice(0, 12).map(x => ({ date: String(x.date).slice(0, 10), seance: x.name, min: Math.round((x.sec || 0) / 60), km: x.bike ? undefined : x.km, dplus: x.dplus || undefined, fcMoy: x.hr, watts: x.w, ressenti: x.feel != null ? FEEL[x.feel] : undefined, velo: x.bike ? true : undefined, sansTapis: x.est ? true : undefined }));
+  let adher;
+  safe(() => { if (!PLAN || PLAN.kind !== 'ai') return; const out = []; for (let w = Math.max(1, todayWK.w - 3); w < todayWK.w && w <= PLAN.WEEKS; w++) { let nT = 0, nD = 0; for (let k = 0; k < 7; k++) { const s = PLAN.session(w, k); if (s && (s.segs || s.bk)) { nT++; if (done[s.id]) nD++; } } if (nT) out.push(nD + '/' + nT); } if (out.length) adher = 'séances faites par semaine (plan actuel) : ' + out.join(', '); });
+  const hr = settings.hr || {}, hrMax = h.reduce((m, x) => Math.max(m, x.hrMax || 0), 0) || undefined;
+  return {
+    aujourdhui: aiDayISO(now), debutDuPlan: o.start, semainesDemandees: o.n, semaineDepart: o.from || 1,
+    objectif: G && !q.keepTQ ? G.label : undefined, dateObjectif: aiGoalDate() || undefined,
+    niveau: q.level != null && !q.keepTQ ? Coach.LEVELS[q.level] : undefined, temps5km: q.t5 && !q.keepTQ ? fmtTime(q.t5) : undefined,
+    joursDisponibles: Array.isArray(q.days) && !q.keepTQ ? q.days.map(k => Coach.DAYS[k]) : undefined, dureeMaxSeanceMin: q.maxMin && !q.keepTQ ? q.maxMin : undefined,
+    allures: Object.fromEntries(Object.entries(settings.p).map(([k, v]) => [k, +(+v).toFixed(1)])),
+    tapis: { vitesseMaxKmh: +aiMaxS().toFixed(1), inclinaisonMax: aiMaxI(), inclinaisonMin: 0 },
+    velo: o.bike ? { disponible: true, ftpWatts: BK.ftp() } : { disponible: false },
+    pouls: hr.cap || hrMax ? { seuilAlerte: hr.cap || undefined, maxObserve: hrMax } : undefined,
+    historique8Semaines: weeks, dernieresSeances: last, assiduite: adher, demande: o.req || undefined, planActuel: o.cur || undefined
+  };
+}
+const AI_SYS = `Tu es l'entraîneur de l'app PeakRun : un tapis roulant piloté en Bluetooth (vitesse et inclinaison réglées automatiquement à chaque segment), et parfois un vélo d'intérieur piloté en watts. Tu bâtis un plan d'entraînement personnalisé à partir du profil JSON fourni. Réponds UNIQUEMENT par un objet JSON valide, sans texte avant ni après.
+
+Format :
+{"title": "titre court (40 caractères max)",
+ "summary": "2 à 4 phrases : la logique du plan pour cette personne",
+ "weeks": [{"phase": "nom de phase court", "focus": "but de la semaine, une phrase", "days": [7 objets, du lundi au dimanche]}]}
+
+Chaque jour est l'un de :
+- Repos : {"type": "repos"}
+- Tapis : {"type": "facile"|"longue"|"interval"|"dplus"|"course", "title": "...", "detail": "résumé court", "why": "pourquoi cette séance, une phrase", "segs": [...]}
+  segs = liste de [minutes, vitesse km/h, inclinaison %, "nom du segment"]. Pour répéter : {"rep": n, "segs": [[...], [...]]}. Toujours un échauffement et un retour au calme.
+- Vélo (seulement si velo.disponible) : {"type": "velo", "title", "detail", "why", "segs": [[minutes, fraction du FTP (ex. 0.75), cadence tr/min, inclinaison % de -5 à 10, "nom"]]} (rep permis)
+- Muscu, pilates ou autre activité : {"type": "muscu"|"autre", "title", "detail": "contenu concret, court"}
+
+Règles :
+- Exactement semainesDemandees semaines, 7 jours chacune. La semaine 1 commence le lundi debutDuPlan (en mode ajustement, la première semaine renvoyée est la semaine semaineDepart).
+- Vitesse entre 3 et tapis.vitesseMaxKmh ; inclinaison entre 0 et tapis.inclinaisonMax (le tapis ne descend pas sous 0 % : simule les descentes à plat, un peu plus vite).
+- Pars des allures du profil (km/h : facile, hike = marche rapide en pente, race = allure objectif, tempo, inter, sprint) et ajuste selon l'historique récent, le ressenti et l'assiduité.
+- La demande de la personne passe en premier : jours, activités, contraintes, objectif. Respecte les jours disponibles et la durée maximale par séance.
+- Progression prudente : volume en hausse d'environ 10 % par semaine au plus, semaine allégée toutes les 3 ou 4 semaines, affûtage avant l'objectif. Si l'historique montre des séances manquées ou jugées très dures, allège.
+- C'est un guide général, pas un avis médical : si la demande évoque une douleur, une blessure ou un problème de santé, reste prudent et invite à consulter dans summary.
+- Français du Québec, phrases courtes.`;
+function aiSysText() {
+  const cat = typeof TRAIL !== 'undefined' ? TRAIL.map(T => '- ' + T.id + ' : ' + T.name(T.n[0]) + ' [' + T.fam + ' ; n de ' + T.n[1] + ' à ' + T.n[2] + ', défaut ' + T.n[0] + '] ' + T.why).join('\n') : '';
+  return AI_SYS + `
+
+Catalogue de séances de trail (l'app calcule les segments à partir des allures et de l'inclinaison max du tapis) :
+${cat}
+Pour en utiliser une : {"type": "dplus"|"interval"|"longue"|"facile", "lib": "t-3min", "n": 6, "title": "...", "why": "..."} sans segs (n = répétitions, séries ou minutes selon la séance).
+
+Variété et personnalisation :
+- Pioche surtout dans le catalogue, et écris tes propres segs quand rien ne convient.
+- Ne répète pas la même séance de qualité avant 3 semaines ; alterne les familles selon la phase : puissance et marche rapide au début, côtes longues et VO2 max ensuite, seuil en montée, relances et vallons près de l'objectif, rappels courts pendant l'affûtage.
+- Fais progresser n d'une semaine à l'autre au lieu de changer sans logique.
+- Chaque why relie la séance à la demande, à l'historique ou à l'objectif de cette personne.`;
+}
+const AI_ADJ = `\n\nMode ajustement : planActuel décrit le plan en cours (semaines passées avec ce qui a été fait, semaines à venir). Réécris seulement les semaines à partir de semaineDepart jusqu'à la fin (semainesDemandees semaines), en gardant l'objectif et la date. Dans summary, dis en une ou deux phrases ce que tu as changé et pourquoi.`;
+function aiCurrentPlan(P, from) {
+  const pl = aiMakePlan(P), out = [], dn = ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'];
+  for (let w = Math.max(1, from - 2); w <= P.weeks.length; w++) {
+    const days = []; for (let k = 0; k < 7; k++) { const s = pl.session(w, k); if (s.type === 'repos') continue; days.push(dn[k] + ' : ' + s.title + (s.sec ? ' (' + Math.round(s.sec / 60) + ' min)' : '') + (w < from ? (done[s.id] ? ' ✓ fait' : (s.segs || s.bk) ? ' ✗ manqué' : '') : '')); }
+    out.push({ semaine: w, phase: P.weeks[w - 1].phase, passee: w < from || undefined, jours: days });
+  }
+  return out;
+}
+
+/* ---------- Appel direct à l'API (clé de l'appareil), en flux pour suivre la progression ---------- */
+let aiAbort = null;
+async function aiCall(system, user, onProg) {
+  aiAbort = new AbortController();
+  const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: aiAbort.signal,
+    headers: { 'content-type': 'application/json', 'x-api-key': aiKey(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify({ model: AI_MODEL, max_tokens: 32000, stream: true, system, messages: [{ role: 'user', content: user }] }) });
+  if (!r.ok) { let m = ''; try { m = (await r.json()).error.message; } catch (e) {}
+    throw new Error(r.status === 401 ? 'clé API refusée' : r.status === 429 ? 'trop de demandes, réessaie dans une minute' : r.status === 529 || r.status === 503 ? 'Claude est surchargé, réessaie bientôt' : 'erreur ' + r.status + (m ? ' : ' + m : '')); }
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', out = '', cut = false;
+  for (;;) { const { done: fin, value } = await rd.read(); if (fin) break; buf += dec.decode(value, { stream: true }); let i;
+    while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line.startsWith('data:')) continue; let j; try { j = JSON.parse(line.slice(5)); } catch (e) { continue; }
+      if (j.type === 'content_block_delta' && j.delta && j.delta.type === 'text_delta') { out += j.delta.text; onProg && onProg(out.length); }
+      else if (j.type === 'message_delta' && j.delta && j.delta.stop_reason === 'max_tokens') cut = true;
+      else if (j.type === 'error') throw new Error(j.error && j.error.message || 'erreur de Claude'); } }
+  if (cut) throw new Error('réponse trop longue, essaie un plan plus court');
+  return out;
+}
+
+/* ---------- Fenêtre « Plan par Claude » ---------- */
+function aiSheet() { let sh = $('aiSheet'); if (!sh) { sh = document.createElement('div'); sh.id = 'aiSheet'; sh.className = 'sheet hide'; sh.innerHTML = '<div class="sheetBox" id="aiBox" style="max-height:92vh;overflow:auto"></div>'; document.body.appendChild(sh); } return sh; }
+function aiOpen(mode) {
+  const P = store.get('aiPlan', null), adjust = mode === 'adjust' && P;
+  const q = store.get('quest', null) || {}, R = store.get('aiReq', {}) || {}, h = store.get('history', []);
+  const bike0 = R.bike != null ? R.bike : !!(settings.bikeFtp || h.some(x => x.bike));
+  const start = adjust ? P.start : Coach.mondayISO(new Date());
+  const gd = aiGoalDate(), weeksTo = d => { if (!d) return 0; const n = Math.ceil((Date.parse(d) - Date.parse(start) + 86400000) / (7 * 86400000)); return n >= 2 && n <= 40 ? n : 0; };
+  const cw = adjust ? Math.max(1, aiMakePlan(P).weekOfDate(new Date()).w) : 1;
+  if (adjust && cw > P.weeks.length) return aiOpen('new');
+  const opt = (v, l, sel) => `<option value="${v}" ${sel ? 'selected' : ''}>${esc(l)}</option>`;
+  aiSheet();
+  $('aiBox').innerHTML = `<h3 style="margin:0 0 6px">${adjust ? 'Ajuster le plan avec Claude' : 'Plan sur mesure par Claude'}</h3>
+    <p class="hint" style="margin:0 0 10px">${adjust ? `Claude reçoit le plan en cours, ce que tu as fait et manqué, et tes dernières séances, puis réécrit les semaines ${cw} à ${P.weeks.length}. Les semaines passées ne changent pas.` : `Claude reçoit un résumé de ce profil : objectif, allures, limites du tapis et tes 8 dernières semaines. Ton prénom n'est pas envoyé. L'app vérifie chaque vitesse et inclinaison avant d'enregistrer le plan.`}</p>
+    <label class="ql">${adjust ? 'Quelque chose a changé ? (facultatif)' : 'Ce que tu veux, tes contraintes'}</label>
+    <textarea id="aiReq" rows="4" style="width:100%" placeholder="${adjust ? 'Ex. : genou sensible cette semaine, je pars en voyage du 3 au 10, je veux plus de côtes…' : 'Ex. : trail de 18 km le 23 mai, pilates le mardi, muscu lundi et jeudi, sortie longue le samedi, genou sensible en descente…'}">${esc(adjust ? '' : R.req || '')}</textarea>
+    ${adjust ? '' : `<label class="ql">Date de l'objectif (facultatif : course, test, date cible)</label><input type="date" id="aiDate" value="${gd || ''}">
+    <div id="aiDurBox"><label class="ql">Sinon, durée du plan</label><select id="aiWeeks">${[4, 6, 8, 10, 12, 16, 20, 24].map(n => opt(n, n + ' semaines', (R.n || 8) === n)).join('')}</select></div><div id="aiDurTxt" class="stats" style="margin:6px 0"></div>`}
+    <label class="ql" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aiBike" style="width:auto" ${bike0 ? 'checked' : ''}> J'ai aussi le vélo (FTP ${BK.ftp()} W)</label>
+    <h4 style="margin:14px 0 4px">Avec ta clé API</h4>
+    <div class="hint" style="margin:0 0 6px">Tout se fait ici. La clé reste sur cet appareil : elle n'est ni dans un profil exporté, ni sur GitHub. L'usage est facturé sur ton compte Anthropic (console.anthropic.com).</div>
+    <input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-…" value="${aiKey() ? '••••••••' : ''}" style="width:100%">
+    <div class="row" style="margin-top:8px"><button class="primary" id="aiGo">${adjust ? 'Ajuster avec Claude' : 'Générer avec Claude'}</button>${aiKey() ? '<button id="aiKeyDel">Oublier la clé</button>' : ''}</div>
+    <div id="aiProg" class="stats" style="margin-top:6px"></div>
+    <h4 style="margin:14px 0 4px">Sans clé, avec l'app Claude</h4>
+    <div class="hint" style="margin:0 0 6px">Copie la demande, colle-la dans une conversation avec Claude, puis copie sa réponse et colle-la ici.</div>
+    <div class="row"><button id="aiCopy">Copier la demande</button></div>
+    <textarea id="aiPaste" rows="3" style="width:100%;margin-top:8px" placeholder="Colle ici la réponse de Claude"></textarea>
+    <div class="row" style="margin-top:8px"><button id="aiImport">Importer le plan</button></div>
+    <div class="row" style="margin-top:16px"><button id="aiClose">Fermer</button></div>
+    <div class="hint" style="margin-top:10px">Ce plan est un guide général, pas un avis médical. En cas de douleur ou de problème de santé, parles-en à un professionnel.</div>`;
+  const build = () => {
+    const req = $('aiReq').value.trim().slice(0, 1500), bike = $('aiBike').checked, wd = adjust ? 0 : weeksTo($('aiDate').value), n = adjust ? P.weeks.length - cw + 1 : wd || +$('aiWeeks').value;
+    if (!adjust) store.set('aiReq', { req, bike, n: wd ? R.n : n, date: wd ? $('aiDate').value : '' }); else store.set('aiReq', { ...R, bike });
+    const ctx = aiContext({ start, n, from: cw, req, bike, cur: adjust ? aiCurrentPlan(P, cw) : undefined });
+    if (!adjust) ctx.dateObjectif = wd ? $('aiDate').value : undefined;
+    return { sys: aiSysText() + (adjust ? AI_ADJ : ''), date: wd ? $('aiDate').value : undefined, user: 'Profil :\n' + JSON.stringify(ctx), n, start };
+  };
+  const accept = (text, B) => {
+    let plan; try { plan = aiNormalize(aiParse(text)); } catch (e) { toast('Plan illisible : ' + e.message + '. Réessaie ou redemande à Claude un JSON seulement.', 7000); return false; }
+    if (adjust) { const nP = { ...P, weeks: P.weeks.slice(0, cw - 1).concat(plan.weeks), summary: plan.summary || P.summary, adjusted: new Date().toISOString(), adjW: cw }; store.set('aiPlan', nP); }
+    else store.set('aiPlan', { id: Date.now().toString(36), start: B.start, title: plan.title, summary: plan.summary, weeks: plan.weeks, created: new Date().toISOString() });
+    $('aiSheet').classList.add('hide'); rebuildProgram(); viewW = null; renderAll(); render(); goTab('prog');
+    toast(adjust ? 'Plan ajusté par Claude.' : 'Plan de Claude enregistré : ' + plan.weeks.length + ' semaines.', 5000); return true;
+  };
+  if ($('aiDate')) { const sync = () => { const n = weeksTo($('aiDate').value); $('aiDurBox').style.display = n ? 'none' : ''; $('aiDurTxt').textContent = n ? 'Durée : ' + n + ' semaines, jusqu\'à l\'objectif.' : $('aiDate').value ? 'Date trop proche ou trop loin : choisis-en une entre 2 et 40 semaines, ou une durée.' : ''; }; $('aiDate').onchange = sync; sync(); }
+  $('aiKey').onfocus = e => { if (e.target.value.startsWith('•')) e.target.value = ''; };
+  $('aiKey').onchange = e => { const v = e.target.value.trim(); if (v && !v.startsWith('•')) { if (!/^sk-ant-/.test(v)) return toast('Une clé Anthropic commence par « sk-ant- ».'); aiSetKey(v); toast('Clé gardée sur cet appareil.'); } };
+  if ($('aiKeyDel')) $('aiKeyDel').onclick = () => { aiSetKey(''); toast('Clé oubliée.'); aiOpen(mode); };
+  $('aiClose').onclick = () => { if (aiAbort) aiAbort.abort(); $('aiSheet').classList.add('hide'); };
+  $('aiGo').onclick = async () => {
+    $('aiKey').onchange({ target: $('aiKey') });
+    if (!aiKey()) return toast('Entre ta clé API, ou utilise « Copier la demande ».', 5000);
+    const B = build(), t0 = Date.now(), btn = $('aiGo'); btn.disabled = true;
+    const tick = setInterval(() => { if ($('aiProg') && !$('aiProg').dataset.n) $('aiProg').textContent = 'Claude réfléchit… ' + Math.round((Date.now() - t0) / 1000) + ' s'; }, 1000);
+    try { const txt = await aiCall(B.sys, B.user, n => { const el = $('aiProg'); if (el) { el.dataset.n = 1; el.textContent = 'Claude écrit le plan… ' + Math.min(99, Math.round(n / (B.n * 900) * 100)) + ' %'; } }); accept(txt, B); }
+    catch (e) { if (e.name !== 'AbortError') toast('Claude n\'a pas pu faire le plan : ' + e.message, 7000); }
+    finally { clearInterval(tick); btn.disabled = false; const el = $('aiProg'); if (el) { el.textContent = ''; delete el.dataset.n; } aiAbort = null; }
+  };
+  $('aiCopy').onclick = async () => {
+    const B = build(), txt = B.sys + '\n\n' + B.user;
+    try { await navigator.clipboard.writeText(txt); toast('Demande copiée. Colle-la dans l\'app Claude.', 5000); }
+    catch (e) { const ta = $('aiPaste'); ta.value = txt; ta.select(); toast('Copie automatique impossible : le texte est sélectionné dans la case, copie-le puis vide la case.', 7000); }
+    $('aiCopy').dataset.b = JSON.stringify({ start: B.start });
+  };
+  $('aiImport').onclick = () => { const v = $('aiPaste').value.trim(); if (!v) return toast('Colle d\'abord la réponse de Claude.'); accept(v, { start }); };
+  $('aiSheet').classList.remove('hide');
+}
+
+/* ---------- Carte dans Programme, séances vélo et activités du plan ---------- */
+function renderAICard() {
+  let el = $('aiCard'); if (!el) { const ph = $('planHead'); if (!ph) return; el = document.createElement('div'); el.id = 'aiCard'; ph.parentNode.insertBefore(el, ph); }
+  const P = store.get('aiPlan', null), fd = d => new Date(d).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' });
+  if (!P) { el.innerHTML = `<div class="card" style="margin-bottom:10px;display:flex;gap:10px;align-items:center"><span style="font-size:24px">🤖</span><div style="flex:1"><b>Plan sur mesure par Claude</b><div class="stats" style="font-size:13px">Un plan bâti pour ce profil : ton objectif, tes allures, tes dernières semaines et tes contraintes.</div></div><button class="primary" id="aiNew">Créer</button></div>`; $('aiNew').onclick = () => aiOpen('new'); return; }
+  const pl = PLAN && PLAN.kind === 'ai' ? PLAN : aiMakePlan(P), cw = pl.weekOfDate(new Date()).w, ended = cw > P.weeks.length;
+  const due = !ended && cw > (P.adjW || 1) && cw > 1;
+  el.innerHTML = `<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:24px">🤖</span><div style="flex:1"><b>Plan de Claude</b><div class="stats" style="font-size:13px">Créé le ${fd(P.created)}${P.adjusted ? ' · ajusté le ' + fd(P.adjusted) : ''}${ended ? ' · terminé' : ''}</div></div></div>
+    ${P.summary ? `<details style="margin-top:6px"><summary class="stats" style="font-size:13px">Pourquoi ce plan</summary><div class="stats" style="font-size:13px;margin-top:4px">${esc(P.summary)}</div></details>` : ''}
+    ${due ? `<div class="stats" style="font-size:13px;margin-top:6px;color:var(--acc)">Nouvelle semaine : Claude peut adapter la suite à ce que tu as fait.</div>` : ''}
+    <div class="sbtn" style="margin-top:8px"><button class="${due || ended ? 'primary' : ''}" id="aiAdj">${ended ? 'Nouveau plan avec Claude' : 'Ajuster avec Claude'}</button><button id="aiOff">Retirer ce plan</button></div></div>`;
+  $('aiAdj').onclick = () => aiOpen(ended ? 'new' : 'adjust');
+  $('aiOff').onclick = () => { if (!confirm('Retirer le plan de Claude ? Tes séances faites restent dans l\'historique.')) return; store.set('aiPlan', null); rebuildProgram(); viewW = null; renderAll(); render(); toast('Plan de Claude retiré.'); };
+}
+function aiBikeHTML(s) {
+  const F = BK.ftp(), isDone = !!done[s.id], avg = Math.round(s.bk.reduce((a, x) => a + x.p * F * x.d, 0) / Math.max(1, s.sec));
+  return `<div class="sess" style="margin-top:6px"><div class="stats">🚴 <b>${fmtDur(s.sec)}</b> · ≈ ${avg} W de moyenne · max ${Math.round(Math.max(...s.bk.map(x => x.p)) * F)} W</div>
+    ${s.why ? `<div class="stats" style="font-size:12px;margin-top:4px">💡 ${esc(s.why)}</div>` : ''}
+    <details class="prPlotDetails"><summary>Détail des segments</summary><div class="prSegmentList">${s.bk.map((x, j) => `<div><b>${j + 1}. ${esc(x.n)}</b><span>${fmtTime(x.d)} · ${Math.round(x.p * F)} W · ${x.c} tr/min${x.i ? ' · ' + x.i + ' %' : ''}</span></div>`).join('')}</div></details>
+    <div class="sbtn"><button data-aidone="${s.id}">${isDone ? 'Pas fait' : 'Marquer fait'}</button><button class="primary" data-aibk="${s.id}" ${run.w || race.active ? 'disabled' : ''}>Démarrer sur le vélo</button></div></div>`;
+}
+function aiOtherHTML(s) {
+  return `<div class="sbtn" style="margin-top:6px">${s.why ? `<span class="stats" style="font-size:12px;flex:1">💡 ${esc(s.why)}</span>` : ''}<button data-aidone="${s.id}">${done[s.id] ? 'Pas fait' : 'Marquer fait'}</button></div>`;
+}
+const aiFind = id => { const m = /^ai-[^-]+-(\d+)-(\d)$/.exec(id); return m && PLAN && PLAN.kind === 'ai' ? PLAN.session(+m[1], +m[2]) : null; };
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-aibk],[data-aidone]'); if (!b) return;
+  const s = aiFind(b.dataset.aibk || b.dataset.aidone); if (!s) return;
+  if (b.dataset.aidone) { if (done[s.id]) delete done[s.id]; else done[s.id] = new Date().toISOString(); store.set('done', done); renderAll(); return; }
+  if (!ctl.ready || !ctl.bike) { toast('Connecte d\'abord le vélo (ou essaie le vélo en démo) dans la zone de connexion.', 6000); const c = $('connectCard'); if (c) { c.classList.remove('hide'); c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+  if (run.w || race.active) return toast('Termine d\'abord ce qui roule.');
+  const F = BK.ftp(); BK.wSum = 0; BK.wN = 0;
+  startWorkout({ id: s.id, name: '🚴 ' + s.title, segs: s.bk.map(x => ({ d: x.d, s: Math.round(x.p * F), i: x.i, n: x.n, c: x.c, p: x.p })), bike: true });
+});
+(function () {
+  const m0 = musDayHTML;
+  musDayHTML = function (s, w, date) { const h = m0(s, w, date) || ''; if (!s || !String(s.id).startsWith('ai-')) return h; return (s.bk ? aiBikeHTML(s) : (s.type === 'autre' || s.type === 'muscu') ? aiOtherHTML(s) : '') + h; };
+  const r0 = renderProgram;
+  renderProgram = function () {
+    const r = r0.apply(this, arguments), none = PLAN && PLAN.kind === 'none';
+    ['planBars', 'days'].forEach(id => { const e = $(id); if (e) e.style.display = none ? 'none' : ''; });
+    document.querySelectorAll('#t-prog > .wk, #t-prog > p.hint').forEach(e => e.style.display = none ? 'none' : '');
+    if (none) { $('planHead').innerHTML = '<div><b>Aucun plan pour l\'instant</b><span>Crée un plan avec Claude (ci-dessus), ou réponds au questionnaire du profil pour un plan automatique.</span></div><button id="btnEditQ">Questionnaire</button>'; $('btnEditQ').onclick = () => openQuest(PID); }
+    safe(renderAICard); return r;
+  };
+})();
+safe(() => { if (store.get('aiPlan', null)) { rebuildProgram(); renderAll(); } else renderAICard(); });
+</script>
 </body>
 </html>
