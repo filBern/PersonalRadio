@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-20",
-  "motDuDj": "New today: Genesis's A Trick of the Tail and Wind & Wuthering, both back for their 50th anniversary, plus Supertramp's Crime of the Century and Gregory Alan Isakov's This Empty Northern Hemisphere in your suggestions. Your ELO and Alan Parsons Project thumbs-ups are now in your Classic Rock mix.",
+  "maj": "2026-12-21",
+  "motDuDj": "New in your suggestions today: America's 1971 debut, Parcels's self-titled album and Kassav's Ktoz. Your mixes also pick up fresh tracks, from Supertramp's 'School' to Jungle's 'Platoon'.",
   "nouveautes": [
     {
       "artiste": "Genesis",
@@ -23,6 +23,29 @@
   ],
   "suggestions": [
     {
+      "artiste": "America",
+      "titre": "America",
+      "pourquoi": "Since you gave Fleetwood Mac's Rumours and ELO a thumbs-up, try America's 1971 debut: 'A Horse with No Name', 'I Need You' and 'Sandman', all soft acoustic harmonies and easy West Coast warmth.",
+      "yt": "na47wMFfQCo",
+      "ytListe": "OLAK5uy_n9pSRCOTGn52Ff3BCj9-IKM3J0dOeXKuU",
+      "categorie": "Classic Rock"
+    },
+    {
+      "artiste": "Parcels",
+      "titre": "Parcels",
+      "pourquoi": "The sun-soaked Australian groove band's 2018 debut album, with 'Tieduprightnow', 'Lightenup' and 'Bemyself'. If you liked Chromeo's 'Night by Night' and Vulfpeck's 'Dean Town', this is a full album of that bounce.",
+      "yt": "_2qsU8FGU_E",
+      "ytListe": "OLAK5uy_lN8SZwMNZC2A-dt-q73UpHNjy8gFM-EpM",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Kassav'",
+      "titre": "Ktoz",
+      "pourquoi": "Since you liked Kassav's Majestik Zouk, here is another full album from the Antilles' legendary zouk band: bright horns, call-and-response vocals and that rolling Caribbean rhythm.",
+      "ytListe": "OLAK5uy_m3wl-l0nuYADJ3H1wuE7eIXuHtQOE4468",
+      "categorie": "Caribbean & Martinique"
+    },
+    {
       "artiste": "Supertramp",
       "titre": "Crime of the Century",
       "pourquoi": "Since you liked ELO's A New World Record and the Alan Parsons Project, try Supertramp's 1974 breakthrough: 'School', 'Bloody Well Right', 'Dreamer' and the title track, the same polished, piano-driven classic rock.",
@@ -37,30 +60,6 @@
       "yt": "SjzJpYbhg7c",
       "ytListe": "OLAK5uy_khnkiR1MPJTEOD0P59QBOBmz_n98jxv4Q",
       "categorie": "Folk & Fireside"
-    },
-    {
-      "artiste": "L'Impératrice",
-      "titre": "Tako Tsubo",
-      "pourquoi": "The Parisian disco-funk band you already love, on their glossy 2021 album: shimmering basslines, dreamy vocals and grooves made for a long run or a late kitchen dance.",
-      "yt": "rJJ4vMQpRyE",
-      "ytListe": "OLAK5uy_nbKzd1uNAlyo7QMHl2UXOZYSzKOtGZEU4",
-      "categorie": "Groove & Disco"
-    },
-    {
-      "artiste": "Ben Howard",
-      "titre": "Every Kingdom",
-      "pourquoi": "Since you just gave 'Old Pine' a thumbs-up, here is the whole 2011 debut it comes from: warm, rolling acoustic guitar, 'Keep Your Head Up' and 'The Wolves', perfect for a cold-weather run or a quiet evening.",
-      "yt": "x8ccDb6n5Wg",
-      "ytListe": "OLAK5uy_mlN7vZ23JL0v90m7VW1D53UgPOQP32kfo",
-      "categorie": "Folk & Fireside"
-    },
-    {
-      "artiste": "Electric Light Orchestra",
-      "titre": "A New World Record",
-      "pourquoi": "You already love 'Mr. Blue Sky' and 'Telephone Line' in your Classic Rock mix; this 1976 record is where Jeff Lynne's string-drenched pop really took off, with 'Livin' Thing', 'Telephone Line' and 'Do Ya' all on one record.",
-      "yt": "H48j3KGBomU",
-      "ytListe": "OLAK5uy_m1_5HiaD-Qx-oEzF67vQTzYX4OTl96rTU",
-      "categorie": "Classic Rock"
     },
     {
       "artiste": "Various Artists",
@@ -340,6 +339,17 @@
   ],
   "historique": [
     {
+      "semaine": "2026-12-21",
+      "titres": [
+        "America — America",
+        "Parcels — Parcels",
+        "Kassav' — Ktoz",
+        "Supertramp — Crime of the Century",
+        "Gregory Alan Isakov — This Empty Northern Hemisphere",
+        "Various Artists — Chanté Nwel (Passez Noël aux Antilles)"
+      ]
+    },
+    {
       "semaine": "2026-12-20",
       "titres": [
         "Supertramp — Crime of the Century",
@@ -470,6 +480,22 @@
     }
   ],
   "reserve": [
+    {
+      "artiste": "L'Impératrice",
+      "titre": "Tako Tsubo",
+      "pourquoi": "The Parisian disco-funk band you already love, on their glossy 2021 album: shimmering basslines, dreamy vocals and grooves made for a long run or a late kitchen dance.",
+      "yt": "rJJ4vMQpRyE",
+      "ytListe": "OLAK5uy_nbKzd1uNAlyo7QMHl2UXOZYSzKOtGZEU4",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Ben Howard",
+      "titre": "Every Kingdom",
+      "pourquoi": "Since you just gave 'Old Pine' a thumbs-up, here is the whole 2011 debut it comes from: warm, rolling acoustic guitar, 'Keep Your Head Up' and 'The Wolves', perfect for a cold-weather run or a quiet evening.",
+      "yt": "x8ccDb6n5Wg",
+      "ytListe": "OLAK5uy_mlN7vZ23JL0v90m7VW1D53UgPOQP32kfo",
+      "categorie": "Folk & Fireside"
+    },
     {
       "artiste": "Feist",
       "titre": "Let It Die",
@@ -1133,6 +1159,20 @@
           "yt": "qchPLaiKocI",
           "categorie": "Groove & Disco",
           "hypothese": true
+        },
+        {
+          "artiste": "Jungle",
+          "titre": "Platoon",
+          "yt": "9JkDzNOgO3U",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "L'Impératrice",
+          "titre": "Fou",
+          "yt": "wmYPpnjthkU",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         }
       ]
     },
@@ -1622,6 +1662,20 @@
           "yt": "MgsdblVq8wo",
           "categorie": "Indie & Dreamy",
           "hypothese": true
+        },
+        {
+          "artiste": "Mac DeMarco",
+          "titre": "Salad Days",
+          "yt": "RheJW2nhkb8",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Beach House",
+          "titre": "Silver Soul",
+          "yt": "g4DtsZos_Ns",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
         }
       ]
     },
@@ -2098,6 +2152,20 @@
           "yt": "o5cO693Idc4",
           "categorie": "Folk & Fireside",
           "hypothese": true
+        },
+        {
+          "artiste": "Gregory Alan Isakov",
+          "titre": "San Luis",
+          "yt": "Ss7pN8SJIX4",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Noah Kahan",
+          "titre": "Forever",
+          "yt": "MXmQq7AkXYE",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
         }
       ]
     },
@@ -2572,6 +2640,20 @@
           "yt": "RZDG3BoNKWY",
           "categorie": "Made in Québec",
           "hypothese": true
+        },
+        {
+          "artiste": "Les Cowboys Fringants",
+          "titre": "L'Amérique pleure",
+          "yt": "sYRp8oP0yiw",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Patrick Watson",
+          "titre": "Places You Will Go",
+          "yt": "QCw3Hbbg5hA",
+          "categorie": "Made in Québec",
+          "hypothese": true
         }
       ]
     },
@@ -3031,6 +3113,27 @@
           "artiste": "Jocelyne Labylle, Cheela, Jacob Desvarieux & Passi",
           "titre": "Laisse parler les gens",
           "yt": "JGOim37gTp0",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Yélélé",
+          "yt": "Yn7mDz-8R7c",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Lagué mwen",
+          "yt": "xKm3pF6Jsug",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Admiral T & Diam's",
+          "titre": "Les mains en l'air",
+          "yt": "8r-LhOwhf_0",
           "categorie": "Caribbean & Martinique",
           "hypothese": true
         }
@@ -3509,6 +3612,20 @@
           "artiste": "Al Green",
           "titre": "Love and Happiness",
           "yt": "IQl54ozhwZg",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bill Withers",
+          "titre": "Lean on Me",
+          "yt": "gOZgo8gMIoM",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Thee Sacred Souls",
+          "titre": "Lucid Girl",
+          "yt": "zABTJnZbRoA",
           "categorie": "Jazz & Soul",
           "hypothese": true
         }
@@ -4001,6 +4118,13 @@
           "yt": "PQ-ULzAAb20",
           "categorie": "Holidays & Cartoons",
           "hypothese": true
+        },
+        {
+          "artiste": "Sharon Jones & The Dap-Kings",
+          "titre": "8 Days (Of Hanukkah)",
+          "yt": "VT2_7aq3ytE",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
         }
       ]
     },
@@ -4463,6 +4587,27 @@
           "artiste": "Supertramp",
           "titre": "Dreamer",
           "yt": "fW-lYTNW-P0",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "America",
+          "titre": "Sister Golden Hair",
+          "yt": "9qG-lSolvZA",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Supertramp",
+          "titre": "School",
+          "yt": "JgJRM_8GWHg",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Genesis",
+          "titre": "Ripples",
+          "yt": "7H1xV998xI0",
           "categorie": "Classic Rock",
           "hypothese": true
         }
