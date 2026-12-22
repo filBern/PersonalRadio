@@ -3747,8 +3747,9 @@ function raceTick(dt) {
         race.manual = { b: bNow, g: gAhead, t: race.t, v: ctl.target, learned: false }; race.setS = ctl.target;
       }
       if (race.manual) {
-        if (!race.manual.learned && race.t - race.manual.t > 6 * XRATE && AP.on && !(HRG.adj < 0)) { if (apLearn(race.apMode, race.manual.g, ctl.target || race.setS) != null) race.learned++; race.manual.learned = true; toast(isDemo() ? 'Pilote auto : en démo, rien n\'est appris.' : 'Pilote auto : préférence retenue pour ' + AP_BUCKETS[race.manual.b][0] + '.', 2500); }
-        if (bNow !== race.manual.b && race.manual.learned) race.manual = null; // nouvelle pente : le pilote reprend
+        if (!race.manual.learned && race.t - race.manual.t > 6 * XRATE && (race.course.D - race.d <= 1500 || race.atk || (race.en ?? 100) < 25)) { race.manual.learned = true; race.manual.keep = true; } // sprint ou fatigue : ta vitesse vaut pour maintenant, pas pour la suite
+        else if (!race.manual.learned && race.t - race.manual.t > 6 * XRATE && AP.on && !(HRG.adj < 0)) { if (apLearn(race.apMode, race.manual.g, ctl.target || race.setS) != null) race.learned++; race.manual.learned = true; toast(isDemo() ? 'Pilote auto : en démo, rien n\'est appris.' : 'Pilote auto : préférence retenue pour ' + AP_BUCKETS[race.manual.b][0] + '.', 2500); }
+        if (bNow !== race.manual.b && race.manual.learned && !(race.manual.keep && race.course.D - race.d <= 1500)) race.manual = null; // nouvelle pente : le pilote reprend (sauf au sprint final)
       }
       let wantS = null;
       const hadj = (() => { try { hrSimTick(dt); return hrGovern(dt, 'race'); } catch (e) { return 0; } })();
@@ -4503,15 +4504,15 @@ function crPickRoute(cat, s, i) {
 function crStartSeason(C) {
   const s = C.season, evs = [];
   CPLAN.forEach((cat, i) => {
-    const p = crPickRoute(cat, s, i); if (!p) return;
+    const p = crPickRoute(cat, 'd' + C.div, i); if (!p) return; // mêmes épreuves d'une saison à l'autre dans une division : on peut se comparer
     const [rk, cut] = p, r = Program.ROUTES[rk], km = cut || r.km, fmt = CFMT[cat] ? cat : 'std';
     const dcat = fmt === 'std' ? cat : km <= 6 ? '5' : km <= 12 ? '10' : km <= 17 ? '15' : km <= 23 ? '21' : '28';
     const objs = fmt === 'kom' ? ['kom'] : fmt === 'elim' ? ['top'] : ['time', 'top', 'rival'];
-    evs.push({ i, cat: dcat, fmt, rk, cut: cut || null, km: +(+km).toFixed(1), obj: objs[Race.hash('ob' + s + i) % objs.length], nm: (fmt !== 'std' ? CFMT[fmt][1] + ' · ' : '') + r.name + (cut ? ' (' + cut + ' km)' : '') });
+    evs.push({ i, key: rk + (cut ? '@' + cut : '') + ':' + fmt, cat: dcat, fmt, rk, cut: cut || null, km: +(+km).toFixed(1), obj: objs[Race.hash('ob' + s + i) % objs.length], nm: (fmt !== 'std' ? CFMT[fmt][1] + ' · ' : '') + r.name + (cut ? ' (' + cut + ' km)' : '') });
   });
   const pool = CSPONS.slice().sort((a, b) => Race.hash(s + a[0]) - Race.hash(s + b[0])), gk = Object.keys(CGOALS), offers = [];
   pool.slice(0, 3).forEach((sp, k) => offers.push({ id: sp[0], goal: gk[Race.hash('g' + s + sp[0] + k) % gk.length], $: Math.round((1500 + 500 * k) * CDIV[C.div].cash / 100) * 100 }));
-  C.cur = { s, div: C.div, evs, res: {}, offers, sp: null, spDone: false, start: new Date().toISOString() };
+  C.cur = { s, div: C.div, evs, res: {}, offers, sp: null, spDone: false, start: new Date().toISOString(), evV: 2 };
 }
 
 /* ---------- Simulation (épreuves sans toi) ---------- */
@@ -4724,9 +4725,9 @@ function careerHTML(compact) {
   let note = '';
   const fit = crPlanFit(C, nx);
   if (fit) note = `<div class="stats" style="margin:8px 0 0">💡 « ${esc(fit.s.title)} » (≈ ${fmt1(toDisp(fit.km))} ${uD()}) est prévue aujourd'hui. ${fit.ev ? `L'épreuve ${fit.ev.i + 1} (${esc(fit.ev.nm)}) a presque la même distance : elle peut la remplacer si c'est une sortie continue (pas pour des intervalles).` : 'Aucune épreuve ouverte n\'a cette distance : une épreuve de carrière ne la remplace pas. Garde la carrière pour un jour libre ou à la place d\'une sortie facile.'}</div>`;
-  const tabs = [['map', '🗺 Carte'], ['cal', '📅 Calendrier'], ['tab', '📊 Classement'], ['riv', '⚔ Rivaux'], ['news', '📰 Journal'], ['goals', '🎯 Objectifs'], ['shop', '🛒 Boutique'], ['hall', '🏅 Palmarès']];
+  const tabs = [['map', '🗺 Carte'], ['evs', '📈 Épreuves'], ['cal', '📅 Calendrier'], ['tab', '📊 Classement'], ['riv', '⚔ Rivaux'], ['news', '📰 Journal'], ['goals', '🎯 Objectifs'], ['shop', '🛒 Boutique'], ['hall', '🏅 Palmarès']];
   const nav = `<div class="chips" style="margin:12px 0 8px">${tabs.map(([k, l]) => `<button class="chip ${crTab === k ? 'on' : ''}" data-crt="${k}">${l}</button>`).join('')}</div>`;
-  const body = { map: C => typeof crMapHTML === 'function' ? crMapHTML(C) : '', cal: crCalHTML, tab: crTabHTML, riv: crRivHTML, news: crNewsHTML, goals: C => crGoalsHTML(C), shop: crShopHTML, hall: crHallHTML }[crTab](C, R, nx);
+  const body = { map: C => typeof crMapHTML === 'function' ? crMapHTML(C) : '', evs: C => typeof crEvsHTML === 'function' ? crEvsHTML(C) : '', cal: crCalHTML, tab: crTabHTML, riv: crRivHTML, news: crNewsHTML, goals: C => crGoalsHTML(C), shop: crShopHTML, hall: crHallHTML }[crTab](C, R, nx);
   return `<h2>Carrière</h2><div class="card" id="crHub">${compact ? '' : head + note}${crSpHTML(C)}${nav}${body}</div>`;
 }
 function crSpHTML(C) {
@@ -7732,15 +7733,16 @@ function enTick(dt) {
   if (race.atk && race.t >= race.atk.until) atkEnd();
 }
 function atkStart() {
-  if (!race.active || race.state !== 'run' || race.paused || race.atk || (race.en ?? 100) < ATK.min) return;
+  if (!race.active || race.state !== 'run' || race.paused || race.atk) return; // permise même à vide : la jauge sert à te comprendre, pas à t'empêcher
   const base = ctl.mode === 2 && ctl.target ? ctl.target : race.setS, v = clampS(base + ATK.boost);
   if (v <= base + 0.2) return toast('Tu es déjà à la vitesse maximale du tapis.');
   const pos0 = [race.d, ...race.cpus.map(c => c.d)].sort((a, b) => b - a).indexOf(race.d) + 1;
-  race.atk = { until: race.t + ATK.sec * XRATE, prev: base, pos0 }; race.en = Math.max(0, (race.en ?? 100) - ATK.cost);
+  const fin = race.course.D - race.d <= 800;
+  race.atk = { until: fin ? Infinity : race.t + ATK.sec * XRATE, prev: base, pos0, fin }; race.en = Math.max(0, (race.en ?? 100) - ATK.cost);
   const g = Race.gradeAt(race.course, Math.min(race.d + 8, race.course.D - 1));
   race.setS = v; race.manual = { b: apBucket(g), g, t: race.t, v, learned: true }; race.lastSentS = v; race.lastSendT = race.t;
   queue.push(() => setTarget(v, null)); beep();
-  safe(() => Voice.say('Attaque ! Trente secondes.', true)); raceHUD();
+  safe(() => Voice.say(fin ? 'Sprint final ! Jusqu\'à la ligne.' : 'Attaque ! Trente secondes.', true)); raceHUD();
 }
 function atkEnd() {
   const A = race.atk; race.atk = null; if (!A || !race.active) return;
@@ -7765,10 +7767,10 @@ function atkBtn() {
       const inf = $('aInfo'), sess = race.o && race.o.kind === 'session', E = race.en ?? 100;
       if (inf && race.state === 'run' && !sess) {
         const col = E > 60 ? '#4cc38a' : E > 30 ? '#f2c14e' : '#ff5a5a';
-        inf.insertAdjacentHTML('beforeend', `<div style="margin-top:4px">🔋 Énergie <b>${Math.round(E)}</b>${race.atk ? ' · ⚡ attaque ' + Math.max(0, Math.ceil((race.atk.until - race.t) / XRATE)) + ' s' : ''}<div class="enBar"><i style="width:${E}%;background:${col}"></i></div></div>`);
+        inf.insertAdjacentHTML('beforeend', `<div style="margin-top:4px">🔋 Énergie <b>${Math.round(E)}</b>${race.atk ? (race.atk.fin ? ' · 🏁 sprint final' : ' · ⚡ attaque ' + Math.max(0, Math.ceil((race.atk.until - race.t) / XRATE)) + ' s') : ''}<div class="enBar"><i style="width:${E}%;background:${col}"></i></div></div>`);
       }
       if (inf && race.ghost && race.state === 'run') { const gd = Race.ghostAt(race.ghost.track, race.t); if (gd != null) { const diff = race.d - gd, sec = Math.round(Math.abs(diff) / Math.max(1.2, (race.v || 8) / 3.6)); inf.insertAdjacentHTML('beforeend', `<div>👻 <b style="color:${diff >= 0 ? '#4cc38a' : '#ff8a8a'}">${diff >= 0 ? '−' : '+'}${fmtTime(sec)}</b> ${diff >= 0 ? 'd\'avance' : 'de retard'} · ${race.ghost.last ? 'ta dernière fois' : race.ghost.who ? esc(race.ghost.who) : 'ton record'}</div>`); } }
-      const b = atkBtn(); if (b) { b.classList.toggle('hide', sess || race.o.kind === 'pacer'); b.disabled = race.state !== 'run' || race.paused || !!race.atk || E < ATK.min; b.textContent = race.atk ? '⚡ ' + Math.max(0, Math.ceil((race.atk.until - race.t) / XRATE)) + ' s' : '⚡ Attaque'; }
+      const b = atkBtn(); if (b) { b.classList.toggle('hide', sess || race.o.kind === 'pacer'); b.disabled = race.state !== 'run' || race.paused || !!race.atk; const finZ = race.course && race.course.D - race.d <= 800; b.textContent = race.atk ? (race.atk.fin ? '🏁 Sprint !' : '⚡ ' + Math.max(0, Math.ceil((race.atk.until - race.t) / XRATE)) + ' s') : finZ ? '🏁 Sprint final' : E < 20 ? '⚡ Attaque (à vide)' : '⚡ Attaque'; }
     });
     return r;
   };
@@ -7815,7 +7817,7 @@ safe(() => { renderAll(); render(); });
    Les étapes « Entraînement » se franchissent avec tes vraies séances du programme. Les épreuves que tu ne prends pas
    se courent sans toi (le classement continue). Le pilotage du tapis ne change pas. */
 const CMT = {
-  start: ['🏠', 'Départ', '#7d8a96'], race: ['🏁', 'Épreuve', '#2f6fd6'], elite: ['⭐', 'Élite', '#d6a21f'], train: ['🏋', 'Entraînement', '#2f9e66'], run: ['🏃', 'Entraînement', '#2f9e66'], boss: ['🏆', 'Course d\'étape', '#8e44ad'],
+  start: ['🏠', 'Départ', '#7d8a96'], race: ['🏁', 'Épreuve', '#2f6fd6'], elite: ['⭐', 'Élite', '#d6a21f'], train: ['🏋', 'Entraînement', '#2f9e66'], mentor: ['🧓', 'Mentor', '#6d7f3a'], treasure: ['💎', 'Trésor caché', '#14a3a3'], run: ['🏃', 'Entraînement', '#2f9e66'], boss: ['🏆', 'Course d\'étape', '#8e44ad'],
   camp: ['⛺', 'Stage', '#7a5bd6'], shop: ['🛒', 'Boutique', '#d0508d'], event: ['❓', 'Imprévu', '#e07b2a'], rest: ['😴', 'Repos', '#4b9cc4'], final: ['👑', 'Grande finale', '#c0392b']
 };
 const CPERK = {
@@ -7865,20 +7867,27 @@ function crMapBuild(C, act = 0, keep) {
     [['run', 'run', 'event'], ['run', 'race', 'run'], ['run', 'shop', 'rest'], ['elite', 'run', 'run'], ['run', 'camp', 'run'], ['run', 'run', 'race']],
     [['run', 'run', 'race'], ['run', 'event', 'run'], ['elite', 'run', 'rest'], ['run', 'run', 'shop'], ['run', 'camp', 'run'], ['run', 'rest', 'run']]
   ][act];
+  const AD = typeof crAdapt === 'function' ? safe2(() => crAdapt(C)) || {} : {};
+  if (AD.stuck) { let m = 0, c2 = 0; TPL.forEach(col => col.forEach((t, k) => { if (t === 'event' && !m) { col[k] = 'mentor'; m = 1; } else if (t === 'race' && !c2) { col[k] = 'camp'; c2 = 1; } })); }
+  if (AD.strong) { let e = 0; [1, 3].forEach(c => { const k = TPL[c].indexOf('run'); if (k >= 0 && e < 2) { TPL[c][k] = 'elite'; e++; } }); }
+  if (r('tr') < (AD.strong ? 0.8 : 0.45)) { const c = 2 + Math.floor(r('trc') * 3), k = TPL[c].findIndex(t => t === 'event' || t === 'shop' || t === 'run'); if (k >= 0) TPL[c][k] = 'treasure'; }
+  const neck = r('nk') < 0.35 ? 3 + Math.floor(r('nkc') * 2) : -1; // goulot : toutes les routes passent par une même case
   const cols = [[{ t: 'start' }]];
   TPL.forEach((tp, c) => {
     let L = tp.slice();
-    if (r('n' + c) < 0.3) { const j = Math.floor(r('d' + c) * 3); L = L.filter((x, k) => k !== j); }
+    if (c === neck) L = [r('nkt') < 0.5 ? 'rest' : 'run'];
+    else if (r('n' + c) < 0.3) { const j = Math.floor(r('d' + c) * 3); L = L.filter((x, k) => k !== j); }
     L = L.map((t, k) => [t, r('o' + c + k)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
     cols.push(L.map(t => ({ t })));
   });
   cols.push([act < 2 ? { t: 'boss', ev: boss ? boss.i : null } : { t: 'final', ev: fin ? fin.i : null }]);
-  const kinds = Object.keys(CMRUN).filter(k => k !== 'longue'); let kr = Math.floor(r('k') * kinds.length);
+  const kinds = Object.keys(CMRUN).filter(k => k !== 'longue'), W = kinds.map(k => (AD.weak || []).includes(k) ? 3 : 1);
+  const wpick = (x, avoid) => { const ks = kinds.map((k, j) => avoid.includes(k) ? 0 : W[j]), tot = ks.reduce((a, b) => a + b, 0); let u = x * tot; for (let j = 0; j < kinds.length; j++) { u -= ks[j]; if (u <= 0 && ks[j]) return kinds[j]; } return kinds[0]; };
   cols.forEach((L, c) => { let lg = false; L.forEach((n, k) => {
     n.id = c + '-' + k;
     if (n.t === 'race' || n.t === 'elite') { const e = chunk.shift(); if (e) n.ev = e.i; else n.t = 'run'; }
     if (n.t === 'boss' && n.ev == null) n.t = 'run';
-    if (n.t === 'run') { n.kind = kinds[kr++ % kinds.length]; if (!lg && (c === 3 || c >= 5) && r('lg' + c + k) < 0.6) { n.kind = 'longue'; lg = true; } const L2 = CMRUN[n.kind][2]; n.lib = L2[Math.floor(r('lib' + c + k) * L2.length)]; }
+    if (n.t === 'run') { n.kind = wpick(r('kd' + c + k), L.filter(o => o !== n && o.kind).map(o => o.kind)); if (!lg && (c === 3 || c >= 5) && r('lg' + c + k) < 0.6) { n.kind = 'longue'; lg = true; } const L2 = CMRUN[n.kind][2]; n.lib = L2[Math.floor(r('lib' + c + k) * L2.length)]; }
     if (n.t === 'event') n.evt = Math.floor(r('e' + c + k) * CEVT.length);
     if (n.t === 'camp') n.camp = CCAMP[Math.floor(r('cp' + c) * CCAMP.length)].id;
     n.x = c / (cols.length - 1); n.y = (k + 1) / (L.length + 1) + (r('y' + c + k) - 0.5) * 0.06; n.l = [];
@@ -7891,11 +7900,11 @@ function crMapBuild(C, act = 0, keep) {
       T.forEach(k => { n.l.push(B[k].id); has.add(k); }); });
     B.forEach((m, k) => { if (!has.has(k)) { const j = a === 1 ? 0 : Math.round(k * (a - 1) / Math.max(1, b - 1)); A[j].l.push(m.id); } });
   }
-  return { v: 2, s, act, cols, pos: '0-0', path: ['0-0'], sel: null, form: keep ? keep.form : 0, perks: keep ? keep.perks : [], done: {}, fin: fin ? fin.i : null, restAt: keep && keep.restAt };
+  return { v: 3, s, act, cols, adapt: AD, pos: '0-0', path: ['0-0'], sel: null, form: keep ? keep.form : 0, perks: keep ? keep.perks : [], done: {}, fin: fin ? fin.i : null, restAt: keep && keep.restAt };
 }
 function crMap(C) {
   if (!C || !C.cur) return null;
-  if (!C.cur.map || C.cur.map.s !== C.season || C.cur.map.v !== 2) { C.cur.map = crMapBuild(C, 0); crSave(C); }
+  if (!C.cur.map || C.cur.map.s !== C.season || C.cur.map.v < 2) { C.cur.map = crMapBuild(C, 0); crSave(C); }
   return C.cur.map;
 }
 // séance proposée pour une case d'entraînement (plus longue au fil des étapes)
@@ -7957,7 +7966,9 @@ function crMapSync(C) {
 function crMapAct(C, act) {
   const M = crMap(C), n = M.sel && cmNode(M, M.sel.id); if (!n) return;
   const m = CDIV[C.cur.div].cash;
-  if (n.t === 'rest') { M.restAt = new Date().toISOString(); cmForm(M, 1); crMapClear(C, n.id, '😴 Journée de repos : fatigue effacée, +1 forme.'); toast('😴 Bien reposé : +1 forme.'); }
+  if (n.t === 'mentor') { cmForm(M, 2); const tip = (M.adapt && M.adapt.txt) || 'Garde tes sorties faciles vraiment faciles : c\'est là que l\'endurance se construit.'; crMapClear(C, n.id, '🧓 Le mentor : ' + tip + ' (+2 forme)'); toast('🧓 ' + tip, 7000); }
+  else if (n.t === 'treasure') { const c = Math.round(400 * m); C.cash += c; let extra = ''; if (crnd('tz' + C.season + M.act + n.id) < 0.4) { const pk = crPerkGive(C); if (pk) extra = ' et l\'atout ' + CPERK[pk][0] + ' ' + CPERK[pk][1]; } crMapClear(C, n.id, `💎 Trésor caché : +${cMoney(c)}${extra}.`); toast('💎 +' + cMoney(c) + extra, 5000); }
+  else if (n.t === 'rest') { M.restAt = new Date().toISOString(); cmForm(M, 1); crMapClear(C, n.id, '😴 Journée de repos : fatigue effacée, +1 forme.'); toast('😴 Bien reposé : +1 forme.'); }
   else if (n.t === 'shop') { const c = Math.round(300 * m); C.cash += c; crMapClear(C, n.id, `🛒 Bon de boutique : +${cMoney(c)}.`); crTab = 'shop'; toast('🛒 +' + cMoney(c) + ' à dépenser dans la boutique.', 4000); }
   else if (n.t === 'event') {
     const E = CEVT[n.evt], k = act === 'a' ? E.a[1] : E.b[1];
@@ -7981,7 +7992,8 @@ function crRunNode(n) {
   const cpus = field.map(c => Race.makeCPU({ id: c.id, name: c.nm, arch: c.arch, color: c.col }, c.v * boost, seed + Race.hash(c.id)));
   const wx = ev.fmt === 'night' ? { ...wxPick('cr' + C.season + ':' + ev.i), tod: 'night' } : wxPick('cr' + C.season + ':' + ev.i);
   const obj = elite ? { k: 'top', x: 8 } : crObj(C, ev);
-  startRace({ kind: 'career', elim: ev.fmt === 'elim', career: { s: C.season, i: ev.i, obj, fat: !!fat, node: n.id, elite, final: n.t === 'final', boss: n.t === 'boss' }, wx, title: 'Saison ' + C.season + ' · ' + (elite ? '⭐ Élite · ' : n.t === 'final' ? '👑 Grande finale · ' : n.t === 'boss' ? '🏆 Course d\'étape · ' : '') + ev.nm, course, cpus, ghostKey: course.key, startKmh: clampS(settings.p.race), duel: obj.k === 'rival' ? obj.id : null });
+  const gh = safe2(() => (store.get('evGhost', {}) || {})[crEvKey(ev)]);
+  startRace({ kind: 'career', elim: ev.fmt === 'elim', career: { s: C.season, i: ev.i, obj, fat: !!fat, node: n.id, elite, final: n.t === 'final', boss: n.t === 'boss' }, wx, ghostOther: gh && gh.track ? { time: gh.time, track: gh.track, who: 'toi, saison ' + gh.s } : null, title: 'Saison ' + C.season + ' · ' + (elite ? '⭐ Élite · ' : n.t === 'final' ? '👑 Grande finale · ' : n.t === 'boss' ? '🏆 Course d\'étape · ' : '') + ev.nm, course, cpus, ghostKey: course.key, startKmh: clampS(settings.p.race), duel: obj.k === 'rival' ? obj.id : null });
 }
 
 /* ---------- Dessin ---------- */
@@ -8025,12 +8037,16 @@ function crNodeInfo(C, M, n) {
   else if (n.t === 'camp') { const cp = CCAMP.find(x => x.id === n.camp); d = `Stage gratuit : <b>${esc(cp.nm)}</b>, une séance guidée sur le tapis. ${esc(cp.why)}.`; }
   else if (n.t === 'shop') d = `Un bon de ${cMoney(300 * m)} pour la boutique : équipement de ton coureur ou stages.`;
   else if (n.t === 'rest') d = 'Une vraie journée de récupération : la fatigue de ta dernière course est effacée, et +1 forme.';
+  else if (n.t === 'mentor') d = 'Un ancien champion t\'observe courir : un conseil sur ton point faible et +2 forme. Il apparaît quand tu bloques dans une division.';
+  else if (n.t === 'treasure') d = `Un détour qui vaut la peine : +${cMoney(400 * m)}, et parfois un atout pour la saison.`;
   else if (n.t === 'event') { const E = CEVT[n.evt], riv = (crField(C)[Math.floor(crnd('rv' + C.season + n.id) * crField(C).length)] || {}).nm || 'Un rival'; d = sel ? `<b>${esc(E.t)}</b> · ${esc(E.d.replace('{riv}', riv))}` : 'Une surprise sur le sentier : un choix à faire, avec ses avantages.'; }
   if (sel) {
     if (['race', 'elite', 'final', 'boss'].includes(n.t)) act = `<button class="primary" data-cmgo="run" ${dis}>▶ Courir</button>`;
     else if (n.t === 'run') { const w = cmRunSess(M, n), nt = safe2(() => nextTapisSession()); act = (w ? `<button class="primary" data-cmgo="lib" ${dis}>Démarrer « ${esc(w.name.replace('⛰ ', ''))} »</button>` : '') + (nt && nt.s && nt.off === 0 ? `<button data-cmgo="train" ${dis}>Ou ta séance du jour : ${esc(nt.s.title)}</button>` : ''); }
     else if (n.t === 'camp') act = `<button class="primary" data-cmgo="camp" ${dis}>Faire le stage</button>`;
     else if (n.t === 'rest') act = '<button class="primary" data-cmgo="rest">Se reposer</button>';
+    else if (n.t === 'mentor') act = '<button class="primary" data-cmgo="mentor">Écouter le mentor</button>';
+    else if (n.t === 'treasure') act = '<button class="primary" data-cmgo="treasure">Ramasser le trésor</button>';
     else if (n.t === 'shop') act = '<button class="primary" data-cmgo="shop">Prendre le bon et ouvrir la boutique</button>';
     else if (n.t === 'event') { const E = CEVT[n.evt]; act = `<button class="primary" data-cmev="a">${esc(E.a[0])}<br><small>${cmEffTxt(E.a[1], C)}</small></button><button data-cmev="b">${esc(E.b[0])}<br><small>${cmEffTxt(E.b[1], C)}</small></button>`; }
     if (!['event'].includes(n.t)) act += '<button data-cmgo="back">Changer de route</button>';
@@ -8045,10 +8061,11 @@ function crMapHTML(C) {
   const steps = M.cols.length - 1, at = cmStep(M), actTxt = `Étape ${M.act + 1} sur 3 · ${CMACT[M.act]} · case ${at} sur ${steps}`;
   const chips = !M.sel && opts.length > 1 ? `<div class="cmChips">${opts.map(n => `<button data-cmn="${n.id}" class="${crMapFocus === n.id ? 'on' : ''}">${cmNodeName(n)}</button>`).join('')}</div>` : '';
   const perks = M.perks.length ? ' · ' + M.perks.map(k => CPERK[k][0] + ' ' + CPERK[k][1]).join(', ') : '';
-  return `<div class="stats" style="margin-top:4px">${actTxt} · 💪 Forme ${M.form || 0}/3${perks}</div>
-    ${sel ? '' : opts.length ? '<div class="stats" style="margin-top:4px">Choisis ta route : touche une étape cerclée sur la carte.</div>' : ''}${chips}
+  const ad = M.adapt || {}, adTxt = [ad.weak && ad.weak.length ? '🎯 Ta carte insiste sur : ' + ad.weak.map(k => CMRUN[k][0] + ' ' + CMRUN[k][1]).join(', ') + (ad.why ? ' (' + ad.why + ')' : '') : '', ad.stuck ? '🧓 Tu es dans cette division depuis ' + ad.stuck + ' saisons : plus d\'aide sur ta route.' : '', ad.strong ? '⭐ Tu domines : plus d\'élites et de trésors.' : ''].filter(Boolean);
+  return `<div class="stats" style="margin-top:4px">${actTxt} · 💪 Forme ${M.form || 0}/3${perks}</div>${adTxt.map(x => `<div class="stats" style="margin-top:2px">${esc(x)}</div>`).join('')}
+    ${sel ? '' : opts.length ? '<div class="stats" style="margin-top:4px">Choisis ta route : touche une case cerclée sur la carte.</div>' : ''}${chips}
     <div class="cmWrap" id="cmWrap">${crMapSVG(C, M)}</div>
-    <div class="cmLeg">${Object.values(CMRUN).map(K => `<span>${K[0]} ${K[1]}</span>`).join('')}${['race', 'elite', 'boss', 'final', 'camp', 'shop', 'event', 'rest'].map(k => `<span>${CMT[k][0]} ${CMT[k][1]}</span>`).join('')}</div>
+    <div class="cmLeg">${Object.values(CMRUN).map(K => `<span>${K[0]} ${K[1]}</span>`).join('')}${['race', 'elite', 'boss', 'final', 'camp', 'shop', 'event', 'rest', 'treasure', 'mentor'].map(k => `<span>${CMT[k][0]} ${CMT[k][1]}</span>`).join('')}</div>
     ${foc ? crNodeInfo(C, M, foc) : ''}`;
 }
 function crMapCardHTML(C) {
@@ -8072,7 +8089,7 @@ document.addEventListener('click', e => {
   if (g === 'train') { const nt = safe2(() => nextTapisSession()); if (nt && nt.s) startWorkout(nt.s); return; }
   if (g === 'lib') { const w = cmRunSess(M, n); if (w) startWorkout(w); return; }
   if (g === 'camp') { const cp = CCAMP.find(x => x.id === n.camp); return startWorkout({ id: 'camp-' + cp.id, name: cp.nm, segs: crCampSegs(cp.id) }); }
-  if (g === 'rest' || g === 'shop') return crMapAct(C, g);
+  if (g === 'rest' || g === 'shop' || g === 'mentor' || g === 'treasure') return crMapAct(C, g);
 });
 
 /* ---------- Branchements dans la carrière existante ---------- */
@@ -8135,6 +8152,92 @@ document.addEventListener('click', e => {
 // onglet de la carrière : la carte en premier
 crTab = 'map';
 safe(() => { renderAll(); });
+</script>
+<script>
+/* ================= Saisons organiques =================
+   Épreuves fixes par division (on se compare d'une saison à l'autre), fiche de chaque épreuve, fantôme de la saison
+   passée, bilan saison contre saison, et carte qui s'adapte : points faibles mesurés en course, blocage, domination. */
+const crEvKey = ev => ev.key || (ev.rk + (ev.cut ? '@' + ev.cut : '') + ':' + ev.fmt);
+// analyse d'une course : vitesse en montée par rapport au plat, et tenue en fin de course
+function crAnalyse(track, course) {
+  if (!track || track.length < 24 || !course) return null;
+  const up = [], flat = [], all = [];
+  for (let j = 0; j < track.length - 1; j++) { const d0 = track[j], v = (track[j + 1] - d0) / 5 * 3.6; if (!(v > 0.5) || v > 30) continue; const g = Race.gradeAt(course, Math.min(d0, course.D - 1)); all.push(v); if (g >= 3) up.push(v); else if (Math.abs(g) < 1.5) flat.push(v); }
+  const avg = L => L.reduce((a, b) => a + b, 0) / Math.max(1, L.length), n = all.length;
+  return { up: up.length >= 6 && flat.length >= 6 ? +(avg(up) / avg(flat)).toFixed(3) : null, fade: n >= 20 ? +(avg(all.slice(Math.floor(n * 0.75))) / avg(all.slice(Math.floor(n * 0.1), Math.floor(n * 0.5)))).toFixed(3) : null };
+}
+function crAdapt(C) {
+  const H = Object.values(store.get('evHist', {}) || {}).flat().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6);
+  const ups = H.map(x => x.up).filter(x => x != null), fades = H.map(x => x.fade).filter(x => x != null), mean = L => L.reduce((a, b) => a + b, 0) / L.length;
+  const weak = [], why = [];
+  if (ups.length >= 2 && mean(ups) < 0.74) { weak.push('cotes'); why.push('tu ralentis beaucoup en montée'); }
+  if (fades.length >= 2 && mean(fades) < 0.95) { weak.push('seuil'); why.push('tu faiblis en fin de course'); }
+  if (!weak.length && ups.length >= 2 && fades.length >= 2) { weak.push('fract'); why.push('ta base est solide : place à la vitesse'); }
+  const hall = C.hall || []; let stuck = 0; for (let k = hall.length - 1; k >= 0 && hall[k].div === C.div && !hall[k].up; k--) stuck++;
+  const last = hall[hall.length - 1], strong = !!(last && last.div === C.div && (last.rank <= 2 || last.wins >= 3));
+  const txt = weak.includes('cotes') ? 'En montée, raccourcis ta foulée et garde la même cadence : ne cherche pas à garder ta vitesse du plat.' : weak.includes('seuil') ? 'Pars un cran plus lentement : les 10 premières minutes trop vite coûtent cher à la fin.' : weak.includes('fract') ? 'Tu tiens bien la distance : un fractionné par semaine te fera passer un palier.' : null;
+  return { weak, why: why.join(', '), stuck: stuck >= 2 && !strong ? stuck : 0, strong, txt };
+}
+(function () {
+  // fin d'une course de carrière : fiche de l'épreuve, fantôme pour la saison prochaine, analyse
+  const cf0 = careerFinish;
+  careerFinish = function (rows, me, myTime) {
+    const k = race.o && race.o.career, html = cf0.apply(this, arguments);
+    safe(() => {
+      if (!k || isDemo() || !(myTime > 0)) return;
+      const C = crGet(), ev = C.cur.evs.find(e => e.i === k.i); if (!ev) return;
+      const key = crEvKey(ev), H = store.get('evHist', {}) || {}, a = crAnalyse(race.track, race.course) || {};
+      const prev = (H[key] || []).filter(x => x.t > 0), best = prev.length ? Math.min(...prev.map(x => x.t)) : null;
+      (H[key] = H[key] || []).push({ s: C.season, div: C.cur.div, t: Math.round(myTime), rank: me && me.rank, of: rows.length, date: new Date().toISOString(), wx: race.o.wx ? (race.o.wx.sky + '/' + race.o.wx.tod) : null, up: a.up, fade: a.fade });
+      H[key] = H[key].slice(-30); store.set('evHist', H);
+      const G = store.get('evGhost', {}) || {}; G[key] = { s: C.season, time: Math.round(myTime), track: (race.track || []).slice(0, 4000) }; store.set('evGhost', G);
+      if (best && myTime < best - 1) setTimeout(() => safe(() => gamePop('📈', 'Record sur cette épreuve', '−' + fmtTime(Math.round(best - myTime)) + ' sur ton meilleur temps')), 1400);
+    });
+    return html;
+  };
+  // bilan saison contre saison, avant de tourner la page
+  const es0 = crEndSeason;
+  crEndSeason = function (C) {
+    safe(() => {
+      const H = store.get('evHist', {}) || {}, s = C.season, rows = [];
+      for (const ev of C.cur.evs) { const L = H[crEvKey(ev)] || [], now = L.filter(x => x.s === s && x.t > 0), bef = L.filter(x => x.s < s && x.t > 0);
+        if (!now.length) continue; const t = Math.min(...now.map(x => x.t)), b = bef.length ? Math.min(...bef.map(x => x.t)) : null; rows.push({ nm: ev.nm, t, b }); }
+      C.lastCmp = { s, rows };
+    });
+    return es0.apply(this, arguments);
+  };
+  const sc0 = showCeremony;
+  showCeremony = function () {
+    const r = sc0.apply(this, arguments);
+    safe(() => { crTab = 'map'; const C = crGet(), L = C.lastCmp, box = $('cereBox'); if (!L || !box || !L.rows.length) return; const go = box.querySelector('#cereGo'); if (!go) return;
+      go.closest('.row').insertAdjacentHTML('beforebegin', `<div class="gcard"><div class="glabel">📈 Tes épreuves cette saison</div>${L.rows.map(x => `<div style="display:flex;gap:8px"><span style="flex:1">${esc(x.nm)}</span><b>${fmtTime(x.t)}</b>${x.b ? `<span style="min-width:64px;text-align:right;color:${x.t < x.b ? '#3ddc84' : '#ff8080'}">${x.t < x.b ? '−' : '+'}${fmtTime(Math.abs(x.t - x.b))}</span>` : '<span class="stats" style="min-width:64px;text-align:right">1re fois</span>'}</div>`).join('')}</div>`); });
+    return r;
+  };
+})();
+// fiche des épreuves de la division
+function crEvsHTML(C) {
+  const H = store.get('evHist', {}) || {}, L = C.lastCmp && C.lastCmp.s === C.season - 1 ? C.lastCmp : null;
+  const spark = T => { if (T.length < 2) return ''; const mx = Math.max(...T), mn = Math.min(...T), W = 90, Hh = 22; return `<svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" style="vertical-align:middle"><polyline fill="none" stroke="#ff8a3d" stroke-width="2" points="${T.map((t, j) => (j / (T.length - 1) * (W - 4) + 2).toFixed(1) + ',' + (mx === mn ? Hh / 2 : 2 + (t - mn) / (mx - mn) * (Hh - 4)).toFixed(1)).join(' ')}"/></svg>`; };
+  const rows = C.cur.evs.slice().sort((a, b) => a.i - b.i).map(ev => {
+    const E = (H[crEvKey(ev)] || []).filter(x => x.t > 0), best = E.length ? Math.min(...E.map(x => x.t)) : null, last = E[E.length - 1], cs = C.cur.res[ev.i];
+    const crs = safe2(() => crCourse(ev));
+    return `<details class="card" style="margin-top:8px;padding:10px 12px"><summary style="display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none">
+      <span style="flex:1"><b>${esc(ev.nm)}</b><br><span class="stats">${fmt1(toDisp(ev.km))} ${uD()}${crs ? ' · ' + Math.round(crs.dplus) + ' m D+' : ''} · ${E.length ? E.length + ' fois' : 'jamais courue'}${cs && cs.me ? ' · ✓ cette saison' : cs ? ' · courue sans toi' : ''}</span></span>
+      ${spark(E.map(x => x.t))}<span style="min-width:70px;text-align:right">${best ? '<b>' + fmtTime(best) + '</b><br><span class="stats">record</span>' : '<span class="stats">—</span>'}</span></summary>
+      ${E.length ? `<div style="margin-top:8px">${E.slice().reverse().map(x => `<div class="stats" style="display:flex;gap:8px;color:var(--tx)"><span style="min-width:80px">Saison ${x.s}</span><span style="flex:1">${new Date(x.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' })}${x.rank ? ' · ' + ord(x.rank) + (x.of ? ' sur ' + x.of : '') : ''}</span><b>${fmtTime(x.t)}</b>${x.t === best ? ' ⭐' : ''}</div>`).join('')}
+        ${last && E.length > 1 ? `<div class="stats" style="margin-top:6px">Depuis ta première fois : ${E[0].t > last.t ? '−' + fmtTime(E[0].t - last.t) + ' 💪' : '+' + fmtTime(last.t - E[0].t)}</div>` : ''}
+        <div class="stats" style="margin-top:4px">👻 À ta prochaine course ici, ton fantôme est ta dernière fois.</div></div>` : '<div class="stats" style="margin-top:8px">Cours-la une première fois pour lancer sa fiche.</div>'}</details>`;
+  }).join('');
+  const cmp = L && L.rows.length ? `<div class="card" style="margin-top:8px"><b>📈 Bilan de la saison ${L.s}</b>${L.rows.map(x => `<div class="stats" style="display:flex;gap:8px;color:var(--tx)"><span style="flex:1">${esc(x.nm)}</span><b>${fmtTime(x.t)}</b>${x.b ? `<span style="color:${x.t < x.b ? '#3ddc84' : '#ff8080'}">${x.t < x.b ? '−' : '+'}${fmtTime(Math.abs(x.t - x.b))}</span>` : '<span>1re fois</span>'}</div>`).join('')}</div>` : '';
+  return `<div class="stats" style="margin-top:6px">Les épreuves de la division ${CDIV[C.cur.div].nm} reviennent à chaque saison, mêmes parcours et même distance : seule leur place sur la carte change.</div>${cmp}${rows}`;
+}
+// saison en cours : on passe aux épreuves fixes si tu n'en as encore couru aucune
+safe(() => {
+  if (isDemo()) return; const C = crGet(); if (!C || !C.cur || C.cur.evV) return;
+  if (Object.values(C.cur.res || {}).some(r => r && r.me)) { C.cur.evV = 1; crSave(C); return; }
+  const keep = { offers: C.cur.offers, sp: C.cur.sp, spDone: C.cur.spDone, start: C.cur.start };
+  crStartSeason(C); Object.assign(C.cur, keep); crSave(C); safe(renderAll);
+});
 </script>
 </body>
 </html>
