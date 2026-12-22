@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-21",
-  "motDuDj": "New in your suggestions today: America's 1971 debut, Parcels's self-titled album and Kassav's Ktoz. Your mixes also pick up fresh tracks, from Supertramp's 'School' to Jungle's 'Platoon'.",
+  "maj": "2026-12-22",
+  "motDuDj": "New in your suggestions today: Malavoi live at La Cigale, Jungle's For Ever and Stevie Wonder's Someday at Christmas. Your mixes also pick up fresh tracks, from Fleetwood Mac's 'Rhiannon' to Marginal's 'Daddy'O'.",
   "nouveautes": [
     {
       "artiste": "Genesis",
@@ -46,27 +46,28 @@
       "categorie": "Caribbean & Martinique"
     },
     {
-      "artiste": "Supertramp",
-      "titre": "Crime of the Century",
-      "pourquoi": "Since you liked ELO's A New World Record and the Alan Parsons Project, try Supertramp's 1974 breakthrough: 'School', 'Bloody Well Right', 'Dreamer' and the title track, the same polished, piano-driven classic rock.",
-      "yt": "pUdhaDCvPWY",
-      "ytListe": "OLAK5uy_mSqR4IfDnC9I33ZZ0jW9OFDdL7zjSKxj4",
-      "categorie": "Classic Rock"
-    },
-    {
-      "artiste": "Gregory Alan Isakov",
-      "titre": "This Empty Northern Hemisphere",
-      "pourquoi": "You gave Evening Machines a thumbs-up; this 2009 album is where Isakov's quiet, starry folk took shape, with 'Dandelion Wine' and 'Big Black Car'. Ideal for a cold December evening.",
-      "yt": "SjzJpYbhg7c",
-      "ytListe": "OLAK5uy_khnkiR1MPJTEOD0P59QBOBmz_n98jxv4Q",
-      "categorie": "Folk & Fireside"
-    },
-    {
-      "artiste": "Various Artists",
-      "titre": "Chanté Nwel (Passez Noël aux Antilles)",
-      "pourquoi": "A seasonal detour to Martinique and Guadeloupe: the chanté Nwel tradition, where Christmas carols turn into drum-driven, call-and-response block parties. A festive companion to the Kassav' and Malavoi in your Caribbean mix.",
-      "ytListe": "OLAK5uy_llIetV19qntGPNtayC0noet7tVT-n_kAA",
+      "artiste": "Malavoi",
+      "titre": "La Cigale 2007 (Concert en métropole)",
+      "pourquoi": "Since Kassav's Majestik Zouk earned your thumbs-up, here is Martinique's great string-and-brass orchestra live in Paris: biguine, mazurka and Caribbean waltz played with elegance and joy.",
+      "yt": "3xfT3nae7XI",
+      "ytListe": "OLAK5uy_nz-q1e0jCHHejyJhC1rgXAt3T0fMYQyV4",
       "categorie": "Caribbean & Martinique"
+    },
+    {
+      "artiste": "Jungle",
+      "titre": "For Ever",
+      "pourquoi": "You liked Chromeo's 'Night by Night' and Vulfpeck's 'Dean Town': Jungle's 2018 album keeps the falsetto-funk groove steady from 'Happy Man' to 'Casio', a perfect tempo for a winter run.",
+      "yt": "7-lWzQd_xeQ",
+      "ytListe": "OLAK5uy_nSigzJtrQ1F8V9F1xqxmGe19ydYBzkBr0",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Stevie Wonder",
+      "titre": "Someday at Christmas (Expanded Edition)",
+      "pourquoi": "For the last days before Christmas, and since Sharon Jones's Holiday Soul Party won you over: Stevie Wonder's 1967 Motown holiday album, warm, hopeful and full of soul.",
+      "yt": "CoGgHkCzRls",
+      "ytListe": "OLAK5uy_ntW1YYXRcoPJqcrce1oUJ4nXuCFb7CLvk",
+      "categorie": "Holidays & Cartoons"
     }
   ],
   "playlists": [
@@ -339,6 +340,17 @@
   ],
   "historique": [
     {
+      "semaine": "2026-12-22",
+      "titres": [
+        "America — America",
+        "Parcels — Parcels",
+        "Kassav' — Ktoz",
+        "Malavoi — La Cigale 2007 (Concert en métropole)",
+        "Jungle — For Ever",
+        "Stevie Wonder — Someday at Christmas (Expanded Edition)"
+      ]
+    },
+    {
       "semaine": "2026-12-21",
       "titres": [
         "America — America",
@@ -497,13 +509,6 @@
       "categorie": "Folk & Fireside"
     },
     {
-      "artiste": "Feist",
-      "titre": "Let It Die",
-      "pourquoi": "Canadian indie-pop with a jazzy, vintage glow. \"Mushaboom\" is pure Sunday-morning sunshine.",
-      "yt": "Pef4luOuQNU",
-      "categorie": "Folk & Fireside"
-    },
-    {
       "artiste": "Bahamas",
       "titre": "My Second Last Album",
       "pourquoi": "Afie Jurvanen's easygoing Canadian folk-soul, with sly grooves and gentle humour. A bridge between your folk side and your Parcels side.",
@@ -547,13 +552,6 @@
       "yt": "Ot2LYgmanR0",
       "ytListe": "OLAK5uy_mBPO9QDXKWKQI8DvljT-zfwiS-1nsfM7Q",
       "categorie": "Groove & Disco"
-    },
-    {
-      "artiste": "Kings of Convenience",
-      "titre": "Riot on an Empty Street",
-      "pourquoi": "Gentle Norwegian folk-pop with whispered harmonies. A perfect coffee-and-snow record.",
-      "yt": "qkom0NrgfN4",
-      "categorie": "Folk & Fireside"
     },
     {
       "artiste": "The Paper Kites",
@@ -656,6 +654,38 @@
       "pourquoi": "Raw, heartfelt soul from the Daptone family, including his famous Black Sabbath cover. If Thee Sacred Souls and Bill Withers hit home, this one will too.",
       "yt": "xi49yirJiEA",
       "ytListe": "OLAK5uy_lPRMXG0o3iyyE4mAcdiNWN0alJrZtLdIM",
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Supertramp",
+      "titre": "Crime of the Century",
+      "pourquoi": "Since you liked ELO's A New World Record and the Alan Parsons Project, try Supertramp's 1974 breakthrough: 'School', 'Bloody Well Right', 'Dreamer' and the title track, the same polished, piano-driven classic rock.",
+      "yt": "pUdhaDCvPWY",
+      "ytListe": "OLAK5uy_mSqR4IfDnC9I33ZZ0jW9OFDdL7zjSKxj4",
+      "categorie": "Classic Rock"
+    },
+    {
+      "artiste": "Gregory Alan Isakov",
+      "titre": "This Empty Northern Hemisphere",
+      "pourquoi": "You gave Evening Machines a thumbs-up; this 2009 album is where Isakov's quiet, starry folk took shape, with 'Dandelion Wine' and 'Big Black Car'. Ideal for a cold December evening.",
+      "yt": "SjzJpYbhg7c",
+      "ytListe": "OLAK5uy_khnkiR1MPJTEOD0P59QBOBmz_n98jxv4Q",
+      "categorie": "Folk & Fireside"
+    },
+    {
+      "artiste": "Curtis Mayfield",
+      "titre": "Superfly",
+      "pourquoi": "Since you gave Charles Bradley and Bill Withers a thumbs-up, try Curtis Mayfield's 1972 soundtrack masterpiece: silky falsetto, wah-wah guitar and strings over a deep funk pocket.",
+      "yt": "muLcm3_JSR4",
+      "ytListe": "OLAK5uy_lFhQN3n1v6Yf8nmk40PISppZu_KvioC6g",
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Al Green",
+      "titre": "I'm Still in Love with You",
+      "pourquoi": "If Thee Sacred Souls and Bill Withers hit the spot, Al Green's 1972 album is the source: tender Memphis soul with Willie Mitchell's warm, unhurried groove.",
+      "yt": "Tg_Guhd6fEY",
+      "ytListe": "OLAK5uy_kvpUWhdcqiofjNmwnO7bfVlGDCcfsPGD4",
       "categorie": "Jazz & Soul"
     }
   ],
@@ -1173,6 +1203,20 @@
           "yt": "wmYPpnjthkU",
           "categorie": "Groove & Disco",
           "hypothese": true
+        },
+        {
+          "artiste": "Jungle",
+          "titre": "Candle Flame (feat. Erick The Architect)",
+          "yt": "esqRBsVumrw",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Franc Moody",
+          "titre": "Dopamine",
+          "yt": "SGg6IDaFwDY",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         }
       ]
     },
@@ -1676,6 +1720,27 @@
           "yt": "g4DtsZos_Ns",
           "categorie": "Indie & Dreamy",
           "hypothese": true
+        },
+        {
+          "artiste": "Glass Animals",
+          "titre": "Heat Waves",
+          "yt": "FCZPLP7muZU",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Phoenix",
+          "titre": "Lasso",
+          "yt": "emad0Z-yAbw",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Toro y Moi",
+          "titre": "Freelance",
+          "yt": "Jm6hDWBZXc4",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
         }
       ]
     },
@@ -2166,6 +2231,27 @@
           "yt": "MXmQq7AkXYE",
           "categorie": "Folk & Fireside",
           "hypothese": true
+        },
+        {
+          "artiste": "Gregory Alan Isakov",
+          "titre": "Amsterdam",
+          "yt": "lz2qpnRB5_E",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Noah Kahan",
+          "titre": "She Calls Me Back",
+          "yt": "1PfS8EkxWfI",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Lord Huron",
+          "titre": "Meet Me in the Woods",
+          "yt": "UZHs5Pm3ELk",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
         }
       ]
     },
@@ -2654,6 +2740,27 @@
           "yt": "QCw3Hbbg5hA",
           "categorie": "Made in Québec",
           "hypothese": true
+        },
+        {
+          "artiste": "Half Moon Run",
+          "titre": "Favourite Boy",
+          "yt": "jhZi7CKpgzw",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Men I Trust",
+          "titre": "Say, Can You Hear",
+          "yt": "UfSpeLk1k7U",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Charlotte Cardin",
+          "titre": "Feel Good",
+          "yt": "nrMDfHK5G6M",
+          "categorie": "Made in Québec",
+          "hypothese": true
         }
       ]
     },
@@ -3134,6 +3241,27 @@
           "artiste": "Admiral T & Diam's",
           "titre": "Les mains en l'air",
           "yt": "8r-LhOwhf_0",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Wép",
+          "yt": "Zv-NImfVv9k",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Marginal",
+          "titre": "Daddy'O",
+          "yt": "L_KN2Ys_Jws",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Marginal",
+          "titre": "Brilé Yo",
+          "yt": "mRtwu6isDkI",
           "categorie": "Caribbean & Martinique",
           "hypothese": true
         }
@@ -3626,6 +3754,27 @@
           "artiste": "Thee Sacred Souls",
           "titre": "Lucid Girl",
           "yt": "zABTJnZbRoA",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Al Green",
+          "titre": "I'm Still in Love with You",
+          "yt": "Tg_Guhd6fEY",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bill Withers",
+          "titre": "Kissing My Love",
+          "yt": "vwKBHRCF53A",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Curtis Mayfield",
+          "titre": "Superfly",
+          "yt": "muLcm3_JSR4",
           "categorie": "Jazz & Soul",
           "hypothese": true
         }
@@ -4125,6 +4274,27 @@
           "yt": "VT2_7aq3ytE",
           "categorie": "Holidays & Cartoons",
           "hypothese": true
+        },
+        {
+          "artiste": "Stevie Wonder",
+          "titre": "Someday at Christmas",
+          "yt": "i252Uc6wIww",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Temptations",
+          "titre": "Rudolph the Red-Nosed Reindeer",
+          "yt": "YWkBraXGruQ",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Temptations",
+          "titre": "My Christmas Tree",
+          "yt": "ODyrs7ihz1w",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
         }
       ]
     },
@@ -4608,6 +4778,27 @@
           "artiste": "Genesis",
           "titre": "Ripples",
           "yt": "7H1xV998xI0",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Rhiannon",
+          "yt": "jQAK6sVovUk",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Electric Light Orchestra",
+          "titre": "Turn to Stone",
+          "yt": "vGvlYRwAzAs",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Steely Dan",
+          "titre": "Kings",
+          "yt": "FeYzQbBmYf8",
           "categorie": "Classic Rock",
           "hypothese": true
         }
