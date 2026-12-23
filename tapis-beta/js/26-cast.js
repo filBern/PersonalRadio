@@ -169,6 +169,11 @@ async function castScreenInit() {
     <div id="castWait"><div class="cwLogo">PeakRun</div><div class="cwTxt">Sur l'iPad : Plus › Réglages › Écran du projecteur, entre ce code</div><div class="cwCode">${code.slice(0, 3)} ${code.slice(3)}</div><div class="cwSt" id="castScrSt">En attente de l'iPad…</div><button id="castFull">⛶ Plein écran</button></div>`;
   document.body.appendChild(el);
   const vid = $('castVid'), wait = $('castWait'), stEl = $('castScrSt');
+  if (typeof RTCPeerConnection === 'undefined' || !(window.crypto && crypto.subtle) || typeof EventSource === 'undefined') { // vieux navigateur de télé : on le dit tout de suite
+    el.querySelector('.cwCode').classList.add('hide');
+    stEl.innerHTML = 'Ce navigateur ne peut pas recevoir la vidéo directe (WebRTC).<br>Sur une télé Samsung ou une Apple TV, utilise plutôt la recopie de l\'écran de l\'iPad (AirPlay) depuis le centre de contrôle.';
+    return;
+  }
   $('castFull').onclick = () => safe(() => document.documentElement.requestFullscreen());
   vid.ondblclick = () => safe(() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
   const wake = async () => { try { CAST.wl = await navigator.wakeLock.request('screen'); } catch (e) {} };
