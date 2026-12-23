@@ -409,7 +409,6 @@ document.addEventListener('click', e => {
   extend('renderHome', "carte de la saison sur l'accueil Carrière", function (rh0) {
     safe(() => { const C = crGet(); if (crMapSync(C)) {} });
     const r = rh0();
-    safe(() => { const tr = document.querySelector('.homeTraining'), h = tr && cmTodayHTML(); if (h) { tr.innerHTML = `<div class="glabel">Entraînement du jour</div>${h}`; } });
     safe(() => { const C = crGet(); if (crNext(C) == null) return; const top = $('gTop'), g = top && top.querySelector('.gnext:not(.cmCard)'); if (g) { g.outerHTML = crMapCardHTML(C); setTimeout(crMapScroll, 0); } });
     return r;
   });

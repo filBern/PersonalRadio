@@ -300,27 +300,6 @@ function renderHome() {
       <div class="row" style="margin-top:10px"><button class="primary gbig" data-crrun="${nx}" ${dis ? 'disabled' : ''}>▶ Courir</button></div>
       ${!ctl.ready ? '<div class="stats" style="margin-top:6px">Connecte le tapis (ou essaie le mode démo) juste en dessous pour courir.</div>' : ''}</div>`;
   }
-  // Une seule carte d'entraînement sur l'accueil.
-  let trainH = '';
-  try {
-    const today = todayWK.w >= 1 && todayWK.w <= PLAN.WEEKS ? PLAN.session(todayWK.w, todayWK.k) : null;
-    const nt = nextTapisSession();
-    let body = '';
-    if (today && done[today.id]) {
-      body = '<div class="gtitle homeTrainTitle">Séance terminée ✓</div><div class="stats">Place à la récupération.</div>';
-    } else if (today && !today.segs) {
-      const mus = today.tag === 'muscu' || today.type === 'muscu' || /muscu|pilates|renfo/i.test(today.title);
-      body = '<div class="gtitle homeTrainTitle">' + esc(today.title) + '</div><div class="stats">' + esc(today.detail || '') + '</div>' +
-        (mus ? '<button class="primary homeTrainAction" id="hmMus">Ouvrir la muscu</button>' : '');
-    } else if (nt) {
-      const s = nt.s;
-      body = '<div class="gtitle homeTrainTitle">' + esc(s.title) + '</div><div class="stats">' +
-        (nt.off ? (nt.off === 1 ? 'Demain · ' : 'Dans ' + nt.off + ' jours · ') : '') + fmtDur(s.sec) + '</div>' +
-        (nt.off === 0 ? '<button class="primary homeTrainAction" id="hmTrain" ' + (dis ? 'disabled' : '') + '>Démarrer la séance</button>' : '');
-    } else body = '<div class="stats">Aucune séance prévue.</div>';
-    trainH = '<div class="gcard gwide homeTraining"><div class="glabel">Entraînement du jour</div>' + body +
-      '<button class="glink" id="hmPlan">Voir le programme ›</button></div>';
-  } catch (e) {}
   // héros
   const hero = `<div class="ghero gwide">
     <div class="gav">${athAvatarSVG(a, 76)}<span class="glv">${lv.n}</span></div>
@@ -331,7 +310,7 @@ function renderHome() {
       <div class="stats" style="margin-top:2px">${esc(F[2])}</div></div>
     <button class="gedit" id="hmAth" title="Modifier ton athlète">✎</button></div>`;
   const top = $('gTop'); if (top) { top.innerHTML = `<div class="ghome">${hero}${resume}${nextH}</div>`; top.classList.toggle('hide', box.classList.contains('hide')); bindCareer(top); }
-  box.innerHTML = '<div class="ghome">' + trainH + '</div>' +
+  box.innerHTML =
     '<details class="homeCareerDetails" id="homeCareerDetails"' + (homeCareerOpen ? ' open' : '') + '>' +
     '<summary>Voir les détails de carrière</summary><div class="homeCareerBody">' +
     (safe2(() => crChalHTML(C)) || '') + careerHTML(true).replace('<h2>Carrière</h2>', '') +
@@ -340,9 +319,6 @@ function renderHome() {
   if (details) details.ontoggle = () => { if (details.isConnected) homeCareerOpen = details.open; };
   bindCareer(box);
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
-  on('hmPlan', () => { goTab('prog'); $('tabs').scrollIntoView({ behavior: 'smooth' }); });
-  on('hmMus', () => { goTab('mus'); $('tabs').scrollIntoView({ behavior: 'smooth' }); });
-  on('hmTrain', () => { const nt = nextTapisSession(); if (nt && !run.w && !race.active) startWorkout({ id: nt.s.id, name: nt.s.name, segs: nt.s.segs }); });
   on('hmResume', () => { if (!ctl.ready) { $('setupBar').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } if (rr) safe(resumeRace); else safe(resumeWorkout); });
   on('hmCere', () => showCeremony());
   on('hmAth', () => showAthSheet(false));
