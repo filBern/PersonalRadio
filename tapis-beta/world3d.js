@@ -136,10 +136,10 @@ export class World3D {
     this.camera = new THREE.PerspectiveCamera(62, 1, opts.loop ? 0.25 : 0.1, 500);
     const dim = wx && ['cloudy', 'rain', 'snow', 'fog'].includes(wx.sky) ? 0.75 : 1;
     const HI = { dawn: [0xf0c8b0, 1.2], day: [0xffffff, 1.6], sunset: [0x8090b8, 0.9], night: [0x5a6a90, 0.55] }[tod] || [0xffffff, 1.6];
-    const hemi = new THREE.HemisphereLight(HI[0], this.winter ? 0x9aa6b2 : 0x4a6a3a, HI[1] * dim); // la nuit, on garde assez de lumière pour lire le sentier
+    const hemi = new THREE.HemisphereLight(HI[0], this.winter ? 0x7d8a99 : 0x4a6a3a, HI[1] * dim * (this.winter && tod === 'day' ? 0.8 : 1)); // la nuit, on garde assez de lumière pour lire le sentier
     this.scene.add(hemi);
     const SI = { dawn: [0xffb98a, 1.0], day: [0xfff4e0, 1.6], sunset: [0xffc59a, 0.6], night: [0x9fb0ff, 0.15] }[tod] || [0xfff4e0, 1.6];
-    const sun = new THREE.DirectionalLight(SI[0], SI[1] * dim); sun.position.set(-40, tod === 'dawn' ? 25 : 80, 30); this.scene.add(sun);
+    const sun = new THREE.DirectionalLight(SI[0], SI[1] * dim * (this.winter && tod === 'day' ? 1.2 : 1)); sun.position.set(-40, tod === 'dawn' ? 25 : 80, 30); this.scene.add(sun);
     // la nuit : frontale du joueur (projecteur qui suit la caméra)
     if (this.night) {
       this.lamp = new THREE.SpotLight(0xfff3d6, 40, 45, 0.6, 0.5, 1.2); this.lamp.target = new THREE.Object3D();
@@ -432,7 +432,8 @@ export class World3D {
     if (this.night) { this.scene.background = new THREE.Color(0x14223a); if (this.scene.fog) this.scene.fog.color = new THREE.Color(0x14223a); }
     const lam = c => new THREE.MeshLambertMaterial({ color: c }), glow = c => new THREE.MeshBasicMaterial({ color: c });
     // brouillard plus lointain : on voit les lumières du parc de loin
-    if (this.scene.fog) { this.scene.fog.near = Math.max(this.scene.fog.near, 60); this.scene.fog.far = Math.max(this.scene.fog.far, this.night ? 300 : 420); }
+    if (this.scene.fog) { this.scene.fog.near = Math.max(this.scene.fog.near, 60); this.scene.fog.far = Math.max(this.scene.fog.far, this.night ? 300 : 420);
+      if (win && !this.night) this.scene.fog.color = this.scene.fog.color.clone().lerp(new THREE.Color(0x8fa6bf), 0.4); } // air froid bleuté : la neige garde son relief
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s3 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     const inst = (geo, mtl, arr, colors) => { if (!arr.length) return null; const im = new THREE.InstancedMesh(geo, mtl, arr.length); arr.forEach((m, k) => { im.setMatrixAt(k, m); if (colors) im.setColorAt(k, colors[k]); }); im.computeBoundingSphere(); W.add(im); return im; };
     const put = (arr, x, y, z, rot = 0, sx = 1, sy = sx, sz = sx) => { v.set(x, y, z); q.setFromAxisAngle(up, rot); s3.set(sx, sy, sz); m4.compose(v, q, s3); arr.push(m4.clone()); };
@@ -484,7 +485,7 @@ export class World3D {
     const BW = [new THREE.Color(0xffd27a), new THREE.Color(0xffb84d)], BS = [new THREE.Color(0xf4fbff), new THREE.Color(0x7fd8ff)], every = TH.bulbs === 'fair' ? 1 : TH.bulbs === 'sea' ? 2 : 3;
     if (TH.bulbs) for (let i = 0; i < n; i += every) for (const sd of [-1, 1]) { const [x, z] = sideAt(i, sd * (HW - 0.08)); put(bulbs, x, P.y[i] + TOP + 0.3, z, 0, 1); bcol.push(TH.bulbs === 'fair' ? BC[(i + (sd > 0 ? 3 : 0)) % BC.length] : (TH.bulbs === 'warm' ? BW : BS)[(i / every) % 2]); }
     // drapeaux de prière colorés sur les crêtes (vallée des sommets)
-    if (VK === 'sommets') for (let i = 0; i < n; i += 2) if (P.y[i] > 6) for (const sd of [-1, 1]) { const [x, z] = sideAt(i, sd * (HW + 0.05)); put(bulbs, x, P.y[i] + TOP + 1.1 + ((i >> 1) % 2) * 0.15, z, P.h[i], 2.2, 2.8, 0.4); bcol.push(BC[(i >> 1) % 5]); }
+    if (VK === 'sommets') for (let i = 0; i < n; i += 2) if (P.y[i] > 6) for (const sd of [-1, 1]) { const [x, z] = sideAt(i, sd * (HW + 0.3)); put(bulbs, x, P.y[i] + TOP + 1.75 + ((i >> 1) % 2) * 0.08, z, P.h[i], 1.1, 1.4, 0.12); bcol.push(BC[(i >> 1) % 5]); }
     const bulbG = VK === 'sommets' ? new THREE.BoxGeometry(0.2, 0.2, 0.2) : new THREE.SphereGeometry(0.11, 8, 6); this.bulbs = inst(bulbG, new THREE.MeshBasicMaterial({ color: 0xffffff }), bulbs, bcol); this.bulbCol = bcol;
     // piliers rouges et jaunes sous les ponts
     const pilR = [], pilY = []; for (let i = 0; i < n; i += 3) if (P.y[i] > 0.9 && !this.xUnder[i]) for (const sd of [-1, 1]) { const [x, z] = sideAt(i, sd * (HW - 0.35)); put((i / 3) % 2 ? pilR : pilY, x, -0.4, z, P.h[i], 1, P.y[i] + 0.4, 1); }
@@ -675,11 +676,28 @@ export class World3D {
     b.position.x = R; orbit.add(b); orbit.position.set(x, 0, z); W.add(orbit); this.spin.push({ o: orbit, ax: 'y', v: 0.05 + r() * 0.05 });
   }
   // grandes montagnes enneigées tout autour (vallée des sommets)
-  bigMountains(W, r) {
-    const B = this.box, lam = c => new THREE.MeshLambertMaterial({ color: c, flatShading: true }), N = 16;
-    for (let k = 0; k < N; k++) { const a = k / N * Math.PI * 2 + r() * 0.3, d = B.R * (1.35 + r() * 0.5) + 120, h = B.R * (0.25 + r() * 0.3) + 60, rad = h * (0.9 + r() * 0.5);
-      const m = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 7), lam(0x4b5560)); m.position.set(B.cx + Math.cos(a) * d, h / 2 - 1, B.cz + Math.sin(a) * d); m.rotation.y = r() * 6; W.add(m);
-      const sn = new THREE.Mesh(new THREE.ConeGeometry(rad * 0.36, h * 0.36, 7), lam(0xf4f7fa)); sn.position.set(m.position.x, h - h * 0.18 - 1 + 0.5, m.position.z); sn.rotation.y = m.rotation.y; W.add(sn); }
+  bigMountains(W, r) { // vraies montagnes : relief irrégulier, rochers, neige en haut et dans les couloirs
+    const B = this.box, N = 14, win = this.winter, rock = new THREE.Color(win ? 0x5b6672 : 0x5f625e), rock2 = new THREE.Color(win ? 0x404a55 : 0x484b47), snow = new THREE.Color(0xf2f6fa), green = new THREE.Color(0x3f5a34);
+    const mtl = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95 }); mtl.fog = false; // trop loin pour le brouillard : on garde juste un voile d'air
+    const haze = this.scene.fog ? this.scene.fog.color : new THREE.Color(0xc0ccd8), hz = this.night ? 0.55 : 0.28;
+    const peak = (x, z, h, rad, seed) => {
+      const q = rng(seed), g = new THREE.ConeGeometry(rad, h, 22, 9).toNonIndexed(), p = g.attributes.position, col = [], ph = [q() * 6, q() * 6, q() * 6];
+      const disp = (x0, y0, z0) => { const a = Math.atan2(z0, x0), t = (y0 + h / 2) / h, n = Math.sin(a * 3 + ph[0]) * 0.18 + Math.sin(a * 7 + ph[1] + t * 4) * 0.1 + Math.sin(a * 13 + ph[2] + t * 9) * 0.05;
+        const k = 1 + n * (1 - t * 0.6), dy = (Math.sin(a * 5 + ph[1]) * 0.05 + Math.sin(a * 11 + t * 6) * 0.03) * h * (t > 0.02 && t < 0.98 ? 1 : 0); return [x0 * k, y0 + dy, z0 * k]; };
+      const sl = win ? 0.5 : 0.68;
+      for (let i = 0; i < p.count; i++) { const [a, b, c] = disp(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, a, b, c); }
+      for (let i = 0; i < p.count; i += 3) { // une couleur par facette : neige au-dessus d'une ligne dentelée, roche plus sombre dans les pentes raides
+        const y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, t = (y + h / 2) / h, a = Math.atan2(p.getZ(i), p.getX(i)), line = sl + Math.sin(a * 6 + ph[0]) * 0.08 + Math.sin(a * 17 + ph[2]) * 0.04;
+        const c = t > line ? snow.clone().lerp(rock, q() < 0.12 ? 0.5 : 0) : t < 0.12 && !win ? green.clone().lerp(rock, t / 0.12) : (q() < 0.4 ? rock2 : rock).clone().lerp(snow, win && q() < 0.18 ? 0.7 : 0);
+        c.lerp(haze, hz); for (let k = 0; k < 3; k++) col.push(c.r, c.g, c.b); }
+      g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, mtl); m.position.set(x, h / 2 - 2, z); m.rotation.y = q() * 6; W.add(m);
+    };
+    for (let k = 0; k < N; k++) {
+      const a = k / N * Math.PI * 2 + r() * 0.3, d = B.R * (1.35 + r() * 0.5) + 120, h = B.R * (0.25 + r() * 0.3) + 60, rad = h * (0.9 + r() * 0.5), x = B.cx + Math.cos(a) * d, z = B.cz + Math.sin(a) * d;
+      peak(x, z, h, rad, Math.floor(r() * 1e9));
+      const b = a + (r() - 0.5) * 0.25, d2 = d + 30 + r() * 50; peak(B.cx + Math.cos(b) * d2, B.cz + Math.sin(b) * d2, h * (0.55 + r() * 0.3), rad * 0.7, Math.floor(r() * 1e9)); // sommet secondaire derrière
+    }
   }
   // carrousel : toit rayé, ampoules, chevaux de bois qui tournent
   carousel(W, x, z) {
