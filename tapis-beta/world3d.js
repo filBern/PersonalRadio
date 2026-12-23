@@ -852,6 +852,7 @@ export class World3D {
     if (this.skyG) { this.skyG.position.copy(this.camera.position); if (this.clouds) for (const c of this.clouds) { c.userData.a += dt * 0.004; c.position.x = Math.cos(c.userData.a) * c.userData.d; c.position.z = Math.sin(c.userData.a) * c.userData.d; } }
     if (this.hq && this.sun && focus) { const p = focus.obj.position; this.sun.target.position.copy(p); this.sun.position.copy(p).addScaledVector(this.sunDir, 150); }
     this.renderer.render(this.scene, this.camera);
+    if (this.onFrame) try { this.onFrame(this.renderer.domElement); } catch (e) {} // diffusion vers le projecteur : l'image vient d'être dessinée
   }
   dispose() {
     this.running = false; cancelAnimationFrame(this.raf); this.ro.disconnect();

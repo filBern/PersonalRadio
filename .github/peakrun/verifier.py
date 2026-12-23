@@ -117,10 +117,24 @@ def carte(b):
     verif('Carte sans erreur', not pg.erreurs, pg.erreurs[:5])
     pg.close()
 
+def projecteur(b):
+    ctx = b.new_context(viewport={'width': 1180, 'height': 820}); err = []
+    scr = ctx.new_page(); scr.on('pageerror', lambda e: err.append('écran : ' + str(e)[:150]))
+    scr.goto(f'http://localhost:{PORT}/{DOSSIER}/?ecran&sig=bc'); scr.wait_for_timeout(2000)
+    code = scr.inner_text('.cwCode').replace(' ', '')
+    verif('Projecteur : la page écran affiche un code', len(code) == 6, code)
+    ip = ctx.new_page(); ip.on('pageerror', lambda e: err.append('iPad : ' + str(e)[:150]))
+    ip.goto(f'http://localhost:{PORT}/{DOSSIER}/?sig=bc'); ip.evaluate(INIT); ip.reload(); ip.wait_for_timeout(1500)
+    ip.evaluate("document.querySelectorAll('.sheet').forEach(s => s.classList.add('hide')); connect(true); castConnect('" + code + "')"); ip.wait_for_timeout(6000)
+    verif("Projecteur : l'iPad se connecte et la vidéo arrive", ip.evaluate("CAST.st") == 'on' and scr.evaluate("document.getElementById('castVid').videoWidth > 0"), [ip.evaluate("CAST.st"), scr.evaluate("document.getElementById('castVid').videoWidth")])
+    ip.evaluate('castStop()'); ip.wait_for_timeout(2500)
+    verif("Projecteur : l'arrêt ramène l'écran au code", not scr.evaluate("document.getElementById('castWait').classList.contains('hide')"))
+    verif('Projecteur sans erreur', not err, err[:4]); ctx.close()
+
 serveur()
 with sync_playwright() as p:
     b = p.chromium.launch(args=ARGS)
-    for nom, f in [('Chargement', chargement), ('Démo et course', demo_et_course), ('Séance', seance), ('Vélo', velo), ('Carte de saison', carte)]:
+    for nom, f in [('Chargement', chargement), ('Démo et course', demo_et_course), ('Séance', seance), ('Vélo', velo), ('Carte de saison', carte), ('Projecteur', projecteur)]:
         etape(nom, lambda: f(b))
     b.close()
 print('\n'.join(NOTES + ECHECS))
