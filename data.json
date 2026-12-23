@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-22",
-  "motDuDj": "New in your suggestions today: Malavoi live at La Cigale, Jungle's For Ever and Stevie Wonder's Someday at Christmas. Your mixes also pick up fresh tracks, from Fleetwood Mac's 'Rhiannon' to Marginal's 'Daddy'O'.",
+  "maj": "2026-12-23",
+  "motDuDj": "New in your suggestions today: ELO's Out of the Blue, Vulfpeck's Thrill of the Arts and Lord Huron's Lonesome Dreams. Each mix also gains three fresh tracks, from Sister Sledge's 'Lost in Music' to Kassav's 'Kavalié o dam'.",
   "nouveautes": [
     {
       "artiste": "Genesis",
@@ -23,27 +23,28 @@
   ],
   "suggestions": [
     {
-      "artiste": "America",
-      "titre": "America",
-      "pourquoi": "Since you gave Fleetwood Mac's Rumours and ELO a thumbs-up, try America's 1971 debut: 'A Horse with No Name', 'I Need You' and 'Sandman', all soft acoustic harmonies and easy West Coast warmth.",
-      "yt": "na47wMFfQCo",
-      "ytListe": "OLAK5uy_n9pSRCOTGn52Ff3BCj9-IKM3J0dOeXKuU",
+      "artiste": "Electric Light Orchestra",
+      "titre": "Out of the Blue",
+      "pourquoi": "Since you gave A New World Record a thumbs-up, the natural next step is its 1977 follow-up: a double album of lush strings and pop hooks, from 'Turn to Stone' and 'Sweet Talkin' Woman' to 'Mr. Blue Sky'.",
+      "yt": "NNjrBUzXDJk",
+      "ytListe": "OLAK5uy_kvBcHS8gW8RJBhIdf826okUuu0dLDBenc",
       "categorie": "Classic Rock"
     },
     {
-      "artiste": "Parcels",
-      "titre": "Parcels",
-      "pourquoi": "The sun-soaked Australian groove band's 2018 debut album, with 'Tieduprightnow', 'Lightenup' and 'Bemyself'. If you liked Chromeo's 'Night by Night' and Vulfpeck's 'Dean Town', this is a full album of that bounce.",
-      "yt": "_2qsU8FGU_E",
-      "ytListe": "OLAK5uy_lN8SZwMNZC2A-dt-q73UpHNjy8gFM-EpM",
+      "artiste": "Vulfpeck",
+      "titre": "Thrill of the Arts",
+      "pourquoi": "You liked 'Dean Town', so here is the 2015 album that surrounds it with more of the same: tight, playful Minneapolis funk, with 'Back Pocket' and 'Christmas in L.A.' fitting this week nicely.",
+      "yt": "wJIFJ-L-Lw8",
+      "albumComplet": true,
       "categorie": "Groove & Disco"
     },
     {
-      "artiste": "Kassav'",
-      "titre": "Ktoz",
-      "pourquoi": "Since you liked Kassav's Majestik Zouk, here is another full album from the Antilles' legendary zouk band: bright horns, call-and-response vocals and that rolling Caribbean rhythm.",
-      "ytListe": "OLAK5uy_m3wl-l0nuYADJ3H1wuE7eIXuHtQOE4468",
-      "categorie": "Caribbean & Martinique"
+      "artiste": "Lord Huron",
+      "titre": "Lonesome Dreams",
+      "pourquoi": "Strange Trails is already on your wheel; this 2012 debut is its sunnier, more open-road predecessor, with reverb-washed harmonies that sit right between Caamp and The Head and the Heart.",
+      "yt": "xFcxnQ0nsts",
+      "ytListe": "OLAK5uy_k8NhTzSlqBZBzxYcfVQrj74uPJqo1W91A",
+      "categorie": "Folk & Fireside"
     },
     {
       "artiste": "Malavoi",
@@ -339,6 +340,17 @@
     }
   ],
   "historique": [
+    {
+      "semaine": "2026-12-23",
+      "titres": [
+        "Electric Light Orchestra — Out of the Blue",
+        "Vulfpeck — Thrill of the Arts",
+        "Lord Huron — Lonesome Dreams",
+        "Malavoi — La Cigale 2007 (Concert en métropole)",
+        "Jungle — For Ever",
+        "Stevie Wonder — Someday at Christmas (Expanded Edition)"
+      ]
+    },
     {
       "semaine": "2026-12-22",
       "titres": [
@@ -1217,6 +1229,27 @@
           "yt": "SGg6IDaFwDY",
           "categorie": "Groove & Disco",
           "hypothese": true
+        },
+        {
+          "artiste": "Earth, Wind & Fire, The Emotions",
+          "titre": "Boogie Wonderland",
+          "yt": "7PCpmClyKz0",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Sister Sledge",
+          "titre": "Lost in Music",
+          "yt": "nIrnevgyCFw",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jamiroquai",
+          "titre": "Canned Heat",
+          "yt": "vE4VlA_9OrI",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         }
       ]
     },
@@ -1734,6 +1767,27 @@
           "yt": "Jm6hDWBZXc4",
           "categorie": "Indie & Dreamy",
           "hypothese": true
+        },
+        {
+          "artiste": "Phoenix",
+          "titre": "Too Young",
+          "yt": "yIOL5SSjWdw",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vampire Weekend",
+          "titre": "This Life",
+          "yt": "KIGNNOZ0948",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "MGMT",
+          "titre": "Kids",
+          "yt": "fe4EK4HSPkI",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
         }
       ]
     },
@@ -2245,6 +2299,27 @@
           "yt": "UZHs5Pm3ELk",
           "categorie": "Folk & Fireside",
           "hypothese": true
+        },
+        {
+          "artiste": "Fleet Foxes",
+          "titre": "Blue Ridge Mountains",
+          "yt": "d370CKlg-wk",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Iron & Wine",
+          "titre": "Flightless Bird, American Mouth",
+          "yt": "RGVmhrfQqzg",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Mt. Joy",
+          "titre": "Sheep",
+          "yt": "pR4jamSB1HM",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
         }
       ]
     },
@@ -2754,6 +2829,27 @@
           "yt": "nrMDfHK5G6M",
           "categorie": "Made in Québec",
           "hypothese": true
+        },
+        {
+          "artiste": "Les Cowboys Fringants",
+          "titre": "Toune d'automne",
+          "yt": "boK-TEe2_sA",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jean Leloup",
+          "titre": "Isabelle",
+          "yt": "NcW32HNaz3Q",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Patrick Watson",
+          "titre": "Adventures in Your Own Backyard",
+          "yt": "lD7Z0cmxQRc",
+          "categorie": "Made in Québec",
+          "hypothese": true
         }
       ]
     },
@@ -3255,6 +3351,27 @@
           "artiste": "Marginal",
           "titre": "Brilé Yo",
           "yt": "mRtwu6isDkI",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Kavalié o dam",
+          "yt": "FSSopk-W89A",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Admiral T x Phyllisia Ross",
+          "titre": "Intouchable",
+          "yt": "hhjSCzjdsp0",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Malavoi",
+          "titre": "Caressé moin",
+          "yt": "2_U7omcLu48",
           "categorie": "Caribbean & Martinique",
           "hypothese": true
         }
@@ -3768,6 +3885,27 @@
           "artiste": "Curtis Mayfield",
           "titre": "Superfly",
           "yt": "muLcm3_JSR4",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Marvin Gaye",
+          "titre": "Mercy Mercy Me (The Ecology)",
+          "yt": "_f5xq6vCQS8",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Impressions",
+          "titre": "People Get Ready",
+          "yt": "xBgy6GijhTI",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Leon Bridges",
+          "titre": "Smooth Sailin'",
+          "yt": "HYplnRjMVhM",
           "categorie": "Jazz & Soul",
           "hypothese": true
         }
@@ -4288,6 +4426,27 @@
           "yt": "ODyrs7ihz1w",
           "categorie": "Holidays & Cartoons",
           "hypothese": true
+        },
+        {
+          "artiste": "Bing Crosby",
+          "titre": "It's Beginning to Look a Lot Like Christmas",
+          "yt": "oArxf9B43aw",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kristen Bell, Agatha Lee Monn & Katie Lopez",
+          "titre": "Do You Want to Build a Snowman? (Frozen)",
+          "yt": "xz4zU-XCsP0",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Wham!",
+          "titre": "Last Christmas",
+          "yt": "E8gmARGvPlI",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
         }
       ]
     },
@@ -4792,6 +4951,27 @@
           "artiste": "Steely Dan",
           "titre": "Kings",
           "yt": "FeYzQbBmYf8",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Don't Stop",
+          "yt": "nglENyhs7ME",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Electric Light Orchestra",
+          "titre": "Sweet Talkin' Woman",
+          "yt": "NNjrBUzXDJk",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Steely Dan",
+          "titre": "Rikki Don't Lose That Number",
+          "yt": "BsImSBO-ya4",
           "categorie": "Classic Rock",
           "hypothese": true
         }
