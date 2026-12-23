@@ -361,6 +361,14 @@ export class World3D {
     for (const [a0, b0] of pairs) { const i = (a0 - o + n) % n, j = (b0 - o + n) % n, up = Y[i] > Y[j] ? i : j, lo = up === i ? j : i;
       for (let k = -10; k <= 10; k++) { this.xNear[(up + k + n) % n] = 1; this.xNear[(lo + k + n) % n] = 1; } for (let k = -3; k <= 3; k++) this.xUnder[(up + k + n) % n] = 1; }
     this.crossings = pairs.length;
+    // talus de montagne : jamais sur une autre partie de la piste (sinon on fonce dans un mur), et réduit en douceur
+    { const HWt = course.cat === 'route' ? 2.2 : 1.7, ssT = y => { const t = Math.min(1, Math.max(0, (y - 8) / 10)); return t * t * (3 - 2 * t); }, cap = new Float32Array(n).fill(1);
+      for (let i = 0; i < n; i++) { const y = Y[i]; if (this.xNear[i]) { cap[i] = 0; continue; } if (ssT(y) <= 0) continue;
+        const reach = HWt + y * 1.5 + 2 * HWt + 2;
+        for (let j = 0; j < n; j++) { const dd = Math.min(Math.abs(i - j), n - Math.abs(i - j)); if (dd < 10) continue; const L = Math.hypot(P.x[i] - P.x[j], P.z[i] - P.z[j]); if (L > reach) continue;
+          if (y - 0.45 - Math.max(0, L - 2 * HWt) / 1.5 > Y[j] - 0.2) cap[i] = Math.min(cap[i], Math.max(0, (L - 2 * HWt - 1.5) / (1.5 * y))); } }
+      const sm = new Float32Array(n); for (let i = 0; i < n; i++) { let m = 1; for (let k = -12; k <= 12; k++) m = Math.min(m, cap[(i + k + n) % n] + Math.abs(k) * 0.07); sm[i] = m; }
+      this.sMax = sm; this.sAt = i => Math.min(ssT(P.y[i]), sm[i]); }
     for (let i = 0; i < n; i++) { const a = (i + 1) % n, b = (i - 1 + n) % n; P.h[i] = Math.atan2(P.x[a] - P.x[b], P.z[a] - P.z[b]); }
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, ymax = 0;
     for (let i = 0; i < n; i++) { x0 = Math.min(x0, P.x[i]); x1 = Math.max(x1, P.x[i]); z0 = Math.min(z0, P.z[i]); z1 = Math.max(z1, P.z[i]); ymax = Math.max(ymax, P.y[i]); }
@@ -392,7 +400,7 @@ export class World3D {
     const far = (x, z, m) => { for (let i = 0; i < n; i += 2) { const dx = P.x[i] - x, dz = P.z[i] - z; if (dx * dx + dz * dz < m * m) return false; } return true; };
     // hauteur du sol à côté de la piste : 0 sur le plateau, ou sur la pente des grandes collines (null : sous un pont)
     const ssY = y => { const t = Math.min(1, Math.max(0, (y - 8) / 10)); return t * t * (3 - 2 * t); };
-    const gY = (i, L) => { const y = P.y[i], s = this.xNear[i] ? 0 : ssY(y); if (this.xNear[i]) return null; if (s <= 0) return 0; if (s < 0.95) return null; const bot = y * (1 - s); return Math.max(bot, y - 0.45 - (Math.abs(L) - HW) / 1.5); };
+    const gY = (i, L) => { const y = P.y[i], s = this.sAt ? this.sAt(i) : this.xNear[i] ? 0 : ssY(y); if (this.xNear[i]) return null; if (s <= 0) return 0; if (s < 0.95) return null; const bot = y * (1 - s); return Math.max(bot, y - 0.45 - (Math.abs(L) - HW) / 1.5); };
     const sideAt = (i, lat) => { const h = P.h[i]; return [P.x[i] + Math.cos(h) * lat, P.z[i] - Math.sin(h) * lat]; };
     // le « lac » sombre, puis des îlots de neige (ou de gazon) le long de la piste, comme un décor de train miniature
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(B.R * 16 + 3000, B.R * 16 + 3000), lam(TH.sea)); sea.rotation.x = -Math.PI / 2; sea.position.set(B.cx, -0.4, B.cz); W.add(sea);
@@ -421,7 +429,7 @@ export class World3D {
     if (TH.neon) { ribbon(-HW - 0.7, -HW - 0.1, 0.01, 0.01, glow(TH.neon[0])); ribbon(HW + 0.1, HW + 0.7, 0.01, 0.01, glow(TH.neon[1])); }
     // talus de montagne sous les grandes hauteurs : la piste devient un chemin de crête
     { const ss = y => { const t = Math.min(1, Math.max(0, (y - 8) / 10)); return t * t * (3 - 2 * t); }, pos = [], idx = [];
-      for (const sd of [-1, 1]) { const o = pos.length / 3; for (let i = 0; i < n; i++) { const h = P.h[i], y = P.y[i], s = this.xNear[i] ? 0 : ss(y), bot = y * (1 - s), lat = HW + (y - bot) * 1.5; pos.push(P.x[i] + Math.cos(h) * sd * HW, y - 0.45, P.z[i] - Math.sin(h) * sd * HW, P.x[i] + Math.cos(h) * sd * lat, bot - 0.3, P.z[i] - Math.sin(h) * sd * lat); }
+      for (const sd of [-1, 1]) { const o = pos.length / 3; for (let i = 0; i < n; i++) { const h = P.h[i], y = P.y[i], s = this.sAt ? this.sAt(i) : this.xNear[i] ? 0 : ss(y), bot = y * (1 - s), lat = HW + (y - bot) * 1.5; pos.push(P.x[i] + Math.cos(h) * sd * HW, y - 0.45, P.z[i] - Math.sin(h) * sd * HW, P.x[i] + Math.cos(h) * sd * lat, bot - 0.3, P.z[i] - Math.sin(h) * sd * lat); }
         for (let i = 0; i < n; i++) { const a = o + i * 2, b = o + ((i + 1) % n) * 2; idx.push(a, b, a + 1, a + 1, b, b + 1); } }
       const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setIndex(idx); gg.computeVertexNormals();
       const rm = new THREE.Mesh(gg, new THREE.MeshLambertMaterial({ color: win ? (VK === 'sommets' ? 0xd3dbe3 : 0xe4eaf0) : TH.ridge, side: THREE.DoubleSide })); W.add(rm); }
