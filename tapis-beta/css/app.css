@@ -615,6 +615,9 @@ body.radioOn main{padding-top:88px}
 /* ===== Carte de saison ===== */
 .cmWrap{overflow-x:auto;overflow-y:hidden;border-radius:16px;margin-top:10px;-webkit-overflow-scrolling:touch;background:#e8f1f4}
 .cmWrap svg{display:block;height:400px;min-width:100%}
+.cmWrap.fit svg{width:100%;height:auto;min-width:0}
+@media (max-width:760px){.cmWrap.fit svg{min-width:720px}}
+.cmZoomRow{display:flex;justify-content:flex-end;margin-top:2px}
 .cmWrap .cmN{cursor:pointer}
 .cmWrap .cmSel circle.ring{animation:cmPulse 1.4s ease-in-out infinite}
 @keyframes cmPulse{50%{stroke-width:9;stroke-opacity:.45}}

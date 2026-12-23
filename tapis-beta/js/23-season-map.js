@@ -266,7 +266,7 @@ function crRunNode(n) {
 
 /* ---------- Dessin ---------- */
 function crMapSVG(C, M) {
-  const W = Math.max(960, M.cols.length * 140), H = 400, P = 46, X = n => P + n.x * (W - 2 * P), Y = n => 30 + n.y * (H - 60);
+  const W = Math.max(960, M.cols.length * 120), H = 380, P = 62, X = n => P + n.x * (W - 2 * P), Y = n => 30 + n.y * (H - 60);
   const mo = new Date().getMonth(), winter = mo <= 2 || mo === 11, bg = winter ? ['#eef5f8', '#dbe9ef'] : ['#eef4e4', '#dce9cf'], tree = winter ? '#2e5d4b' : '#3c7a3a';
   const rnd = k => crnd('deco' + C.season + k), nexts = new Set(cmNext(M).map(n => n.id)), onPath = new Set(M.path);
   let deco = '';
@@ -288,7 +288,7 @@ function crMapSVG(C, M) {
       ${here ? `<text x="${X(n)}" y="${Y(n) - r - 8}" text-anchor="middle" font-size="24">🏃</text>` : ''}
       ${cmEff(n) && !done ? `<circle cx="${X(n) - r * 0.72}" cy="${Y(n) + r * 0.72}" r="6" fill="${CMEFF[cmEff(n)][0]}" stroke="#fff" stroke-width="2"/>` : ''}
       ${n.ch && !done ? `<text x="${X(n) + r * 0.78}" y="${Y(n) + r * 0.95}" text-anchor="middle" font-size="14">🎯</text>` : ''}
-      <text x="${X(n)}" y="${Y(n) + r + 17}" text-anchor="middle" font-size="12" font-weight="700" fill="#29343d" stroke="#f4f8fa" stroke-width="4" paint-order="stroke">${n.t === 'start' ? (M.act ? 'Étape ' + (M.act + 1) : 'Départ') : n.t === 'final' ? 'Finale' : T[1]}</text></g>`;
+      <text x="${X(n)}" y="${Y(n) + r + 17}" text-anchor="middle" font-size="14" font-weight="700" fill="#29343d" stroke="#f4f8fa" stroke-width="4" paint-order="stroke">${n.t === 'start' ? (M.act ? 'Étape ' + (M.act + 1) : 'Départ') : n.t === 'final' ? 'Finale' : T[1]}</text></g>`;
   }));
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Carte de la saison"><defs><linearGradient id="cmBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs>
     <rect width="${W}" height="${H}" fill="url(#cmBg)"/>${deco}${links}${nodes}</svg>`;
@@ -329,7 +329,7 @@ function crMapHTML(C) {
   const ad = M.adapt || {}, adTxt = [ad.weak && ad.weak.length ? '🎯 Ta carte insiste sur : ' + ad.weak.map(k => CMRUN[k][0] + ' ' + CMRUN[k][1]).join(', ') + (ad.why ? ' (' + ad.why + ')' : '') : '', ad.stuck ? '⛺ Tu es dans cette division depuis ' + ad.stuck + ' saisons : une épreuve imposée de moins et un stage de plus.' : '', ad.strong ? '⭐ Tu domines : plus d\'élites sur ta route.' : ''].filter(Boolean);
   return `<div class="stats" style="margin-top:4px">${actTxt} · 💪 Forme ${M.form || 0}/3${perks}</div>${safe2(() => cmHeadHTML(M)) || ''}${adTxt.map(x => `<div class="stats" style="margin-top:2px">${esc(x)}</div>`).join('')}
     ${sel ? '' : opts.length ? '<div class="stats" style="margin-top:4px">Choisis ta route : touche une case cerclée sur la carte.</div>' : ''}${chips}
-    <div class="cmWrap">${crMapSVG(C, M)}</div>
+    <div class="cmWrap${store.get('cmZoom', false) ? '' : ' fit'}">${crMapSVG(C, M)}</div><div class="cmZoomRow"><button class="glink" data-cmzoom>${store.get('cmZoom', false) ? '🔍 Voir toute la carte' : '🔍 Agrandir la carte'}</button></div>
     <div class="cmLeg">${Object.values(CMEFF).map(E => `<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${E[0]}"></i> ${E[1]}</span>`).join('')}<span>🎯 Défi</span>${Object.values(CMRUN).map(K => `<span>${K[0]} ${K[1]}</span>`).join('')}${['test', 'mus', 'race', 'elite', 'boss', 'final', 'camp'].map(k => `<span>${CMT[k][0]} ${CMT[k][1]}</span>`).join('')}</div>
     ${foc ? crNodeInfo(C, M, foc) : ''}`;
 }
@@ -351,12 +351,13 @@ function crMapCardHTML(C) {
   const M = crMap(C); if (!M) return '';
   return `<div class="gcard gwide gnext cmCard"><div class="glabel">🗺 Saison ${C.season} · Étape ${M.act + 1} sur 3 · ${CDIV[C.cur.div].ic} Division ${CDIV[C.cur.div].nm}</div>${crMapHTML(C)}</div>`;
 }
-function crMapScroll() { document.querySelectorAll('.cmWrap').forEach(w => { const C = crGet(), M = C.cur.map; if (!M) return; const svg = w.querySelector('svg'); if (!svg) return; const W = +svg.getAttribute('width'), x = 46 + cmStep(M) / (M.cols.length - 1) * (W - 92); w.scrollLeft = Math.max(0, x - w.clientWidth * 0.35); }); }
+function crMapScroll() { document.querySelectorAll('.cmWrap').forEach(w => { const C = crGet(), M = C.cur.map; if (!M) return; const svg = w.querySelector('svg'); if (!svg) return; const W = +svg.getAttribute('width'), k = svg.getBoundingClientRect().width / W || 1, x = (62 + cmStep(M) / (M.cols.length - 1) * (W - 124)) * k; w.scrollLeft = Math.max(0, x - w.clientWidth * 0.35); }); }
 function crMapRefresh() { safe(renderHome); safe(renderRaces); safe(renderProgram); safe(renderToday); setTimeout(crMapScroll, 0); }
 
 /* ---------- Interactions (délégation) ---------- */
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-cmn],[data-cmpick],[data-cmgo],[data-cmmap],[data-cmprog]'); if (!t) return;
+  const t = e.target.closest && e.target.closest('[data-cmn],[data-cmpick],[data-cmgo],[data-cmmap],[data-cmprog],[data-cmzoom]'); if (!t) return;
+  if (t.dataset.cmzoom != null) { store.set('cmZoom', !store.get('cmZoom', false)); crMapRefresh(); return; }
   if (t.dataset.cmprog != null) { goTab('prog'); const tb = $('tabs'); if (tb) tb.scrollIntoView({ behavior: 'smooth' }); setTimeout(crMapScroll, 80); return; }
   const C = crGet(), M = crMap(C); if (!M) return;
   if (t.dataset.cmmap != null) { goTab('car'); setTimeout(() => { const c = document.querySelector('.cmCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); crMapScroll(); }, 80); return; }
