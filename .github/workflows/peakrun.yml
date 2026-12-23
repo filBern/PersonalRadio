@@ -1,0 +1,68 @@
+name: PeakRun · vérifier et publier
+
+# À chaque changement de la bêta : l'app est ouverte dans Chromium et testée
+# (chargement, démo, course 3D, séance, vélo, carte de saison).
+# Publication dans tapis/ (la version régulière) seulement si tout passe, quand on la demande :
+#   - bouton « Run workflow » dans l'onglet Actions, case « publier » cochée ;
+#   - ou un commit dont le message contient [publier].
+on:
+  push:
+    branches: [main]
+    paths: ['tapis-beta/**', '.github/peakrun/**', '.github/workflows/peakrun.yml']
+  workflow_dispatch:
+    inputs:
+      publier:
+        description: 'Copier la bêta dans tapis/ si toutes les vérifications passent'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: peakrun
+  cancel-in-progress: false
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Installer Chromium et Playwright
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium
+      - name: Vérifier la bêta
+        run: python .github/peakrun/verifier.py tapis-beta
+
+  publier:
+    needs: verifier
+    if: ${{ inputs.publier || contains(github.event.head_commit.message, '[publier]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Copier la bêta dans tapis/
+        run: |
+          rsync -a --delete --exclude 'tests/' tapis-beta/ tapis/
+      - name: Vérifier la copie
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium
+          python .github/peakrun/verifier.py tapis
+      - name: Publier
+        run: |
+          git config user.name "peakrun-verificateur"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A tapis
+          if git diff --cached --quiet; then echo "tapis/ est déjà à jour"; exit 0; fi
+          git commit -m "PeakRun : bêta vérifiée, copiée dans tapis/"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1
