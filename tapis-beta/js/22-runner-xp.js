@@ -248,9 +248,11 @@ function enTick(dt) {
   if (!race.active || race.state !== 'run' || race.paused || race.o.kind === 'session') return;
   if (race.en == null) race.en = 100;
   const sdt = dt * XRATE, b = hrNow(), cap = hrCfg().cap || hzMax() - 8;
-  let eff; // effort : pouls par rapport au seuil, sinon vitesse « à plat » par rapport à ton allure de course
-  if (b) eff = b / cap * 1.06; else { const g = Race.gradeAt(race.course, Math.min(race.d, race.course.D - 1)); eff = (race.v || 0) * (1 + 0.045 * Math.max(0, g)) / Math.max(5, settings.p.race); }
+  let eff; const g = Race.gradeAt(race.course, Math.min(race.d, race.course.D - 1)); // effort : pouls par rapport au seuil, sinon vitesse « à plat » par rapport à ton allure de course
+  if (b) eff = b / cap * 1.06; else eff = (race.v || 0) * (1 + 0.045 * Math.max(0, g)) / Math.max(5, settings.p.race);
   let d = eff > 1 ? -Math.min(3, (eff - 1) * 30) : eff < 0.94 ? Math.min(1.2, (0.94 - eff) * 12 + 0.25) : 0.05;
+  const SM = race.smO === race.o ? race.sm : (race.smO = race.o, race.sm = typeof cmStatMul === 'function' ? safe2(cmStatMul) : null); // tes stats de coureur
+  if (SM) d *= d < 0 ? (g >= 3 ? SM.climb : SM.flat) : SM.regen;
   if (race.atk) d = Math.min(0, d) - 0.9; // pendant une attaque, on ne récupère pas
   race.en = Math.max(0, Math.min(100, race.en + d * sdt));
   if (race.en < 15 && !race.redSaid) { race.redSaid = true; toast('🔋 Énergie dans le rouge : relâche un peu pour récupérer.', 5000); safe(() => Voice.ok() && Voice.say('Tu es dans le rouge : relâche un peu.')); }
@@ -263,7 +265,7 @@ function atkStart() {
   if (v <= base + 0.2) return toast('Tu es déjà à la vitesse maximale du tapis.');
   const pos0 = [race.d, ...race.cpus.map(c => c.d)].sort((a, b) => b - a).indexOf(race.d) + 1;
   const fin = race.course.D - race.d <= 800;
-  race.atk = { until: fin ? Infinity : race.t + ATK.sec * XRATE, prev: base, pos0, fin }; race.en = Math.max(0, (race.en ?? 100) - ATK.cost);
+  race.atk = { until: fin ? Infinity : race.t + ATK.sec * XRATE, prev: base, pos0, fin }; race.en = Math.max(0, (race.en ?? 100) - ATK.cost * (race.sm ? race.sm.atk : 1));
   const g = Race.gradeAt(race.course, Math.min(race.d + 8, race.course.D - 1));
   race.setS = v; race.manual = { b: apBucket(g), g, t: race.t, v, learned: true }; race.lastSentS = v; race.lastSendT = race.t;
   queue.push(() => setTarget(v, null)); beep();

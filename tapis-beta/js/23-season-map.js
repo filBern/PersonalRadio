@@ -5,7 +5,7 @@
    Les séances proposées viennent du plan de Claude s'il y en a un, sinon du catalogue de trail,
    à la durée de ton profil. Les épreuves que tu ne prends pas se courent sans toi. Le pilotage du tapis ne change pas. */
 const CMT = {
-  start: ['🏠', 'Départ', '#7d8a96'], race: ['🏁', 'Épreuve', '#2f6fd6'], elite: ['⭐', 'Élite', '#d6a21f'], run: ['🏃', 'Entraînement', '#2f9e66'], mus: ['🏋️', 'Muscu', '#c46a1d'], boss: ['🏆', 'Course d\'étape', '#8e44ad'],
+  start: ['🏠', 'Départ', '#7d8a96'], race: ['🏁', 'Épreuve', '#2f6fd6'], elite: ['⭐', 'Élite', '#d6a21f'], run: ['🏃', 'Entraînement', '#2f9e66'], mus: ['🏋️', 'Muscu', '#c46a1d'], test: ['⏱', 'Test', '#0f7c8c'], boss: ['🏆', 'Course d\'étape', '#8e44ad'],
   camp: ['⛺', 'Stage', '#7a5bd6'], final: ['👑', 'Grande finale', '#c0392b']
 };
 const CPERK = {
@@ -18,7 +18,9 @@ const CPERK = {
 let crMapFocus = null;
 
 /* ---------- Construction ---------- */
-function crFinaleKm() { // la longue course de fin de saison suit la plus longue sortie du programme
+function crFinaleKm() { // la longue course de fin de saison : la distance de ton objectif, sinon la plus longue sortie du programme
+  const gk = safe2(() => { const R = store.get('aiReq', {}) || {}, q = store.get('quest', null) || {}; const m = /(\d{1,2}(?:[.,]\d)?)\s*km/i.exec((R.req || '') + ' ' + (q.goalText || '')); return m ? +m[1].replace(',', '.') : 0; });
+  if (gk >= 5 && cmGoal()) return Math.max(10, Math.min(42, gk));
   let mx = 0;
   safe(() => { if (!PLAN) return; for (let w = 1; w <= Math.min(PLAN.WEEKS, 60); w++) for (let k = 0; k < 7; k++) { const s = PLAN.session(w, k); if (s && s.segs) mx = Math.max(mx, s.km || s.segs.reduce((a, x) => a + x.s * x.d / 3600, 0)); } });
   return Math.max(21, Math.min(42, mx * 1.1 || 21));
@@ -36,15 +38,17 @@ const CMACT = ['Les sentiers', 'Les crêtes', 'La grande finale'];
 function crMapBuild(C, act = 0, keep) {
   const s = C.season, r = k => crnd('map' + s + ':' + C.cur.div + ':' + act + ':' + k);
   const evs = C.cur.evs.slice().sort((a, b) => a.i - b.i), tgt = crFinaleKm();
-  const cand = evs.filter(e => e.km >= 20 && e.fmt === 'std'), fin = keep && keep.fin != null ? evs.find(e => e.i === keep.fin) : (cand.length ? cand : evs).slice().sort((a, b) => Math.abs(a.km - tgt) - Math.abs(b.km - tgt))[0];
+  const cand = evs.filter(e => e.km >= Math.min(20, tgt * 0.9) && e.fmt === 'std'), fin = keep && keep.fin != null ? evs.find(e => e.i === keep.fin) : (cand.length ? cand : evs).slice().sort((a, b) => Math.abs(a.km - tgt) - Math.abs(b.km - tgt))[0];
   const rest = evs.filter(e => e !== fin), sz = [4, 4, rest.length - 8], chunk = rest.slice(sz.slice(0, act).reduce((a, b) => a + b, 0), sz.slice(0, act + 1).reduce((a, b) => a + b, 0)).filter(e => !C.cur.res[e.i]);
   let boss = null; if (act < 2 && chunk.length) { boss = chunk.slice().sort((a, b) => b.km - a.km)[0]; chunk.splice(chunk.indexOf(boss), 1); }
   // chaque colonne = une séance : surtout de la course, de la muscu au choix, quelques épreuves facultatives
-  const TPL = [
+  const PH = cmPhase(act);
+  const TPL = PH === 'taper' ? [['run', 'run'], ['run', 'mus'], ['run', 'run', 'race'], ['run', 'mus'], ['run', 'run']] : [
     [['run', 'run', 'race'], ['run', 'mus', 'run'], ['run', 'run', 'mus'], ['run', 'camp', 'race'], ['mus', 'run', 'run'], ['run', 'run', 'run'], ['run', 'mus', 'run'], ['run', 'run', 'run']],
     [['run', 'mus', 'run'], ['run', 'race', 'run'], ['mus', 'run', 'run'], ['elite', 'run', 'mus'], ['run', 'run', 'run'], ['run', 'camp', 'mus'], ['run', 'run', 'run'], ['run', 'run', 'race']],
     [['run', 'run', 'race'], ['mus', 'run', 'run'], ['elite', 'run', 'mus'], ['run', 'run', 'run'], ['run', 'mus', 'camp'], ['run', 'run', 'run'], ['mus', 'run', 'run'], ['run', 'run', 'run']]
   ][act];
+  if (PH !== 'taper') TPL.unshift(['test']); // chaque étape commence par un test de référence
   const AD = typeof crAdapt === 'function' ? safe2(() => crAdapt(C)) || {} : {};
   if (AD.stuck) { let c2 = 0; TPL.forEach(col => col.forEach((t, k) => { if (t === 'race' && !c2) { col[k] = 'camp'; c2 = 1; } })); } // tu bloques : une épreuve imposée de moins, un stage de plus
   if (AD.strong) { let e = 0; [1, 3].forEach(c => { const k = TPL[c].indexOf('run'); if (k >= 0 && e < 2) { TPL[c][k] = 'elite'; e++; } }); }
@@ -53,20 +57,21 @@ function crMapBuild(C, act = 0, keep) {
   TPL.forEach((tp, c) => {
     let L = tp.slice();
     if (c === neck) L = ['run'];
-    else if (r('n' + c) < 0.3) { const j = Math.floor(r('d' + c) * 3); L = L.filter((x, k) => k !== j); }
+    else if (L.length > 2 && r('n' + c) < 0.3) { const j = Math.floor(r('d' + c) * 3); L = L.filter((x, k) => k !== j); }
     L = L.map((t, k) => [t, r('o' + c + k)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
     cols.push(L.map(t => ({ t })));
   });
   cols.push([act < 2 ? { t: 'boss', ev: boss ? boss.i : null } : { t: 'final', ev: fin ? fin.i : null }]);
-  const PK = cmPlanKinds(), kinds = Object.keys(CMRUN).filter(k => k !== 'longue'), W = kinds.map(k => ((AD.weak || []).includes(k) ? 3 : 1) * (PK ? 0.3 + 3 * (PK[k] || 0) : 1)); // le plan de Claude oriente les cases
-  let nm = act * 3;
+  const PK = cmPlanKinds(), kinds = Object.keys(CMRUN).filter(k => k !== 'longue'), W = kinds.map(k => ((AD.weak || []).includes(k) ? 3 : 1) * (PK ? 0.3 + 3 * (PK[k] || 0) : 1) * ((CMPH[PH] || CMPH.base).w[k] || 1)); // plan de Claude et phase orientent les cases
+  let nm = act * 3; const MR = (CMPH[PH] || CMPH.base).mus;
   const wpick = (x, avoid) => { const ks = kinds.map((k, j) => avoid.includes(k) ? 0 : W[j]), tot = ks.reduce((a, b) => a + b, 0); let u = x * tot; for (let j = 0; j < kinds.length; j++) { u -= ks[j]; if (u <= 0 && ks[j]) return kinds[j]; } return kinds[0]; };
   cols.forEach((L, c) => { let lg = false; L.forEach((n, k) => {
     n.id = c + '-' + k;
     if (n.t === 'race' || n.t === 'elite') { const e = chunk.shift(); if (e) n.ev = e.i; else n.t = 'run'; }
     if (n.t === 'boss' && n.ev == null) n.t = 'run';
-    if (n.t === 'run') { n.kind = wpick(r('kd' + c + k), L.filter(o => o !== n && o.kind).map(o => o.kind)); if (!lg && (c === 4 || c === 7) && r('lg' + c + k) < 0.7) { n.kind = 'longue'; lg = true; } const L2 = CMRUN[n.kind][2]; n.lib = L2[Math.floor(r('lib' + c + k) * L2.length)]; }
-    if (n.t === 'mus') n.mus = CMMUS[nm++ % CMMUS.length];
+    if (n.t === 'run') { n.kind = wpick(r('kd' + c + k), L.filter(o => o !== n && o.kind).map(o => o.kind)); if (!lg && PH !== 'taper' && (c === 4 || c === 7) && r('lg' + c + k) < 0.7) { n.kind = 'longue'; lg = true; } const L2 = CMRUN[n.kind][2]; n.lib = L2[Math.floor(r('lib' + c + k) * L2.length)]; }
+    if (n.t === 'run' && typeof cmChalFor === 'function' && r('ch' + c + k) < 0.2) { const L3 = cmChalFor(n.kind); n.ch = L3[Math.floor(r('chk' + c + k) * L3.length)]; }
+    if (n.t === 'mus') n.mus = MR[nm++ % MR.length];
     if (n.t === 'camp') n.camp = CCAMP[Math.floor(r('cp' + c) * CCAMP.length)].id;
     n.x = c / (cols.length - 1); n.y = (k + 1) / (L.length + 1) + (r('y' + c + k) - 0.5) * 0.06; n.l = [];
   }); });
@@ -78,7 +83,7 @@ function crMapBuild(C, act = 0, keep) {
       T.forEach(k => { n.l.push(B[k].id); has.add(k); }); });
     B.forEach((m, k) => { if (!has.has(k)) { const j = a === 1 ? 0 : Math.round(k * (a - 1) / Math.max(1, b - 1)); A[j].l.push(m.id); } });
   }
-  return { v: 5, s, act, cols, adapt: AD, pos: '0-0', path: ['0-0'], sel: null, form: keep ? keep.form : 0, perks: keep ? keep.perks : [], done: {}, fin: fin ? fin.i : null, restAt: keep && keep.restAt };
+  return { v: 5, s, act, ph: PH, cols, adapt: AD, pos: '0-0', path: ['0-0'], sel: null, form: keep ? keep.form : 0, perks: keep ? keep.perks : [], done: {}, fin: fin ? fin.i : null, restAt: keep && keep.restAt };
 }
 function crMap(C) {
   if (!C || !C.cur) return null;
@@ -98,8 +103,46 @@ function crMap(C) {
   }
   return C.cur.map;
 }
+// effort de chaque case : alterner dur et facile rapporte de la forme
+const CMEFF = { facile: ['#2f9e66', 'Facile'], modere: ['#d6a21f', 'Modéré'], dur: ['#c0392b', 'Dur'] };
+function cmEff(n) {
+  if (!n) return null;
+  if (n.t === 'run') return { facile: 'facile', longue: 'modere', vallons: 'modere', cotes: 'dur', fract: 'dur', seuil: 'dur' }[n.kind] || 'modere';
+  if (n.t === 'mus') return /^(jtrail|jforce|plyo)$/.test(n.mus) ? 'dur' : 'facile';
+  if (n.t === 'camp') return 'modere';
+  if (n.t === 'start') return null;
+  return 'dur'; // test et épreuves
+}
+// défis facultatifs sur certaines cases : un bonus, jamais un blocage
+const CMCH = {
+  nopause: ['⏸', 'Sans pause', 'fais toute la séance sans la mettre en pause'],
+  full: ['✅', 'Jusqu\'au bout', 'termine la séance sans jamais baisser la vitesse'],
+  plus: ['⏫', 'Un cran plus vite', 'après 5 min, monte de 0,3 km/h ou plus et garde-le jusqu\'à la fin'],
+  incl: ['⛰', 'Plus raide', 'après 5 min, ajoute 1 % d\'inclinaison ou plus et garde-le jusqu\'à la fin'],
+  hr: ['❤', 'Cœur calme', 'garde ton pouls moyen sous 80 % de ton seuil (ceinture cardio)']
+};
+function cmChalFor(kind) {
+  const L = ['nopause', 'full'];
+  if (['facile', 'longue', 'seuil'].includes(kind)) L.push('plus');
+  if (['cotes', 'vallons'].includes(kind)) L.push('incl');
+  if (['facile', 'longue'].includes(kind) && (store.get('history', []) || []).some(x => x.hr && Date.now() - Date.parse(x.date) < 30 * 864e5) && hrCfg().cap) L.push('hr');
+  return L;
+}
 // séances de muscu proposées sur la carte (rotation), remplacées par celles du plan de Claude quand il en a
 const CMMUS = ['jtrail', 'haut', 'jforce', 'haut2'];
+// phases vers ton objectif (date du profil ou du plan de Claude) ; sans date, une par étape
+const CMPH = {
+  base: { nm: 'Base', txt: 'endurance et force générale', w: { facile: 1.5, cotes: 1.3, vallons: 1, seuil: 0.7, fract: 0.5 }, mus: ['jforce', 'haut', 'jtrail', 'haut2'] },
+  force: { nm: 'Force', txt: 'côtes et puissance', w: { cotes: 1.6, fract: 1.3, seuil: 1, facile: 1, vallons: 0.8 }, mus: ['jtrail', 'haut', 'jforce', 'haut2'] },
+  spec: { nm: 'Spécifique', txt: 'l\'effort de ta course : vallons et seuil', w: { vallons: 1.6, seuil: 1.4, fract: 1, cotes: 1, facile: 1 }, mus: ['jtrail', 'plyo', 'haut', 'core'] },
+  taper: { nm: 'Affûtage', txt: 'moins de volume, on garde du rythme', w: { facile: 2, fract: 0.7, seuil: 0.6, cotes: 0.5, vallons: 0.5 }, mus: ['haut', 'core', 'mobi'] }
+};
+function cmGoal() { const d = safe2(() => typeof aiGoalDate === 'function' ? aiGoalDate() : (store.get('quest', null) || {}).goalDate); const t = d ? Date.parse(d + 'T12:00') : NaN; return isNaN(t) ? null : t; }
+function cmPhase(act) {
+  const g = cmGoal(), W = g ? (g - Date.now()) / (7 * 864e5) : null;
+  if (W == null || W < 0) return ['base', 'force', 'spec'][act] || 'spec';
+  return W <= 2 ? 'taper' : W <= 5 ? 'spec' : W <= 12 ? 'force' : 'base';
+}
 // type d'une séance du plan de Claude, dans les familles de la carte
 function cmKindOf(s) {
   const t = s.type, x = (s.title || '') + ' ' + (s.detail || '');
@@ -127,13 +170,13 @@ const cmMaxMin = () => { const q = safe2(() => store.get('quest', null)); return
 // séance proposée pour une case d'entraînement : celle du plan de Claude, sinon le catalogue à la durée de ton profil (plus longue au fil des étapes)
 function cmRunSess(M, n) {
   const ps = cmPlanSess().find(x => x.segs && cmKindOf(x) === n.kind);
-  if (ps) return { id: ps.id, name: ps.title, segs: ps.segs, why: String(ps.note || ps.why || '').replace(/^💡 /, '') || CMRUN[n.kind][3], plan: true };
+  if (ps) return { id: ps.id, name: ps.title, segs: ps.segs, why: String(ps.note || ps.why || '').replace(/^💡 /, '') || CMRUN[n.kind][3], plan: true, cmKind: n.kind };
   if (typeof trailBuild !== 'function' || !n.lib) return null;
   const T = TRAIL.find(x => x.id === n.lib); if (!T) return null;
-  const f = n.kind === 'longue' ? Math.min(1, 0.7 + 0.15 * M.act) : Math.min(0.85, 0.5 + 0.15 * M.act), lim = Math.max(20 * 60, cmMaxMin() * 60 * f);
+  const f = (n.kind === 'longue' ? Math.min(1, 0.7 + 0.15 * M.act) : Math.min(0.85, 0.5 + 0.15 * M.act)) * (M.ph === 'taper' ? 0.6 : 1), lim = Math.max(20 * 60, cmMaxMin() * 60 * f);
   let k = T.n[2], b = trailBuild(n.lib, k);
   while (b && k > T.n[1] && b.segs.reduce((a, x) => a + x.d, 0) > lim) b = trailBuild(n.lib, --k);
-  return b ? { id: 'p-' + b.id, name: '⛰ ' + b.name, segs: b.segs, why: b.why } : null;
+  return b ? { id: 'p-' + b.id, name: '⛰ ' + b.name, segs: b.segs, why: b.why, cmKind: n.kind } : null;
 }
 // séance de muscu d'une case : la prochaine du plan de Claude, sinon celle de la case
 function cmMusSess(M, n) {
@@ -145,8 +188,8 @@ const cmNode = (M, id) => { for (const L of M.cols) for (const n of L) if (n.id 
 const cmCol = id => +String(id).split('-')[0];
 const cmNext = M => { const p = cmNode(M, M.pos); return p ? p.l.map(id => cmNode(M, id)) : []; };
 const cmStep = M => cmCol(M.pos);
-const cmNodeName = n => n.t === 'run' ? CMRUN[n.kind][0] + ' ' + CMRUN[n.kind][1] : n.t === 'mus' ? '🏋️ ' + cmMusName(n) : CMT[n.t][0] + ' ' + CMT[n.t][1];
-const CMMUSN = { jtrail: 'Jambes trail', jforce: 'Jambes force', haut: 'Haut du corps', haut2: 'Haut du corps B' };
+const cmNodeName = n => n.t === 'run' ? CMRUN[n.kind][0] + ' ' + CMRUN[n.kind][1] : n.t === 'mus' ? '🏋️ ' + cmMusName(n) : n.t === 'test' ? '⏱ Test 12 min' : CMT[n.t][0] + ' ' + CMT[n.t][1];
+const CMMUSN = { jtrail: 'Jambes trail', jforce: 'Jambes force', haut: 'Haut du corps', haut2: 'Haut du corps B', plyo: 'Explosivité', core: 'Gainage', mobi: 'Mobilité' };
 const cmMusName = n => CMMUSN[n.mus] || 'Muscu';
 
 /* ---------- Progression ---------- */
@@ -177,19 +220,26 @@ const cmForm = (M, n) => { M.form = Math.max(0, Math.min(3, (M.form || 0) + n));
 function crMapSync(C) {
   const M = crMap(C); if (!M || !M.sel) return false; const n = cmNode(M, M.sel.id); if (!n) return false;
   const since = M.sel.since, h = store.get('history', []), ml = safe2(() => musLog()) || [];
-  if (n.t === 'run') {
-    const minS = n.kind === 'longue' ? 2700 : 900;
-    const x = h.find(x => x.date > since && !x.rank && !x.bike && (x.sec || 0) >= minS); // course seulement : ni vélo ni muscu
+  if (n.t === 'run' || n.t === 'test') {
+    const minS = n.kind === 'longue' ? 2700 : 900, hs = h.filter(x => x.date > since && !x.rank && !x.bike && (x.sec || 0) >= minS);
+    const x = n.t === 'test' ? hs.find(x => x.id === 'cm-test') : hs[hs.length - 1]; // course seulement : ni vélo ni muscu
     if (!x) return false;
-    const f = n.kind === 'longue' ? 2 : 1, cash = Math.round((n.kind === 'longue' ? 200 : 130) * CDIV[C.cur.div].cash); C.cash += cash; cmForm(M, f);
-    crMapClear(C, n.id, `${cmNodeName(n)} faite (${x.name}) : +${cMoney(cash)} et +${f} forme.`);
-    setTimeout(() => safe(() => gamePop(n.kind ? CMRUN[n.kind][0] : '🏃', 'Case franchie', '+' + cMoney(cash) + ' · +' + f + ' forme')), 500); return true;
+    safe(() => cmAug(x, h));
+    const st = x.st || (x.est ? 2 : 1), lg = n.kind === 'longue', f = lg ? 2 : 1, m = CDIV[C.cur.div].cash;
+    let cash = Math.round([0, 70, 110, 160][st] * (lg ? 1.5 : 1) * m); const notes = [];
+    if (n.ch && (x.chs || []).includes(n.ch)) { const b = Math.round(120 * m); cash += b; cmForm(M, 1); notes.push(`🎯 Défi « ${CMCH[n.ch][1]} » réussi : +${cMoney(b)} et +1 forme`); }
+    else if (n.ch) notes.push(`🎯 Défi « ${CMCH[n.ch][1]} » manqué`);
+    if (n.t === 'test') notes.push(x.test ? `⏱ ${fmt1(toDisp(x.test))} ${uS()} sur 12 min` + (x.testF && Math.abs(x.testF - 1) >= 0.01 ? ` : allures ${x.testF > 1 ? '+' : ''}${Math.round((x.testF - 1) * 100)} %` : ' : allures confirmées') : '⏱ Test incomplet : allures inchangées');
+    C.cash += cash; cmForm(M, f);
+    crMapClear(C, n.id, `${cmNodeName(n)} faite${n.t === 'test' ? '' : ' (' + x.name + ')'} : ${'★'.repeat(st)}${'☆'.repeat(3 - st)}, +${cMoney(cash)} et +${f} forme.${notes.length ? ' ' + notes.join('. ') + '.' : ''}`);
+    setTimeout(() => safe(() => gamePop(n.t === 'test' ? '⏱' : CMRUN[n.kind][0], '★'.repeat(st) + '☆'.repeat(3 - st), '+' + cMoney(cash) + ' · +' + f + ' forme' + (notes.length ? ' · ' + notes[0] : ''))), 500); return true;
   }
   if (n.t === 'mus') {
-    const x = (safe2(() => musLog()) || []).find(x => x.date > since && x.id !== 'pilates' && (x.sets || 0) > 0); if (!x) return false;
-    const cash = Math.round(110 * CDIV[C.cur.div].cash); C.cash += cash; cmForm(M, 1);
-    crMapClear(C, n.id, `🏋️ Muscu faite (${x.name}) : +${cMoney(cash)} et +1 forme.`);
-    setTimeout(() => safe(() => gamePop('🏋️', 'Case franchie', '+' + cMoney(cash) + ' · +1 forme')), 500); return true;
+    const L = safe2(() => musLog()) || [], x = L.find(x => x.date > since && x.id !== 'pilates' && (x.sets || 0) > 0); if (!x) return false;
+    const pr = safe2(() => musPRs(x, L)) || [], m = CDIV[C.cur.div].cash, cash = Math.round((110 + 40 * pr.length) * m); C.cash += cash; cmForm(M, 1);
+    const prT = pr.length ? ` 🏅 ${pr.length} record${pr.length > 1 ? 's' : ''} (${pr.slice(0, 3).map(id => typeof MX !== 'undefined' && MX[id] ? MX[id].nm : id).join(', ')}) : Puissance en hausse.` : '';
+    crMapClear(C, n.id, `🏋️ Muscu faite (${x.name}) : +${cMoney(cash)} et +1 forme.${prT}`);
+    setTimeout(() => safe(() => gamePop('🏋️', pr.length ? '🏅 ' + pr.length + ' record' + (pr.length > 1 ? 's' : '') : 'Case franchie', '+' + cMoney(cash) + ' · +1 forme')), 500); return true;
   }
   if (n.t === 'camp') {
     const ok = !C.camp || h.some(x => x.id === 'camp-' + n.camp && x.date > since); if (!ok) return false;
@@ -228,7 +278,7 @@ function crMapSVG(C, M) {
     links += `<line x1="${X(n)}" y1="${Y(n)}" x2="${X(m)}" y2="${Y(m)}" stroke="${walked || sel ? '#2f6fd6' : open ? '#2f6fd6' : '#9aa7b1'}" stroke-width="${walked || sel ? 6 : open ? 4 : 3}" ${open && !sel ? 'stroke-dasharray="10 8"' : ''} stroke-linecap="round" opacity="${walked || open || sel ? 1 : 0.45}"/>`; })));
   let nodes = '';
   M.cols.forEach(L => L.forEach(n => {
-    const T = n.t === 'run' ? [CMRUN[n.kind][0], CMRUN[n.kind][1], CMT.run[2]] : n.t === 'mus' ? ['🏋️', cmMusName(n), CMT.mus[2]] : CMT[n.t], done = !!M.done[n.id] || n.id === '0-0', here = n.id === M.pos, sel = M.sel && M.sel.id === n.id, avail = nexts.has(n.id) && !M.sel, foc = crMapFocus === n.id;
+    const T = n.t === 'run' ? [CMRUN[n.kind][0], CMRUN[n.kind][1], CMT.run[2]] : n.t === 'mus' ? ['🏋️', cmMusName(n), CMT.mus[2]] : n.t === 'test' ? ['⏱', 'Test 12 min', CMT.test[2]] : CMT[n.t], done = !!M.done[n.id] || n.id === '0-0', here = n.id === M.pos, sel = M.sel && M.sel.id === n.id, avail = nexts.has(n.id) && !M.sel, foc = crMapFocus === n.id;
     const r = n.t === 'final' || n.t === 'boss' ? 30 : 23, past = cmCol(n.id) <= cmStep(M) && !here;
     nodes += `<g class="cmN${sel ? ' cmSel' : ''}" data-cmn="${n.id}" opacity="${past && !onPath.has(n.id) ? 0.4 : 1}">
       ${avail || sel ? `<circle class="ring" cx="${X(n)}" cy="${Y(n)}" r="${r + 6}" fill="none" stroke="${T[2]}" stroke-width="5" stroke-opacity=".8"/>` : ''}
@@ -236,6 +286,8 @@ function crMapSVG(C, M) {
       <text x="${X(n)}" y="${Y(n) + (n.t === 'final' || n.t === 'boss' ? 9 : 7)}" text-anchor="middle" font-size="${n.t === 'final' || n.t === 'boss' ? 26 : 20}">${T[0]}</text>
       ${done && !here ? `<circle cx="${X(n) + r * 0.7}" cy="${Y(n) - r * 0.7}" r="8" fill="#2f9e66"/><text x="${X(n) + r * 0.7}" y="${Y(n) - r * 0.7 + 4}" text-anchor="middle" font-size="11" fill="#fff">✓</text>` : ''}
       ${here ? `<text x="${X(n)}" y="${Y(n) - r - 8}" text-anchor="middle" font-size="24">🏃</text>` : ''}
+      ${cmEff(n) && !done ? `<circle cx="${X(n) - r * 0.72}" cy="${Y(n) + r * 0.72}" r="6" fill="${CMEFF[cmEff(n)][0]}" stroke="#fff" stroke-width="2"/>` : ''}
+      ${n.ch && !done ? `<text x="${X(n) + r * 0.78}" y="${Y(n) + r * 0.95}" text-anchor="middle" font-size="14">🎯</text>` : ''}
       <text x="${X(n)}" y="${Y(n) + r + 17}" text-anchor="middle" font-size="12" font-weight="700" fill="#29343d" stroke="#f4f8fa" stroke-width="4" paint-order="stroke">${n.t === 'start' ? (M.act ? 'Étape ' + (M.act + 1) : 'Départ') : n.t === 'final' ? 'Finale' : T[1]}</text></g>`;
   }));
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Carte de la saison"><defs><linearGradient id="cmBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs>
@@ -250,17 +302,20 @@ function crNodeInfo(C, M, n) {
   else if (n.t === 'race') d = `Épreuve du championnat : <b>${esc(ev ? ev.nm : '')}</b>.${evTxt}<div class="stats">🎯 ${esc(crObjTxt(safe2(() => crObj(C, ev)) || { k: 'top', x: 10 }))}</div>`;
   else if (n.t === 'elite') d = `Rivaux de la division supérieure sur <b>${esc(ev ? ev.nm : '')}</b>. Argent doublé et un atout pour la saison.${evTxt}<div class="stats">🎯 Finis dans le top 8</div>`;
   else if (n.t === 'final') d = `La longue course de fin de saison : <b>${esc(ev ? ev.nm : '')}</b>. Points +10 et argent ×1,5.${evTxt}<div class="stats">Sa distance suit ta plus longue sortie du programme.</div>`;
-  else if (n.t === 'run') { const K = CMRUN[n.kind], w = cmRunSess(M, n), f = n.kind === 'longue' ? 2 : 1; d = `${K[3]}.${w ? ` ${w.plan ? '🤖 Séance de ton plan de Claude' : 'Séance proposée'} : <b>${esc(w.name.replace('⛰ ', ''))}</b> (${fmtDur(w.segs.reduce((a, x) => a + x.d, 0))}).<div class="stats">💡 ${esc(w.why)}</div>` : ''}<div class="stats">N'importe quelle course de ${n.kind === 'longue' ? '45' : '15'} min et plus la franchit aussi (pas le vélo ni la muscu). +${cMoney((n.kind === 'longue' ? 200 : 130) * m)} et +${f} forme.</div>`; }
+  else if (n.t === 'run') { const K = CMRUN[n.kind], w = cmRunSess(M, n), f = n.kind === 'longue' ? 2 : 1; d = `${K[3]}.${w ? ` ${w.plan ? '🤖 Séance de ton plan de Claude' : 'Séance proposée'} : <b>${esc(w.name.replace('⛰ ', ''))}</b> (${fmtDur(w.segs.reduce((a, x) => a + x.d, 0))}).<div class="stats">💡 ${esc(w.why)}</div>` : ''}<div class="stats">N'importe quelle course de ${n.kind === 'longue' ? '45' : '15'} min et plus la franchit aussi (pas le vélo ni la muscu). +${cMoney(70 * m * (n.kind === 'longue' ? 1.5 : 1))} à +${cMoney(160 * m * (n.kind === 'longue' ? 1.5 : 1))} selon tes étoiles, et +${f} forme.</div>`; }
   else if (n.t === 'mus') { const ms = cmMusSess(M, n); d = ms ? `<b>${esc(ms.nm)}</b> (≈ ${ms.min} min), dans l'onglet Muscu.<div class="stats">💡 ${esc(ms.why)}</div><div class="stats">+${cMoney(110 * m)} et +1 forme</div>` : ''; }
+  else if (n.t === 'test') { const T = store.get('cmTests', []) || [], l = T[T.length - 1]; d = `Le contre-la-montre de début d'étape : 12 min le plus vite possible, en ajustant la vitesse avec + et −. Le résultat recale tes allures, et donc toutes les séances qui suivent.${l ? `<div class="stats">Dernier test : ${fmt1(toDisp(l.kmh))} ${uS()} (${new Date(l.date).toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' })})</div>` : ''}<div class="stats">Seul le test franchit cette case. +${cMoney(70 * m)} à +${cMoney(160 * m)} selon tes étoiles, et +1 forme.</div>`; }
   else if (n.t === 'boss') d = `La course qui clôt l'étape : <b>${esc(ev ? ev.nm : '')}</b>. Points +5 et argent ×1,25, puis place à l'étape suivante.${evTxt}`;
   else if (n.t === 'camp') { const cp = CCAMP.find(x => x.id === n.camp); d = `Stage gratuit : <b>${esc(cp.nm)}</b>, une séance guidée sur le tapis. ${esc(cp.why)}.`; }
   if (sel) {
     if (['race', 'elite', 'final', 'boss'].includes(n.t)) act = `<button class="primary" data-cmgo="run" ${dis}>▶ Courir</button>`;
     else if (n.t === 'run') { const w = cmRunSess(M, n); act = w ? `<button class="primary" data-cmgo="lib" ${dis}>Démarrer « ${esc(w.name.replace('⛰ ', ''))} »</button>` : ''; }
+    else if (n.t === 'test') act = `<button class="primary" data-cmgo="test" ${dis}>Démarrer le test</button>`;
     else if (n.t === 'mus') act = `<button class="primary" data-cmgo="mus" ${run.w || race.active ? 'disabled' : ''}>Ouvrir la séance de muscu</button>`;
     else if (n.t === 'camp') act = `<button class="primary" data-cmgo="camp" ${dis}>Faire le stage</button>`;
     act += '<button data-cmgo="back">Changer de route</button>';
   } else if (avail) act = `<button class="primary" data-cmpick="${n.id}">Prendre cette route</button>`;
+  d += safe2(() => cmNodeExtra(M, n)) || '';
   const st = done ? '<span class="stats" style="color:#2f9e66">✓ franchie</span>' : sel ? '<span class="stats" style="color:var(--acc)">● case en cours</span>' : avail ? '<span class="stats">disponible</span>' : '';
   return `<div class="cmInfo"><h4>${T[0]} ${T[1]} ${st}</h4><div class="stats" style="color:var(--tx)">${d}</div>${act ? `<div class="row">${act}</div>` : ''}</div>`;
 }
@@ -272,10 +327,10 @@ function crMapHTML(C) {
   const chips = !M.sel && opts.length > 1 ? `<div class="cmChips">${opts.map(n => `<button data-cmn="${n.id}" class="${crMapFocus === n.id ? 'on' : ''}">${cmNodeName(n)}</button>`).join('')}</div>` : '';
   const perks = M.perks.length ? ' · ' + M.perks.map(k => CPERK[k][0] + ' ' + CPERK[k][1]).join(', ') : '';
   const ad = M.adapt || {}, adTxt = [ad.weak && ad.weak.length ? '🎯 Ta carte insiste sur : ' + ad.weak.map(k => CMRUN[k][0] + ' ' + CMRUN[k][1]).join(', ') + (ad.why ? ' (' + ad.why + ')' : '') : '', ad.stuck ? '⛺ Tu es dans cette division depuis ' + ad.stuck + ' saisons : une épreuve imposée de moins et un stage de plus.' : '', ad.strong ? '⭐ Tu domines : plus d\'élites sur ta route.' : ''].filter(Boolean);
-  return `<div class="stats" style="margin-top:4px">${actTxt} · 💪 Forme ${M.form || 0}/3${perks}</div>${adTxt.map(x => `<div class="stats" style="margin-top:2px">${esc(x)}</div>`).join('')}
+  return `<div class="stats" style="margin-top:4px">${actTxt} · 💪 Forme ${M.form || 0}/3${perks}</div>${safe2(() => cmHeadHTML(M)) || ''}${adTxt.map(x => `<div class="stats" style="margin-top:2px">${esc(x)}</div>`).join('')}
     ${sel ? '' : opts.length ? '<div class="stats" style="margin-top:4px">Choisis ta route : touche une case cerclée sur la carte.</div>' : ''}${chips}
     <div class="cmWrap">${crMapSVG(C, M)}</div>
-    <div class="cmLeg">${Object.values(CMRUN).map(K => `<span>${K[0]} ${K[1]}</span>`).join('')}${['mus', 'race', 'elite', 'boss', 'final', 'camp'].map(k => `<span>${CMT[k][0]} ${CMT[k][1]}</span>`).join('')}</div>
+    <div class="cmLeg">${Object.values(CMEFF).map(E => `<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${E[0]}"></i> ${E[1]}</span>`).join('')}<span>🎯 Défi</span>${Object.values(CMRUN).map(K => `<span>${K[0]} ${K[1]}</span>`).join('')}${['test', 'mus', 'race', 'elite', 'boss', 'final', 'camp'].map(k => `<span>${CMT[k][0]} ${CMT[k][1]}</span>`).join('')}</div>
     ${foc ? crNodeInfo(C, M, foc) : ''}`;
 }
 // la séance du jour selon la carte : la case en cours, ou les routes au choix
@@ -287,6 +342,7 @@ function cmTodayHTML() {
   let t = cmNodeName(n), st = '', go = '';
   if (n.t === 'run') { const w = cmRunSess(M, n); if (w) { t = w.name.replace('⛰ ', ''); st = cmNodeName(n) + ' · ' + fmtDur(w.segs.reduce((a, x) => a + x.d, 0)) + (w.plan ? ' · 🤖 plan de Claude' : ''); go = `<button class="primary homeTrainAction" data-cmgo="lib" ${dis}>Démarrer la séance</button>`; } }
   else if (n.t === 'mus') { const m = cmMusSess(M, n); t = m ? m.nm : t; st = '🏋️ Muscu' + (m ? ' · ≈ ' + m.min + ' min' : ''); go = `<button class="primary homeTrainAction" data-cmgo="mus" ${run.w || race.active ? 'disabled' : ''}>Ouvrir la muscu</button>`; }
+  else if (n.t === 'test') { t = '⏱ Test 12 min'; st = 'Test de référence · ≈ 25 min'; go = `<button class="primary homeTrainAction" data-cmgo="test" ${dis}>Démarrer le test</button>`; }
   else if (n.t === 'camp') { const cp = CCAMP.find(x => x.id === n.camp); t = cp ? cp.nm : t; st = '⛺ Stage'; go = `<button class="primary homeTrainAction" data-cmgo="camp" ${dis}>Faire le stage</button>`; }
   else { const ev = C.cur.evs.find(e => e.i === n.ev); t = ev ? ev.nm : t; st = cmNodeName(n) + (ev ? ' · ' + fmt1(toDisp(ev.km)) + ' ' + uD() : ''); go = `<button class="primary homeTrainAction" data-cmgo="run" ${dis}>▶ Courir</button>`; }
   return `<div class="gtitle homeTrainTitle">${esc(t)}</div><div class="stats">Case ${cmCol(n.id)} sur ${M.cols.length - 1} · ${esc(st)}</div>${go}${link}`;
@@ -309,6 +365,7 @@ document.addEventListener('click', e => {
   const g = t.dataset.cmgo, n = M.sel && cmNode(M, M.sel.id); if (!n) return;
   if (g === 'back') { if (n.t === 'camp' && C.camp && C.camp.id === n.camp && !C.camp.paid) C.camp = null; M.sel = null; crSave(C); return crMapRefresh(); }
   if (g === 'run') return crRunNode(n);
+  if (g === 'test') return startWorkout(cmTestSess());
   if (g === 'mus') { const m = cmMusSess(M, n); if (m) { goTab('mus'); musStart(m.id); } return; }
   if (g === 'lib') { const w = cmRunSess(M, n); if (w) startWorkout(w); return; }
   if (g === 'camp') { const cp = CCAMP.find(x => x.id === n.camp); return startWorkout({ id: 'camp-' + cp.id, name: cp.nm, segs: crCampSegs(cp.id) }); }
