@@ -87,7 +87,7 @@ def carte(b):
     pg = page(b, 1180, 900); pg.evaluate("goTab('car')"); pg.wait_for_timeout(500)
     J = lambda: pg.evaluate("(M => ({act: M.act, pos: M.pos, form: M.form}))(crGet().cur.map)")
     types = pg.evaluate("[...new Set(crMap(crGet()).cols.flat().map(n => n.t))]")
-    verif('Carte : seulement entraînements, épreuves et stages', set(types) <= {'start', 'run', 'race', 'elite', 'camp', 'boss', 'final'}, types)
+    verif('Carte : seulement entraînements, muscu, épreuves et stages', set(types) <= {'start', 'run', 'mus', 'race', 'elite', 'camp', 'boss', 'final'}, types)
     rid = pg.evaluate("cmNext(crGet().cur.map).find(n => n.t === 'run').id")
     pg.evaluate(f"crMapPick(crGet(), '{rid}'); renderHome()")
     pg.evaluate("(() => { const h = store.get('history', []); h.unshift({date: new Date().toISOString(), name: 'Vélo', sec: 2000, bike: 1}); store.set('history', h) })(); renderHome()")
@@ -95,11 +95,19 @@ def carte(b):
     pg.evaluate("(() => { const h = store.get('history', []); h.unshift({date: new Date(Date.now() + 10).toISOString(), name: 'Côtes', sec: 3000, km: 6}); store.set('history', h) })()")
     pg.wait_for_timeout(50); pg.evaluate('renderHome()')
     verif('Carte : une course valide la case', J()['pos'] == rid, J())
-    pg.evaluate("(() => { const C = crGet(), M = C.cur.map; M.pos = '6-0'; M.sel = {id: '7-0', since: new Date().toISOString()}; crSave(C) })()")
-    pg.evaluate("""(() => { const C = crGet(), n = cmNode(C.cur.map, '7-0'), f = crField(C);
+    pg.evaluate("(() => { const C = crGet(), M = C.cur.map, L = M.cols.length; M.pos = M.cols[L - 2][0].id; M.sel = {id: M.cols[L - 1][0].id, since: new Date().toISOString()}; crSave(C) })()")
+    pg.evaluate("""(() => { const C = crGet(), M = C.cur.map, n = M.cols[M.cols.length - 1][0], f = crField(C);
       race.o = {career: {s: C.season, i: n.ev, obj: {k: 'top', x: 10}, fat: false, node: n.id, boss: true}, wx: null};
       return careerFinish([{id: 'me', rank: 1}, ...f.map((c, k) => ({id: c.id, rank: k + 2}))], {rank: 1}, 3000) })()""")
     verif("Carte : la course d'étape ouvre l'acte suivant", J()['act'] == 1, J())
+    pg.evaluate("goTab('prog')"); pg.wait_for_timeout(300)
+    verif('Programme : la carte remplace le calendrier', pg.evaluate("!!document.querySelector('#progMap .cmWrap svg') && document.getElementById('days').classList.contains('hide')"))
+    mus = pg.evaluate("crMap(crGet()).cols.flat().filter(n => n.t === 'mus').length")
+    verif('Programme : cases de muscu sur la carte', mus >= 2, mus)
+    mid = pg.evaluate("(() => { const C = crGet(), M = C.cur.map, n = M.cols.flat().find(n => n.t === 'mus' && cmCol(n.id) > cmCol(M.pos)); M.pos = M.cols[cmCol(n.id) - 1][0].id; M.cols[cmCol(n.id) - 1][0].l = [n.id]; crSave(C); crMapPick(C, n.id); return n.id })()")
+    pg.evaluate("(() => { const l = store.get('muscu', []); l.unshift({date: new Date(Date.now() + 5).toISOString(), id: 'jtrail', name: 'Jambes', sec: 3000, sets: 12}); store.set('muscu', l) })()")
+    pg.wait_for_timeout(30); pg.evaluate('renderProgram()')
+    verif('Programme : une séance de muscu franchit sa case', J()['pos'] == mid, J())
     verif('Carte sans erreur', not pg.erreurs, pg.erreurs[:5])
     pg.close()
 
