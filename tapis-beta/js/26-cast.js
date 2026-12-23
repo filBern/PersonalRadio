@@ -174,8 +174,11 @@ async function castScreenInit() {
     stEl.innerHTML = 'Ce navigateur ne peut pas recevoir la vidéo directe (WebRTC).<br>Sur une télé Samsung ou une Apple TV, utilise plutôt la recopie de l\'écran de l\'iPad (AirPlay) depuis le centre de contrôle.';
     return;
   }
-  $('castFull').onclick = () => safe(() => document.documentElement.requestFullscreen());
-  vid.ondblclick = () => safe(() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+  document.documentElement.style.background = '#0d1115'; // vieux navigateurs de projecteur : tout le fond en noir
+  const full = () => { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen || d.webkitRequestFullScreen || d.mozRequestFullScreen; if (f) safe(() => { const r = f.call(d); if (r && r.catch) r.catch(() => {}); }); };
+  const isFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+  $('castFull').onclick = full;
+  vid.onclick = () => { if (!isFull()) full(); }; // un clic de la télécommande sur l'image remet en plein écran
   const wake = async () => { try { CAST.wl = await navigator.wakeLock.request('screen'); } catch (e) {} };
   wake(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
   const { topic, key } = await castKeys(code); CAST.self = 'e' + Math.random().toString(36).slice(2, 8);
