@@ -473,7 +473,7 @@ export class World3D {
     ribbon(-HW, -HW, TOP + 0.18, TOP, side); ribbon(HW, HW, TOP + 0.18, TOP, side);
     if (road) ribbon(-0.07, 0.07, TOP + 0.02, TOP + 0.02, groove); // ligne du centre
     // bande lumineuse sous la piste : seulement le soir, au parc et au bord de la mer
-    if (TH.neon && dark) { ribbon(-HW - 0.7, -HW - 0.1, 0.01, 0.01, glow(TH.neon[0])); ribbon(HW + 0.1, HW + 0.7, 0.01, 0.01, glow(TH.neon[1])); }
+    if (TH.neon && this.night) { ribbon(-HW - 0.7, -HW - 0.1, 0.01, 0.01, glow(TH.neon[0])); ribbon(HW + 0.1, HW + 0.7, 0.01, 0.01, glow(TH.neon[1])); }
     // talus de montagne sous les grandes hauteurs : la piste devient un chemin de crête
     { const ss = y => { const t = Math.min(1, Math.max(0, (y - 8) / 10)); return t * t * (3 - 2 * t); }, pos = [], idx = [], uv = [];
       for (const sd of [-1, 1]) { const o = pos.length / 3; for (let i = 0; i < n; i++) { const h = P.h[i], y = P.y[i], s = this.sAt ? this.sAt(i) : this.xNear[i] ? 0 : ss(y), bot = y * (1 - s), lat = HW + (y - bot) * 1.5; pos.push(P.x[i] + Math.cos(h) * sd * HW, y - 0.45, P.z[i] - Math.sin(h) * sd * HW, P.x[i] + Math.cos(h) * sd * lat, bot - 0.3, P.z[i] - Math.sin(h) * sd * lat); uv.push(0, i * this.lstep / 6, Math.hypot(lat - HW, y - bot) / 6, i * this.lstep / 6); }
@@ -595,7 +595,7 @@ export class World3D {
       const sgn = textSprite('GARE PEAKRUN', { size: 40, bg: '#2b3a55', scale: 1.2 }); sgn.position.set(0, 5.2, 0); g.add(sgn);
       g.position.set(p.x + Math.cos(p.h) * lat, 0, p.z - Math.sin(p.h) * lat); g.rotation.y = p.h; W.add(g); }
     // ballons colorés près de l'arche de départ
-    if (VK === 'fete') { const p = this.at(4); for (const sd of [-1, 1]) for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), lam(BC[(k + (sd > 0 ? 2 : 0)) % BC.length].getHex())); const lat = sd * (HW + 3.2) + (r() - 0.5) * 0.9; b.position.set(p.x + Math.cos(p.h) * lat + (r() - 0.5), 4.6 + r() * 1.6, p.z - Math.sin(p.h) * lat + (r() - 0.5)); b.scale.y = 1.2; W.add(b); } }
+    if (VK === 'fete') { const p = this.at(40); for (const sd of [-1, 1]) for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), lam(BC[(k + (sd > 0 ? 2 : 0)) % BC.length].getHex())); const lat = sd * (HW + 4.5) + (r() - 0.5) * 0.9; b.position.set(p.x + Math.cos(p.h) * lat + (r() - 0.5), 6 + r() * 1.6, p.z - Math.sin(p.h) * lat + (r() - 0.5)); b.scale.y = 1.2; W.add(b); } }
     this.addMarkers(W, 'DÉPART · ARRIVÉE');
   }
   // grande roue : jante lumineuse, rayons, nacelles de couleur ; elle tourne lentement
@@ -741,7 +741,8 @@ export class World3D {
     }
   }
   // vue d'ensemble du circuit au départ, puis zoom jusqu'au coureur ; un toucher l'abrège
-  intro(ms = 7500) {
+  finishCam(ms = 5000) { this.finT0 = performance.now(); this.finDur = ms; }
+  intro(ms = 4500) {
     if (!this.box) return;
     this.introT0 = performance.now(); this.introDur = ms; this.introA = Math.atan2(this.box.cz - this.P.z[0], this.box.cx - this.P.x[0]) + Math.PI;
     this.fogSave = this.scene.fog; this.scene.fog = null;
@@ -753,7 +754,11 @@ export class World3D {
   setRunners(list) { // [{id,name,color,player,ghost,lane}]
     for (const [, r] of this.runners) this.scene.remove(r.obj);
     this.runners.clear();
+    // grille de départ : toi sur la ligne au centre, les autres en rangées de 3 en quinconce devant toi ; la grille s'étire en 40 m
+    const SLOTS = []; for (let row = 0; SLOTS.length < list.length + 3; row++) (row % 2 ? [-0.6, 0.6] : [0, -1.2, 1.2]).forEach(l => SLOTS.push([row * 1.8, l]));
+    let slot = 1;
     list.forEach((def, k) => {
+      const gs = def.player ? SLOTS[0] : def.ghost ? [0, 0.9] : SLOTS[slot++] || [0, 0];
       const obj = makeRunner(def.color || '#ccc', { ghost: def.ghost, gear: def.gear, bike: !!this.opts.bike });
       if (this.night && !def.ghost && !(def.gear && def.gear.lamp)) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.05), new THREE.MeshBasicMaterial({ color: 0xfff7c2 })); l.position.set(0, 1.72, 0.15); obj.add(l); } // frontale
       const LANES = [-0.7, 0.7, -1.15, 1.15, -0.4, 0.4]; const lane = def.lane != null ? def.lane : (def.player ? 0 : LANES[(k - 1 + LANES.length) % LANES.length]);
@@ -762,7 +767,7 @@ export class World3D {
       if (def.nem) { const ar = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.42, 4), new THREE.MeshBasicMaterial({ color: 0xff4d5e })); ar.rotation.x = Math.PI; ar.position.y = 2.95; ar.userData.bob = true; obj.add(ar); obj.userData.nemArrow = ar; } // flèche rouge au-dessus de ta némésis
       if (this.hq && !def.ghost) obj.traverse(o => { if (o.isMesh) o.castShadow = true; });
       this.scene.add(obj);
-      this.runners.set(def.id, { def, obj, label, lane, d: 0, v: 0, shown: 0 });
+      this.runners.set(def.id, { def, obj, label, lane, d: 0, v: 0, shown: 0, grid: gs[0], gridLane: gs[1] });
     });
   }
   // appelé par le jeu (≈4 fois par seconde) : distance et vitesse de chaque coureur
@@ -783,12 +788,12 @@ export class World3D {
       else if (avg > 0.031 && this.renderer.shadowMap.enabled) { this.renderer.shadowMap.enabled = false; this.scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.needsUpdate = true; }); }); this.lowQ = true; }
     }
     if (!this.P) { this.renderer.render(this.scene, this.camera); return; }
-    let focus = null;
+    let focus = null; const slow = this.finT0 != null && now - this.finT0 < this.finDur, dtA = slow ? dt * 0.35 : dt; // arrivée au ralenti
     for (const [id, r] of this.runners) {
       // extrapolation douce entre deux mises à jour
       const target = r.d + (r.paused ? 0 : r.v / 3.6 * Math.min(0.6, (now - (r.t || now)) / 1000));
       r.shown += (target - r.shown) * Math.min(1, dt * 6);
-      const d = r.shown, p = this.at(d), lat = r.lane;
+      const gk = Math.max(0, 1 - Math.max(0, r.shown) / 40), d = r.shown + (r.grid || 0) * gk, p = this.at(Math.max(-12, d)), lat = r.lane + ((r.gridLane ?? r.lane) - r.lane) * gk;
       r.obj.position.set(p.x + Math.cos(p.h) * lat, p.y + (this.P.loop ? 0.28 : 0), p.z - Math.sin(p.h) * lat);
       r.obj.rotation.y = p.h;
       const u = r.obj.userData, v = r.v;
@@ -801,7 +806,7 @@ export class World3D {
         continue;
       }
       const cad = v > 0.5 ? (v < 6.3 ? 1.7 : 2.55 + (v - 8) * 0.05) : 0, amp = v > 0.5 ? (v < 6.3 ? 0.45 : Math.min(0.95, 0.55 + v * 0.03)) : 0;
-      u.phase += dt * cad * Math.PI * 2;
+      u.phase += dtA * cad * Math.PI * 2;
       const s = Math.sin(u.phase);
       u.legs[0].hip.rotation.x = s * amp; u.legs[1].hip.rotation.x = -s * amp;
       u.legs[0].knee.rotation.x = Math.max(0, -Math.cos(u.phase)) * amp * 1.3; u.legs[1].knee.rotation.x = Math.max(0, Math.cos(u.phase)) * amp * 1.3;
@@ -827,11 +832,18 @@ export class World3D {
           if (e > 0.7 && this.fogSave) this.scene.fog = this.fogSave;
         }
       }
-      this.camera.position.copy(this.camPos); this.camera.lookAt(this.camLook);
+      if (slow) { // vue de côté, comme à la télé, qui tourne doucement autour de l'arrivée
+        const p0 = this.at(d), k = (now - this.finT0) / this.finDur, a = p0.h + 0.15 - k * 0.85, rr = 6.5; // de côté, puis vers l'avant
+        this.camPos.set(p0.x + Math.cos(a) * rr, p0.y + 1.7 + (this.P.loop ? 0.28 : 0), p0.z - Math.sin(a) * rr); this.camLook.set(p0.x, p0.y + 1.1 + (this.P.loop ? 0.28 : 0), p0.z);
+      } else if (this.finT0 != null) this.finT0 = null;
+      // au départ : caméra plus haute et plus reculée pour voir toute la grille
+      this.camera.position.copy(this.camPos);
+      if (!slow && this.introT0 == null && d < 40) this.camera.position.y += (1 - Math.max(0, d) / 40) * 2.4;
+      this.camera.lookAt(this.camLook);
       if (this.lamp) { const hp = this.at(d), ah = this.at(d + 14); this.lamp.position.set(hp.x, hp.y + 2.2, hp.z); this.lamp.target.position.set(ah.x, ah.y, ah.z); }
       if (!this.P.loop) for (const c of this.chunks) c.visible = c.userData.d1 > d - 120 && c.userData.d0 < d + 420;
       const near = [...this.runners.values()].filter(r => r.label).map(r => [Math.abs(r.shown - d), r]).sort((a, b) => a[0] - b[0]);
-      near.forEach(([gap, r], i) => { r.label.visible = r.def.nem ? gap < 300 : gap < 60 && i < 4; });
+      near.forEach(([gap, r], i) => { r.label.visible = r.def.nem ? gap < 300 : gap < 60 && i < 4 && d > 25; r.label.position.y = 2.25 + (i % 2) * 0.42; });
       for (const r of this.runners.values()) { const a = r.obj.userData.nemArrow; if (a) { a.position.y = 2.95 + Math.sin(now / 260) * 0.12; a.scale.setScalar(1 + Math.min(2, Math.abs(r.shown - d) / 60)); } }
     }
     if (this.trains) for (const T of this.trains) { // petits trains et leur fumée

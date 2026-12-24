@@ -149,9 +149,52 @@ function castIdle(g) {
   g.textAlign = 'left';
 }
 function castCover(g, src) { const W = 1280, H = 720, k = Math.max(W / src.width, H / src.height), w = src.width * k, h = src.height * k; g.drawImage(src, (W - w) / 2, (H - h) / 2, w, h); }
+/* ---------- Données de l'affichage (iPad → projecteur) : le projecteur les dessine lui-même, net à toute distance ---------- */
+function castHudData() {
+  if (arena.open && arena.mode === 'race' && race.active) {
+    const tx = el => [...el.childNodes].map(n => n.nodeType === 3 ? n.textContent : tx(n)).join(' ').replace(/\s+/g, ' ').trim(); // garde les espaces entre nom et profil
+    const board = [...document.querySelectorAll('#aBoard > div')].slice(0, 6).map(d => { const i = d.querySelector('i'); return { me: d.classList.contains('me'), c: i ? i.style.background : '', t: [...d.children].filter(c => c.tagName !== 'I').map(tx).filter(Boolean) }; });
+    return { m: 'race', clock: castTxt('aClock'), name: (race.course && race.course.name) || '', pos: castTxt('aPos').replace(/\s+/g, ' '), info: castTxt('aInfo').split('\n').filter(Boolean).slice(0, 5), board,
+      en: race.state === 'run' && race.en != null ? Math.round(race.en) : null, next: castTxt('aNext').replace(/\s+/g, ' '), count: castTxt('aCount'), warm: castTxt('aWarmT') ? [castTxt('aWarmT'), castTxt('aWarmS')] : null,
+      done: race.state === 'done', moment: CAST.moment && performance.now() - CAST.moment.t < 3000 ? CAST.moment : null };
+  }
+  if (arena.open) return { m: 'arena', info: castTxt('aInfo').split('\n').filter(Boolean).slice(0, 6), seg: [castTxt('segName'), castTxt('segLeft')].filter(Boolean) };
+  if (run.w) {
+    const tot = run.w.segs ? run.w.segs.reduce((a, x) => a + x.d, 0) : 0;
+    return { m: 'work', title: castTxt('segName') || run.w.name || 'Séance', seg: castTxt('segLabel'), left: castTxt('segLeft') || castTxt('vTime'), target: castTxt('segTarget').replace(/\s+/g, ' '),
+      cells: [['Vitesse (' + uS() + ')', castTxt('vSpeed')], ['Pente (%)', castTxt('vInc')], ['Temps', castTxt('vTime')], ['Distance (' + uD() + ')', castTxt('vDist')]].map(([l, v]) => [l, (v || '–').split('\n')[0]]),
+      next: (castTxt('segNext') || castTxt('upNext')).replace(/\s+/g, ' ').slice(0, 90), prog: tot ? Math.min(1, (run.total || 0) / tot) : 0 };
+  }
+  return { m: 'idle' };
+}
+function castHudSend() { const dc = CAST.dc; if (dc && dc.readyState === 'open') safe(() => dc.send(JSON.stringify(castHudData()))); }
+// projecteur : affichage en HTML par-dessus la vidéo (course) ou à sa place (séance, attente), avec marges de sécurité
+function castHudRender(H) {
+  const ov = $('castHud'), bd = $('castBoard'), vid = $('castVid'); if (!ov) return;
+  const e = s => esc(String(s == null ? '' : s));
+  const video = H.m === 'race' || H.m === 'arena';
+  vid.classList.toggle('dim', !video); bd.classList.toggle('hide', video); ov.classList.toggle('hide', !video);
+  if (H.m === 'race') {
+    ov.innerHTML = `<div class="chTop"><div class="chBox chClock"><b>${e(H.clock || '0:00')}</b><span>${e(H.name)}</span></div></div>
+      ${H.pos ? `<div class="chBox chPos">${e(H.pos)}</div>` : ''}
+      ${H.en != null ? `<div class="chBox chEn"><i style="width:${Math.max(0, Math.min(100, H.en))}%;background:${H.en < 25 ? '#ff6b4a' : H.en < 50 ? '#f2c14e' : '#38c172'}"></i><span>Énergie ${H.en}</span></div>` : ''}
+      <div class="chLeft">${H.info && H.info.length ? `<div class="chBox chInfo">${H.info.map(l => `<div>${e(l)}</div>`).join('')}</div>` : ''}
+      ${H.board && H.board.length ? `<div class="chBox chBoardL">${H.board.map(r => `<div class="${r.me ? 'me' : ''}"><i style="background:${e(r.c)}"></i>${r.t.map(x => `<span>${e(x)}</span>`).join('')}</div>`).join('')}</div>` : ''}</div>
+      ${H.next ? `<div class="chBox chNext">${e(H.next)}</div>` : ''}
+      ${H.count ? `<div class="chCount">${e(H.count)}</div>` : ''}
+      ${H.warm ? `<div class="chBox chWarm"><b>Échauffement ${e(H.warm[0])}</b><span>${e(H.warm[1])}</span></div>` : ''}
+      ${H.done ? `<div class="chBox chWarm"><b>🏁 Arrivée</b><span>${e(H.pos)}</span></div>` : ''}
+      ${H.moment ? `<div class="chMoment"><b>${e(H.moment.a)}</b>${H.moment.b ? `<span>${e(H.moment.b)}</span>` : ''}</div>` : ''}`;
+  } else if (H.m === 'arena') {
+    ov.innerHTML = `<div class="chLeft">${H.info.length ? `<div class="chBox chInfo">${H.info.map(l => `<div>${e(l)}</div>`).join('')}</div>` : ''}</div>${H.seg.length ? `<div class="chBox chPos chSeg">${H.seg.map(e).join('<br>')}</div>` : ''}`;
+  } else if (H.m === 'work') {
+    bd.innerHTML = `<div class="cbTitle">${e(H.title)}</div>${H.seg ? `<div class="cbSeg">${e(H.seg)}</div>` : ''}<div class="cbLeft">${e(H.left)}</div><div class="cbTarget">${e(H.target)}</div>
+      <div class="cbCells">${H.cells.map(([l, v]) => `<div><b>${e(v)}</b><span>${e(l)}</span></div>`).join('')}</div>${H.next ? `<div class="cbNext">${e(H.next)}</div>` : ''}<div class="cbProg"><i style="width:${(H.prog * 100).toFixed(1)}%"></i></div>`;
+  } else bd.innerHTML = `<div class="cbIdle"><div class="cwLogo">PeakRun</div><div class="cbTarget">Prêt. Lance une séance ou une course sur l'iPad.</div><div class="cbClock">${new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' })}</div></div>`;
+}
 function castPad() { // l'iPad pendant la diffusion d'une course : tes chiffres en grand, la 3D est sur le projecteur
   const A = $('arena'); if (!A) return;
-  const on = CAST.st === 'on' && arena.open && arena.mode === 'race' && race.active; A.classList.toggle('raceOn', on); if (!on) return;
+  const on = CAST.st === 'on' && arena.open && arena.mode === 'race' && race.active && (race.state === 'run' || race.state === 'done'); A.classList.toggle('raceOn', on); if (!on) return;
   let el = $('castPad'); if (!el) { el = document.createElement('div'); el.id = 'castPad'; A.appendChild(el); }
   const left = Math.max(0, race.course.D - race.d), g = Race.gradeAt(race.course, Math.min(race.d, race.course.D - 1));
   const cell = (v, l) => `<div class="cp"><b>${v}</b><span>${l}</span></div>`;
@@ -160,9 +203,9 @@ function castPad() { // l'iPad pendant la diffusion d'une course : tes chiffres 
 }
 function castTick() { // sans 3D (ou si la 3D ne dessine plus) : on dessine nous-mêmes, 15 fois par seconde
   if (CAST.st === 'off') return;
-  if (!(CAST.padN = ((CAST.padN || 0) + 1) % 4)) safe(castPad); // tableau de bord de l'iPad : 4 fois par seconde
-  const w = arena.open && arena.world;
-  if (w) w.onFrame = src => { castCover(CAST.g, src); castHUD(CAST.g); CAST.lastFrame = performance.now(); };
+  if (!(CAST.padN = ((CAST.padN || 0) + 1) % 4)) { safe(castPad); castHudSend(); } // tableau de bord de l'iPad et données du projecteur : 4 fois par seconde
+  const w = arena.open && arena.world, dcOn = CAST.dc && CAST.dc.readyState === 'open';
+  if (w) w.onFrame = src => { castCover(CAST.g, src); if (!dcOn) castHUD(CAST.g); CAST.lastFrame = performance.now(); }; // avec le canal de données, la vidéo reste la 3D pure
   if (!w || performance.now() - CAST.lastFrame > 500) { if (run.w) castWorkScreen(CAST.g); else castIdle(CAST.g); }
 }
 async function castConnect(code) {
@@ -172,6 +215,7 @@ async function castConnect(code) {
   try {
     const { topic, key } = await castKeys(code); CAST.key = key; castCanvas();
     const pc = new RTCPeerConnection(CAST_ICE); CAST.pc = pc;
+    CAST.dc = pc.createDataChannel('hud', { ordered: false, maxRetransmits: 0 }); // les chiffres de l'affichage, à part de la vidéo
     const stream = CAST.cv.captureStream(30); stream.getTracks().forEach(t => { t.contentHint = 'motion'; const s = pc.addTrack(t, stream); safe(() => { const p = s.getParameters(); p.encodings = [{ maxBitrate: 6e6, maxFramerate: 30 }]; p.degradationPreference = 'maintain-framerate'; s.setParameters(p).catch(() => {}); }); });
     CAST.sig = castSig(topic, async raw => { const m = await castRecv(key, raw); if (!m || m.from === CAST.self) return;
       if (m.k === 'ready' && CAST.pc === pc && !CAST.offered) { CAST.offered = true; sendOffer(); } // le projecteur écoute : on envoie l'offre, une seule fois
@@ -230,7 +274,7 @@ async function castScreenInit() {
   let code = castClean(store.get('ecranCode', ''));
   if (code.length !== 6) { const r = crypto.getRandomValues(new Uint8Array(6)); code = [...r].map(b => CAST_ALPH[b % CAST_ALPH.length]).join(''); store.set('ecranCode', code); }
   const el = document.createElement('div'); el.id = 'castScr';
-  el.innerHTML = `<video id="castVid" autoplay playsinline muted></video>
+  el.innerHTML = `<video id="castVid" autoplay playsinline muted></video><div id="castHud" class="hide"></div><div id="castBoard" class="hide"></div>
     <div id="castWait"><div class="cwLogo">PeakRun</div><div class="cwTxt">Sur l'iPad : Plus › Réglages › Écran du projecteur, entre ce code</div><div class="cwCode">${code.slice(0, 3)} ${code.slice(3)}</div><div class="cwSt" id="castScrSt">En attente de l'iPad…</div><div class="cwSt" id="castRelay" style="font-size:clamp(13px,1.4vw,18px);margin-top:8px"></div><div class="cwSt" style="font-size:12px;opacity:.6;margin-top:6px">${esc(((navigator.userAgent.match(/Android [\d.]+/) || [''])[0] + ' ' + (navigator.userAgent.match(/Chrome\/[\d]+/) || [''])[0]).trim())}</div><button id="castFull">⛶ Plein écran</button></div>`;
   document.body.appendChild(el);
   const vid = $('castVid'), wait = $('castWait'), stEl = $('castScrSt');
@@ -249,7 +293,10 @@ async function castScreenInit() {
   let topic, key; try { ({ topic, key } = await castKeys(code)); } catch (e) { stEl.textContent = '❌ Chiffrement impossible dans ce navigateur : ' + e.message; return; }
   CAST.self = 'e' + Math.random().toString(36).slice(2, 8);
   let pc = null, lastSdp = '', lastAns = null;
-  const show = on => { wait.classList.toggle('hide', on); vid.classList.toggle('hide', !on); };
+  const show = on => { wait.classList.toggle('hide', on); vid.classList.toggle('hide', !on); if (!on) { $('castHud').classList.add('hide'); $('castBoard').classList.add('hide'); } };
+  // marges : si les bords sont coupés, les flèches haut et bas de la télécommande rapetissent ou agrandissent l'image
+  let zoom = +store.get('ecranZoom', 0.96) || 0.96; const applyZoom = () => ['castVid', 'castHud', 'castBoard', 'castWait'].forEach(id => { const x = $(id); if (x) x.style.transform = `scale(${zoom})`; });
+  applyZoom(); document.addEventListener('keydown', ev => { if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { zoom = Math.max(0.8, Math.min(1.05, zoom + (ev.key === 'ArrowUp' ? 0.01 : -0.01))); store.set('ecranZoom', zoom); applyZoom(); ev.preventDefault(); } });
   show(false);
   const sig = castSig(topic, async raw => {
     const m = await castRecv(key, raw); if (!m || m.from === CAST.self) return;
@@ -259,6 +306,7 @@ async function castScreenInit() {
     if (m.d.sdp === lastSdp) { if (lastAns) castSend(sig, key, lastAns); return; } // même offre renvoyée : on renvoie la même réponse
     safe(() => pc && pc.close()); lastSdp = m.d.sdp; lastAns = null; stEl.textContent = 'iPad trouvé, connexion…';
     const p = pc = new RTCPeerConnection(CAST_ICE);
+    p.ondatachannel = e => { const ch = e.channel; ch.onmessage = ev => { try { const H = JSON.parse(ev.data); CAST.hudT = Date.now(); castHudRender(H); } catch (x) {} }; };
     p.ontrack = e => { vid.srcObject = e.streams[0] || new MediaStream([e.track]); vid.play().catch(() => {}); };
     p.onconnectionstatechange = () => { const s = p.connectionState; if (p !== pc) return;
       if (s === 'connected') show(true);
