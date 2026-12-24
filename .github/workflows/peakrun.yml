@@ -51,7 +51,7 @@ jobs:
           python-version: '3.12'
       - name: Copier la bêta dans tapis/
         run: |
-          rsync -a --delete --exclude 'tests/' tapis-beta/ tapis/
+          rsync -a --checksum --delete --exclude 'tests/' tapis-beta/ tapis/
       - name: Vérifier la copie
         run: |
           pip install -q playwright
