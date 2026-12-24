@@ -84,7 +84,7 @@ function applyUnits() {
   document.querySelectorAll('.unitS').forEach(e => e.textContent = uS());
   document.querySelectorAll('.unitD').forEach(e => e.textContent = uD());
   $('sVoice').checked = !!settings.voice; $('sWater').checked = !!settings.water; $('sCue').value = settings.cueMode || 'sons';
-  $('sLoop').checked = settings.loop3d !== false; $('sUnit').value = settings.unit; $('sMax').value = fmt1(toDisp(settings.maxKmh)); $('sStep').value = fmt1(toDisp(settings.stepKmh));
+  $('sLoop').checked = settings.loop3d !== false; if ($('sLoopRev')) $('sLoopRev').checked = settings.loopRev !== false; $('sUnit').value = settings.unit; $('sMax').value = fmt1(toDisp(settings.maxKmh)); $('sStep').value = fmt1(toDisp(settings.stepKmh));
   document.querySelectorAll('[data-p]').forEach(e => e.value = fmt1(toDisp(settings.p[e.dataset.p])));
   renderAll(); render();
 }

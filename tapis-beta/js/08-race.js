@@ -443,9 +443,12 @@ function loopCourse(c, vk) {
   // corrige l'arrondi des pentes pour que chaque tour finisse exactement au sol
   const net = lap.reduce((a, s) => a + s.len * s.g / 100, 0), last = [...lap].reverse().find(s => s.g < 0); if (last) last.len += net / (-last.g) * 100;
   const tot = lap.reduce((a, s) => a + s.len, 0); lap.forEach(s => { s.len *= Lp / tot; });
-  const secs = []; for (let k = 0; k < laps; k++) lap.filter(s => s.len > 0.5).forEach(s => secs.push({ ...s }));
+  // un tour sur deux en sens inverse : on croise les autres, les descentes deviennent les montées (même distance, même D+)
+  const fw1 = lap.filter(s => s.len > 0.5), rev1 = [...fw1].reverse().map(s => ({ ...s, g: -s.g, n: s.g > 0 ? 'Descente' : s.g < 0 ? 'Rampe' : s.n }));
+  const revOk = laps > 1 && settings.loopRev !== false; // à l'envers : les descentes deviennent des montées plus courtes et plus raides (le tapis plafonne à son maximum)
+  const secs = []; for (let k = 0; k < laps; k++) (revOk && k % 2 ? rev1 : fw1).forEach(s => secs.push({ ...s }));
   const meta = { ...c }; delete meta.sections; delete meta.D; delete meta.dplus; delete meta.ravitos; delete meta.key; delete meta.name;
-  const L = Race.makeCourse(c.key, c.name, secs, { ...meta, loop: true, laps, lapLen: Lp, baseDplus: c.dplus, mapV: vk, stairs: Math.max(0, ...bl.map(b => b.steps.length)) });
+  const L = Race.makeCourse(c.key, c.name, secs, { ...meta, loop: true, laps, lapLen: Lp, revAlt: revOk, baseDplus: c.dplus, mapV: vk, stairs: Math.max(0, ...bl.map(b => b.steps.length)) });
   LOOPC.set(ck, L); return L;
 }
 function lapLine() {

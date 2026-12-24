@@ -159,7 +159,8 @@ export class World3D {
     // rendu plus riche : tons cinéma, ombres douces du soleil (qui suivent le coureur)
     this.hq = opts.hq !== false;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = this.night ? 1.25 : this.winter && tod === 'day' ? 0.86 : 1.0; // la neige ne brûle pas l'image
-    this.sun = sun; this.sunDir = sun.position.clone().normalize();
+    this.sun = sun; this.sunDir = sun.position.clone().normalize(); this.hemiL = hemi;
+    this.lp0 = { c: sun.color.clone(), i: sun.intensity, dir: this.sunDir.clone(), hi: hemi.intensity }; // pour la lumière qui tourne au fil des tours
     if (this.hq) {
       this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = -45; sc.right = 45; sc.top = 45; sc.bottom = -45; sc.near = 1; sc.far = 320;
@@ -252,9 +253,11 @@ export class World3D {
   }
   at(d) { // position et direction sur le tracé
     if (this.P.loop) { // circuit : la distance fait le tour de la boucle
-      const P = this.P, s = ((d % this.Lp) + this.Lp) % this.Lp, f = s / this.lstep, i = Math.floor(f) % P.n, j = (i + 1) % P.n, t = f - Math.floor(f);
+      const P = this.P, rev = this.course && this.course.revAlt && Math.floor(d / this.Lp) % 2 === 1; // un tour sur deux : on fait la boucle à l'envers
+      let s = ((d % this.Lp) + this.Lp) % this.Lp; if (rev) s = (this.Lp - s) % this.Lp;
+      const f = s / this.lstep, i = Math.floor(f) % P.n, j = (i + 1) % P.n, t = f - Math.floor(f);
       const dh = Math.atan2(Math.sin(P.h[j] - P.h[i]), Math.cos(P.h[j] - P.h[i]));
-      return { x: P.x[i] + (P.x[j] - P.x[i]) * t, y: P.y[i] + (P.y[j] - P.y[i]) * t, z: P.z[i] + (P.z[j] - P.z[i]) * t, h: P.h[i] + dh * t };
+      return { x: P.x[i] + (P.x[j] - P.x[i]) * t, y: P.y[i] + (P.y[j] - P.y[i]) * t, z: P.z[i] + (P.z[j] - P.z[i]) * t, h: P.h[i] + dh * t + (rev ? Math.PI : 0) };
     }
     const P = this.P, f = Math.min(Math.max(d, -50), (P.n - 1) * STEP);
     if (f < 0) { const h = P.h[0]; return { x: P.x[0] + Math.sin(h) * f, y: P.y[0], z: P.z[0] + Math.cos(h) * f, h }; }
@@ -741,6 +744,14 @@ export class World3D {
     }
   }
   // vue d'ensemble du circuit au départ, puis zoom jusqu'au coureur ; un toucher l'abrège
+  lightProg(f) { // au fil des tours, le soleil baisse et la lumière se réchauffe (fin d'après-midi) ; la nuit ne change pas
+    if (!this.lp0 || this.night) return;
+    f = Math.max(0, Math.min(1, f)); if (Math.abs(f - (this.lpF ?? -1)) < 0.004) return; this.lpF = f;
+    const k = f * 0.8, L = this.lp0;
+    this.sun.color.copy(L.c).lerp(new THREE.Color(0xffa860), k); this.sun.intensity = L.i * (1 - 0.3 * k); this.hemiL.intensity = L.hi * (1 - 0.25 * k);
+    this.sunDir.copy(L.dir); this.sunDir.y *= 1 - 0.6 * k; this.sunDir.normalize();
+    if (this.scene.fog) { if (!this.fogC0) this.fogC0 = this.scene.fog.color.clone(); this.scene.fog.color.copy(this.fogC0).lerp(new THREE.Color(0xf2c9a2), k * 0.45); }
+  }
   finishCam(ms = 5000) { this.finT0 = performance.now(); this.finDur = ms; }
   intro(ms = 4500) {
     if (!this.box) return;
@@ -862,6 +873,7 @@ export class World3D {
         a.needsUpdate = true; this.snow.position.set(this.camera.position.x, this.camera.position.y - 8, this.camera.position.z); }
     }
     if (this.skyG) { this.skyG.position.copy(this.camera.position); if (this.clouds) for (const c of this.clouds) { c.userData.a += dt * 0.004; c.position.x = Math.cos(c.userData.a) * c.userData.d; c.position.z = Math.sin(c.userData.a) * c.userData.d; } }
+    if (focus && this.P.loop && this.course && this.course.D) this.lightProg(focus.shown / this.course.D);
     if (this.hq && this.sun && focus) { const p = focus.obj.position; this.sun.target.position.copy(p); this.sun.position.copy(p).addScaledVector(this.sunDir, 150); }
     this.renderer.render(this.scene, this.camera);
     if (this.onFrame) try { this.onFrame(this.renderer.domElement); } catch (e) {} // diffusion vers le projecteur : l'image vient d'être dessinée
