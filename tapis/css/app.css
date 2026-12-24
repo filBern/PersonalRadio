@@ -644,3 +644,60 @@ body.castScreen{background:#0d1115;overflow:hidden;margin:0;width:100%;height:10
 #castWait .cwCode{font:900 clamp(80px,16vw,220px)/1.1 "PR Cond",system-ui;letter-spacing:.08em;margin:22px 0;color:#7fe0a8}
 #castWait .cwSt{font:500 clamp(16px,2vw,24px) "PR Sans",system-ui;color:#9fb0bd}
 #castWait button{margin-top:26px;font-size:18px;padding:10px 18px;border-radius:12px;border:0;background:#2a333c;color:#fff}
+/* diffusion : la 3D va au projecteur, l'iPad devient le tableau de bord */
+body.casting #arena{background:#10151b}
+body.casting #arena #arenaView{visibility:hidden}
+#castPad{display:none}
+body.casting #arena.raceOn #castPad{display:grid;position:absolute;left:50%;top:50%;transform:translate(-50%,-58%);grid-template-columns:repeat(2,minmax(150px,230px));gap:12px;z-index:2;pointer-events:none}
+#castPad .cp{background:rgba(255,255,255,.07);border-radius:16px;padding:12px 16px;text-align:center;color:#fff}
+#castPad .cp b{display:block;font:800 clamp(34px,6vw,64px)/1.05 "PR Cond",system-ui}
+#castPad .cp span{font-size:13px;color:#aab6c0}
+#castPad .cpNote{grid-column:1/-1;text-align:center;color:#9fb0bd;font-size:14px}
+/* projecteur : affichage net en HTML, marges de sécurité */
+#castVid,#castHud,#castBoard,#castWait{transform-origin:50% 50%}
+#castVid.dim{opacity:0}
+#castHud,#castBoard{position:absolute;top:0;left:0;right:0;bottom:0;padding:4.5vh 4.5vw;box-sizing:border-box;color:#fff;font-family:"PR Sans",system-ui,sans-serif;pointer-events:none}
+#castHud .chBox{background:rgba(12,16,22,.66);border-radius:1.4vh;padding:1.2vh 1.4vw}
+#castHud .chTop{position:absolute;top:4.5vh;left:0;right:0;display:flex;justify-content:center}
+#castHud .chClock{text-align:center}
+#castHud .chClock b{display:block;font:800 7vh/1 "PR Cond",system-ui}
+#castHud .chClock span{font-size:2.3vh;color:#cfd8df}
+#castHud .chPos{position:absolute;top:4.5vh;right:4.5vw;font:800 6vh/1 "PR Cond",system-ui}
+#castHud .chSeg{font-size:4vh;text-align:right}
+#castHud .chEn{position:absolute;top:13.5vh;right:4.5vw;width:22vw;height:4.6vh;padding:0;overflow:hidden;position:absolute}
+#castHud .chEn i{position:absolute;left:0;top:0;bottom:0;opacity:.85}
+#castHud .chEn span{position:relative;display:block;line-height:4.6vh;padding-left:1vw;font-weight:700;font-size:2.4vh}
+#castHud .chLeft{position:absolute;top:4.5vh;left:4.5vw;display:flex;flex-direction:column;gap:1.4vh;max-width:30vw}
+#castHud .chInfo{font-size:2.8vh;line-height:1.35}
+#castHud .chBoardL{font-size:2.4vh;line-height:1.5}
+#castHud .chBoardL div{display:flex;gap:.6vw;align-items:center;white-space:nowrap}
+#castHud .chBoardL div.me{color:#ffb27a;font-weight:700}
+#castHud .chBoardL i{width:1.4vh;height:1.4vh;border-radius:50%;flex:none}
+#castHud .chNext{position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);font-size:3.2vh;white-space:nowrap}
+#castHud .chCount{position:absolute;top:50%;left:50%;transform:translate(-50%,-55%);font:900 30vh/1 "PR Cond",system-ui;text-shadow:0 .6vh 2vh rgba(0,0,0,.5)}
+#castHud .chWarm{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);text-align:center}
+#castHud .chWarm b{display:block;font:800 6vh/1.1 "PR Cond",system-ui}
+#castHud .chWarm span{font-size:2.8vh;color:#cfd8df}
+.chMoment{position:absolute;top:24vh;left:50%;transform:translateX(-50%);text-align:center;background:rgba(255,138,61,.92);color:#fff;border-radius:1.6vh;padding:1.4vh 2.6vw;animation:momentIn .35s ease-out}
+.chMoment b{display:block;font:800 5.5vh/1.1 "PR Cond",system-ui}
+.chMoment span{font-size:2.6vh}
+@keyframes momentIn{from{transform:translateX(-50%) scale(.7);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+#castBoard{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,rgba(47,158,102,.22),rgba(15,124,140,.12)) #12171d}
+#castBoard .cbTitle{font:800 5.2vh/1.15 "PR Cond",system-ui;max-width:90vw}
+#castBoard .cbSeg{font-size:3vh;color:#cfd8df;margin-top:.6vh}
+#castBoard .cbLeft{font:900 26vh/1 "PR Cond",system-ui;margin:1vh 0}
+#castBoard .cbTarget{font-size:3.2vh;color:#cfd8df}
+#castBoard .cbCells{display:grid;grid-template-columns:repeat(4,1fr);gap:3vw;width:86vw;margin-top:5vh}
+#castBoard .cbCells b{display:block;font:800 10vh/1 "PR Cond",system-ui}
+#castBoard .cbCells span{font-size:2.4vh;color:#9fb0bd}
+#castBoard .cbNext{font-size:3vh;color:#cfd8df;margin-top:4vh;max-width:88vw}
+#castBoard .cbProg{width:84vw;height:1.2vh;background:rgba(255,255,255,.14);border-radius:1vh;margin-top:3vh;overflow:hidden}
+#castBoard .cbProg i{display:block;height:100%;background:#38c172}
+#castBoard .cbClock{font:700 4vh "PR Sans",system-ui;color:#9fb0bd;margin-top:2vh}
+/* panneaux vides de la course : on les cache */
+#arena .glass:empty{display:none}
+/* moments forts */
+.aMoment{position:absolute;top:21%;left:50%;transform:translateX(-50%);z-index:6;text-align:center;background:rgba(255,138,61,.94);color:#fff;border-radius:16px;padding:10px 26px;pointer-events:none;animation:momentIn .35s ease-out;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.aMoment b{display:block;font:800 clamp(26px,4.4vw,46px)/1.1 "PR Cond",system-ui}
+.aMoment span{font-size:clamp(14px,1.8vw,19px)}
+.aMoment.up{background:rgba(47,158,102,.94)}.aMoment.down{background:rgba(192,57,43,.92)}.aMoment.warn{background:rgba(214,162,31,.94)}.aMoment.fin{background:rgba(25,32,40,.92)}

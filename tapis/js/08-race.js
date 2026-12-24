@@ -62,7 +62,7 @@ async function openArena(course, runners, focus, mode, wx) {
   try { arena.world.setCourse(course); } catch (e) { if (ld) ld.remove(); throw e; }
   arena.world.setRunners(runners); arena.world.update([{ id: focus, d: 0, v: 0 }], focus);
   if (ld) { await new Promise(ok => setTimeout(ok, Math.max(0, 1100 - (performance.now() - t0)))); ld.classList.add('out'); setTimeout(() => ld.remove(), 600); }
-  if (course.loop) arena.world.intro(7500); // vue d'ensemble du circuit, puis zoom vers toi
+  if (course.loop) arena.world.intro(4500); // vue d'ensemble du circuit, puis zoom vers toi
   arena.open = true; arena.mode = mode; arena.course = course;
   drawStrip(course); safe(drawMiniMap);
   $('aResults').classList.add('hide'); $('aCount').classList.add('hide'); $('aNext').classList.add('hide');
@@ -408,7 +408,7 @@ const LOOPC = new Map();
 function loopOn() { return settings.loop3d !== false; }
 // les cartes de circuit : longueur visée d'un tour, et combien de montées s'enchaînent sans redescendre
 const MAPV = {
-  fete: { nm: '🎡 Fête foraine', lap: 600, steps: [1, 2], blocks: [1, 2] },
+  fete: { nm: '🎡 Fête foraine', lap: 1500, steps: [1, 2], blocks: [1, 2] },
   foret: { nm: '🌲 Grande forêt', lap: 2500, steps: [2, 3], blocks: [2, 3] },
   cote: { nm: '⛵ Côte du phare', lap: 5000, steps: [2, 3], blocks: [1, 3] },
   sommets: { nm: '🏔 Vallée des sommets', lap: 10000, steps: [3, 5], blocks: [1, 2] }
@@ -483,16 +483,16 @@ async function startRace(o) {
     race.state = 'warm'; race.warmLeft = wm * 60; race.warmTot = wm * 60; race.warmStep = 0;
     $('aWarm').classList.remove('hide'); warmHUD();
     queue.push(async () => { await startBelt(); await setTarget(warmSpeed(0), 1); race.lastSentS = warmSpeed(0); lastT = performance.now(); });
-  } else { $('aCount').classList.remove('hide'); $('aCount').textContent = '5'; }
+  } else { $('aCount').classList.remove('hide'); $('aCount').textContent = '3'; }
 }
 // échauffement : marche rapide puis jogging facile, à plat
 const warmSpeed = step => step === 0 ? Math.max(4.5, Math.min(6, settings.p.facile - 2.5)) : clampS(Math.max(5.5, settings.p.facile - 0.8));
 function warmHUD() { $('aWarmT').textContent = fmtTime(Math.max(0, race.warmLeft)); $('aWarmS').textContent = race.warmStep === 0 ? 'Marche rapide, respire bien' : 'Jogging facile, détends les épaules'; }
 function endWarm() {
   if (race.state !== 'warm') return;
-  race.state = 'count'; race.cd = 5; $('aWarm').classList.add('hide');
-  $('aCount').classList.remove('hide'); $('aCount').textContent = '5';
-  safe(() => Voice.say('Échauffement terminé. Départ dans 5 secondes.', true));
+  race.state = 'count'; race.cd = 3; $('aWarm').classList.add('hide');
+  $('aCount').classList.remove('hide'); $('aCount').textContent = '3';
+  safe(() => Voice.say('Échauffement terminé. Départ dans 3 secondes.', true));
   queue.push(() => setTarget(race.setS, incAt(0)));
 }
 function raceTick(dt) {
