@@ -44,7 +44,7 @@ function castSig(topic, onRaw) { // relais : ntfy.sh (messages de 4 Ko au plus, 
   return { send: m => fetch('https://ntfy.sh/' + topic, { method: 'POST', body: m }).then(r => { CAST_RELAY.n++; CAST_RELAY.send = r.ok ? 'ok' : 'err'; if (!r.ok) CAST_RELAY.err = 'code ' + r.status; up(); }).catch(e => { CAST_RELAY.send = 'err'; CAST_RELAY.err = e.message; up(); }), close: () => es && es.close() };
 }
 async function castSend(sig, key, obj) {
-  const s = await castSeal(key, obj), id = Math.random().toString(36).slice(2, 8), N = 2800, n = Math.ceil(s.length / N);
+  const s = await castSeal(key, obj), id = Math.random().toString(36).slice(2, 8), N = 3800, n = Math.ceil(s.length / N);
   for (let i = 0; i < n; i++) await sig.send(`PR1|${id}|${i}|${n}|${s.slice(i * N, (i + 1) * N)}`);
 }
 const CAST_PARTS = {};
@@ -127,6 +127,7 @@ async function castConnect(code) {
     const pc = new RTCPeerConnection(CAST_ICE); CAST.pc = pc;
     const stream = CAST.cv.captureStream(30); stream.getTracks().forEach(t => { t.contentHint = 'motion'; const s = pc.addTrack(t, stream); safe(() => { const p = s.getParameters(); p.encodings = [{ maxBitrate: 6e6, maxFramerate: 30 }]; p.degradationPreference = 'maintain-framerate'; s.setParameters(p).catch(() => {}); }); });
     CAST.sig = castSig(topic, async raw => { const m = await castRecv(key, raw); if (!m || m.from === CAST.self) return;
+      if (m.k === 'ready' && CAST.pc === pc && !CAST.offered) { CAST.offered = true; sendOffer(); } // le projecteur écoute : on envoie l'offre, une seule fois
       if (m.k === 'answer' && pc.signalingState === 'have-local-offer') { await pc.setRemoteDescription(m.d); CAST.st = 'linking'; castUI(); }
       if (m.k === 'bye') { castStop(true); toast('📽 Le projecteur a fermé l\'écran.'); } });
     pc.onconnectionstatechange = () => {
@@ -137,9 +138,15 @@ async function castConnect(code) {
       castUI();
     };
     const offer = await pc.createOffer(); await pc.setLocalDescription(offer); await castGather(pc);
-    const send = () => castSend(CAST.sig, key, { k: 'offer', from: CAST.self, d: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
-    await send(); let n = 0;
-    CAST.retry = setInterval(() => { if (CAST.pc !== pc || pc.connectionState === 'connected' || ++n > 24) { clearInterval(CAST.retry); if (CAST.pc === pc && pc.connectionState !== 'connected' && n > 24) { CAST.st = 'failed'; castUI(); } return; } send(); }, 5000);
+    // échange économe (le relais limite les messages par jour) : un « bonjour », le projecteur répond « prêt », puis l'offre
+    const sendOffer = () => castSend(CAST.sig, key, { k: 'offer', from: CAST.self, d: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
+    const hello = () => castSend(CAST.sig, key, { k: 'hello', from: CAST.self });
+    CAST.offered = false; await hello(); let n = 0;
+    CAST.retry = setInterval(() => {
+      if (CAST.pc !== pc || pc.connectionState === 'connected') return clearInterval(CAST.retry);
+      if (++n > 6) { clearInterval(CAST.retry); CAST.st = 'failed'; castUI(); return; }
+      if (!CAST.offered) hello(); else if (pc.signalingState === 'have-local-offer' && n % 2 === 0) sendOffer(); // pas de réponse : on renvoie, rarement
+    }, 12000);
     CAST.raf = setInterval(castTick, 66);
   } catch (e) { CAST.st = 'failed'; CAST_RELAY.err = e.message; castUI(); safe(() => { const r = $('castRelay'); if (r) r.textContent = castRelayTxt(); log('écran : ' + e.message); }); }
 }
@@ -150,7 +157,7 @@ function castStop(quiet) {
   if (arena.world) arena.world.onFrame = null;
   CAST.pc = null; CAST.st = 'off'; castUI();
 }
-const CAST_ST = { off: '', connecting: '⏳ Recherche du projecteur… (l\'écran doit être ouvert sur le projecteur)', linking: '🔗 Projecteur trouvé, connexion…', on: '✅ Connecté : la course et les séances s\'affichent sur le projecteur.', lost: '⚠ Connexion perdue. Touche Reconnecter.', failed: '⚠ Pas de connexion. Vérifie que le projecteur et l\'iPad sont sur le même Wi-Fi et que le code est le bon.' };
+const CAST_ST = { off: '', connecting: '⏳ Recherche du projecteur… (l\'écran doit être ouvert sur le projecteur)', linking: '🔗 Projecteur trouvé, connexion…', on: '✅ Connecté : la course et les séances s\'affichent sur le projecteur.', lost: '⚠ Connexion perdue. Touche Reconnecter.', failed: '⚠ Pas de connexion. Vérifie que le projecteur et l\'iPad sont sur le même Wi-Fi et que le code est le bon. Si l\'envoi est refusé, le relais limite le nombre de messages par jour : réessaie plus tard.' };
 function castUI() {
   const st = $('castSt'); if (st) { st.textContent = CAST_ST[CAST.st] || ''; st.classList.toggle('hide', CAST.st === 'off'); }
   const go = $('castGo'), stop = $('castStop'); if (go) go.textContent = CAST.st === 'off' ? 'Connecter' : 'Reconnecter'; if (stop) stop.classList.toggle('hide', CAST.st === 'off');
@@ -200,6 +207,7 @@ async function castScreenInit() {
   const sig = castSig(topic, async raw => {
     const m = await castRecv(key, raw); if (!m || m.from === CAST.self) return;
     if (m.k === 'bye') { safe(() => pc && pc.close()); pc = null; lastSdp = ''; show(false); stEl.textContent = 'L\'iPad a arrêté la diffusion. En attente…'; return; }
+    if (m.k === 'hello') { stEl.textContent = 'iPad trouvé…'; castSend(sig, key, { k: 'ready', from: CAST.self }); return; }
     if (m.k !== 'offer') return;
     if (m.d.sdp === lastSdp) { if (lastAns) castSend(sig, key, lastAns); return; } // même offre renvoyée : on renvoie la même réponse
     safe(() => pc && pc.close()); lastSdp = m.d.sdp; lastAns = null; stEl.textContent = 'iPad trouvé, connexion…';
