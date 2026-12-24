@@ -635,9 +635,9 @@ body.radioOn main{padding-top:88px}
 .cmBar i{display:block;height:100%;background:var(--acc)}
 /* écran du projecteur */
 body.castScreen > *:not(#castScr){display:none !important}
-body.castScreen{background:#000;overflow:hidden}
-#castScr{position:fixed;inset:0;background:#0d1115;color:#fff;display:flex;align-items:center;justify-content:center}
-#castVid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+body.castScreen{background:#0d1115;overflow:hidden;margin:0;width:100%;height:100%}
+#castScr{position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;background:#0d1115;color:#fff;display:flex;align-items:center;justify-content:center}
+#castVid{position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;object-fit:contain;background:#000}
 #castWait{text-align:center;padding:24px}
 #castWait .cwLogo{font:900 clamp(48px,9vw,120px)/1 "PR Cond",system-ui;margin-bottom:28px}
 #castWait .cwTxt{font:500 clamp(18px,2.4vw,30px) "PR Sans",system-ui;color:#cfd8df}
