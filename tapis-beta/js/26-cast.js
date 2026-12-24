@@ -1,7 +1,7 @@
 /* PeakRun · Écran du projecteur
    Le projecteur ouvre tapis/?ecran : il affiche un code. Sur l'iPad (Plus › Réglages), tu entres ce code :
    l'iPad envoie la course en vidéo au projecteur, directement par le Wi-Fi (WebRTC), et reste la manette (STOP compris).
-   La mise en relation passe par un relais public (ntfy.sh), chiffrée avec une clé tirée du code : personne d'autre ne peut la lire.
+   La mise en relation passe par des relais MQTT publics (sans compte ni quota), chiffrée avec une clé tirée du code : personne d'autre ne peut la lire.
    Aucun compte, aucune donnée gardée en ligne. Le pilotage du tapis ne change pas : il reste entièrement sur l'iPad. */
 const CAST = { pc: null, st: 'off', cv: null, g: null, sig: null, key: null, self: null, raf: 0, retry: 0, lastFrame: 0 };
 const CAST_ALPH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -26,33 +26,70 @@ async function castOpen(key, s) {
   const all = Uint8Array.from(atob(s), c => c.charCodeAt(0));
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12) }, key, all.slice(12))));
 }
-// état du relais, affiché sur les deux appareils pour trouver ce qui bloque
-const CAST_RELAY = { listen: '…', send: '', n: 0, got: 0, err: '' };
-function castRelayTxt() {
-  const R = CAST_RELAY, L = { '…': '⏳ connexion au relais', ok: '✅ relais joint', err: '❌ relais injoignable' }[R.listen] || R.listen;
-  return `${L}${R.n ? ` · envoyés ${R.n}` : ''}${R.got ? ` · reçus ${R.got}` : ''}${R.send === 'err' ? ' · ❌ envoi refusé' : ''}${R.err ? ' · ' + R.err : ''}`;
+/* ---------- Relais sans quota : MQTT public (trois serveurs en même temps, le premier qui répond suffit) ---------- */
+const CAST_MQTT = (() => { const m = /[?&]mqtt=([^&]+)/.exec(location.search); return m ? [decodeURIComponent(m[1])] : ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt']; })();
+function mqttConn(url, topic, onMsg, onState) { // client MQTT 3.1.1 minimal sur WebSocket : connexion, abonnement, publication (QoS 0), ping
+  const te = new TextEncoder(), td = new TextDecoder();
+  const vlen = n => { const b = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; b.push(d); } while (n > 0); return b; };
+  const str = s => { const u = te.encode(s); return [u.length >> 8, u.length & 255, ...u]; };
+  const pkt = (h, body) => new Uint8Array([h, ...vlen(body.length), ...body]);
+  let ws, buf = new Uint8Array(0), ping = 0, ready = false, closed = false, tries = 0;
+  const open = () => {
+    try { ws = new WebSocket(url, 'mqtt'); } catch (e) { onState('err'); return; }
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = () => { const id = 'pr' + Math.random().toString(36).slice(2, 12); ws.send(pkt(0x10, [...str('MQTT'), 4, 2, 0, 60, ...str(id)])); };
+    ws.onmessage = e => {
+      const d = new Uint8Array(e.data), nb = new Uint8Array(buf.length + d.length); nb.set(buf); nb.set(d, buf.length); buf = nb;
+      for (;;) { // découpe les paquets complets
+        if (buf.length < 2) break; let mul = 1, len = 0, i = 1, b;
+        do { b = buf[i++]; len += (b & 127) * mul; mul *= 128; } while ((b & 128) && i < buf.length);
+        if (b & 128 || buf.length < i + len) break;
+        const h = buf[0], type = h >> 4, body = buf.subarray(i, i + len); buf = buf.slice(i + len);
+        if (type === 2) { // CONNACK : on s'abonne
+          if (body[1] !== 0) { onState('err'); continue; }
+          ws.send(pkt(0x82, [0, 1, ...str(topic), 0])); clearInterval(ping); ping = setInterval(() => { try { ws.send(new Uint8Array([0xc0, 0])); } catch (x) {} }, 30000);
+        } else if (type === 9) { ready = true; tries = 0; onState('ok'); } // SUBACK
+        else if (type === 3) { const tl = (body[0] << 8) | body[1], q = (h >> 1) & 3 ? 2 : 0; onMsg(td.decode(body.subarray(2 + tl + q))); } // message reçu
+      }
+    };
+    ws.onclose = ws.onerror = () => { ready = false; clearInterval(ping); if (closed) return; onState('err'); if (++tries < 6) setTimeout(() => { if (!closed && (!ws || ws.readyState > 1)) open(); }, 3000 * tries); };
+  };
+  open();
+  return {
+    get ready() { return ready; },
+    send: m => { if (ready) try { ws.send(pkt(0x30, [...str(topic), ...te.encode(m)])); return true; } catch (e) {} return false; },
+    close: () => { closed = true; clearInterval(ping); try { ws.send(new Uint8Array([0xe0, 0])); ws.close(); } catch (e) {} }
+  };
 }
-function castSig(topic, onRaw) { // relais : ntfy.sh (messages de 4 Ko au plus, d'où le découpage) ; BroadcastChannel pour les tests
+// état du relais, affiché sur les deux appareils pour trouver ce qui bloque
+const CAST_RELAY = { st: {}, n: 0, got: 0, err: '' };
+function castRelayTxt() {
+  const S = Object.values(CAST_RELAY.st), ok = S.filter(x => x === 'ok').length;
+  return `${ok ? `✅ relais joint (${ok}/${S.length})` : S.length && S.every(x => x === 'err') ? '❌ aucun relais joignable' : '⏳ connexion aux relais'}${CAST_RELAY.n ? ` · envoyés ${CAST_RELAY.n}` : ''}${CAST_RELAY.got ? ` · reçus ${CAST_RELAY.got}` : ''}${CAST_RELAY.err ? ' · ' + CAST_RELAY.err : ''}`;
+}
+function castSig(topic, onRaw) { // plusieurs relais MQTT publics en parallèle : chaque message part par tous, les doublons sont ignorés
   const up = () => safe(() => { const e = $('castRelay'); if (e) e.textContent = castRelayTxt(); });
-  if (castLocal) { const bc = new BroadcastChannel(topic); CAST_RELAY.listen = 'ok'; up(); bc.onmessage = e => { CAST_RELAY.got++; up(); onRaw(e.data); }; return { send: m => { CAST_RELAY.n++; up(); bc.postMessage(m); }, close: () => bc.close() }; }
-  let es; try { es = new EventSource('https://ntfy.sh/' + topic + '/sse'); } catch (e) { CAST_RELAY.listen = 'err'; CAST_RELAY.err = e.message; up(); }
-  if (es) {
-    es.onopen = () => { CAST_RELAY.listen = 'ok'; up(); };
-    es.onerror = () => { if (es.readyState !== 1) { CAST_RELAY.listen = 'err'; up(); } };
-    es.onmessage = e => { try { const j = JSON.parse(e.data); if (j.event === 'open') { CAST_RELAY.listen = 'ok'; up(); } if (j.event === 'message' && j.message) { CAST_RELAY.got++; up(); onRaw(j.message); } } catch (x) {} };
-  }
-  return { send: m => fetch('https://ntfy.sh/' + topic, { method: 'POST', body: m }).then(r => { CAST_RELAY.n++; CAST_RELAY.send = r.ok ? 'ok' : 'err'; if (!r.ok) CAST_RELAY.err = 'code ' + r.status; up(); }).catch(e => { CAST_RELAY.send = 'err'; CAST_RELAY.err = e.message; up(); }), close: () => es && es.close() };
+  const seen = new Set(), recv = m => { if (seen.has(m)) return; seen.add(m); if (seen.size > 400) seen.clear(); CAST_RELAY.got++; up(); onRaw(m); };
+  if (castLocal) { const bc = new BroadcastChannel(topic); CAST_RELAY.st = { local: 'ok' }; up(); bc.onmessage = e => recv(e.data); return { send: m => { CAST_RELAY.n++; up(); bc.postMessage(m); }, close: () => bc.close() }; }
+  CAST_RELAY.st = {};
+  const conns = CAST_MQTT.map((u, i) => { CAST_RELAY.st[i] = '…'; return mqttConn(u, 'peakrun/' + topic, recv, st => { CAST_RELAY.st[i] = st; up(); }); });
+  up();
+  const wait = () => new Promise(res => { const t0 = Date.now(), k = setInterval(() => { if (conns.some(c => c.ready) || Date.now() - t0 > 8000) { clearInterval(k); res(); } }, 100); });
+  return {
+    send: async m => { await wait(); const ok = conns.map(c => c.send(m)).some(Boolean); if (ok) { CAST_RELAY.n++; CAST_RELAY.err = ''; } else CAST_RELAY.err = 'envoi impossible : aucun relais joint'; up(); },
+    close: () => conns.forEach(c => c.close())
+  };
 }
 async function castSend(sig, key, obj) {
   const s = await castSeal(key, obj), id = Math.random().toString(36).slice(2, 8), N = 3800, n = Math.ceil(s.length / N);
   for (let i = 0; i < n; i++) await sig.send(`PR1|${id}|${i}|${n}|${s.slice(i * N, (i + 1) * N)}`);
 }
-const CAST_PARTS = {};
+const CAST_PARTS = {}, CAST_DONE = new Set();
 async function castRecv(key, raw) { // recolle les morceaux, puis déchiffre ; un message d'un autre code est ignoré
   const m = /^PR1\|(\w+)\|(\d+)\|(\d+)\|(.*)$/s.exec(raw || ''); if (!m) return null;
-  const [, id, i, n, part] = m, P = CAST_PARTS[id] || (CAST_PARTS[id] = []); P[+i] = part;
+  const [, id, i, n, part] = m; if (CAST_DONE.has(id)) return null; const P = CAST_PARTS[id] || (CAST_PARTS[id] = []); P[+i] = part;
   if (P.filter(x => x != null).length < +n) return null;
-  delete CAST_PARTS[id];
+  delete CAST_PARTS[id]; CAST_DONE.add(id);
   try { return await castOpen(key, P.join('')); } catch (e) { return null; }
 }
 const castGather = pc => new Promise(res => { if (pc.iceGatheringState === 'complete') return res(); const t = setTimeout(res, 2500); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } }); });
@@ -157,7 +194,7 @@ function castStop(quiet) {
   if (arena.world) arena.world.onFrame = null;
   CAST.pc = null; CAST.st = 'off'; castUI();
 }
-const CAST_ST = { off: '', connecting: '⏳ Recherche du projecteur… (l\'écran doit être ouvert sur le projecteur)', linking: '🔗 Projecteur trouvé, connexion…', on: '✅ Connecté : la course et les séances s\'affichent sur le projecteur.', lost: '⚠ Connexion perdue. Touche Reconnecter.', failed: '⚠ Pas de connexion. Vérifie que le projecteur et l\'iPad sont sur le même Wi-Fi et que le code est le bon. Si l\'envoi est refusé, le relais limite le nombre de messages par jour : réessaie plus tard.' };
+const CAST_ST = { off: '', connecting: '⏳ Recherche du projecteur… (l\'écran doit être ouvert sur le projecteur)', linking: '🔗 Projecteur trouvé, connexion…', on: '✅ Connecté : la course et les séances s\'affichent sur le projecteur.', lost: '⚠ Connexion perdue. Touche Reconnecter.', failed: '⚠ Pas de connexion. Vérifie que le projecteur et l\'iPad sont sur le même Wi-Fi et que le code est le bon.' };
 function castUI() {
   const st = $('castSt'); if (st) { st.textContent = CAST_ST[CAST.st] || ''; st.classList.toggle('hide', CAST.st === 'off'); }
   const go = $('castGo'), stop = $('castStop'); if (go) go.textContent = CAST.st === 'off' ? 'Connecter' : 'Reconnecter'; if (stop) stop.classList.toggle('hide', CAST.st === 'off');
@@ -187,7 +224,7 @@ async function castScreenInit() {
     <div id="castWait"><div class="cwLogo">PeakRun</div><div class="cwTxt">Sur l'iPad : Plus › Réglages › Écran du projecteur, entre ce code</div><div class="cwCode">${code.slice(0, 3)} ${code.slice(3)}</div><div class="cwSt" id="castScrSt">En attente de l'iPad…</div><div class="cwSt" id="castRelay" style="font-size:clamp(13px,1.4vw,18px);margin-top:8px"></div><div class="cwSt" style="font-size:12px;opacity:.6;margin-top:6px">${esc(((navigator.userAgent.match(/Android [\d.]+/) || [''])[0] + ' ' + (navigator.userAgent.match(/Chrome\/[\d]+/) || [''])[0]).trim())}</div><button id="castFull">⛶ Plein écran</button></div>`;
   document.body.appendChild(el);
   const vid = $('castVid'), wait = $('castWait'), stEl = $('castScrSt');
-  if (typeof RTCPeerConnection === 'undefined' || !(window.crypto && crypto.subtle) || typeof EventSource === 'undefined') { // vieux navigateur de télé : on le dit tout de suite
+  if (typeof RTCPeerConnection === 'undefined' || !(window.crypto && crypto.subtle) || typeof WebSocket === 'undefined') { // vieux navigateur de télé : on le dit tout de suite
     el.querySelector('.cwCode').classList.add('hide');
     stEl.innerHTML = 'Ce navigateur ne peut pas recevoir la vidéo directe (WebRTC).<br>Sur une télé Samsung ou une Apple TV, utilise plutôt la recopie de l\'écran de l\'iPad (AirPlay) depuis le centre de contrôle.';
     return;
