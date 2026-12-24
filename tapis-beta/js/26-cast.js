@@ -26,11 +26,22 @@ async function castOpen(key, s) {
   const all = Uint8Array.from(atob(s), c => c.charCodeAt(0));
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12) }, key, all.slice(12))));
 }
+// état du relais, affiché sur les deux appareils pour trouver ce qui bloque
+const CAST_RELAY = { listen: '…', send: '', n: 0, got: 0, err: '' };
+function castRelayTxt() {
+  const R = CAST_RELAY, L = { '…': '⏳ connexion au relais', ok: '✅ relais joint', err: '❌ relais injoignable' }[R.listen] || R.listen;
+  return `${L}${R.n ? ` · envoyés ${R.n}` : ''}${R.got ? ` · reçus ${R.got}` : ''}${R.send === 'err' ? ' · ❌ envoi refusé' : ''}${R.err ? ' · ' + R.err : ''}`;
+}
 function castSig(topic, onRaw) { // relais : ntfy.sh (messages de 4 Ko au plus, d'où le découpage) ; BroadcastChannel pour les tests
-  if (castLocal) { const bc = new BroadcastChannel(topic); bc.onmessage = e => onRaw(e.data); return { send: m => bc.postMessage(m), close: () => bc.close() }; }
-  const es = new EventSource('https://ntfy.sh/' + topic + '/sse');
-  es.onmessage = e => { try { const j = JSON.parse(e.data); if (j.event === 'message' && j.message) onRaw(j.message); } catch (x) {} };
-  return { send: m => fetch('https://ntfy.sh/' + topic, { method: 'POST', body: m }).catch(() => {}), close: () => es.close() };
+  const up = () => safe(() => { const e = $('castRelay'); if (e) e.textContent = castRelayTxt(); });
+  if (castLocal) { const bc = new BroadcastChannel(topic); CAST_RELAY.listen = 'ok'; up(); bc.onmessage = e => { CAST_RELAY.got++; up(); onRaw(e.data); }; return { send: m => { CAST_RELAY.n++; up(); bc.postMessage(m); }, close: () => bc.close() }; }
+  let es; try { es = new EventSource('https://ntfy.sh/' + topic + '/sse'); } catch (e) { CAST_RELAY.listen = 'err'; CAST_RELAY.err = e.message; up(); }
+  if (es) {
+    es.onopen = () => { CAST_RELAY.listen = 'ok'; up(); };
+    es.onerror = () => { if (es.readyState !== 1) { CAST_RELAY.listen = 'err'; up(); } };
+    es.onmessage = e => { try { const j = JSON.parse(e.data); if (j.event === 'open') { CAST_RELAY.listen = 'ok'; up(); } if (j.event === 'message' && j.message) { CAST_RELAY.got++; up(); onRaw(j.message); } } catch (x) {} };
+  }
+  return { send: m => fetch('https://ntfy.sh/' + topic, { method: 'POST', body: m }).then(r => { CAST_RELAY.n++; CAST_RELAY.send = r.ok ? 'ok' : 'err'; if (!r.ok) CAST_RELAY.err = 'code ' + r.status; up(); }).catch(e => { CAST_RELAY.send = 'err'; CAST_RELAY.err = e.message; up(); }), close: () => es && es.close() };
 }
 async function castSend(sig, key, obj) {
   const s = await castSeal(key, obj), id = Math.random().toString(36).slice(2, 8), N = 2800, n = Math.ceil(s.length / N);
@@ -130,7 +141,7 @@ async function castConnect(code) {
     await send(); let n = 0;
     CAST.retry = setInterval(() => { if (CAST.pc !== pc || pc.connectionState === 'connected' || ++n > 24) { clearInterval(CAST.retry); if (CAST.pc === pc && pc.connectionState !== 'connected' && n > 24) { CAST.st = 'failed'; castUI(); } return; } send(); }, 5000);
     CAST.raf = setInterval(castTick, 66);
-  } catch (e) { CAST.st = 'failed'; castUI(); safe(() => log('écran : ' + e.message)); }
+  } catch (e) { CAST.st = 'failed'; CAST_RELAY.err = e.message; castUI(); safe(() => { const r = $('castRelay'); if (r) r.textContent = castRelayTxt(); log('écran : ' + e.message); }); }
 }
 function castStop(quiet) {
   clearInterval(CAST.retry); clearInterval(CAST.raf);
@@ -152,7 +163,7 @@ function castCardInit() {
   el.innerHTML = `<b>📽 Écran du projecteur</b>
     <div class="stats" style="margin-top:4px">Sur le projecteur, ouvre <b>${esc(url.replace(/^https?:\/\//, ''))}</b> : un code s'affiche. Entre-le ici. La course s'affiche en grand sur le projecteur, et l'iPad reste ta manette (STOP compris). Les deux doivent être sur le même Wi-Fi.</div>
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input id="castCode" maxlength="7" placeholder="CODE" autocomplete="off" autocapitalize="characters" style="width:130px;text-transform:uppercase;letter-spacing:3px;font-weight:700" value="${esc(store.get('castCode', ''))}"><button class="primary" id="castGo">Connecter</button><button id="castStop" class="hide">Arrêter</button></div>
-    <div class="stats hide" id="castSt" style="margin-top:6px"></div>`;
+    <div class="stats hide" id="castSt" style="margin-top:6px"></div><div class="stats" id="castRelay" style="margin-top:2px;font-size:12px"></div>`;
   sec.prepend(el);
   $('castGo').onclick = () => castConnect($('castCode').value);
   $('castStop').onclick = () => castStop();
@@ -166,7 +177,7 @@ async function castScreenInit() {
   if (code.length !== 6) { const r = crypto.getRandomValues(new Uint8Array(6)); code = [...r].map(b => CAST_ALPH[b % CAST_ALPH.length]).join(''); store.set('ecranCode', code); }
   const el = document.createElement('div'); el.id = 'castScr';
   el.innerHTML = `<video id="castVid" autoplay playsinline muted></video>
-    <div id="castWait"><div class="cwLogo">PeakRun</div><div class="cwTxt">Sur l'iPad : Plus › Réglages › Écran du projecteur, entre ce code</div><div class="cwCode">${code.slice(0, 3)} ${code.slice(3)}</div><div class="cwSt" id="castScrSt">En attente de l'iPad…</div><button id="castFull">⛶ Plein écran</button></div>`;
+    <div id="castWait"><div class="cwLogo">PeakRun</div><div class="cwTxt">Sur l'iPad : Plus › Réglages › Écran du projecteur, entre ce code</div><div class="cwCode">${code.slice(0, 3)} ${code.slice(3)}</div><div class="cwSt" id="castScrSt">En attente de l'iPad…</div><div class="cwSt" id="castRelay" style="font-size:clamp(13px,1.4vw,18px);margin-top:8px"></div><div class="cwSt" style="font-size:12px;opacity:.6;margin-top:6px">${esc(((navigator.userAgent.match(/Android [\d.]+/) || [''])[0] + ' ' + (navigator.userAgent.match(/Chrome\/[\d]+/) || [''])[0]).trim())}</div><button id="castFull">⛶ Plein écran</button></div>`;
   document.body.appendChild(el);
   const vid = $('castVid'), wait = $('castWait'), stEl = $('castScrSt');
   if (typeof RTCPeerConnection === 'undefined' || !(window.crypto && crypto.subtle) || typeof EventSource === 'undefined') { // vieux navigateur de télé : on le dit tout de suite
@@ -181,7 +192,8 @@ async function castScreenInit() {
   vid.onclick = () => { if (!isFull()) full(); }; // un clic de la télécommande sur l'image remet en plein écran
   const wake = async () => { try { CAST.wl = await navigator.wakeLock.request('screen'); } catch (e) {} };
   wake(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
-  const { topic, key } = await castKeys(code); CAST.self = 'e' + Math.random().toString(36).slice(2, 8);
+  let topic, key; try { ({ topic, key } = await castKeys(code)); } catch (e) { stEl.textContent = '❌ Chiffrement impossible dans ce navigateur : ' + e.message; return; }
+  CAST.self = 'e' + Math.random().toString(36).slice(2, 8);
   let pc = null, lastSdp = '', lastAns = null;
   const show = on => { wait.classList.toggle('hide', on); vid.classList.toggle('hide', !on); };
   show(false);
@@ -200,4 +212,4 @@ async function castScreenInit() {
     lastAns = { k: 'answer', from: CAST.self, d: { type: p.localDescription.type, sdp: p.localDescription.sdp } }; castSend(sig, key, lastAns);
   });
 }
-if (castScreenMode) safe(castScreenInit); else safe(castCardInit);
+if (castScreenMode) castScreenInit().catch(e => { const s = $('castScrSt'); if (s) s.textContent = '❌ ' + e.message; }); else safe(castCardInit);
