@@ -149,8 +149,18 @@ function castIdle(g) {
   g.textAlign = 'left';
 }
 function castCover(g, src) { const W = 1280, H = 720, k = Math.max(W / src.width, H / src.height), w = src.width * k, h = src.height * k; g.drawImage(src, (W - w) / 2, (H - h) / 2, w, h); }
+function castPad() { // l'iPad pendant la diffusion d'une course : tes chiffres en grand, la 3D est sur le projecteur
+  const A = $('arena'); if (!A) return;
+  const on = CAST.st === 'on' && arena.open && arena.mode === 'race' && race.active; A.classList.toggle('raceOn', on); if (!on) return;
+  let el = $('castPad'); if (!el) { el = document.createElement('div'); el.id = 'castPad'; A.appendChild(el); }
+  const left = Math.max(0, race.course.D - race.d), g = Race.gradeAt(race.course, Math.min(race.d, race.course.D - 1));
+  const cell = (v, l) => `<div class="cp"><b>${v}</b><span>${l}</span></div>`;
+  el.innerHTML = cell(fmt1(toDisp(race.v || 0)), 'vitesse (' + uS() + ')') + cell(fmt1(g) + ' %', 'pente') + cell(fmt1(toDisp(left / 1000)) + ' ' + uD(), 'restants')
+    + cell(race.en != null ? Math.round(race.en) : '–', 'énergie') + '<div class="cpNote">📽 La course 3D est sur le projecteur</div>';
+}
 function castTick() { // sans 3D (ou si la 3D ne dessine plus) : on dessine nous-mêmes, 15 fois par seconde
   if (CAST.st === 'off') return;
+  if (!(CAST.padN = ((CAST.padN || 0) + 1) % 4)) safe(castPad); // tableau de bord de l'iPad : 4 fois par seconde
   const w = arena.open && arena.world;
   if (w) w.onFrame = src => { castCover(CAST.g, src); castHUD(CAST.g); CAST.lastFrame = performance.now(); };
   if (!w || performance.now() - CAST.lastFrame > 500) { if (run.w) castWorkScreen(CAST.g); else castIdle(CAST.g); }
@@ -192,7 +202,7 @@ function castStop(quiet) {
   if (CAST.sig && CAST.key && CAST.pc && !quiet) safe(() => castSend(CAST.sig, CAST.key, { k: 'bye', from: CAST.self }));
   safe(() => CAST.pc && CAST.pc.close()); setTimeout(() => safe(() => CAST.sig && CAST.sig.close()), quiet ? 0 : 1500);
   if (arena.world) arena.world.onFrame = null;
-  CAST.pc = null; CAST.st = 'off'; castUI();
+  CAST.pc = null; CAST.st = 'off'; castUI(); safe(castPad);
 }
 const CAST_ST = { off: '', connecting: '⏳ Recherche du projecteur… (l\'écran doit être ouvert sur le projecteur)', linking: '🔗 Projecteur trouvé, connexion…', on: '✅ Connecté : la course et les séances s\'affichent sur le projecteur.', lost: '⚠ Connexion perdue. Touche Reconnecter.', failed: '⚠ Pas de connexion. Vérifie que le projecteur et l\'iPad sont sur le même Wi-Fi et que le code est le bon.' };
 function castUI() {
