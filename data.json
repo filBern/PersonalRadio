@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-23",
-  "motDuDj": "New in your suggestions today: ELO's Out of the Blue, Vulfpeck's Thrill of the Arts and Lord Huron's Lonesome Dreams. Each mix also gains three fresh tracks, from Sister Sledge's 'Lost in Music' to Kassav's 'Kavalié o dam'.",
+  "maj": "2026-12-24",
+  "motDuDj": "New in your suggestions today: Fleetwood Mac's Tusk and Parcels' Day/Night. Each mix also gains fresh tracks, from Chic's 'Everybody Dance' to Kassav's 'Zou' and a little Spector-era Christmas Eve sparkle.",
   "nouveautes": [
     {
       "artiste": "Genesis",
@@ -22,6 +22,22 @@
     }
   ],
   "suggestions": [
+    {
+      "artiste": "Fleetwood Mac",
+      "titre": "Tusk",
+      "pourquoi": "Since Rumours earned your thumbs-up, here is its bolder 1979 follow-up: Lindsey Buckingham's restless experiments next to Stevie Nicks' 'Sara' and Christine McVie's warm 'Over & Over'.",
+      "yt": "9bWGy0K5VF0",
+      "ytListe": "OLAK5uy_nexdS2oZVSF1a0kUJaYg3lHNkuENijmVs",
+      "categorie": "Classic Rock"
+    },
+    {
+      "artiste": "Parcels",
+      "titre": "Day/Night",
+      "pourquoi": "Parcels at their most ambitious: a 2021 double album that moves from sunlit disco-pop to lush late-night grooves, with strings and those trademark five-part harmonies.",
+      "yt": "3RevrIi7eNg",
+      "albumComplet": true,
+      "categorie": "Groove & Disco"
+    },
     {
       "artiste": "Electric Light Orchestra",
       "titre": "Out of the Blue",
@@ -45,22 +61,6 @@
       "yt": "xFcxnQ0nsts",
       "ytListe": "OLAK5uy_k8NhTzSlqBZBzxYcfVQrj74uPJqo1W91A",
       "categorie": "Folk & Fireside"
-    },
-    {
-      "artiste": "Malavoi",
-      "titre": "La Cigale 2007 (Concert en métropole)",
-      "pourquoi": "Since Kassav's Majestik Zouk earned your thumbs-up, here is Martinique's great string-and-brass orchestra live in Paris: biguine, mazurka and Caribbean waltz played with elegance and joy.",
-      "yt": "3xfT3nae7XI",
-      "ytListe": "OLAK5uy_nz-q1e0jCHHejyJhC1rgXAt3T0fMYQyV4",
-      "categorie": "Caribbean & Martinique"
-    },
-    {
-      "artiste": "Jungle",
-      "titre": "For Ever",
-      "pourquoi": "You liked Chromeo's 'Night by Night' and Vulfpeck's 'Dean Town': Jungle's 2018 album keeps the falsetto-funk groove steady from 'Happy Man' to 'Casio', a perfect tempo for a winter run.",
-      "yt": "7-lWzQd_xeQ",
-      "ytListe": "OLAK5uy_nSigzJtrQ1F8V9F1xqxmGe19ydYBzkBr0",
-      "categorie": "Groove & Disco"
     },
     {
       "artiste": "Stevie Wonder",
@@ -340,6 +340,17 @@
     }
   ],
   "historique": [
+    {
+      "semaine": "2026-12-24",
+      "titres": [
+        "Fleetwood Mac — Tusk",
+        "Parcels — Day/Night",
+        "Electric Light Orchestra — Out of the Blue",
+        "Vulfpeck — Thrill of the Arts",
+        "Lord Huron — Lonesome Dreams",
+        "Stevie Wonder — Someday at Christmas (Expanded Edition)"
+      ]
+    },
     {
       "semaine": "2026-12-23",
       "titres": [
@@ -1250,6 +1261,27 @@
           "yt": "vE4VlA_9OrI",
           "categorie": "Groove & Disco",
           "hypothese": true
+        },
+        {
+          "artiste": "Kool & The Gang",
+          "titre": "Ladies' Night",
+          "yt": "OqJYdbKlzoQ",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Polo & Pan",
+          "titre": "Feel Good",
+          "yt": "PqtV0BTh66o",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Chic",
+          "titre": "Everybody Dance",
+          "yt": "aKmJxpKKvYM",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         }
       ]
     },
@@ -1788,6 +1820,20 @@
           "yt": "fe4EK4HSPkI",
           "categorie": "Indie & Dreamy",
           "hypothese": true
+        },
+        {
+          "artiste": "Two Door Cinema Club",
+          "titre": "Something Good Can Work",
+          "yt": "Wxu02vp_Vm0",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Toro y Moi",
+          "titre": "Still Sound",
+          "yt": "YAgZKT32qNk",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
         }
       ]
     },
@@ -2320,6 +2366,27 @@
           "yt": "pR4jamSB1HM",
           "categorie": "Folk & Fireside",
           "hypothese": true
+        },
+        {
+          "artiste": "The Head and the Heart",
+          "titre": "Honeybee",
+          "yt": "kU0SJTmdFp4",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Gregory Alan Isakov",
+          "titre": "If I Go, I'm Goin",
+          "yt": "BKc4I_cK0JU",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Noah Kahan",
+          "titre": "Come Over",
+          "yt": "Jm76aFLbgRc",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
         }
       ]
     },
@@ -2850,6 +2917,27 @@
           "yt": "lD7Z0cmxQRc",
           "categorie": "Made in Québec",
           "hypothese": true
+        },
+        {
+          "artiste": "Half Moon Run",
+          "titre": "Drug You",
+          "yt": "Zcxg_VwuCDI",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Men I Trust",
+          "titre": "Lucky Sue",
+          "yt": "7K1WVFL8_oU",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Charlotte Cardin",
+          "titre": "The Kids",
+          "yt": "rFItFJeZYvg",
+          "categorie": "Made in Québec",
+          "hypothese": true
         }
       ]
     },
@@ -3372,6 +3460,27 @@
           "artiste": "Malavoi",
           "titre": "Caressé moin",
           "yt": "2_U7omcLu48",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Zou",
+          "yt": "QI_EVCeaS0o",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Flash",
+          "yt": "rbF1ZUm1HfY",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Chouboulé",
+          "yt": "x8PGDEq5Wkg",
           "categorie": "Caribbean & Martinique",
           "hypothese": true
         }
@@ -3906,6 +4015,27 @@
           "artiste": "Leon Bridges",
           "titre": "Smooth Sailin'",
           "yt": "HYplnRjMVhM",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bill Withers",
+          "titre": "Who Is He (And What Is He to You)?",
+          "yt": "T4JtCCWB6Y4",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Curtis Mayfield",
+          "titre": "Pusherman",
+          "yt": "xatZALKiI8A",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Aretha Franklin",
+          "titre": "Rock Steady",
+          "yt": "MlgBoR38Cz4",
           "categorie": "Jazz & Soul",
           "hypothese": true
         }
@@ -4447,6 +4577,20 @@
           "yt": "E8gmARGvPlI",
           "categorie": "Holidays & Cartoons",
           "hypothese": true
+        },
+        {
+          "artiste": "The Crystals",
+          "titre": "Santa Claus Is Coming to Town",
+          "yt": "9U7XierRCA0",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Ronettes",
+          "titre": "I Saw Mommy Kissing Santa Claus",
+          "yt": "p-mWqt1nnZ0",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
         }
       ]
     },
@@ -4965,6 +5109,27 @@
           "artiste": "Steely Dan",
           "titre": "Rikki Don't Lose That Number",
           "yt": "BsImSBO-ya4",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Sara",
+          "yt": "9bWGy0K5VF0",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Supertramp",
+          "titre": "Take the Long Way Home",
+          "yt": "_Pts0jqX-yY",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Genesis",
+          "titre": "Entangled",
+          "yt": "AS3q2Rw5uFA",
           "categorie": "Classic Rock",
           "hypothese": true
         }
