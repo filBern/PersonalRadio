@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-24",
-  "motDuDj": "New in your suggestions today: Fleetwood Mac's Tusk and Parcels' Day/Night. Each mix also gains fresh tracks, from Chic's 'Everybody Dance' to Kassav's 'Zou' and a little Spector-era Christmas Eve sparkle.",
+  "maj": "2026-12-25",
+  "motDuDj": "Merry Christmas! New in your suggestions today: Chromeo's Adult Contemporary, The Paper Kites' States and a Kassav' set, and each mix gains three fresh tracks, from Bing Crosby's 'White Christmas' to Fleetwood Mac's 'Little Lies'.",
   "nouveautes": [
     {
       "artiste": "Genesis",
@@ -23,6 +23,27 @@
   ],
   "suggestions": [
     {
+      "artiste": "Chromeo",
+      "titre": "Adult Contemporary (Deluxe)",
+      "pourquoi": "Since 'Night by Night' got your thumbs-up, here is Chromeo's 2024 album: the Montreal duo's talk-box funk, slick and playful, made for moving.",
+      "ytListe": "OLAK5uy_kHoJ0sWf9jMleuCdz75-MN_guIzAD3878",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "The Paper Kites",
+      "titre": "States",
+      "pourquoi": "You liked On the Train Ride Home, so go back to where the Melbourne band started: their 2013 debut album, soft and spacious folk for a quiet winter morning.",
+      "ytListe": "OLAK5uy_ngzHkqXWCQ-FucpanaGMzxZcqIVpW0nfE",
+      "categorie": "Folk & Fireside"
+    },
+    {
+      "artiste": "Kassav'",
+      "titre": "Ou Lè",
+      "pourquoi": "Since Majestik Zouk earned your thumbs-up, here is more of the band that brought zouk to the world, built around 'Ou lé', a track already in your Caribbean mix.",
+      "ytListe": "OLAK5uy_kAnnQIL6NDXg65lpFAKryshLm-D1bJEuA",
+      "categorie": "Caribbean & Martinique"
+    },
+    {
       "artiste": "Fleetwood Mac",
       "titre": "Tusk",
       "pourquoi": "Since Rumours earned your thumbs-up, here is its bolder 1979 follow-up: Lindsey Buckingham's restless experiments next to Stevie Nicks' 'Sara' and Christine McVie's warm 'Over & Over'.",
@@ -37,30 +58,6 @@
       "yt": "3RevrIi7eNg",
       "albumComplet": true,
       "categorie": "Groove & Disco"
-    },
-    {
-      "artiste": "Electric Light Orchestra",
-      "titre": "Out of the Blue",
-      "pourquoi": "Since you gave A New World Record a thumbs-up, the natural next step is its 1977 follow-up: a double album of lush strings and pop hooks, from 'Turn to Stone' and 'Sweet Talkin' Woman' to 'Mr. Blue Sky'.",
-      "yt": "NNjrBUzXDJk",
-      "ytListe": "OLAK5uy_kvBcHS8gW8RJBhIdf826okUuu0dLDBenc",
-      "categorie": "Classic Rock"
-    },
-    {
-      "artiste": "Vulfpeck",
-      "titre": "Thrill of the Arts",
-      "pourquoi": "You liked 'Dean Town', so here is the 2015 album that surrounds it with more of the same: tight, playful Minneapolis funk, with 'Back Pocket' and 'Christmas in L.A.' fitting this week nicely.",
-      "yt": "wJIFJ-L-Lw8",
-      "albumComplet": true,
-      "categorie": "Groove & Disco"
-    },
-    {
-      "artiste": "Lord Huron",
-      "titre": "Lonesome Dreams",
-      "pourquoi": "Strange Trails is already on your wheel; this 2012 debut is its sunnier, more open-road predecessor, with reverb-washed harmonies that sit right between Caamp and The Head and the Heart.",
-      "yt": "xFcxnQ0nsts",
-      "ytListe": "OLAK5uy_k8NhTzSlqBZBzxYcfVQrj74uPJqo1W91A",
-      "categorie": "Folk & Fireside"
     },
     {
       "artiste": "Stevie Wonder",
@@ -340,6 +337,17 @@
     }
   ],
   "historique": [
+    {
+      "semaine": "2026-12-25",
+      "titres": [
+        "Chromeo — Adult Contemporary (Deluxe)",
+        "The Paper Kites — States",
+        "Kassav' — Ou Lè",
+        "Fleetwood Mac — Tusk",
+        "Parcels — Day/Night",
+        "Stevie Wonder — Someday at Christmas (Expanded Edition)"
+      ]
+    },
     {
       "semaine": "2026-12-24",
       "titres": [
@@ -1282,6 +1290,27 @@
           "yt": "aKmJxpKKvYM",
           "categorie": "Groove & Disco",
           "hypothese": true
+        },
+        {
+          "artiste": "Chromeo",
+          "titre": "Fancy Footwork",
+          "yt": "3ZKq2ptu7qw",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Breakbot",
+          "titre": "One Out Of Two (feat. Irfane)",
+          "yt": "vo3BUZx5ZWQ",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "L'Impératrice",
+          "titre": "Hématome",
+          "yt": "FOs7wtSiJnQ",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         }
       ]
     },
@@ -1832,6 +1861,27 @@
           "artiste": "Toro y Moi",
           "titre": "Still Sound",
           "yt": "YAgZKT32qNk",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Glass Animals",
+          "titre": "Heat Waves",
+          "yt": "urFsNPf1G48",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vampire Weekend",
+          "titre": "Unbelievers",
+          "yt": "pcUu4nne7zY",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Two Door Cinema Club",
+          "titre": "Sun",
+          "yt": "zvWbWENMlis",
           "categorie": "Indie & Dreamy",
           "hypothese": true
         }
@@ -2387,6 +2437,27 @@
           "yt": "Jm76aFLbgRc",
           "categorie": "Folk & Fireside",
           "hypothese": true
+        },
+        {
+          "artiste": "Lord Huron",
+          "titre": "Fool for Love",
+          "yt": "fl1FOuZnOAg",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Paper Kites",
+          "titre": "Woke Up From a Dream",
+          "yt": "c1nAB0_wZt8",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Paper Kites",
+          "titre": "Neon Crimson",
+          "yt": "bYyikzGSDsU",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
         }
       ]
     },
@@ -2938,6 +3009,27 @@
           "yt": "rFItFJeZYvg",
           "categorie": "Made in Québec",
           "hypothese": true
+        },
+        {
+          "artiste": "Charlotte Cardin",
+          "titre": "Like It Doesn't Hurt (feat. Husser)",
+          "yt": "OOzetKrKrrA",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Patrick Watson",
+          "titre": "Broken",
+          "yt": "kdjELYZ5GbQ",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Men I Trust",
+          "titre": "Billie Toppy",
+          "yt": "HAK5D3drObI",
+          "categorie": "Made in Québec",
+          "hypothese": true
         }
       ]
     },
@@ -3481,6 +3573,27 @@
           "artiste": "Kassav'",
           "titre": "Chouboulé",
           "yt": "x8PGDEq5Wkg",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kalash",
+          "titre": "Bando",
+          "yt": "jx4RRlMvDIU",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Axel Tony feat. Admiral T",
+          "titre": "Ma reine",
+          "yt": "OvEq_CNQzow",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Zot' vini pou",
+          "yt": "2GyQcqUN9kQ",
           "categorie": "Caribbean & Martinique",
           "hypothese": true
         }
@@ -4038,6 +4151,27 @@
           "yt": "MlgBoR38Cz4",
           "categorie": "Jazz & Soul",
           "hypothese": true
+        },
+        {
+          "artiste": "Khruangbin & Leon Bridges",
+          "titre": "Texas Sun",
+          "yt": "Whe7MURlKLw",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Khruangbin & Leon Bridges",
+          "titre": "Midnight",
+          "yt": "JzXsCxFNOFw",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Thee Sacred Souls",
+          "titre": "Easier Said Than Done",
+          "yt": "9PN_-fY7hL8",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
         }
       ]
     },
@@ -4591,6 +4725,27 @@
           "yt": "p-mWqt1nnZ0",
           "categorie": "Holidays & Cartoons",
           "hypothese": true
+        },
+        {
+          "artiste": "Nathan Lane, Ernie Sabella & Jason Weaver",
+          "titre": "Hakuna Matata (The Lion King)",
+          "yt": "8HQNGnfVb_0",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jerry Orbach & Angela Lansbury",
+          "titre": "Be Our Guest (Beauty and the Beast)",
+          "yt": "s_1QpBsNghY",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bing Crosby",
+          "titre": "White Christmas",
+          "yt": "v5ryZdpEHqM",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
         }
       ]
     },
@@ -5130,6 +5285,27 @@
           "artiste": "Genesis",
           "titre": "Entangled",
           "yt": "AS3q2Rw5uFA",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Electric Light Orchestra",
+          "titre": "Showdown",
+          "yt": "dV0-Cho26IY",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Supertramp",
+          "titre": "Bloody Well Right",
+          "yt": "gZrWbp2DZes",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Little Lies",
+          "yt": "uCGD9dT12C0",
           "categorie": "Classic Rock",
           "hypothese": true
         }
