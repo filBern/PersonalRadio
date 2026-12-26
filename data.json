@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-25",
-  "motDuDj": "Merry Christmas! New in your suggestions today: Chromeo's Adult Contemporary, The Paper Kites' States and a Kassav' set, and each mix gains three fresh tracks, from Bing Crosby's 'White Christmas' to Fleetwood Mac's 'Little Lies'.",
+  "maj": "2026-12-26",
+  "motDuDj": "New in your suggestions today: Gerry Rafferty's City to City, Jungle's Volcano and Mt. Joy's Hope We Have Fun. Each mix also gains three fresh tracks, from Otis Redding's 'Try a Little Tenderness' to ELO's 'Strange Magic'.",
   "nouveautes": [
     {
       "artiste": "Genesis",
@@ -44,28 +44,27 @@
       "categorie": "Caribbean & Martinique"
     },
     {
-      "artiste": "Fleetwood Mac",
-      "titre": "Tusk",
-      "pourquoi": "Since Rumours earned your thumbs-up, here is its bolder 1979 follow-up: Lindsey Buckingham's restless experiments next to Stevie Nicks' 'Sara' and Christine McVie's warm 'Over & Over'.",
-      "yt": "9bWGy0K5VF0",
-      "ytListe": "OLAK5uy_nexdS2oZVSF1a0kUJaYg3lHNkuENijmVs",
+      "artiste": "Gerry Rafferty",
+      "titre": "City to City",
+      "pourquoi": "Since you loved Boz Scaggs' Silk Degrees, here is another late-70s gem: Gerry Rafferty's 1978 album, home of 'Baker Street', full of warm saxophone, folk-rock melodies and polished studio craft.",
+      "yt": "FajnV1ZTeaw",
+      "ytListe": "OLAK5uy_kmHolEgpTFC6OSYxOITRAWu2WS1sb6sTw",
       "categorie": "Classic Rock"
     },
     {
-      "artiste": "Parcels",
-      "titre": "Day/Night",
-      "pourquoi": "Parcels at their most ambitious: a 2021 double album that moves from sunlit disco-pop to lush late-night grooves, with strings and those trademark five-part harmonies.",
-      "yt": "3RevrIi7eNg",
-      "albumComplet": true,
+      "artiste": "Jungle",
+      "titre": "Volcano",
+      "pourquoi": "Jungle's 2023 album keeps the dancefloor moving from start to finish: falsetto hooks, sampled soul and four-on-the-floor grooves, a natural follow-up if you enjoy Parcels and L'Impératrice.",
+      "yt": "cN_ug0yDSlA",
+      "ytListe": "OLAK5uy_mV6KN_lKve1-wtV4opjCjr6YutGAegWEQ",
       "categorie": "Groove & Disco"
     },
     {
-      "artiste": "Stevie Wonder",
-      "titre": "Someday at Christmas (Expanded Edition)",
-      "pourquoi": "For the last days before Christmas, and since Sharon Jones's Holiday Soul Party won you over: Stevie Wonder's 1967 Motown holiday album, warm, hopeful and full of soul.",
-      "yt": "CoGgHkCzRls",
-      "ytListe": "OLAK5uy_ntW1YYXRcoPJqcrce1oUJ4nXuCFb7CLvk",
-      "categorie": "Holidays & Cartoons"
+      "artiste": "Mt. Joy",
+      "titre": "Hope We Have Fun",
+      "pourquoi": "You have Orange Blood on your record wheel; this 2025 follow-up brings the same sunny, road-trip folk rock, with big singalong choruses and jammy guitars.",
+      "ytListe": "OLAK5uy_l2UK52W8lDouqtlcywXIYHQtXIPIPcAqI",
+      "categorie": "Folk & Fireside"
     }
   ],
   "playlists": [
@@ -337,6 +336,17 @@
     }
   ],
   "historique": [
+    {
+      "semaine": "2026-12-26",
+      "titres": [
+        "Chromeo — Adult Contemporary (Deluxe)",
+        "The Paper Kites — States",
+        "Kassav' — Ou Lè",
+        "Gerry Rafferty — City to City",
+        "Jungle — Volcano",
+        "Mt. Joy — Hope We Have Fun"
+      ]
+    },
     {
       "semaine": "2026-12-25",
       "titres": [
@@ -786,27 +796,6 @@
           "ytListe": "OLAK5uy_nZTh1HEzA-0BEvwFzgp4mURFvMXV0LBXw",
           "aime": true,
           "categorie": "Groove & Disco"
-        },
-        {
-          "artiste": "Parcels",
-          "titre": "Tieduprightnow",
-          "yt": "_2qsU8FGU_E",
-          "categorie": "Groove & Disco",
-          "hypothese": true
-        },
-        {
-          "artiste": "Parcels",
-          "titre": "Overnight",
-          "yt": "3o6FxtMVkh0",
-          "categorie": "Groove & Disco",
-          "hypothese": true
-        },
-        {
-          "artiste": "Jungle",
-          "titre": "Busy Earnin'",
-          "yt": "BcsfftwLUf0",
-          "categorie": "Groove & Disco",
-          "hypothese": true
         },
         {
           "artiste": "Jungle",
@@ -1311,6 +1300,27 @@
           "yt": "FOs7wtSiJnQ",
           "categorie": "Groove & Disco",
           "hypothese": true
+        },
+        {
+          "artiste": "Jungle",
+          "titre": "Coming Back",
+          "yt": "cN_ug0yDSlA",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vulfpeck",
+          "titre": "Wait for the Moment",
+          "yt": "r4G0nbpLySI",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Chromeo",
+          "titre": "Bonafied Lovin",
+          "yt": "fGksDvKZ9ek",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         }
       ]
     },
@@ -1338,20 +1348,6 @@
           "yt": "D5XGx5bWttc",
           "categorie": "Indie & Dreamy",
           "aime": true
-        },
-        {
-          "artiste": "Phoenix",
-          "titre": "Lisztomania",
-          "yt": "LYkqnFETRPk",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
-        },
-        {
-          "artiste": "Tame Impala",
-          "titre": "The Less I Know The Better",
-          "yt": "CDXj-ovszxY",
-          "categorie": "Indie & Dreamy",
-          "hypothese": true
         },
         {
           "artiste": "Vampire Weekend",
@@ -1884,6 +1880,27 @@
           "yt": "zvWbWENMlis",
           "categorie": "Indie & Dreamy",
           "hypothese": true
+        },
+        {
+          "artiste": "Mac DeMarco",
+          "titre": "Ode to Viceroy",
+          "yt": "6bfTTeZOrs4",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Alvvays",
+          "titre": "Not My Baby",
+          "yt": "goMxC82aDHw",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Real Estate",
+          "titre": "Had to Hear",
+          "yt": "aTxGOyqKe30",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
         }
       ]
     },
@@ -1961,20 +1978,6 @@
           "yt": "x8ccDb6n5Wg",
           "categorie": "Folk & Fireside",
           "aime": true
-        },
-        {
-          "artiste": "Noah Kahan",
-          "titre": "Stick Season",
-          "yt": "JKrDdsgXuso",
-          "categorie": "Folk & Fireside",
-          "hypothese": true
-        },
-        {
-          "artiste": "Noah Kahan",
-          "titre": "Dial Drunk (Live From Fenway Park)",
-          "yt": "pSogV-xzTyQ",
-          "categorie": "Folk & Fireside",
-          "hypothese": true
         },
         {
           "artiste": "Gregory Alan Isakov",
@@ -2458,6 +2461,27 @@
           "yt": "bYyikzGSDsU",
           "categorie": "Folk & Fireside",
           "hypothese": true
+        },
+        {
+          "artiste": "The Lumineers",
+          "titre": "Brightside",
+          "yt": "9KWOTBhWhyU",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Hozier",
+          "titre": "Like Real People Do",
+          "yt": "vty06CRW7cw",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Mt. Joy",
+          "titre": "Jenny Jenkins",
+          "yt": "qrgIkrDp210",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
         }
       ]
     },
@@ -2470,20 +2494,6 @@
           "yt": "H-w2z-qc_ww",
           "categorie": "Made in Québec",
           "aime": true
-        },
-        {
-          "artiste": "Charlotte Cardin",
-          "titre": "Main Girl",
-          "yt": "vNqSzWJAtOM",
-          "categorie": "Made in Québec",
-          "hypothese": true
-        },
-        {
-          "artiste": "Half Moon Run",
-          "titre": "Full Circle",
-          "yt": "azV0Y7v6wsg",
-          "categorie": "Made in Québec",
-          "hypothese": true
         },
         {
           "artiste": "Men I Trust",
@@ -3030,6 +3040,27 @@
           "yt": "HAK5D3drObI",
           "categorie": "Made in Québec",
           "hypothese": true
+        },
+        {
+          "artiste": "Men I Trust",
+          "titre": "Sugar",
+          "yt": "93rM4qnUyGA",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Coeur de pirate",
+          "titre": "Ensemble",
+          "yt": "i3u0vq0WyIA",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Charlotte Cardin",
+          "titre": "Passive Aggressive",
+          "yt": "tAjOEkfOZ8I",
+          "categorie": "Made in Québec",
+          "hypothese": true
         }
       ]
     },
@@ -3043,13 +3074,6 @@
           "ytListe": "OLAK5uy_lXh1j7JjPh8AS3NP4SZnEJG1FCDegKTUI",
           "aime": true,
           "categorie": "Caribbean & Martinique"
-        },
-        {
-          "artiste": "Marginal",
-          "titre": "Reine",
-          "yt": "QDouw4gCrHE",
-          "categorie": "Caribbean & Martinique",
-          "hypothese": true
         },
         {
           "artiste": "Marginal",
@@ -3596,6 +3620,27 @@
           "yt": "2GyQcqUN9kQ",
           "categorie": "Caribbean & Martinique",
           "hypothese": true
+        },
+        {
+          "artiste": "Malavoi",
+          "titre": "Apartheid",
+          "yt": "tMdmz1XdEvo",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Malavoi",
+          "titre": "Bona",
+          "yt": "zREo1EDbQL4",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Souf Zouk",
+          "yt": "V5eqMoRTDvg",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
         }
       ]
     },
@@ -3640,20 +3685,6 @@
           "categorie": "Jazz & Soul",
           "aime": true,
           "ytListe": "OLAK5uy_lPRMXG0o3iyyE4mAcdiNWN0alJrZtLdIM"
-        },
-        {
-          "artiste": "Bill Withers",
-          "titre": "Lovely Day",
-          "yt": "bEeaS6fuUoA",
-          "categorie": "Jazz & Soul",
-          "hypothese": true
-        },
-        {
-          "artiste": "Leon Bridges",
-          "titre": "Coming Home",
-          "yt": "MTrKkqE9p1o",
-          "categorie": "Jazz & Soul",
-          "hypothese": true
         },
         {
           "artiste": "Michael Kiwanuka",
@@ -4172,6 +4203,27 @@
           "yt": "9PN_-fY7hL8",
           "categorie": "Jazz & Soul",
           "hypothese": true
+        },
+        {
+          "artiste": "Otis Redding",
+          "titre": "Try a Little Tenderness",
+          "yt": "CjO7qdADCyQ",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Al Green",
+          "titre": "Here I Am (Come and Take Me)",
+          "yt": "aTpDFXhgGjM",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bill Withers",
+          "titre": "Harlem",
+          "yt": "BbbwiE2GgkE",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
         }
       ]
     },
@@ -4200,13 +4252,6 @@
           "ytListe": "OLAK5uy_kZkwf7rdoEiBI69CaQQymAqH7Y-_9BGNs",
           "aime": true,
           "categorie": "Holidays & Cartoons"
-        },
-        {
-          "artiste": "Vince Guaraldi Trio",
-          "titre": "Linus and Lucy",
-          "yt": "zy62WZCVdfg",
-          "categorie": "Holidays & Cartoons",
-          "hypothese": true
         },
         {
           "artiste": "Vince Guaraldi Trio",
@@ -4737,6 +4782,27 @@
           "artiste": "Bing Crosby",
           "titre": "White Christmas",
           "yt": "v5ryZdpEHqM",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Oh, Good Grief",
+          "yt": "rWm41a4hyw8",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Nathan Lane, Ernie Sabella & cast",
+          "titre": "Hakuna Matata (The Lion King)",
+          "yt": "wGd4Yihbv88",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jason Weaver, Rowan Atkinson & Laura Williams",
+          "titre": "I Just Can't Wait to Be King (The Lion King)",
+          "yt": "INugjPMaOWs",
           "categorie": "Holidays & Cartoons",
           "hypothese": true
         }
@@ -5299,6 +5365,27 @@
           "artiste": "Fleetwood Mac",
           "titre": "Little Lies",
           "yt": "uCGD9dT12C0",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Steely Dan",
+          "titre": "Hey Nineteen",
+          "yt": "cvg5mbM6FGs",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Don't Stop",
+          "yt": "0hGhl7ki3HM",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Electric Light Orchestra",
+          "titre": "Strange Magic",
+          "yt": "eEINzEh_qYg",
           "categorie": "Classic Rock",
           "hypothese": true
         }
