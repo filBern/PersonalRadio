@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-26",
-  "motDuDj": "New in your suggestions today: Gerry Rafferty's City to City, Jungle's Volcano and Mt. Joy's Hope We Have Fun. Each mix also gains three fresh tracks, from Otis Redding's 'Try a Little Tenderness' to ELO's 'Strange Magic'.",
+  "maj": "2026-12-27",
+  "motDuDj": "New in your suggestions today: Supertramp's Breakfast in America and L'Impératrice's Matahari. Each mix also gains three fresh tracks, from Bill Withers's 'Lovely Day' to Steely Dan's 'My Old School'.",
   "nouveautes": [
     {
       "artiste": "Genesis",
@@ -23,18 +23,19 @@
   ],
   "suggestions": [
     {
-      "artiste": "Chromeo",
-      "titre": "Adult Contemporary (Deluxe)",
-      "pourquoi": "Since 'Night by Night' got your thumbs-up, here is Chromeo's 2024 album: the Montreal duo's talk-box funk, slick and playful, made for moving.",
-      "ytListe": "OLAK5uy_kHoJ0sWf9jMleuCdz75-MN_guIzAD3878",
-      "categorie": "Groove & Disco"
+      "artiste": "Supertramp",
+      "titre": "Breakfast in America",
+      "pourquoi": "Since Crime of the Century and ELO's A New World Record keep finding their way into your rotation, here is Supertramp's 1979 peak: Wurlitzer hooks, sax breaks and pop songcraft from 'The Logical Song' to 'Take the Long Way Home'.",
+      "yt": "aQdoUUi3iJ8",
+      "ytListe": "OLAK5uy_mYFbnOI6npVPqpGlDdiQx_RyS6B0yTM6w",
+      "categorie": "Classic Rock"
     },
     {
-      "artiste": "The Paper Kites",
-      "titre": "States",
-      "pourquoi": "You liked On the Train Ride Home, so go back to where the Melbourne band started: their 2013 debut album, soft and spacious folk for a quiet winter morning.",
-      "ytListe": "OLAK5uy_ngzHkqXWCQ-FucpanaGMzxZcqIVpW0nfE",
-      "categorie": "Folk & Fireside"
+      "artiste": "L'Impératrice",
+      "titre": "Matahari",
+      "pourquoi": "If Chromeo's 'Night by Night' got you moving, the Parisian sextet's 2018 debut offers silky French disco-funk with rolling bass and dreamy synths, ideal for a steady-tempo run.",
+      "ytListe": "OLAK5uy_n_cYsgVdBpZtpgne66n-jj-sYTkCzoAdQ",
+      "categorie": "Groove & Disco"
     },
     {
       "artiste": "Kassav'",
@@ -337,6 +338,17 @@
   ],
   "historique": [
     {
+      "semaine": "2026-12-27",
+      "titres": [
+        "Supertramp — Breakfast in America",
+        "L'Impératrice — Matahari",
+        "Kassav' — Ou Lè",
+        "Gerry Rafferty — City to City",
+        "Jungle — Volcano",
+        "Mt. Joy — Hope We Have Fun"
+      ]
+    },
+    {
       "semaine": "2026-12-26",
       "titres": [
         "Chromeo — Adult Contemporary (Deluxe)",
@@ -557,20 +569,6 @@
       "ytListe": "OLAK5uy_kRK1DP_gkcICQtpP4gomAgwLXxxl0BnZU"
     },
     {
-      "artiste": "Durand Jones & The Indications",
-      "titre": "Private Space",
-      "pourquoi": "Silky 70s disco-soul with falsetto and strings. If Jungle gets you moving, this one will too.",
-      "yt": "2AnXiScwWj4",
-      "categorie": "Jazz & Soul"
-    },
-    {
-      "artiste": "The Lemon Twigs",
-      "titre": "Everything Harmony",
-      "pourquoi": "Two brothers making soft rock that sounds lifted from 1974 California. Right in Small Forward's lane.",
-      "yt": "D5XGx5bWttc",
-      "categorie": "Indie & Dreamy"
-    },
-    {
       "artiste": "Fleetwood Mac",
       "titre": "Rumours",
       "pourquoi": "The ultimate 70s soft-rock LP. If it's not on your shelf yet, it belongs there.",
@@ -728,6 +726,20 @@
       "yt": "Tg_Guhd6fEY",
       "ytListe": "OLAK5uy_kvpUWhdcqiofjNmwnO7bfVlGDCcfsPGD4",
       "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Chromeo",
+      "titre": "Adult Contemporary (Deluxe)",
+      "pourquoi": "Since 'Night by Night' got your thumbs-up, here is Chromeo's 2024 album: the Montreal duo's talk-box funk, slick and playful, made for moving.",
+      "ytListe": "OLAK5uy_kHoJ0sWf9jMleuCdz75-MN_guIzAD3878",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "The Paper Kites",
+      "titre": "States",
+      "pourquoi": "You liked On the Train Ride Home, so go back to where the Melbourne band started: their 2013 debut album, soft and spacious folk for a quiet winter morning.",
+      "ytListe": "OLAK5uy_ngzHkqXWCQ-FucpanaGMzxZcqIVpW0nfE",
+      "categorie": "Folk & Fireside"
     }
   ],
   "categories": [
@@ -1321,6 +1333,27 @@
           "yt": "fGksDvKZ9ek",
           "categorie": "Groove & Disco",
           "hypothese": true
+        },
+        {
+          "artiste": "Parcels",
+          "titre": "Tieduprightnow",
+          "yt": "_2qsU8FGU_E",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jungle",
+          "titre": "Busy Earnin'",
+          "yt": "BcsfftwLUf0",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Daft Punk",
+          "titre": "Something About Us",
+          "yt": "sOS9aOIXPEk",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         }
       ]
     },
@@ -1899,6 +1932,27 @@
           "artiste": "Real Estate",
           "titre": "Had to Hear",
           "yt": "aTxGOyqKe30",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Unknown Mortal Orchestra",
+          "titre": "Hunnybee",
+          "yt": "LmvIpwqTYN8",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Tame Impala",
+          "titre": "The Less I Know The Better",
+          "yt": "CDXj-ovszxY",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Beach House",
+          "titre": "Lazuli",
+          "yt": "BfzFVbkutFE",
           "categorie": "Indie & Dreamy",
           "hypothese": true
         }
@@ -2482,6 +2536,27 @@
           "yt": "qrgIkrDp210",
           "categorie": "Folk & Fireside",
           "hypothese": true
+        },
+        {
+          "artiste": "Noah Kahan",
+          "titre": "Stick Season",
+          "yt": "gLA6VyT4QOw",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Mt. Joy",
+          "titre": "Bathroom Light",
+          "yt": "B26o9dZtgg8",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Lord Huron",
+          "titre": "Lonesome Dreams",
+          "yt": "xFcxnQ0nsts",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
         }
       ]
     },
@@ -3059,6 +3134,27 @@
           "artiste": "Charlotte Cardin",
           "titre": "Passive Aggressive",
           "yt": "tAjOEkfOZ8I",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Half Moon Run",
+          "titre": "Full Circle",
+          "yt": "azV0Y7v6wsg",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Men I Trust",
+          "titre": "I Hope to Be Around",
+          "yt": "DviID8Ni7Ns",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Patrick Watson",
+          "titre": "The Great Escape",
+          "yt": "YA2h9PrIUxs",
           "categorie": "Made in Québec",
           "hypothese": true
         }
@@ -3639,6 +3735,27 @@
           "artiste": "Kassav'",
           "titre": "Souf Zouk",
           "yt": "V5eqMoRTDvg",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Mové jou",
+          "yt": "MyPWA7ho0XA",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "An-Ba-Chen'n La",
+          "yt": "crgPJSCo434",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jahlys",
+          "titre": "Naughty (feat. Olivyah)",
+          "yt": "g4Ur-QaRRsM",
           "categorie": "Caribbean & Martinique",
           "hypothese": true
         }
@@ -4224,6 +4341,27 @@
           "yt": "BbbwiE2GgkE",
           "categorie": "Jazz & Soul",
           "hypothese": true
+        },
+        {
+          "artiste": "Bill Withers",
+          "titre": "Lovely Day",
+          "yt": "p6vDIW4Z6TM",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Al Green",
+          "titre": "Take Me to the River",
+          "yt": "9FBUgdhxe9M",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Marvin Gaye",
+          "titre": "Let's Get It On",
+          "yt": "AqPBfbLoF_M",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
         }
       ]
     },
@@ -4803,6 +4941,27 @@
           "artiste": "Jason Weaver, Rowan Atkinson & Laura Williams",
           "titre": "I Just Can't Wait to Be King (The Lion King)",
           "yt": "INugjPMaOWs",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Linus and Lucy",
+          "yt": "icIWLaZeXR4",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Ella Fitzgerald",
+          "titre": "What Are You Doing New Year's Eve?",
+          "yt": "p597VDvsekc",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Randy Newman",
+          "titre": "Strange Things (Toy Story)",
+          "yt": "fNuyTn4j_Qc",
           "categorie": "Holidays & Cartoons",
           "hypothese": true
         }
@@ -5386,6 +5545,27 @@
           "artiste": "Electric Light Orchestra",
           "titre": "Strange Magic",
           "yt": "eEINzEh_qYg",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Steely Dan",
+          "titre": "My Old School",
+          "yt": "rFnwczuvb74",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Never Going Back Again",
+          "yt": "p8n8EJ0t-L0",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Doobie Brothers",
+          "titre": "China Grove",
+          "yt": "WpzEodjyLco",
           "categorie": "Classic Rock",
           "hypothese": true
         }
