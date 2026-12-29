@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-28",
-  "motDuDj": "New in your suggestions today: Breakbot's Still Waters, Kalash's EX-VOTO and Neil Young's Harvest Moon. Each mix also picks up three fresh tracks, from Jamiroquai's 'Little L' to Fleetwood Mac's 'Songbird'.",
+  "maj": "2026-12-29",
+  "motDuDj": "New in your suggestions today: Fleetwood Mac's 1975 self-titled album, Jamiroquai's Travelling Without Moving and Earth, Wind & Fire's I Am. Your mixes pick up fresh tracks too, from Franc Moody's 'Skin on Skin' to Steely Dan's 'Peg'.",
   "nouveautes": [
     {
       "artiste": "Genesis",
@@ -23,26 +23,28 @@
   ],
   "suggestions": [
     {
-      "artiste": "Supertramp",
-      "titre": "Breakfast in America",
-      "pourquoi": "Since Crime of the Century and ELO's A New World Record keep finding their way into your rotation, here is Supertramp's 1979 peak: Wurlitzer hooks, sax breaks and pop songcraft from 'The Logical Song' to 'Take the Long Way Home'.",
-      "yt": "aQdoUUi3iJ8",
-      "ytListe": "OLAK5uy_mYFbnOI6npVPqpGlDdiQx_RyS6B0yTM6w",
+      "artiste": "Fleetwood Mac",
+      "titre": "Fleetwood Mac",
+      "pourquoi": "Since Rumours earned your thumbs-up, go back one step to the 1975 album where Lindsey Buckingham and Stevie Nicks first joined: 'Rhiannon', 'Say You Love Me', 'Landslide' and the slow-burning 'Over My Head'.",
+      "yt": "_QiNTES-814",
+      "ytListe": "OLAK5uy_k9ka93E3bXnTDczhV4wtA-qHe8j_krLI8",
       "categorie": "Classic Rock"
     },
     {
-      "artiste": "L'Impératrice",
-      "titre": "Matahari",
-      "pourquoi": "If Chromeo's 'Night by Night' got you moving, the Parisian sextet's 2018 debut offers silky French disco-funk with rolling bass and dreamy synths, ideal for a steady-tempo run.",
-      "ytListe": "OLAK5uy_n_cYsgVdBpZtpgne66n-jj-sYTkCzoAdQ",
+      "artiste": "Jamiroquai",
+      "titre": "Travelling Without Moving",
+      "pourquoi": "If 'Virtual Insanity' and Vulfpeck's 'Dean Town' are your speed, Jamiroquai's 1996 album is wall-to-wall bass-led funk, from 'Cosmic Girl' to the title track, and an easy tempo for a long run.",
+      "yt": "D-NvQ6VJYtE",
+      "ytListe": "OLAK5uy_mK5OyETmgujkdl52pohuOacs_iE78EO0o",
       "categorie": "Groove & Disco"
     },
     {
-      "artiste": "Kassav'",
-      "titre": "Ou Lè",
-      "pourquoi": "Since Majestik Zouk earned your thumbs-up, here is more of the band that brought zouk to the world, built around 'Ou lé', a track already in your Caribbean mix.",
-      "ytListe": "OLAK5uy_kAnnQIL6NDXg65lpFAKryshLm-D1bJEuA",
-      "categorie": "Caribbean & Martinique"
+      "artiste": "Earth, Wind & Fire",
+      "titre": "I Am",
+      "pourquoi": "For the Chic and Kool & The Gang side of your Groove mix: Earth, Wind & Fire's 1979 album with 'Boogie Wonderland', 'After the Love Has Gone' and horn arrangements built for the dance floor.",
+      "yt": "CUCLNPOjPZw",
+      "ytListe": "OLAK5uy_niT6rYje1-GWtl_Loc9diNVVFJmbYrVK0",
+      "categorie": "Groove & Disco"
     },
     {
       "artiste": "Breakbot",
@@ -338,6 +340,17 @@
   ],
   "historique": [
     {
+      "semaine": "2026-12-29",
+      "titres": [
+        "Fleetwood Mac — Fleetwood Mac",
+        "Jamiroquai — Travelling Without Moving",
+        "Earth, Wind & Fire — I Am",
+        "Breakbot — Still Waters",
+        "Kalash — EX-VOTO",
+        "Neil Young — Harvest Moon"
+      ]
+    },
+    {
       "semaine": "2026-12-28",
       "titres": [
         "Supertramp — Breakfast in America",
@@ -627,28 +640,12 @@
       "categorie": "Folk & Fireside"
     },
     {
-      "artiste": "Jamiroquai",
-      "titre": "Travelling Without Moving",
-      "pourquoi": "Acid-jazz funk with \"Cosmic Girl\" and \"Virtual Insanity\". Bass lines made for anyone who loves Vulfpeck's Dean Town.",
-      "yt": "D-NvQ6VJYtE",
-      "ytListe": "OLAK5uy_mK5OyETmgujkdl52pohuOacs_iE78EO0o",
-      "categorie": "Groove & Disco"
-    },
-    {
       "artiste": "Bill Evans Trio",
       "titre": "Waltz for Debby",
       "pourquoi": "The classic 1961 Village Vanguard set: intimate piano trio jazz, a quieter cousin of Guaraldi and Brubeck's Time Out.",
       "yt": "ZbCmcxNeyI4",
       "ytListe": "OLAK5uy_lqlSJ8p3j6qfVg8na4BxTAuIqIcgq86-8",
       "categorie": "Jazz & Soul"
-    },
-    {
-      "artiste": "Earth, Wind & Fire",
-      "titre": "I Am",
-      "pourquoi": "\"Boogie Wonderland\" and \"After the Love Has Gone\" on one record: horns, strings and pure 1979 groove.",
-      "yt": "CUCLNPOjPZw",
-      "ytListe": "OLAK5uy_niT6rYje1-GWtl_Loc9diNVVFJmbYrVK0",
-      "categorie": "Groove & Disco"
     },
     {
       "artiste": "Al Green",
@@ -751,6 +748,21 @@
       "pourquoi": "You liked On the Train Ride Home, so go back to where the Melbourne band started: their 2013 debut album, soft and spacious folk for a quiet winter morning.",
       "ytListe": "OLAK5uy_ngzHkqXWCQ-FucpanaGMzxZcqIVpW0nfE",
       "categorie": "Folk & Fireside"
+    },
+    {
+      "artiste": "Supertramp",
+      "titre": "Breakfast in America",
+      "pourquoi": "Since Crime of the Century and ELO's A New World Record keep finding their way into your rotation, here is Supertramp's 1979 peak: Wurlitzer hooks, sax breaks and pop songcraft from 'The Logical Song' to 'Take the Long Way Home'.",
+      "yt": "aQdoUUi3iJ8",
+      "ytListe": "OLAK5uy_mYFbnOI6npVPqpGlDdiQx_RyS6B0yTM6w",
+      "categorie": "Classic Rock"
+    },
+    {
+      "artiste": "Kassav'",
+      "titre": "Ou Lè",
+      "pourquoi": "Since Majestik Zouk earned your thumbs-up, here is more of the band that brought zouk to the world, built around 'Ou lé', a track already in your Caribbean mix.",
+      "ytListe": "OLAK5uy_kAnnQIL6NDXg65lpFAKryshLm-D1bJEuA",
+      "categorie": "Caribbean & Martinique"
     }
   ],
   "categories": [
@@ -1365,6 +1377,27 @@
           "yt": "3o6FxtMVkh0",
           "categorie": "Groove & Disco",
           "hypothese": true
+        },
+        {
+          "artiste": "Jungle",
+          "titre": "Keep Moving",
+          "yt": "7-lWzQd_xeQ",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Franc Moody",
+          "titre": "Skin on Skin",
+          "yt": "0eVhctZQzGM",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Franc Moody",
+          "titre": "Flesh and Blood",
+          "yt": "-YtlwRmCk6k",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         }
       ]
     },
@@ -1957,6 +1990,27 @@
           "artiste": "Milky Chance",
           "titre": "Cocoon",
           "yt": "ernVvrYH9vg",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Tame Impala",
+          "titre": "Elephant",
+          "yt": "LnKUD_OztRE",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Mac DeMarco",
+          "titre": "Freaking Out the Neighborhood",
+          "yt": "MeRIAew8eXc",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Phoenix",
+          "titre": "Entertainment",
+          "yt": "tBsRvthVhdw",
           "categorie": "Indie & Dreamy",
           "hypothese": true
         }
@@ -2561,6 +2615,27 @@
           "yt": "tGVRsIDNuKU",
           "categorie": "Folk & Fireside",
           "hypothese": true
+        },
+        {
+          "artiste": "Gregory Alan Isakov",
+          "titre": "The Stable Song",
+          "yt": "AqyAmmEkVvI",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleet Foxes",
+          "titre": "Ragged Wood",
+          "yt": "H4DFMuzXTwI",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bahamas",
+          "titre": "Opening Act (The Shooby Dooby Song)",
+          "yt": "X-Muj_4D3QQ",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
         }
       ]
     },
@@ -3159,6 +3234,27 @@
           "artiste": "Les Cowboys Fringants",
           "titre": "Plus rien",
           "yt": "ZMxAdn7w0fY",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Les Cowboys Fringants",
+          "titre": "Ruelle Laurier",
+          "yt": "j9F9bor9uZQ",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Men I Trust",
+          "titre": "Show Me How",
+          "yt": "DJCB1ZlseJ8",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Half Moon Run",
+          "titre": "Unofferable",
+          "yt": "Wrh-6vA7rd4",
           "categorie": "Made in Québec",
           "hypothese": true
         }
@@ -3760,6 +3856,13 @@
           "artiste": "Marginal",
           "titre": "911 / Drip",
           "yt": "njg9yflsYUk",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Tanya Saint-Val",
+          "titre": "Zouk a gogo",
+          "yt": "ZipADWyysC8",
           "categorie": "Caribbean & Martinique",
           "hypothese": true
         }
@@ -4366,6 +4469,27 @@
           "yt": "dMGY8A1uHSM",
           "categorie": "Jazz & Soul",
           "hypothese": true
+        },
+        {
+          "artiste": "Durand Jones & The Indications",
+          "titre": "Morning in America",
+          "yt": "JOkxt4Hf8bw",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Al Green",
+          "titre": "Simply Beautiful",
+          "yt": "tw3e00E016k",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Curtis Harding",
+          "titre": "Need Your Love",
+          "yt": "3_EvOa_A7-Y",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
         }
       ]
     },
@@ -4959,6 +5083,27 @@
           "artiste": "Donny Osmond & cast",
           "titre": "I'll Make a Man Out of You (Mulan)",
           "yt": "chA4CHwzA6g",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Roger Bart",
+          "titre": "Go the Distance (Hercules)",
+          "yt": "6CSb4mggx0o",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Judy Kuhn",
+          "titre": "Colors of the Wind (Pocahontas)",
+          "yt": "IB9EOyXABI0",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jodi Benson",
+          "titre": "Part of Your World (The Little Mermaid)",
+          "yt": "7_rx0Zh1gJQ",
           "categorie": "Holidays & Cartoons",
           "hypothese": true
         }
@@ -5563,6 +5708,27 @@
           "artiste": "Fleetwood Mac",
           "titre": "Songbird",
           "yt": "n8v6GqjYF4U",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Over My Head",
+          "yt": "_QiNTES-814",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Steely Dan",
+          "titre": "Peg",
+          "yt": "LI7NDDQLvbo",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Supertramp",
+          "titre": "It's Raining Again",
+          "yt": "HNPZM-dy8CE",
           "categorie": "Classic Rock",
           "hypothese": true
         }
