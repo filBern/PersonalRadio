@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-29",
-  "motDuDj": "New in your suggestions today: Fleetwood Mac's 1975 self-titled album, Jamiroquai's Travelling Without Moving and Earth, Wind & Fire's I Am. Your mixes pick up fresh tracks too, from Franc Moody's 'Skin on Skin' to Steely Dan's 'Peg'.",
+  "maj": "2026-12-30",
+  "motDuDj": "Three new suggestions today: Durand Jones & The Indications' American Love Call, Cat Stevens' Tea for the Tillerman and ELO's Eldorado. Your mixes add a few fresh picks, from Jocelyne Béroard's 'Mi tchè mwen' to Steely Dan's 'Only a Fool Would Say That'.",
   "nouveautes": [
     {
       "artiste": "Genesis",
@@ -47,14 +47,6 @@
       "categorie": "Groove & Disco"
     },
     {
-      "artiste": "Breakbot",
-      "titre": "Still Waters",
-      "pourquoi": "Since Chromeo's 'Night by Night' and Tom Misch's Geography earned a thumbs-up, here is Breakbot's sunny 2016 record: French-touch disco-funk with Irfane's falsetto, led by 'Get Lost'.",
-      "yt": "Fz7D8u9mYGA",
-      "ytListe": "OLAK5uy_kx6EUl9-EmxhAiAefy6QkLeIcMT1YHuS8",
-      "categorie": "Groove & Disco"
-    },
-    {
       "artiste": "Kalash",
       "titre": "EX-VOTO",
       "pourquoi": "A full-length from Martinique's Kalash, blending dancehall, rap and Creole melodies: a natural next stop after Marginal and Kassav's Majestik Zouk.",
@@ -62,12 +54,28 @@
       "categorie": "Caribbean & Martinique"
     },
     {
-      "artiste": "Neil Young",
-      "titre": "Harvest Moon",
-      "pourquoi": "For winter evenings by the fire: Neil Young's warm 1992 return to the Harvest sound, all brushed drums, pedal steel and soft harmonies. A good match for your love of Gregory Alan Isakov and Jim Croce.",
-      "yt": "n2MtEsrcTTs",
-      "ytListe": "OLAK5uy_n93jj0bdRbpuuHaUdKS0-FDUwm_ymPy60",
+      "artiste": "Durand Jones & The Indications",
+      "titre": "American Love Call",
+      "pourquoi": "Since you gave Private Space a thumbs-up, here's the album before it: sweet-soul harmonies, Aaron Frazer's falsetto and warm horns on 'Don't You Know', 'Circles' and 'Court of Love'.",
+      "yt": "HGKwkYpB3fI",
+      "ytListe": "OLAK5uy_msiJCy68QoBzOU9ZQUpqk3KCoFZtnBe6g",
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Cat Stevens",
+      "titre": "Tea for the Tillerman",
+      "pourquoi": "A 1970 fireside classic for the Jim Croce and Gregory Alan Isakov side of you: 'Wild World', 'Where Do the Children Play?' and 'Father and Son', all acoustic warmth.",
+      "yt": "A_FN5yfTRxE",
+      "ytListe": "OLAK5uy_l4A546L5tln52xRmro7SJGcLJdFtYl9TQ",
       "categorie": "Folk & Fireside"
+    },
+    {
+      "artiste": "Electric Light Orchestra",
+      "titre": "Eldorado",
+      "pourquoi": "Since you loved A New World Record, go back to ELO's 1974 concept album, where Jeff Lynne's strings first took flight on 'Can't Get It Out of My Head'.",
+      "yt": "S9CmInt0tAo",
+      "ytListe": "OLAK5uy_mHW8hlZLpbG_gaM6MAmqU7Sm5-U6LtzBw",
+      "categorie": "Classic Rock"
     }
   ],
   "playlists": [
@@ -340,6 +348,18 @@
   ],
   "historique": [
     {
+      "semaine": "2026-12-30",
+      "titres": [
+        "Fleetwood Mac — Fleetwood Mac",
+        "Jamiroquai — Travelling Without Moving",
+        "Earth, Wind & Fire — I Am",
+        "Kalash — EX-VOTO",
+        "Durand Jones & The Indications — American Love Call",
+        "Cat Stevens — Tea for the Tillerman",
+        "Electric Light Orchestra — Eldorado"
+      ]
+    },
+    {
       "semaine": "2026-12-29",
       "titres": [
         "Fleetwood Mac — Fleetwood Mac",
@@ -593,35 +613,12 @@
       "ytListe": "OLAK5uy_kRK1DP_gkcICQtpP4gomAgwLXxxl0BnZU"
     },
     {
-      "artiste": "Fleetwood Mac",
-      "titre": "Rumours",
-      "pourquoi": "The ultimate 70s soft-rock LP. If it's not on your shelf yet, it belongs there.",
-      "yt": "Y3ywicffOj4",
-      "ytListe": "OLAK5uy_lOWvxbyxSakNJBr3T4taG96SuTihpHGn4",
-      "categorie": "Classic Rock"
-    },
-    {
-      "artiste": "Harry Nilsson",
-      "titre": "Nilsson Schmilsson",
-      "pourquoi": "Playful, warm 70s pop by a songwriter's songwriter. Quirky like a Disney soundtrack, groovy like a record-store find.",
-      "yt": "TsSuueEGQSM",
-      "ytListe": "OLAK5uy_k7w1eMAy4dzFiSvkXebAuRTXJXnbA8jKw",
-      "categorie": "Indie & Dreamy"
-    },
-    {
       "artiste": "Tom Misch",
       "titre": "Geography",
       "pourquoi": "London jazz-funk guitar with smooth grooves. \"Disco Yes\" sits perfectly next to Parcels.",
       "yt": "Ot2LYgmanR0",
       "ytListe": "OLAK5uy_mBPO9QDXKWKQI8DvljT-zfwiS-1nsfM7Q",
       "categorie": "Groove & Disco"
-    },
-    {
-      "artiste": "The Paper Kites",
-      "titre": "On the Train Ride Home",
-      "pourquoi": "Australian indie folk that leans into soft 70s country-rock. Cozy and melodic, like Noah Kahan on a slow day.",
-      "yt": "gkQFP1rG7wg",
-      "categorie": "Folk & Fireside"
     },
     {
       "artiste": "The Dave Brubeck Quartet",
@@ -763,6 +760,30 @@
       "pourquoi": "Since Majestik Zouk earned your thumbs-up, here is more of the band that brought zouk to the world, built around 'Ou lé', a track already in your Caribbean mix.",
       "ytListe": "OLAK5uy_kAnnQIL6NDXg65lpFAKryshLm-D1bJEuA",
       "categorie": "Caribbean & Martinique"
+    },
+    {
+      "artiste": "Breakbot",
+      "titre": "Still Waters",
+      "pourquoi": "Since Chromeo's 'Night by Night' and Tom Misch's Geography earned a thumbs-up, here is Breakbot's sunny 2016 record: French-touch disco-funk with Irfane's falsetto, led by 'Get Lost'.",
+      "yt": "Fz7D8u9mYGA",
+      "ytListe": "OLAK5uy_kx6EUl9-EmxhAiAefy6QkLeIcMT1YHuS8",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Neil Young",
+      "titre": "Harvest Moon",
+      "pourquoi": "For winter evenings by the fire: Neil Young's warm 1992 return to the Harvest sound, all brushed drums, pedal steel and soft harmonies. A good match for your love of Gregory Alan Isakov and Jim Croce.",
+      "yt": "n2MtEsrcTTs",
+      "ytListe": "OLAK5uy_n93jj0bdRbpuuHaUdKS0-FDUwm_ymPy60",
+      "categorie": "Folk & Fireside"
+    },
+    {
+      "artiste": "Steely Dan",
+      "titre": "Can't Buy a Thrill",
+      "pourquoi": "Since Aja earned your thumbs-up, hear where Steely Dan began in 1972: 'Do It Again', 'Reelin' in the Years' and the breezy 'Only a Fool Would Say That'.",
+      "yt": "Hvz0TOm0zgI",
+      "ytListe": "OLAK5uy_nPBjZ7ktfLIW3eIFWVaQM701Q2QeUUlis",
+      "categorie": "Classic Rock"
     }
   ],
   "categories": [
@@ -1398,6 +1419,27 @@
           "yt": "-YtlwRmCk6k",
           "categorie": "Groove & Disco",
           "hypothese": true
+        },
+        {
+          "artiste": "Jamiroquai",
+          "titre": "Space Cowboy",
+          "yt": "OPkjnRIdQXQ",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Earth, Wind & Fire",
+          "titre": "Shining Star",
+          "yt": "Zu9a29UR2dU",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vulfpeck",
+          "titre": "It Gets Funkier",
+          "yt": "yKg_3kyIhHc",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         }
       ]
     },
@@ -2011,6 +2053,27 @@
           "artiste": "Phoenix",
           "titre": "Entertainment",
           "yt": "tBsRvthVhdw",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Alvvays",
+          "titre": "In Undertow",
+          "yt": "T1n72aCdwdU",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Real Estate",
+          "titre": "Paper Cup (feat. Sylvan Esso)",
+          "yt": "GTOvg00AZWc",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Weyes Blood",
+          "titre": "Something to Believe",
+          "yt": "mt2o_VMWiEw",
           "categorie": "Indie & Dreamy",
           "hypothese": true
         }
@@ -2636,6 +2699,27 @@
           "yt": "X-Muj_4D3QQ",
           "categorie": "Folk & Fireside",
           "hypothese": true
+        },
+        {
+          "artiste": "Cat Stevens",
+          "titre": "Wild World",
+          "yt": "iuhox9GDu-I",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Simon & Garfunkel",
+          "titre": "America",
+          "yt": "Z66Bd0ba4uI",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bahamas",
+          "titre": "Caught Me Thinkin",
+          "yt": "_5kwj6Fyckc",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
         }
       ]
     },
@@ -3257,6 +3341,27 @@
           "yt": "Wrh-6vA7rd4",
           "categorie": "Made in Québec",
           "hypothese": true
+        },
+        {
+          "artiste": "Patrick Watson",
+          "titre": "Je te laisserai des mots",
+          "yt": "XZfyyk0_Yqs",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Coeur de pirate & Julien Doré",
+          "titre": "Pour un infidèle",
+          "yt": "i02K3d_HgdQ",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Charlotte Cardin",
+          "titre": "Sex to Me",
+          "yt": "ETmN--BKYRs",
+          "categorie": "Made in Québec",
+          "hypothese": true
         }
       ]
     },
@@ -3863,6 +3968,27 @@
           "artiste": "Tanya Saint-Val",
           "titre": "Zouk a gogo",
           "yt": "ZipADWyysC8",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jocelyne Béroard",
+          "titre": "Mi tchè mwen",
+          "yt": "Ji0aqq-WFDk",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Ralph Thamar",
+          "titre": "Met sensi",
+          "yt": "fiI3PZgAlXg",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Ralph Thamar",
+          "titre": "L'amour en trop",
+          "yt": "BuBBb6irY8o",
           "categorie": "Caribbean & Martinique",
           "hypothese": true
         }
@@ -4490,6 +4616,27 @@
           "yt": "3_EvOa_A7-Y",
           "categorie": "Jazz & Soul",
           "hypothese": true
+        },
+        {
+          "artiste": "Durand Jones & The Indications",
+          "titre": "Don't You Know (feat. Aaron Frazer)",
+          "yt": "D2s5xuPwQhU",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Durand Jones & The Indications",
+          "titre": "Circles",
+          "yt": "pmlO_Vbe4qs",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Durand Jones & The Indications",
+          "titre": "Court of Love",
+          "yt": "MHu11yPdatg",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
         }
       ]
     },
@@ -5104,6 +5251,27 @@
           "artiste": "Jodi Benson",
           "titre": "Part of Your World (The Little Mermaid)",
           "yt": "7_rx0Zh1gJQ",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Skating",
+          "yt": "via5HIjSvCQ",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Christmas Time Is Here (Vocal)",
+          "yt": "tcgM2zvlc-8",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Sterling Holloway",
+          "titre": "Trust in Me (The Jungle Book)",
+          "yt": "bJHPfpOnDzg",
           "categorie": "Holidays & Cartoons",
           "hypothese": true
         }
@@ -5722,6 +5890,27 @@
           "artiste": "Steely Dan",
           "titre": "Peg",
           "yt": "LI7NDDQLvbo",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Say You Love Me",
+          "yt": "4DBa_SmThDM",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "10cc",
+          "titre": "The Things We Do for Love",
+          "yt": "GVVNzS1tuOY",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Steely Dan",
+          "titre": "Only a Fool Would Say That",
+          "yt": "Hvz0TOm0zgI",
           "categorie": "Classic Rock",
           "hypothese": true
         }
