@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-30",
-  "motDuDj": "Three new suggestions today: Durand Jones & The Indications' American Love Call, Cat Stevens' Tea for the Tillerman and ELO's Eldorado. Your mixes add a few fresh picks, from Jocelyne Béroard's 'Mi tchè mwen' to Steely Dan's 'Only a Fool Would Say That'.",
+  "maj": "2026-12-31",
+  "motDuDj": "Three new suggestions to close out the year: Crosby, Stills & Nash's 1969 debut, Fleet Foxes' Helplessness Blues and Earth, Wind & Fire's That's the Way of the World. Your mixes add fresh picks too, from Kassav's 'Rété' to ELO's 'Hold On Tight'. Happy New Year.",
   "nouveautes": [
     {
       "artiste": "Genesis",
@@ -22,30 +22,6 @@
     }
   ],
   "suggestions": [
-    {
-      "artiste": "Fleetwood Mac",
-      "titre": "Fleetwood Mac",
-      "pourquoi": "Since Rumours earned your thumbs-up, go back one step to the 1975 album where Lindsey Buckingham and Stevie Nicks first joined: 'Rhiannon', 'Say You Love Me', 'Landslide' and the slow-burning 'Over My Head'.",
-      "yt": "_QiNTES-814",
-      "ytListe": "OLAK5uy_k9ka93E3bXnTDczhV4wtA-qHe8j_krLI8",
-      "categorie": "Classic Rock"
-    },
-    {
-      "artiste": "Jamiroquai",
-      "titre": "Travelling Without Moving",
-      "pourquoi": "If 'Virtual Insanity' and Vulfpeck's 'Dean Town' are your speed, Jamiroquai's 1996 album is wall-to-wall bass-led funk, from 'Cosmic Girl' to the title track, and an easy tempo for a long run.",
-      "yt": "D-NvQ6VJYtE",
-      "ytListe": "OLAK5uy_mK5OyETmgujkdl52pohuOacs_iE78EO0o",
-      "categorie": "Groove & Disco"
-    },
-    {
-      "artiste": "Earth, Wind & Fire",
-      "titre": "I Am",
-      "pourquoi": "For the Chic and Kool & The Gang side of your Groove mix: Earth, Wind & Fire's 1979 album with 'Boogie Wonderland', 'After the Love Has Gone' and horn arrangements built for the dance floor.",
-      "yt": "CUCLNPOjPZw",
-      "ytListe": "OLAK5uy_niT6rYje1-GWtl_Loc9diNVVFJmbYrVK0",
-      "categorie": "Groove & Disco"
-    },
     {
       "artiste": "Kalash",
       "titre": "EX-VOTO",
@@ -76,6 +52,30 @@
       "yt": "S9CmInt0tAo",
       "ytListe": "OLAK5uy_mHW8hlZLpbG_gaM6MAmqU7Sm5-U6LtzBw",
       "categorie": "Classic Rock"
+    },
+    {
+      "artiste": "Crosby, Stills & Nash",
+      "titre": "Crosby, Stills & Nash",
+      "pourquoi": "If Neil Young's Harvest Moon and America's harmonies hit home, this 1969 debut is where that sound starts: 'Suite: Judy Blue Eyes', 'Marrakesh Express', 'Helplessly Hoping' and 'Wooden Ships'.",
+      "yt": "mzbQZCsDtwo",
+      "ytListe": "OLAK5uy_n8qpx6yjQvAaffZd2OB_3Qt0aoSNKGsu8",
+      "categorie": "Classic Rock"
+    },
+    {
+      "artiste": "Fleet Foxes",
+      "titre": "Helplessness Blues",
+      "pourquoi": "Since Gregory Alan Isakov's Evening Machines earned your thumbs-up, try Fleet Foxes' 2011 second album: big choral harmonies, acoustic guitars and a title track that builds like a winter sunrise.",
+      "yt": "bW9UgPBjyNM",
+      "ytListe": "OLAK5uy_nOt-Wlxh5AzOT7AfkUPQ45g41BHHDrvUc",
+      "categorie": "Folk & Fireside"
+    },
+    {
+      "artiste": "Earth, Wind & Fire",
+      "titre": "That's the Way of the World",
+      "pourquoi": "The 1975 album that made them stars: 'Shining Star', the title track and 'Reasons'. Warm horns and tight grooves, right in line with your thumbs-up for Boz Scaggs and Tom Misch.",
+      "yt": "Zu9a29UR2dU",
+      "ytListe": "OLAK5uy_mx7WcEpnPpVED3bHXa_bVK1cHrfu37oHM",
+      "categorie": "Groove & Disco"
     }
   ],
   "playlists": [
@@ -347,6 +347,18 @@
     }
   ],
   "historique": [
+    {
+      "semaine": "2026-12-31",
+      "titres": [
+        "Kalash — EX-VOTO",
+        "Durand Jones & The Indications — American Love Call",
+        "Cat Stevens — Tea for the Tillerman",
+        "Electric Light Orchestra — Eldorado",
+        "Crosby, Stills & Nash — Crosby, Stills & Nash",
+        "Fleet Foxes — Helplessness Blues",
+        "Earth, Wind & Fire — That's the Way of the World"
+      ]
+    },
     {
       "semaine": "2026-12-30",
       "titres": [
@@ -1440,6 +1452,27 @@
           "yt": "yKg_3kyIhHc",
           "categorie": "Groove & Disco",
           "hypothese": true
+        },
+        {
+          "artiste": "Parcels",
+          "titre": "Leaveyourlove",
+          "yt": "SW4GXi4v3DU",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Chromeo",
+          "titre": "Must've Been (feat. DRAM)",
+          "yt": "WzskjPwjx_M",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "L'Impératrice",
+          "titre": "Agitations tropicales",
+          "yt": "jda_k6r9R1A",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         }
       ]
     },
@@ -2074,6 +2107,27 @@
           "artiste": "Weyes Blood",
           "titre": "Something to Believe",
           "yt": "mt2o_VMWiEw",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Two Door Cinema Club",
+          "titre": "I Can Talk",
+          "yt": "bJDCMth8poM",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Glass Animals",
+          "titre": "Tangerine",
+          "yt": "UTvKMSoNY7k",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Milky Chance",
+          "titre": "Flashed Junk Mind",
+          "yt": "r8BsuT0PWdI",
           "categorie": "Indie & Dreamy",
           "hypothese": true
         }
@@ -2720,6 +2774,27 @@
           "yt": "_5kwj6Fyckc",
           "categorie": "Folk & Fireside",
           "hypothese": true
+        },
+        {
+          "artiste": "The Head and the Heart",
+          "titre": "Another Story",
+          "yt": "9C_qzTfMOIo",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Lord Huron",
+          "titre": "Way Out There",
+          "yt": "P7LCRLBNSLA",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Mt. Joy",
+          "titre": "Lemon Tree",
+          "yt": "LV8eoai0HNk",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
         }
       ]
     },
@@ -3362,6 +3437,27 @@
           "yt": "ETmN--BKYRs",
           "categorie": "Made in Québec",
           "hypothese": true
+        },
+        {
+          "artiste": "Men I Trust",
+          "titre": "Pierre",
+          "yt": "pOQcBflRKzw",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Patrick Watson",
+          "titre": "Here Comes the River",
+          "yt": "A5nb3zOciTU",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Charlotte Cardin",
+          "titre": "Daddy",
+          "yt": "eM8LoBY3hIs",
+          "categorie": "Made in Québec",
+          "hypothese": true
         }
       ]
     },
@@ -3989,6 +4085,27 @@
           "artiste": "Ralph Thamar",
           "titre": "L'amour en trop",
           "yt": "BuBBb6irY8o",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Rété",
+          "yt": "0qM_nebF3yQ",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Jocelyne Béroard",
+          "titre": "Pa bizwen palé",
+          "yt": "WNuhp7ER1KM",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Malavoi",
+          "titre": "Tout' jé pa jé",
+          "yt": "8AcBIkrZH3o",
           "categorie": "Caribbean & Martinique",
           "hypothese": true
         }
@@ -4637,6 +4754,27 @@
           "yt": "MHu11yPdatg",
           "categorie": "Jazz & Soul",
           "hypothese": true
+        },
+        {
+          "artiste": "Thee Sacred Souls",
+          "titre": "Can I Call You Rose?",
+          "yt": "vKJhzL16woE",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Leon Bridges",
+          "titre": "Better Man",
+          "yt": "pgS_xob1x4A",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Charles Bradley",
+          "titre": "Victim of Love",
+          "yt": "gxFYkoAFZAY",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
         }
       ]
     },
@@ -5272,6 +5410,27 @@
           "artiste": "Sterling Holloway",
           "titre": "Trust in Me (The Jungle Book)",
           "yt": "bJHPfpOnDzg",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Lea Salonga",
+          "titre": "Reflection (Mulan)",
+          "yt": "vCH7PfDxdbU",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Mandy Moore & Zachary Levi",
+          "titre": "I See the Light (Tangled)",
+          "yt": "h9SAUq5-V7o",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Christmas Time Is Here (Instrumental)",
+          "yt": "1TVscZqMwuk",
           "categorie": "Holidays & Cartoons",
           "hypothese": true
         }
@@ -5911,6 +6070,27 @@
           "artiste": "Steely Dan",
           "titre": "Only a Fool Would Say That",
           "yt": "Hvz0TOm0zgI",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Electric Light Orchestra",
+          "titre": "Hold On Tight",
+          "yt": "UkekqVPIc2M",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Supertramp",
+          "titre": "It's Raining Again",
+          "yt": "d6kPdJFk6E4",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Fleetwood Mac",
+          "titre": "Hold Me",
+          "yt": "E0sha1XfHxw",
           "categorie": "Classic Rock",
           "hypothese": true
         }
