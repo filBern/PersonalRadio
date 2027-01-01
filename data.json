@@ -1,6 +1,6 @@
 {
-  "maj": "2026-12-31",
-  "motDuDj": "Three new suggestions to close out the year: Crosby, Stills & Nash's 1969 debut, Fleet Foxes' Helplessness Blues and Earth, Wind & Fire's That's the Way of the World. Your mixes add fresh picks too, from Kassav's 'Rété' to ELO's 'Hold On Tight'. Happy New Year.",
+  "maj": "2027-01-01",
+  "motDuDj": "Happy New Year. Three fresh suggestions to start 2027: Bill Withers' Still Bill, Jungle's For Ever and Fleetwood Mac's Tusk. Every mix adds new picks too, from Minnie Riperton's 'Lovin' You' to ELO's 'Last Train to London'.",
   "nouveautes": [
     {
       "artiste": "Genesis",
@@ -30,30 +30,6 @@
       "categorie": "Caribbean & Martinique"
     },
     {
-      "artiste": "Durand Jones & The Indications",
-      "titre": "American Love Call",
-      "pourquoi": "Since you gave Private Space a thumbs-up, here's the album before it: sweet-soul harmonies, Aaron Frazer's falsetto and warm horns on 'Don't You Know', 'Circles' and 'Court of Love'.",
-      "yt": "HGKwkYpB3fI",
-      "ytListe": "OLAK5uy_msiJCy68QoBzOU9ZQUpqk3KCoFZtnBe6g",
-      "categorie": "Jazz & Soul"
-    },
-    {
-      "artiste": "Cat Stevens",
-      "titre": "Tea for the Tillerman",
-      "pourquoi": "A 1970 fireside classic for the Jim Croce and Gregory Alan Isakov side of you: 'Wild World', 'Where Do the Children Play?' and 'Father and Son', all acoustic warmth.",
-      "yt": "A_FN5yfTRxE",
-      "ytListe": "OLAK5uy_l4A546L5tln52xRmro7SJGcLJdFtYl9TQ",
-      "categorie": "Folk & Fireside"
-    },
-    {
-      "artiste": "Electric Light Orchestra",
-      "titre": "Eldorado",
-      "pourquoi": "Since you loved A New World Record, go back to ELO's 1974 concept album, where Jeff Lynne's strings first took flight on 'Can't Get It Out of My Head'.",
-      "yt": "S9CmInt0tAo",
-      "ytListe": "OLAK5uy_mHW8hlZLpbG_gaM6MAmqU7Sm5-U6LtzBw",
-      "categorie": "Classic Rock"
-    },
-    {
       "artiste": "Crosby, Stills & Nash",
       "titre": "Crosby, Stills & Nash",
       "pourquoi": "If Neil Young's Harvest Moon and America's harmonies hit home, this 1969 debut is where that sound starts: 'Suite: Judy Blue Eyes', 'Marrakesh Express', 'Helplessly Hoping' and 'Wooden Ships'.",
@@ -76,6 +52,30 @@
       "yt": "Zu9a29UR2dU",
       "ytListe": "OLAK5uy_mx7WcEpnPpVED3bHXa_bVK1cHrfu37oHM",
       "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Bill Withers",
+      "titre": "Still Bill",
+      "pourquoi": "Since Just As I Am earned your thumbs-up, here's the 1972 follow-up: 'Use Me', 'Lean on Me', 'Kissing My Love' and 'Who Is He (And What Is He to You)?' on one warm, loose-limbed record.",
+      "yt": "FbDT8RmtHoA",
+      "ytListe": "OLAK5uy_lxgycegurQBhiebYjsB6sTh8O3O3wpThQ",
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Jungle",
+      "titre": "For Ever",
+      "pourquoi": "If Volcano kept you moving, go back to their 2018 second album: 'Casio', 'Happy Man' and 'Heavy, California' — falsetto hooks over that sunny disco-funk bounce you love in Parcels and L'Impératrice.",
+      "yt": "7nJRGARveVc",
+      "ytListe": "OLAK5uy_nSigzJtrQ1F8V9F1xqxmGe19ydYBzkBr0",
+      "categorie": "Groove & Disco"
+    },
+    {
+      "artiste": "Fleetwood Mac",
+      "titre": "Tusk",
+      "pourquoi": "Rumours got your thumbs-up; Tusk is the sprawling, adventurous 1979 sequel — 'Sara', 'Think About Me', the title track's marching band and Lindsey Buckingham's oddball pop gems. A fresh start for a new year.",
+      "yt": "9bWGy0K5VF0",
+      "ytListe": "OLAK5uy_nexdS2oZVSF1a0kUJaYg3lHNkuENijmVs",
+      "categorie": "Classic Rock"
     }
   ],
   "playlists": [
@@ -348,6 +348,18 @@
   ],
   "historique": [
     {
+      "semaine": "2027-01-01",
+      "titres": [
+        "Kalash — EX-VOTO",
+        "Crosby, Stills & Nash — Crosby, Stills & Nash",
+        "Fleet Foxes — Helplessness Blues",
+        "Earth, Wind & Fire — That's the Way of the World",
+        "Bill Withers — Still Bill",
+        "Jungle — For Ever",
+        "Fleetwood Mac — Tusk"
+      ]
+    },
+    {
       "semaine": "2026-12-31",
       "titres": [
         "Kalash — EX-VOTO",
@@ -584,46 +596,9 @@
         "Tom Misch & Yussef Dayes — What Kinda Music",
         "Bill Withers — Just As I Am"
       ]
-    },
-    {
-      "semaine": "2026-12-04",
-      "titres": [
-        "Harmonium — Si on avait besoin d'une cinquième saison",
-        "Les Louanges — La nuit est une panthère",
-        "Bon Enfant — Bon Enfant",
-        "Andy Shauf — The Party",
-        "Say She She — Silver",
-        "Choses Sauvages — Choses Sauvages II",
-        "Gregory Alan Isakov — Evening Machines",
-        "Whitney — Light Upon the Lake",
-        "Vince Guaraldi Trio — Jazz Impressions of Black Orpheus"
-      ]
     }
   ],
   "reserve": [
-    {
-      "artiste": "L'Impératrice",
-      "titre": "Tako Tsubo",
-      "pourquoi": "The Parisian disco-funk band you already love, on their glossy 2021 album: shimmering basslines, dreamy vocals and grooves made for a long run or a late kitchen dance.",
-      "yt": "rJJ4vMQpRyE",
-      "ytListe": "OLAK5uy_nbKzd1uNAlyo7QMHl2UXOZYSzKOtGZEU4",
-      "categorie": "Groove & Disco"
-    },
-    {
-      "artiste": "Ben Howard",
-      "titre": "Every Kingdom",
-      "pourquoi": "Since you just gave 'Old Pine' a thumbs-up, here is the whole 2011 debut it comes from: warm, rolling acoustic guitar, 'Keep Your Head Up' and 'The Wolves', perfect for a cold-weather run or a quiet evening.",
-      "yt": "x8ccDb6n5Wg",
-      "ytListe": "OLAK5uy_mlN7vZ23JL0v90m7VW1D53UgPOQP32kfo",
-      "categorie": "Folk & Fireside"
-    },
-    {
-      "artiste": "Bahamas",
-      "titre": "My Second Last Album",
-      "pourquoi": "Afie Jurvanen's easygoing Canadian folk-soul, with sly grooves and gentle humour. A bridge between your folk side and your Parcels side.",
-      "categorie": "Folk & Fireside",
-      "ytListe": "OLAK5uy_kRK1DP_gkcICQtpP4gomAgwLXxxl0BnZU"
-    },
     {
       "artiste": "Tom Misch",
       "titre": "Geography",
@@ -795,6 +770,30 @@
       "pourquoi": "Since Aja earned your thumbs-up, hear where Steely Dan began in 1972: 'Do It Again', 'Reelin' in the Years' and the breezy 'Only a Fool Would Say That'.",
       "yt": "Hvz0TOm0zgI",
       "ytListe": "OLAK5uy_nPBjZ7ktfLIW3eIFWVaQM701Q2QeUUlis",
+      "categorie": "Classic Rock"
+    },
+    {
+      "artiste": "Durand Jones & The Indications",
+      "titre": "American Love Call",
+      "pourquoi": "Since you gave Private Space a thumbs-up, here's the album before it: sweet-soul harmonies, Aaron Frazer's falsetto and warm horns on 'Don't You Know', 'Circles' and 'Court of Love'.",
+      "yt": "HGKwkYpB3fI",
+      "ytListe": "OLAK5uy_msiJCy68QoBzOU9ZQUpqk3KCoFZtnBe6g",
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Cat Stevens",
+      "titre": "Tea for the Tillerman",
+      "pourquoi": "A 1970 fireside classic for the Jim Croce and Gregory Alan Isakov side of you: 'Wild World', 'Where Do the Children Play?' and 'Father and Son', all acoustic warmth.",
+      "yt": "A_FN5yfTRxE",
+      "ytListe": "OLAK5uy_l4A546L5tln52xRmro7SJGcLJdFtYl9TQ",
+      "categorie": "Folk & Fireside"
+    },
+    {
+      "artiste": "Electric Light Orchestra",
+      "titre": "Eldorado",
+      "pourquoi": "Since you loved A New World Record, go back to ELO's 1974 concept album, where Jeff Lynne's strings first took flight on 'Can't Get It Out of My Head'.",
+      "yt": "S9CmInt0tAo",
+      "ytListe": "OLAK5uy_mHW8hlZLpbG_gaM6MAmqU7Sm5-U6LtzBw",
       "categorie": "Classic Rock"
     }
   ],
@@ -1473,6 +1472,27 @@
           "yt": "jda_k6r9R1A",
           "categorie": "Groove & Disco",
           "hypothese": true
+        },
+        {
+          "artiste": "Earth, Wind & Fire",
+          "titre": "Sing a Song",
+          "yt": "X4dsPZmeTys",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "Tom Misch",
+          "titre": "It Runs Through Me (feat. De La Soul)",
+          "yt": "M1N_wbhAfQ4",
+          "categorie": "Groove & Disco",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Brothers Johnson",
+          "titre": "Strawberry Letter 23",
+          "yt": "sneSher5VdI",
+          "categorie": "Groove & Disco",
+          "hypothese": true
         }
       ]
     },
@@ -2128,6 +2148,27 @@
           "artiste": "Milky Chance",
           "titre": "Flashed Junk Mind",
           "yt": "r8BsuT0PWdI",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Local Natives",
+          "titre": "Airplanes",
+          "yt": "ob6kXOGfHPE",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Sufjan Stevens",
+          "titre": "Chicago",
+          "yt": "tWX3El-slpY",
+          "categorie": "Indie & Dreamy",
+          "hypothese": true
+        },
+        {
+          "artiste": "Tame Impala",
+          "titre": "Eventually",
+          "yt": "GHe8kKO8uds",
           "categorie": "Indie & Dreamy",
           "hypothese": true
         }
@@ -2795,6 +2836,27 @@
           "yt": "LV8eoai0HNk",
           "categorie": "Folk & Fireside",
           "hypothese": true
+        },
+        {
+          "artiste": "Iron & Wine",
+          "titre": "Boy with a Coin",
+          "yt": "KHw7gdJ14uQ",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "Bon Iver",
+          "titre": "Flume",
+          "yt": "LuQrLsTUcN0",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Tallest Man on Earth",
+          "titre": "King of Spain",
+          "yt": "0qdM8WdTfH4",
+          "categorie": "Folk & Fireside",
+          "hypothese": true
         }
       ]
     },
@@ -3458,6 +3520,27 @@
           "yt": "eM8LoBY3hIs",
           "categorie": "Made in Québec",
           "hypothese": true
+        },
+        {
+          "artiste": "Klô Pelgag",
+          "titre": "Rayon X",
+          "yt": "01KTW0xfurY",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Half Moon Run",
+          "titre": "Fire Escape",
+          "yt": "U5mS4ONcDIw",
+          "categorie": "Made in Québec",
+          "hypothese": true
+        },
+        {
+          "artiste": "Milk & Bone",
+          "titre": "Pressure",
+          "yt": "eFbrW5_UpVE",
+          "categorie": "Made in Québec",
+          "hypothese": true
         }
       ]
     },
@@ -4106,6 +4189,27 @@
           "artiste": "Malavoi",
           "titre": "Tout' jé pa jé",
           "yt": "8AcBIkrZH3o",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Kassav'",
+          "titre": "Filé zétwal (Live Bercy)",
+          "yt": "j-sGZy82jAA",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Admiral T",
+          "titre": "Rantré an dans' la",
+          "yt": "bOQgJrjCdpc",
+          "categorie": "Caribbean & Martinique",
+          "hypothese": true
+        },
+        {
+          "artiste": "Admiral T",
+          "titre": "DMTS (Dis-moi tes sentiments)",
+          "yt": "5Y2a_9aBMPI",
           "categorie": "Caribbean & Martinique",
           "hypothese": true
         }
@@ -4775,6 +4879,27 @@
           "yt": "gxFYkoAFZAY",
           "categorie": "Jazz & Soul",
           "hypothese": true
+        },
+        {
+          "artiste": "Minnie Riperton",
+          "titre": "Lovin' You",
+          "yt": "9I3UTG1dSTc",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Isley Brothers",
+          "titre": "For the Love of You, Pts. 1 & 2",
+          "yt": "23W3wqAvsLg",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
+        },
+        {
+          "artiste": "Aaron Frazer",
+          "titre": "If I Got It (Your Love Brought It)",
+          "yt": "6MdYYOtgwM8",
+          "categorie": "Jazz & Soul",
+          "hypothese": true
         }
       ]
     },
@@ -5433,6 +5558,27 @@
           "yt": "1TVscZqMwuk",
           "categorie": "Holidays & Cartoons",
           "hypothese": true
+        },
+        {
+          "artiste": "Phil Collins",
+          "titre": "You'll Be in My Heart (Tarzan)",
+          "yt": "EfHLHdSxQA0",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Idina Menzel",
+          "titre": "Let It Go (Frozen)",
+          "yt": "qSU560anReg",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
+        },
+        {
+          "artiste": "Vince Guaraldi Trio",
+          "titre": "Charlie Brown Theme",
+          "yt": "T6TObb8Tm1w",
+          "categorie": "Holidays & Cartoons",
+          "hypothese": true
         }
       ]
     },
@@ -6084,6 +6230,20 @@
           "artiste": "Fleetwood Mac",
           "titre": "Hold Me",
           "yt": "E0sha1XfHxw",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "The Doobie Brothers",
+          "titre": "Takin' It to the Streets",
+          "yt": "gh6BfGdffQw",
+          "categorie": "Classic Rock",
+          "hypothese": true
+        },
+        {
+          "artiste": "Electric Light Orchestra",
+          "titre": "Last Train to London",
+          "yt": "Up4WjdabA2c",
           "categorie": "Classic Rock",
           "hypothese": true
         }
