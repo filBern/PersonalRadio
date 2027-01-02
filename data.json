@@ -1,6 +1,6 @@
 {
-  "maj": "2027-01-01",
-  "motDuDj": "Happy New Year. Three fresh suggestions to start 2027: Bill Withers' Still Bill, Jungle's For Ever and Fleetwood Mac's Tusk. Every mix adds new picks too, from Minnie Riperton's 'Lovin' You' to ELO's 'Last Train to London'.",
+  "maj": "2027-01-02",
+  "motDuDj": "Three new suggestions today: Little Feat's Dixie Chicken, Curtis Mayfield's Superfly and a collector's edition from Martinique's Kalash. Your mixes and the reserve stay stocked for the weekend.",
   "nouveautes": [
     {
       "artiste": "Genesis",
@@ -23,27 +23,26 @@
   ],
   "suggestions": [
     {
-      "artiste": "Kalash",
-      "titre": "EX-VOTO",
-      "pourquoi": "A full-length from Martinique's Kalash, blending dancehall, rap and Creole melodies: a natural next stop after Marginal and Kassav's Majestik Zouk.",
-      "ytListe": "OLAK5uy_nri3BIiZxnwtk7JvMdAqQSMHMZgZ5Y9-w",
-      "categorie": "Caribbean & Martinique"
-    },
-    {
-      "artiste": "Crosby, Stills & Nash",
-      "titre": "Crosby, Stills & Nash",
-      "pourquoi": "If Neil Young's Harvest Moon and America's harmonies hit home, this 1969 debut is where that sound starts: 'Suite: Judy Blue Eyes', 'Marrakesh Express', 'Helplessly Hoping' and 'Wooden Ships'.",
-      "yt": "mzbQZCsDtwo",
-      "ytListe": "OLAK5uy_n8qpx6yjQvAaffZd2OB_3Qt0aoSNKGsu8",
+      "artiste": "Little Feat",
+      "titre": "Dixie Chicken",
+      "pourquoi": "Since you loved Boz Scaggs' Silk Degrees and Steely Dan's Aja, here's Little Feat's 1973 classic: slide guitar, New Orleans rolling piano and a laid-back funk swagger that defined '70s American rock.",
+      "ytListe": "OLAK5uy_l-TYojPQyprPCj3HspxS7F2DFLInFoMQQ",
       "categorie": "Classic Rock"
     },
     {
-      "artiste": "Fleet Foxes",
-      "titre": "Helplessness Blues",
-      "pourquoi": "Since Gregory Alan Isakov's Evening Machines earned your thumbs-up, try Fleet Foxes' 2011 second album: big choral harmonies, acoustic guitars and a title track that builds like a winter sunrise.",
-      "yt": "bW9UgPBjyNM",
-      "ytListe": "OLAK5uy_nOt-Wlxh5AzOT7AfkUPQ45g41BHHDrvUc",
-      "categorie": "Folk & Fireside"
+      "artiste": "Curtis Mayfield",
+      "titre": "Superfly",
+      "pourquoi": "Since you gave Charles Bradley and Bill Withers a thumbs-up, try Curtis Mayfield's 1972 soundtrack masterpiece: silky falsetto, wah-wah guitar and strings over a deep funk pocket.",
+      "yt": "muLcm3_JSR4",
+      "ytListe": "OLAK5uy_lFhQN3n1v6Yf8nmk40PISppZu_KvioC6g",
+      "categorie": "Jazz & Soul"
+    },
+    {
+      "artiste": "Kalash",
+      "titre": "Kalash (Edition Collector)",
+      "pourquoi": "More from Martinique's Kalash, whose Creole dancehall and rap blend pairs naturally with Marginal and the shatta picks in your Caribbean mix.",
+      "ytListe": "OLAK5uy_ndi0Pj29y9uPK9w41bRi4svx8yQ2U7ngs",
+      "categorie": "Caribbean & Martinique"
     },
     {
       "artiste": "Earth, Wind & Fire",
@@ -346,6 +345,18 @@
     }
   ],
   "historique": [
+    {
+      "semaine": "2027-01-02",
+      "titres": [
+        "Little Feat — Dixie Chicken",
+        "Curtis Mayfield — Superfly",
+        "Kalash — Kalash (Edition Collector)",
+        "Earth, Wind & Fire — That's the Way of the World",
+        "Bill Withers — Still Bill",
+        "Jungle — For Ever",
+        "Fleetwood Mac — Tusk"
+      ]
+    },
     {
       "semaine": "2027-01-01",
       "titres": [
@@ -703,14 +714,6 @@
       "categorie": "Folk & Fireside"
     },
     {
-      "artiste": "Curtis Mayfield",
-      "titre": "Superfly",
-      "pourquoi": "Since you gave Charles Bradley and Bill Withers a thumbs-up, try Curtis Mayfield's 1972 soundtrack masterpiece: silky falsetto, wah-wah guitar and strings over a deep funk pocket.",
-      "yt": "muLcm3_JSR4",
-      "ytListe": "OLAK5uy_lFhQN3n1v6Yf8nmk40PISppZu_KvioC6g",
-      "categorie": "Jazz & Soul"
-    },
-    {
       "artiste": "Al Green",
       "titre": "I'm Still in Love with You",
       "pourquoi": "If Thee Sacred Souls and Bill Withers hit the spot, Al Green's 1972 album is the source: tender Memphis soul with Willie Mitchell's warm, unhurried groove.",
@@ -794,6 +797,13 @@
       "yt": "S9CmInt0tAo",
       "ytListe": "OLAK5uy_mHW8hlZLpbG_gaM6MAmqU7Sm5-U6LtzBw",
       "categorie": "Classic Rock"
+    },
+    {
+      "artiste": "Kalash",
+      "titre": "EX-VOTO",
+      "pourquoi": "A full-length from Martinique's Kalash, blending dancehall, rap and Creole melodies: a natural next stop after Marginal and Kassav's Majestik Zouk.",
+      "ytListe": "OLAK5uy_nri3BIiZxnwtk7JvMdAqQSMHMZgZ5Y9-w",
+      "categorie": "Caribbean & Martinique"
     }
   ],
   "categories": [
